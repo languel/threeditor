@@ -1,5 +1,5 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=armature-deform';
-import { canModify } from './modeling/Modifiers.js?v=armature-deform';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=editor-baseline';
+import { canModify } from './modeling/Modifiers.js?v=editor-baseline';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 

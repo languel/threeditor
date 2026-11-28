@@ -1,4 +1,4 @@
-import { boneRestScale } from './Armature.js?v=armature-apply';
+import { armatureBones, boneRestScale } from './Armature.js?v=armature-apply';
 import { normalizeBoneWeights, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 import { boneDeformSettings, envelopeFactor } from './BoneEnvelopes.js';
 import { bendFrames, bendHandleFrames, bendHandles } from './BendyBones.js?v=bendy-handles';
@@ -152,10 +152,11 @@ function restWeights( THREE, position, bones, objectToRig, count, distanceScale,
 
 }
 
-export function createArmatureSkin( THREE, source, rig, binding, bones ) {
+export function createArmatureSkin( THREE, source, rig, binding, bones, joint ) {
 
 	const { position, normal } = source.attributes;
-	const segments = restEntries( THREE, rig );
+	const rest = restEntries( THREE, rig );
+	const segments = joint ? rest.filter( entry => entry.bone === joint ) : rest;
 	if ( ! segments.length ) return;
 	const count = Math.min( segments.length, binding.influences );
 	const reference = new THREE.Matrix4().fromArray( binding.objectToRig );

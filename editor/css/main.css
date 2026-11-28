@@ -3123,6 +3123,20 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 }
 .editor-console-entries [data-level="warn"] { color: var(--theme-warning, #eab454); }
 .editor-console-entries [data-level="error"] { color: var(--theme-danger, #d45d52); }
+.editor-data-table {
+	flex: 1;
+	overflow: auto;
+	user-select: text;
+}
+.editor-data-table > p { margin: 10px; }
+.editor-data-table table { border-collapse: collapse; width: 100%; white-space: nowrap; }
+.editor-data-table :is(th, td) {
+	text-align: start;
+	padding: 5px 9px;
+	border: 1px solid var(--theme-border, #444);
+}
+.editor-data-table th { position: sticky; top: 0; background: var(--theme-surface); }
+.editor-data-table button[aria-pressed="true"] { outline: 1px solid var(--theme-accent, #9ccaff); }
 .movie-editor { overflow: auto; }
 .movie-monitor {
 	flex: 1 0 100px;

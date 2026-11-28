@@ -317,6 +317,12 @@ Use the editor-type glyph at the top left of the main view, Outliner, Properties
 
 **Console** under **Scripting** shows recent editor and Play Scene messages. Filter by level or search by message and source. Warnings, errors, uncaught exceptions, and promise rejections appear alongside normal logs. **Clear** empties the current session’s history. WebMCP can read the same messages with `threeditor_console_get`.
 
+**Shader & Texture Nodes** contains material graphs and procedural texture nodes such as Checker, Perlin Noise, Voronoi, Wave, and Gradient. Use **Image & Vector** for image and vector editing.
+
+Under **Data**, **Project Files** browses, searches, imports, and downloads the files stored with the project. Select a supported model or scene file and click **Open in Scene** to load it. **Asset Browser** and **Streams** remain available from the same picker.
+
+**Spreadsheet** shows paged buffer attributes, triangles, and instance transforms for the selection, including Geometry Nodes output. Choose **Evaluated** for scene-dependent modifiers and armature deformation or **Authored** for the stored geometry. Pin an object to keep its rows visible as you select other objects. WebMCP exposes `threeditor_spreadsheet_get`.
+
 ### Compositor
 
 Choose **Compositor** under **Nodes**, then click **New Compositor**. **Render Layers** supplies the rendered scene image. Connect RGB, Color Grade, Invert, Blur, Vignette, RGB to BW, Luminance Threshold, Mix, and Alpha Over nodes, then connect the result to **Composite**. **Material Preview**, **Preview**, Play Scene, and raster image renders in Preview mode use the graph with the WebGL renderer. An enabled, connected graph takes over from the scene’s Bloom and Focus settings. Disable or remove it in the compositor toolbar to return to those effects. The graph saves with the scene and is included in playable exports. WebMCP exposes `threeditor_compositor_get` and `threeditor_compositor_set`. [Blender Render Layers](https://docs.blender.org/manual/en/4.5/compositing/types/input/scene/render_layers.html)

@@ -1,5 +1,5 @@
 import { addNode, connectNodes, createGraph, dataflowOrder, evaluateDataflow, planDataflow } from './NodeGraph.js';
-import { expandNodeGroups } from './NodeGroups.js';
+import { expandNodeGroups } from './NodeGroups.js?v=editor-baseline';
 import { numberInput, shaderValueOperations, VALUE_NODES } from './ValueNodes.js';
 import { attributeInput, validAttributeName } from './GeometryFields.js';
 

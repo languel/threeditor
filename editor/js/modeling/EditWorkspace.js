@@ -6,20 +6,22 @@ import { isProjector } from '../assets/Projector.js?v=projector-shadows';
 import { modelButton } from './ModelControls.js?v=color-sampler';
 import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
 import { openUVEditor } from './UVEditor.js?v=texture-projection';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=armature-deform';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=scene-physics';
-import { openCompositor } from '../nodes/CompositorEditor.js';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=editor-baseline';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=editor-baseline';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=editor-baseline';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=editor-baseline';
 import { openEditorConsole } from '../EditorConsole.js';
 import { openMovieEditor } from '../animation/MovieEditor.js';
+import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
+import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 
 export function createEditWorkspace( editor ) {
 
 	const sessions = new Map();
 	const names = {
 		mask: 'Mask', image: 'Image & Vector', uv: 'UV', warp: 'Warp', script: 'Script Window',
-		nodes: 'Geometry Nodes', shader: 'Shader Graph', logic: 'Logic Nodes', compositor: 'Compositor', console: 'Console',
-		movie: 'Movie Editor'
+		nodes: 'Geometry Nodes', shader: 'Shader & Texture Nodes', logic: 'Logic Nodes', compositor: 'Compositor', console: 'Console',
+		movie: 'Movie Editor', spreadsheet: 'Spreadsheet', files: 'Project Files'
 	};
 	let current, requestedHost, nextId = 0;
 
@@ -78,15 +80,17 @@ export function createEditWorkspace( editor ) {
 	const warpButton = modelButton( modes, 'Projection warp mode', 'placePlane', () => switchMode( 'warp', projector(), openUVEditor ) );
 	const scriptButton = modelButton( modes, 'Script Window', 'editorScript', () => editor.codePanel.open() );
 	const nodesButton = modelButton( modes, 'Geometry Nodes', 'editorNodes', () => openGeometryNodes( editor ) );
-	const shaderButton = modelButton( modes, 'Shader Graph', 'editorShaderGraph', () => openShaderGraph( editor ) );
+	const shaderButton = modelButton( modes, 'Shader & Texture Nodes', 'editorShaderGraph', () => openShaderGraph( editor ) );
 	const logicButton = modelButton( modes, 'Logic Nodes', 'editorLogicNodes', () => openLogicNodes( editor ) );
 	const compositorButton = modelButton( modes, 'Compositor', 'editorNodes', () => openCompositor( editor ) );
 	const consoleButton = modelButton( modes, 'Console', 'editorScript', () => openEditorConsole( editor ) );
 	const movieButton = modelButton( modes, 'Movie Editor', 'editorTimeline', () => openMovieEditor( editor ) );
+	const tableButton = modelButton( modes, 'Spreadsheet', 'editorProperties', () => openGeometrySpreadsheet( editor ) );
+	const filesButton = modelButton( modes, 'Project Files', 'editorAssets', () => openProjectFileBrowser( editor ) );
 	const buttons = {
 		mask: maskButton, image: imageButton, uv: uvButton, warp: warpButton, script: scriptButton,
 		nodes: nodesButton, shader: shaderButton, logic: logicButton, compositor: compositorButton, console: consoleButton,
-		movie: movieButton
+		movie: movieButton, spreadsheet: tableButton, files: filesButton
 	};
 	function switchMode( mode, object, open ) {
 

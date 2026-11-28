@@ -1,6 +1,6 @@
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=armature-deform';
-import { GEOMETRY_MODIFIER, hasSceneGeometry, planGeometryGraph } from './GeometryNodes.js?v=armature-deform';
+import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=editor-baseline';
+import { GEOMETRY_MODIFIER, hasSceneGeometry, planGeometryGraph } from './GeometryNodes.js?v=editor-baseline';
 
 const stacks = new WeakMap();
 const scenes = new WeakMap();

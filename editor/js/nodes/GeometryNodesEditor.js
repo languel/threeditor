@@ -1,10 +1,10 @@
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=armature-deform';
-import { NodeGraphEditor } from './NodeGraphEditor.js';
-import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=armature-deform';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=editor-baseline';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=editor-baseline';
+import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=editor-baseline';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=armature-curves';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=editor-baseline';
 import { armatureOf } from '../rigging/Armature.js?v=armature-apply';
 
 export function addGeometryGraph( editor, object, blank ) {

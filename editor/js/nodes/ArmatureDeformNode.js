@@ -1,19 +1,20 @@
 import { armatureBones } from '../rigging/Armature.js?v=armature-apply';
-import { createArmatureSkin, poseArmatureSkin } from '../rigging/ArmatureSkin.js';
+import { createArmatureSkin, poseArmatureSkin } from '../rigging/ArmatureSkin.js?v=editor-baseline';
 import { forEachVertex, sampleField } from './GeometryFields.js';
 import { resolveGeometryRig } from './ArmatureCurves.js?v=armature-deform';
 
 export function sampleDeformRig( THREE, scene, host, { source } ) {
 
-	const { rig } = resolveGeometryRig( scene, host, source );
+	const { rig, selected } = resolveGeometryRig( scene, host, source );
 	if ( ! rig ) return { signature: '', value: null };
 	host?.updateWorldMatrix( true, false );
 	rig.updateWorldMatrix( true, true );
 	const hostWorld = host?.matrixWorld.clone() ?? new THREE.Matrix4();
 	if ( ! hostWorld.determinant() || ! rig.matrixWorld.determinant() ) return { signature: '', value: null };
 	const bones = armatureBones( rig ).filter( bone => bone.userData.armatureBone );
+	const joint = source && selected?.isBone ? selected : undefined;
 	return {
-		value: { rig, hostWorld, bones }, signature: JSON.stringify( [ rig.uuid, rig.matrixWorld.elements, hostWorld.elements,
+		value: { rig, hostWorld, bones, joint }, signature: JSON.stringify( [ rig.uuid, joint?.uuid, rig.matrixWorld.elements, hostWorld.elements,
 			bones.map( bone => [ bone.uuid, bone.parent?.uuid, bone.matrixWorld.elements, bone.userData.armatureBone, bone.userData.armatureBendPose ] ) ] )
 	};
 
@@ -22,12 +23,12 @@ export function sampleDeformRig( THREE, scene, host, { source } ) {
 export function deformGeometryWithRig( THREE, geometry, data, weights, influences, strength ) {
 
 	if ( ! data || ! geometry.attributes.position?.count ) return geometry;
-	const { rig, bones, hostWorld } = data;
+	const { rig, bones, hostWorld, joint } = data;
 	const binding = {
 		mode: weights === 'Bone Envelopes' ? 'envelope' : 'automatic', influences: Math.round( influences ),
 		objectToRig: rig.matrixWorld.clone().invert().multiply( hostWorld ).toArray()
 	};
-	const skin = createArmatureSkin( THREE, geometry, rig, binding, bones );
+	const skin = createArmatureSkin( THREE, geometry, rig, binding, bones, joint );
 	if ( ! skin ) return geometry;
 	try {
 

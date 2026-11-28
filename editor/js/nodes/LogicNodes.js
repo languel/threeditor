@@ -1,6 +1,6 @@
 import { activeGraph, addNode, createGraph, dataflowOrder, indexGraph } from './NodeGraph.js';
 import { numberInput, VALUE_NODES } from './ValueNodes.js';
-import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js';
+import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=editor-baseline';
 import { bendFields, bendHandleModes } from '../rigging/BendyBones.js?v=bendy-handles';
 
 const event = label => ( { label, type: 'event' } );

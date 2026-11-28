@@ -1,9 +1,9 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js';
-import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=scene-physics';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=armature-curves';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=editor-baseline';
+import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=editor-baseline';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=editor-baseline';
 
 export function openLogicNodes( editor ) {
 

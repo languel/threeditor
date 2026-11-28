@@ -1,7 +1,7 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { COMPOSITOR_DOMAIN, createCompositorGraph, planCompositor } from './CompositorNodes.js';
+import { COMPOSITOR_DOMAIN, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=editor-baseline';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=editor-baseline';
 
 export function setCompositorGraph( editor, graph, enabled = true, label = 'Edit compositor' ) {
 

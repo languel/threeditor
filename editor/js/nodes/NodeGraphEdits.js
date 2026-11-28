@@ -1,5 +1,5 @@
 import { addNode, connectNodes, validateSocketValue } from './NodeGraph.js';
-import { copiedGroupDefinitions, importGroupDefinitions, nodeGroupsDomain } from './NodeGroups.js';
+import { copiedGroupDefinitions, importGroupDefinitions, nodeGroupsDomain } from './NodeGroups.js?v=editor-baseline';
 
 export function copyNodes( graph, ids, catalog = graph.groups ) {
 

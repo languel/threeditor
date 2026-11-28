@@ -2,7 +2,7 @@ import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, remove
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode, wireBend } from './NodeGraphEdits.js';
 import { createNodeCatalog } from './NodeCatalog.js';
 import { registerGraphKeyboard } from './GraphKeyboard.js';
-import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from './NodeGroups.js';
+import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from './NodeGroups.js?v=editor-baseline';
 
 let clipboard;
 

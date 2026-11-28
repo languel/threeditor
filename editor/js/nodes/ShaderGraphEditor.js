@@ -3,9 +3,9 @@ import { SetMaterialValueCommand } from '../commands/SetMaterialValueCommand.js'
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js';
-import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from './ShaderNodes.js';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=armature-curves';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=editor-baseline';
+import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from './ShaderNodes.js?v=editor-baseline';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=editor-baseline';
 
 export function openShaderGraph( editor ) {
 

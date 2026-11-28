@@ -1,10 +1,10 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=movie-editor';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=editor-baseline';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-deform';
-import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=armature-deform';
+import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
+import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=editor-baseline';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
 import * as THREE from 'three';
 import { PMREMGenerator } from 'three/webgpu';
@@ -40,7 +40,7 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=compositor-console';
+import { PostProcessingHost } from './PostProcessing.js?v=editor-baseline';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 

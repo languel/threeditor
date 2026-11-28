@@ -1,4 +1,5 @@
 import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planDataflow } from './NodeGraph.js';
+import { expandNodeGroups } from './NodeGroups.js?v=editor-baseline';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';
@@ -43,6 +44,7 @@ export function createCompositorGraph() {
 
 export function planCompositor( graph ) {
 
+	graph = expandNodeGroups( graph, COMPOSITOR_DOMAIN );
 	const { nodes } = indexGraph( graph, COMPOSITOR_DOMAIN );
 	if ( nodes.size > 128 ) throw new Error( 'A compositor graph can contain up to 128 nodes.' );
 	const outputs = [ ...nodes.values() ].filter( node => node.type === output );

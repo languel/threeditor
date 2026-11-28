@@ -1,4 +1,4 @@
-import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js?v=armature-deform';
+import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js?v=editor-baseline';
 
 export function supportsNodeComponents( scene, object ) {
 

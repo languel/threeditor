@@ -1,4 +1,4 @@
-import { compileShaderGraph } from './ShaderNodes.js';
+import { compileShaderGraph } from './ShaderNodes.js?v=editor-baseline';
 
 const renderers = new WeakMap();
 

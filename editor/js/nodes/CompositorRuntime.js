@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { evaluateDataflow } from './NodeGraph.js';
-import { planCompositor } from './CompositorNodes.js';
+import { planCompositor } from './CompositorNodes.js?v=editor-baseline';
 
 const formulas = {
 	color: 'gl_FragColor = vec4( rgb, factor );',
@@ -67,7 +67,8 @@ export class CompositorRuntime {
 	target( key, width, height, depth = false ) {
 
 		if ( ! this.targets.has( key ) ) this.targets.set( key, new THREE.WebGLRenderTarget( width, height, {
-			type: THREE.HalfFloatType, depthBuffer: depth
+			type: this.renderer.extensions.has( 'EXT_color_buffer_float' ) ? THREE.HalfFloatType : THREE.UnsignedByteType,
+			depthBuffer: depth
 		} ) );
 		const target = this.targets.get( key );
 		if ( target.width !== width || target.height !== height ) target.setSize( width, height );

@@ -1,7 +1,7 @@
 import { withViewportShading } from './ViewportShading.js';
-import { releaseArmatureGeometry, withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-deform';
-import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=armature-curves';
-import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=armature-deform';
+import { releaseArmatureGeometry, withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
+import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=editor-baseline';
+import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=editor-baseline';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIButton, UIInteger, UISelect, UIText } from './libs/ui.js';
@@ -11,10 +11,10 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=animation-editors';
+import { APP } from './libs/app.js?v=editor-baseline';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=editor-baseline';
 
 function MenubarRender( editor ) {
 

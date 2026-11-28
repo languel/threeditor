@@ -1,7 +1,7 @@
-import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=armature-deform';
+import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=editor-baseline';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { GEOMETRY_MODIFIER, hasSceneGeometry, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=armature-deform';
-import { simulatedGeometry } from './SceneGeometryNodes.js?v=armature-deform';
+import { GEOMETRY_MODIFIER, hasSceneGeometry, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=editor-baseline';
+import { simulatedGeometry } from './SceneGeometryNodes.js?v=editor-baseline';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 
 export const SIMULATION_RATE = 60;

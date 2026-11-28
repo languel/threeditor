@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { unwrapUVs } from 'three/addons/utils/unwrapUVs.js?v=uv-pack';
-import { modifierSource, setModifierStack } from './Modifiers.js?v=armature-deform';
+import { modifierSource, setModifierStack } from './Modifiers.js?v=editor-baseline';
 import { bakeTexture } from './TextureBake.js?v=texture-projection';
 import { addProjectorCoverageControl } from './ProjectorCoverage.js?v=coverage-overlay';
 import { lightViewCamera } from './LightView.js';

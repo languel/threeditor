@@ -11,13 +11,13 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=animation-editors';
-import { exportEditorHtml } from './EditorHtml.js?v=movie-editor';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=editor-baseline';
+import { exportEditorHtml } from './EditorHtml.js?v=editor-baseline';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
-import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=armature-deform';
+import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=editor-baseline';
 import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=stretch-to';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
 import { boneCollectionTree, boneCollectionVisible } from './rigging/BoneCollections.js';
@@ -28,16 +28,20 @@ import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
 import { boneAttachment } from './rigging/BoneAttachments.js?v=stretch-to';
 import { sampleArmatureCurves } from './nodes/ArmatureCurves.js?v=armature-deform';
-import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=armature-deform';
+import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=editor-baseline';
 import { addNode, connectNodes } from './nodes/NodeGraph.js';
-import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=armature-deform';
+import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=editor-baseline';
 import { consoleEntries } from './EditorConsole.js';
-import { createCompositorGraph } from './nodes/CompositorNodes.js';
-import { setCompositorGraph } from './nodes/CompositorEditor.js';
+import { createCompositorGraph } from './nodes/CompositorNodes.js?v=editor-baseline';
+import { setCompositorGraph } from './nodes/CompositorEditor.js?v=editor-baseline';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 import { movieSequence, setMovieSequence } from './animation/MovieSequence.js';
+import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
+import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=editor-baseline';
+import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=editor-baseline';
+import { hasRestriction } from './ObjectRestrictions.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -86,6 +90,27 @@ function AgentAPI( editor ) {
   const current = rigidBodySettings( mesh.userData.rigidBody ?? mesh.userData.armatureCollider );
   return setRigidBody( editor, mesh, { mode: 'dynamic', ...current, ...settings } );
  } );
+ add( 'spreadsheet_get', 'Read up to 100 rows of mesh vertices, triangles, or instances for a scene object or Geometry Nodes host.', {
+  uuid: str, domain: { type: 'string', enum: [ 'vertices', 'triangles', 'instances' ] },
+  page: { type: 'integer', minimum: 0 }, evaluated: { type: 'boolean' }
+ }, [ 'uuid' ], ( { uuid, domain = 'vertices', page = 0, evaluated = true } ) =>
+  geometrySpreadsheetPage( editor.scene, object( uuid ), domain, page, evaluated ), true );
+ add( 'logic_graph_get', 'Read the Logic Nodes component attached to a scene object.', { uuid: str }, [ 'uuid' ],
+  ( { uuid } ) => object( uuid ).userData.logicGraph ?? null, true );
+ add( 'logic_graph_set', 'Add, replace, or remove a Logic Nodes component on a scene object, including an empty or bone. Supports undo.', {
+  uuid: str, graph: { type: 'object' }, remove: { type: 'boolean' }
+ }, [ 'uuid' ], ( { uuid, graph, remove } ) => {
+  const host = object( uuid );
+  if ( ! supportsNodeComponents( editor.scene, host ) || hasRestriction( host, 'locked' ) || hasRestriction( host, 'disabled' ) ) {
+   throw new Error( 'Choose an editable scene object.' );
+  }
+  const next = remove ? null : graph ?? host.userData.logicGraph ?? createLogicGraph();
+  if ( next ) planLogicGraph( next );
+  const command = new SetValueCommand( editor, host, 'userData', nodeComponentData( host, 'logic', next ) );
+  command.updatable = false;
+  editor.execute( command, 'Edit logic graph' );
+  return next;
+ } );
  add( 'movie_get', 'Read the movie sequence with its output format, project media paths, and strips.', {}, [],
   () => movieSequence( editor.scene ), true );
  add( 'movie_set', 'Replace the editable movie sequence using project media paths. Supports undo.', {
@@ -127,7 +152,8 @@ function AgentAPI( editor ) {
   influence: float( 'Influence from 0 to 1.' )
  }, [ 'host' ], ( { host, source, weights = 'Automatic', influence = 1 } ) => {
   const mesh = object( host );
-  if ( ! mesh.isMesh || ! canModify( mesh ) ) throw new Error( 'Expected an editable mesh' );
+  if ( ! mesh.isMesh || ! canModify( mesh ) || mesh.userData.modelReference ||
+   hasRestriction( mesh, 'locked' ) || hasRestriction( mesh, 'disabled' ) ) throw new Error( 'Expected an editable mesh' );
   if ( source && ! armatureOf( object( source ) ) ) throw new Error( 'Expected an armature or bone' );
   if ( ! Number.isFinite( influence ) || influence < 0 || influence > 1 ) throw new Error( 'Influence must be between 0 and 1' );
   const modifier = createModifier( GEOMETRY_MODIFIER );

@@ -5,7 +5,7 @@ const groupOutput = 'group.output';
 const bodyId = domain => domain.id.split( '.' )[ 0 ] + '.group';
 const endpoint = ( node, socket ) => ( { node, socket } );
 const endpointKey = ( { node, socket } ) => JSON.stringify( [ node, socket ] );
-const types = new Set( [ 'number', 'field', 'color', 'string', 'object', 'boolean', 'event', 'geometry', 'curve', 'points', 'instances', 'vec2', 'vec3' ] );
+const types = new Set( [ 'number', 'field', 'color', 'string', 'object', 'boolean', 'event', 'geometry', 'curve', 'points', 'instances', 'vec2', 'vec3', 'image' ] );
 const newGroupId = () => 'group:' + ( globalThis.crypto?.randomUUID?.() ?? Math.random().toString( 36 ).slice( 2 ) );
 
 export function nodeGroupsDomain( base, groups, group ) {

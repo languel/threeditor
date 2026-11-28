@@ -1,4 +1,4 @@
-import { CompositorRuntime } from './nodes/CompositorRuntime.js';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=editor-baseline';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {

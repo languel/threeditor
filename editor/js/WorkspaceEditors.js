@@ -12,7 +12,7 @@ const groups = [
 	[ 'Nodes', [
 		[ 'nodes', 'Geometry Nodes', 'editorNodes', 'editor' ],
 		[ 'compositor', 'Compositor', 'editorNodes', 'editor' ],
-		[ 'shader', 'Shader Graph', 'editorShaderGraph', 'editor' ],
+		[ 'shader', 'Shader & Texture Nodes', 'editorShaderGraph', 'editor' ],
 		[ 'logic', 'Logic Nodes', 'editorLogicNodes', 'editor' ]
 	] ],
 	[ 'Animation', [
@@ -27,7 +27,9 @@ const groups = [
 	[ 'Data', [
 		[ 'outliner', 'Outliner', 'editorOutliner' ],
 		[ 'properties', 'Properties', 'editorProperties' ],
+		[ 'files', 'Project Files', 'editorAssets', 'editor' ],
 		[ 'assets', 'Asset Browser', 'editorAssets', 'properties' ],
+		[ 'spreadsheet', 'Spreadsheet', 'editorProperties', 'editor' ],
 		[ 'streams', 'Streams', 'streams', 'properties' ],
 		[ 'project', 'Project', 'editorProject', 'properties' ],
 		[ 'settings', 'Settings', 'settings', 'properties' ]
