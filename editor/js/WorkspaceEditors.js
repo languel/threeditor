@@ -15,7 +15,13 @@ const groups = [
 		[ 'shader', 'Shader Graph', 'editorShaderGraph', 'editor' ],
 		[ 'logic', 'Logic Nodes', 'editorLogicNodes', 'editor' ]
 	] ],
-	[ 'Animation', [ [ 'timeline', 'Timeline', 'editorTimeline' ] ] ],
+	[ 'Animation', [
+		[ 'timeline', 'Timeline', 'editorTimeline' ],
+		[ 'dope', 'Dope Sheet', 'keyframe', 'timeline' ],
+		[ 'curves', 'Curve Editor', 'editorTimeline', 'timeline' ],
+		[ 'nla', 'Nonlinear Animation', 'editorTimeline', 'timeline' ],
+		[ 'drivers', 'Drivers', 'editorTimeline', 'timeline' ]
+	] ],
 	[ 'Scripting', [ [ 'script', 'Script Window', 'editorScript', 'editor' ], [ 'console', 'Console', 'editorScript', 'editor' ] ] ],
 	[ 'Data', [
 		[ 'outliner', 'Outliner', 'editorOutliner' ],
@@ -40,7 +46,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 
 	function refreshSlot( slot ) {
 
-		const id = slot.dom.dataset.paneEditor || slot.editor;
+		const id = slot.dom.dataset.paneEditor || ( slot.editor === 'timeline' ? editor.timeline.view : slot.editor );
 		if ( slot.trigger.dataset.type === id ) return;
 		const [ , label, glyph ] = types.get( id ) || [ '', 'Choose Editor', 'editorTypes' ];
 		slot.trigger.dataset.type = id;
@@ -148,6 +154,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 
 		}
 		const target = kind || id;
+		if ( target === 'timeline' ) editor.timeline.setView( id );
 		if ( slot.editor !== target ) {
 
 			if ( slot.key ) {
@@ -423,7 +430,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 		if ( picker.open || editor.viewTools.pointer || editor.modeling.gesture || editor.modeling.drag ||
 			editor.modalTransform.active || editor.flyControls.active || document.body.classList.contains( 'presenting' ) ) return;
 		currentTrigger = trigger;
-		const activeType = slot.dom.dataset.paneEditor ||
+		const activeType = slot.dom.dataset.paneEditor || ( slot.editor === 'timeline' ? editor.timeline.view : null ) ||
 			( slot.editor === 'properties' && types.get( sidebar.selected )?.[ 3 ] === 'properties' ? sidebar.selected : slot.editor );
 		picker.replaceChildren();
 		for ( const [ label, choices ] of groups ) {

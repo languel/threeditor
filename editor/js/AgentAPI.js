@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=scene-physics';
-import { exportEditorHtml } from './EditorHtml.js?v=scene-physics';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=animation-editors';
+import { exportEditorHtml } from './EditorHtml.js?v=animation-editors';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -36,6 +36,7 @@ import { createCompositorGraph } from './nodes/CompositorNodes.js';
 import { setCompositorGraph } from './nodes/CompositorEditor.js';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
+import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -83,6 +84,20 @@ function AgentAPI( editor ) {
   const mesh = object( uuid );
   const current = rigidBodySettings( mesh.userData.rigidBody ?? mesh.userData.armatureCollider );
   return setRigidBody( editor, mesh, { mode: 'dynamic', ...current, ...settings } );
+ } );
+ add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
+  ...timelineData( editor.scene ), playhead: editor.timeline.time
+ } ), true );
+ add( 'timeline_edit_clip', 'Duplicate, split, or trim an animation clip at a time in seconds. Supports undo.', {
+  id: str, operation: { type: 'string', enum: [ 'duplicate', 'split', 'trimStart', 'trimEnd' ] },
+  time: { type: 'number', minimum: 0 }
+ }, [ 'id', 'operation', 'time' ], ( { id, operation, time } ) => editor.timeline.editClip( id, operation, time ) );
+ add( 'timeline_set_driver', 'Set an expression on a numeric timeline track target. X is seconds, Y is frame, and Z is the undriven value. Omit the expression to remove the driver.', {
+  target: { type: 'object', required: [ 'object', 'kind', 'property' ], properties: { object: str, kind: str, property: str } },
+  expression: str
+ }, [ 'target' ], ( { target, expression } ) => {
+  editor.timeline.setDriver( target, expression );
+  return { target, expression: expression?.trim() || null };
  } );
  add( 'compositor_get', 'Read the scene compositor graph and whether its output is enabled.', {}, [], () => ( {
   graph: editor.scene.userData.compositorGraph ?? null,

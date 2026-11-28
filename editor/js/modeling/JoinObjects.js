@@ -7,7 +7,7 @@ import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetMeshMaterialsCommand } from '../commands/SetMeshMaterialsCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
-import { timelineData } from '../animation/TimelineData.js';
+import { timelineData } from '../animation/TimelineData.js?v=animation-editors';
 import { evaluateModifiers, modifierSource } from './Modifiers.js?v=armature-deform';
 import { joinMeshGeometry } from './MeshJoin.js';
 

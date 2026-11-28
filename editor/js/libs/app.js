@@ -1,5 +1,5 @@
-import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=stretch-to';
-import { timelineData } from '../animation/TimelineData.js?v=timeline-keying';
+import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=animation-editors';
+import { timelineData } from '../animation/TimelineData.js?v=animation-editors';
 import { isProjector } from '../assets/Projector.js';
 import { fitView, hasLightView, lightViewCamera } from '../modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js';

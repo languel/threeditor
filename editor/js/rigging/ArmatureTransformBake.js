@@ -1,6 +1,6 @@
 import { armatureOf, boneRestScale } from './Armature.js?v=armature-apply';
 import { constraintSettings } from './ArmatureConstraints.js?v=stretch-to';
-import { timelineData } from '../animation/TimelineData.js';
+import { timelineData } from '../animation/TimelineData.js?v=animation-editors';
 
 export function armatureTransformBake( THREE, matrix ) {
 

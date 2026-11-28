@@ -1,7 +1,7 @@
 import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=compositor-console';
 import { availableTargets, readValue } from './TimelineBindings.js?v=stretch-to';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
-import { targetId } from './TimelineData.js';
+import { targetId } from './TimelineData.js?v=animation-editors';
 
 const transforms = { SetPositionCommand: 'Position', SetRotationCommand: 'Rotation', SetScaleCommand: 'Scale' };
 const propertyKinds = {
