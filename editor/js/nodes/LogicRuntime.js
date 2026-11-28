@@ -1,12 +1,13 @@
 import { armatureBones, armatureOf, bonePoseOffsets, bonePoseTransform, mirroredBoneName, resetBoneTransform } from '../rigging/Armature.js?v=armature-apply';
 import { boneCollectionMembers, findBoneCollection } from '../rigging/BoneCollections.js';
+import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePoseLibrary.js';
 import { hasConstraintDependencyCycle, withArmaturePose } from '../rigging/ArmaturePose.js';
 import { findConstraint, constraintSettings, constraintTypes, resolveConstraint } from '../rigging/ArmatureConstraints.js';
 import { switchedParentStack } from '../rigging/ConstraintParenting.js';
 import { armatureVertexWeights, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { LogicInput } from './LogicInput.js';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=bone-collections';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=pose-library';
 import { validateSocketValue } from './NodeGraph.js';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 
@@ -87,6 +88,17 @@ export class LogicRuntime {
 
 	}
 
+	rigFor( object ) {
+
+		for ( let parent = object; parent; parent = parent.parent ) {
+
+			const rig = armatureOf( parent );
+			if ( rig ) return rig;
+
+		}
+
+	}
+
 	inputs( instance, node, context, cache = new Map() ) {
 
 		const definition = LOGIC_DOMAIN.nodes.get( node.type );
@@ -137,8 +149,7 @@ export class LogicRuntime {
 			case 'logic.bone':
 			case 'logic.boneCollection': {
 
-				let rig;
-				for ( let object = this.target( instance, inputs.armature ); object && ! rig; object = object.parent ) rig = armatureOf( object );
+				const rig = this.rigFor( this.target( instance, inputs.armature ) );
 				const name = inputs.name.trim();
 				if ( type === 'logic.boneCollection' ) {
 
@@ -168,6 +179,13 @@ export class LogicRuntime {
 						restLength, connected: Boolean( rest?.connected ), count: bones.length, mirrored: mirrored?.uuid || '#missing-bone' };
 
 				} );
+
+			}
+			case 'logic.armaturePoseAsset': {
+
+				const rig = this.rigFor( this.target( instance, inputs.armature ) );
+				const pose = findArmaturePose( rig, inputs.name.trim() );
+				return { found: !! pose, count: pose?.bones.length ?? 0 };
 
 			}
 			case 'logic.bonePose': {
@@ -324,6 +342,25 @@ export class LogicRuntime {
 		const { x, y, z, local } = inputs;
 		switch ( node.type ) {
 
+			case 'logic.applyArmaturePose': {
+
+				const rig = this.rigFor( object );
+				const source = inputs.source ? this.rigFor( this.target( instance, inputs.source ) ) : rig;
+				const pose = findArmaturePose( source, inputs.name.trim() );
+				const collectionName = inputs.collection.trim();
+				const bones = collectionName ? boneCollectionMembers( rig, findBoneCollection( rig, collectionName ), true ) : undefined;
+				for ( const [ bone, transform ] of armaturePoseTransforms( this.THREE, rig, pose, { factor: inputs.factor, flipped: inputs.flipped, bones } ) ) {
+
+					if ( hasRestriction( bone, 'disabled' ) || bone.userData.armaturePhysics?.mode === 'dynamic' ) continue;
+					bone.position.copy( transform.position );
+					bone.quaternion.copy( transform.quaternion );
+					bone.scale.copy( transform.scale );
+					bone.updateMatrix();
+
+				}
+				break;
+
+			}
 			case 'logic.resetBone':
 				if ( object.isBone ) {
 

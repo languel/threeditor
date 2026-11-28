@@ -10,6 +10,7 @@ import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
 import { mirroredBoneConstraint, mirroredBonePhysics, reflectBoneFrame } from '../editor/js/rigging/ArmatureMirror.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from '../editor/js/rigging/BoneCollectionTools.js';
 import { boneCollectionMembers, boneCollectionTree, boneVisibleInCollections, findBoneCollection } from '../editor/js/rigging/BoneCollections.js';
+import { armaturePoseTransforms, capturePoseChannels } from '../editor/js/rigging/ArmaturePoseLibrary.js';
 
 function chain() {
 
@@ -20,6 +21,60 @@ function chain() {
 	return { rig, root, tip };
 
 }
+
+test( 'Flipped saved poses reflect rig-space motion between bones with different rest rolls', () => {
+
+	const rig = createArmature( THREE );
+	const left = createBone( THREE, 'Arm.L', boneRestFromPoints( THREE, [ 1, 0, 0 ], [ 2, 1, .5 ], .4 ) );
+	const right = createBone( THREE, 'Arm.R', boneRestFromPoints( THREE, [ -1, 0, 0 ], [ -2, 1, .5 ], -.9 ) );
+	rig.add( left, right );
+	left.position.add( new THREE.Vector3( .3, -.2, .4 ) );
+	left.rotateOnAxis( new THREE.Vector3( .6, 0, .8 ), .7 );
+	left.scale.set( 1.1, 1.2, .95 );
+	const pose = { bones: capturePoseChannels( THREE, rig, [ left ] ) };
+	const mirror = new THREE.Matrix4().makeScale( - 1, 1, 1 );
+	const rest = bone => new THREE.Matrix4().makeRotationFromQuaternion( new THREE.Quaternion().fromArray( bone.userData.armatureBone.quaternion ) );
+	const motion = ( bone, posed ) => new THREE.Matrix4().makeRotationFromQuaternion( posed ).multiply( rest( bone ).invert() );
+	const target = armaturePoseTransforms( THREE, rig, pose, { flipped: true } ).get( right );
+	const expected = mirror.clone().multiply( motion( left, left.quaternion ) ).multiply( mirror );
+	const actual = motion( right, target.quaternion );
+	assert.ok( actual.elements.every( ( number, index ) => Math.abs( number - expected.elements[ index ] ) < 1e-10 ) );
+	assert.ok( target.position.distanceTo( new THREE.Vector3( -1.3, -.2, .4 ) ) < 1e-10 );
+	assert.deepEqual( target.scale.toArray(), left.scale.toArray() );
+	const halfway = armaturePoseTransforms( THREE, rig, pose, { flipped: true, factor: .5, bones: [ right ] } ).get( right );
+	assert.ok( halfway.position.distanceTo( right.position.clone().lerp( target.position, .5 ) ) < 1e-10 );
+	assert.ok( 1 - Math.abs( halfway.quaternion.dot( right.quaternion.clone().slerp( target.quaternion, .5 ) ) ) < 1e-10 );
+	assert.equal( armaturePoseTransforms( THREE, rig, pose, { flipped: true, bones: [ left ] } ).size, 0 );
+
+} );
+
+test( 'Saved poses replay across rigs by name and Logic respects bone collections and Rapier ownership', () => {
+
+	const { rig: source, root: from, tip: sourceTip } = chain();
+	const { rig, root, tip } = chain();
+	const scene = new THREE.Scene();
+	scene.add( source, rig );
+	from.position.x = 4;
+	sourceTip.position.z = 2;
+	const pose = { id: 'pose:example', name: 'Reach', bones: capturePoseChannels( THREE, source, [ from, sourceTip ] ) };
+	source.userData.armature.poses = [ pose ];
+	rig.userData.armature.collections = [ { id: 'controls', name: 'Controls', bones: [ root.uuid, tip.uuid ] } ];
+	tip.userData.armaturePhysics = { mode: 'dynamic' };
+	const graph = createLogicGraph();
+	const apply = addNode( graph, 'logic.applyArmaturePose', 0, 0 );
+	Object.assign( apply.values, { source: source.uuid, name: pose.id, factor: .5, collection: 'Controls' } );
+	connectNodes( graph, LOGIC_DOMAIN, { node: 'logic.start', socket: 'then' }, { node: apply.id, socket: 'run' } );
+	rig.userData.logicGraph = graph;
+	const runtime = new LogicRuntime( THREE, scene, { on: () => () => {} } );
+	runtime.start();
+	assert.equal( root.position.x, 2 );
+	assert.equal( tip.position.z, 0 );
+	assert.deepEqual( runtime.value( { owner: rig }, 'logic.armaturePoseAsset', { armature: source.uuid, name: 'Reach' }, {} ), { found: true, count: 2 } );
+	runtime.stop();
+	from.name = 'Root renamed';
+	assert.ok( armaturePoseTransforms( THREE, source, pose ).has( from ) );
+
+} );
 
 test( 'Bone collections inherit eye visibility and preserve overlapping memberships through solo, undo, and serialization', () => {
 

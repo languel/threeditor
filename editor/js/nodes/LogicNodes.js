@@ -126,6 +126,16 @@ export const LOGIC_DOMAIN = {
 			scale: vector( 'Scale', [ 1, 1, 1 ] )
 		} ) ],
 		[ 'logic.setIKInfluence', action( 'Set IK Influence', 'Rigging', { target, influence: unit( 'Influence', 1 ) } ) ],
+		[ 'logic.applyArmaturePose', action( 'Apply Armature Pose', 'Rigging', {
+			target: { ...object( 'Armature' ), emptyLabel: 'Host object' },
+			source: { ...object( 'Pose Library Armature' ), emptyLabel: 'Target armature' },
+			name: text( 'Pose Name or ID' ), collection: text( 'Bone Collection (Optional)' ),
+			factor: unit( 'Factor', 1 ), flipped: flag( 'Flipped on X' )
+		} ) ],
+		[ 'logic.armaturePoseAsset', {
+			label: 'Armature Pose Asset', category: 'Rigging', inputs: { armature: object( 'Armature' ), name: text( 'Pose Name or ID' ) },
+			outputs: { found: booleanOutput( 'Found' ), count: numberOutput( 'Captured Bones' ) }
+		} ],
 		[ 'logic.boneConstraint', {
 			label: 'Constraint State', category: 'Rigging', inputs: { target, name: text( 'Constraint Name or ID' ) },
 			outputs: { found: booleanOutput( 'Found' ), muted: booleanOutput( 'Muted' ), influence: numberOutput( 'Influence' ) }

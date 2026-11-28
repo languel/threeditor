@@ -439,7 +439,7 @@ function ContextMenu( editor, viewport ) {
 		if ( armature.mode ) {
 
 			const rigActions = armature.editing ? [ 'extrudeBone', 'subdivideBones', 'symmetrizeBones', 'deleteBones', 'parentBones', 'clearBoneParent' ] :
-				[ 'clearPoseLocation', 'clearPoseRotation', 'clearPoseScale', 'addBoneIK' ];
+				[ 'copyBonePose', 'pasteBonePose', 'pasteBonePoseFlipped', 'clearPoseLocation', 'clearPoseRotation', 'clearPoseScale', 'addBoneIK' ];
 			const actions = [ ...rigActions, 'moveBonesToCollection', 'editBoneCollectionMembership', 'translate', 'rotate', 'scale', 'selectAll', 'selectNone' ].filter( id =>
 				editor.keymap.actionAvailable( id ) ).map( id => editor.keymap.actions.find( action => action.id === id ) );
 			if ( armature.editing ) actions.unshift( { label: 'Add Bone at Cursor', run: () => editor.viewTools.run( () => armature.addRoot() ) } );

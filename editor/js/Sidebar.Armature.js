@@ -3,6 +3,7 @@ import { UIButton, UINumber, UIPanel, UIRow, UIText } from './libs/ui.js';
 import { SidebarBonePhysics, SidebarRigCollider } from './Sidebar.RigPhysics.js';
 import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js';
 import { SidebarBoneCollections } from './Sidebar.BoneCollections.js';
+import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js';
 import { SidebarConstraints } from './Sidebar.Constraints.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
@@ -44,7 +45,8 @@ export function SidebarArmature( editor ) {
 	const poseMode = new UIButton( 'Pose Mode' ).onClick( () => editor.viewTools.setWorkspaceMode( 'pose' ) );
 	pose.add( new UIRow().add( editMode, poseMode ), new UIRow().add( root, extrude ), new UIRow().add( reset ) );
 	const collections = SidebarBoneCollections( editor, run );
-	pose.add( collections.panel );
+	const library = SidebarArmaturePoses( editor, run );
+	pose.add( collections.panel, library.panel );
 
 	const restPanel = new UIPanel();
 	pose.add( restPanel );
@@ -148,6 +150,7 @@ export function SidebarArmature( editor ) {
 		bone = rig && object.isBone ? object : null;
 		pose.setDisplay( rig ? '' : 'none' );
 		collections.update( rig );
+		library.update( rig );
 		const rigs = ! rig && canDeformWithArmature( object ) ? sceneArmatures( editor.scene ) : [];
 		updateBinding( object, rigs );
 		physics.setObject( bone );
