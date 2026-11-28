@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { isVisible } from '../ObjectRestrictions.js';
-import { meshHit, modelSurfaceHit } from './SurfacePicking.js?v=bendy-handles';
+import { meshHit, modelSurfaceHit } from './SurfacePicking.js?v=bone-attachments';
 
 export const modelSnapTargets = [
 	[ 'increment', 'Increment', 'toolSnap' ], [ 'grid', 'Grid', 'toolGrid' ],

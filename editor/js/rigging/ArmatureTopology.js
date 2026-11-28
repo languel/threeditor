@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { ArmatureTopologyCommand, boneEditState } from '../commands/ArmatureTopologyCommand.js?v=armature-symmetrize';
-import { keepWorldTransform } from '../ObjectParenting.js';
+import { keepWorldTransform } from '../ObjectParenting.js?v=bone-attachments';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, boneRestFrame, boneRestFrames, createBone, isArmature, mirroredBoneName } from './Armature.js?v=armature-apply';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
 import { restInParentFrame } from './ArmatureRestEditing.js?v=armature-apply';
 import { reflectBoneFrame, mirroredBoneConstraint, mirroredBonePhysics } from './ArmatureMirror.js?v=armature-apply';
-import { armaturePoseCycles } from './ArmaturePose.js?v=armature-symmetrize';
+import { armaturePoseCycles } from './ArmaturePose.js?v=bone-attachments';
 import { constraintSettings, resolveConstraint } from './ArmatureConstraints.js';
 import { boneCollections } from './BoneCollections.js';
 import { splitBoneEnvelope } from './BoneEnvelopes.js';

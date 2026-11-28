@@ -2,8 +2,8 @@ import { hitPencilStroke, isPencilStroke } from './modeling/PencilSelection.js';
 import { worldMeasurePoints } from './modeling/Measurements.js';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=bendy-handles';
-import { withArmaturePose } from './rigging/ArmaturePose.js';
+import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=bone-attachments';
+import { withArmaturePose } from './rigging/ArmaturePose.js?v=bone-attachments';
 
 const mouse = new THREE.Vector2();
 const raycaster = new THREE.Raycaster();

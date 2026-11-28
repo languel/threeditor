@@ -478,14 +478,14 @@ function MenubarFile( editor ) {
 		publishOption( 'Source project (.zip)', async function () {
 
 			const { code, blobs } = await editor.codePanel.getPublishInputs();
-			const { exportThreeArchive } = await import( './Publish.js?v=bendy-handles' );
+			const { exportThreeArchive } = await import( './Publish.js?v=bone-attachments' );
 			editor.utils.save( await exportThreeArchive( code, blobs ), 'three-scene.zip' );
 
 		} );
 
 		publishOption( 'Playable scene (.zip)', async function () {
 
-			const { exportPlayableScene } = await import( './Publish.js?v=bendy-handles' );
+			const { exportPlayableScene } = await import( './Publish.js?v=bone-attachments' );
 			const { zip, filename } = await exportPlayableScene( editor );
 			editor.utils.save( zip, filename );
 
@@ -493,7 +493,7 @@ function MenubarFile( editor ) {
 
 		publishOption( 'Playable HTML (esbuild)', async function () {
 
-			const { exportPlayableHtml } = await import( './Publish.js?v=bendy-handles' );
+			const { exportPlayableHtml } = await import( './Publish.js?v=bone-attachments' );
 			editor.utils.save( await exportPlayableHtml( editor ), 'three-scene-playable.html' );
 
 		} );
@@ -503,7 +503,7 @@ function MenubarFile( editor ) {
 	publishOption( 'Editable HTML (esbuild)', async function () {
 
 		const html = editor.portable ? await editor.portable.save( editor ) :
-			await ( await import( './EditorHtml.js?v=bendy-handles' ) ).exportEditorHtml( editor );
+			await ( await import( './EditorHtml.js?v=bone-attachments' ) ).exportEditorHtml( editor );
 		editor.utils.save( html, 'three-scene-editable.html' );
 
 	} );

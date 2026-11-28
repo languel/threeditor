@@ -1,4 +1,5 @@
-import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import * as THREE from 'three';
+import { relativeTransform } from './ObjectParentTransform.js';
 import { MoveObjectCommand } from './commands/MoveObjectCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { hasRestriction } from './ObjectRestrictions.js';
@@ -41,21 +42,7 @@ export function canParentSelection( editor, clearing ) {
 
 export function keepWorldTransform( object, parent ) {
 
-	if ( ! object.matrixAutoUpdate ) throw new Error( 'Keep Transform requires editable location, rotation, and scale.' );
-	parent.updateWorldMatrix( true, false );
-	object.updateWorldMatrix( true, false );
-	if ( parent.matrixWorld.determinant() === 0 ) throw new Error( 'The parent transform has a zero scale axis.' );
-	const local = new Matrix4().copy( parent.matrixWorld ).invert().multiply( object.matrixWorld );
-	const position = new Vector3(), rotation = new Quaternion(), scale = new Vector3();
-	local.decompose( position, rotation, scale );
-	const candidate = new Matrix4().compose( position, rotation, scale );
-	if ( local.elements.some( ( value, index ) => ! Number.isFinite( candidate.elements[ index ] ) ||
-		Math.abs( value - candidate.elements[ index ] ) > 1e-7 * Math.max( 1, Math.abs( value ) ) ) ) {
-
-		throw new Error( 'Keep Transform cannot represent shear with editable transform fields.' );
-
-	}
-	return { position: position.toArray(), rotation: new Euler().setFromQuaternion( rotation, object.rotation.order ).toArray(), scale: scale.toArray() };
+	return relativeTransform( THREE, object, parent );
 
 }
 

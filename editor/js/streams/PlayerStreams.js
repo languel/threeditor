@@ -1,4 +1,4 @@
-import { LOGIC_DOMAIN } from '../nodes/LogicNodes.js?v=bendy-handles';
+import { LOGIC_DOMAIN } from '../nodes/LogicNodes.js?v=bone-attachments';
 import { expandNodeGroups } from '../nodes/NodeGroups.js';
 import { MidiDevice, SerialDevice, bindDeviceOutputs } from './DeviceStreams.js';
 import { MediaStreams } from './MediaStreams.js';

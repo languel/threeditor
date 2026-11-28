@@ -1,12 +1,12 @@
 import { MathUtils, Object3D } from 'three';
 import { withoutRuntimeChildren, hasRestriction } from './ObjectRestrictions.js';
-import { selectionRoots } from './ObjectParenting.js?v=editor-panes';
+import { selectionRoots } from './ObjectParenting.js?v=bone-attachments';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
 import { timelineData } from './animation/TimelineData.js';
-import { remapLogicObjects } from './nodes/LogicNodes.js?v=bendy-handles';
+import { remapLogicObjects } from './nodes/LogicNodes.js?v=bone-attachments';
 import { bendHandleKeys } from './rigging/BendyBones.js?v=bendy-handles';
 
 function duplicateTargets( editor ) {

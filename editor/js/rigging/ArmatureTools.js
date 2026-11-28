@@ -6,21 +6,22 @@ import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetScaleCommand } from '../commands/SetScaleCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { keepWorldTransform } from '../ObjectParenting.js';
+import { keepWorldTransform } from '../ObjectParenting.js?v=bone-attachments';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
-import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bendy-handles';
+import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bone-attachments';
 import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
-import { hasConstraintDependencyCycle, hasIKDependencyCycle, withArmaturePose } from './ArmaturePose.js';
+import { hasConstraintDependencyCycle, hasIKDependencyCycle, withArmaturePose } from './ArmaturePose.js?v=bone-attachments';
 import { canOwnConstraints, constraintSettings, constraintTypes, resolveConstraint } from './ArmatureConstraints.js';
-import { switchedParentStack, withChildInverse } from './ConstraintParenting.js';
+import { switchedParentStack, withChildInverse } from './ConstraintParenting.js?v=bone-attachments';
 import { createEmpty } from '../modeling/ReferenceObjects.js';
 import { boneCollections } from './BoneCollections.js';
 import { boneCollectionsCommand } from './BoneCollectionTools.js';
 import { boneRestWithDeform } from './BoneEnvelopes.js';
 import { updateBendHandle, updateBendSettings } from './BendyBones.js?v=bendy-handles';
+import { planBoneAttachment } from './BoneAttachments.js';
 
 function editable( editor, object ) {
 
@@ -240,16 +241,14 @@ export function resetBonesPose( editor, bones, channels = 'all' ) {
 
 export function attachToBone( editor, object, bone, keepWorld = true ) {
 
-	const parent = bone ?? editor.scene;
-	if ( ! editable( editor, object ) || ! object.parent || object.isBone || object === editor.camera ||
-		bone && ( ! bone.isBone || ! editable( editor, bone ) ) || object.getObjectById( parent.id ) ) {
+	if ( ! editable( editor, object ) || object === editor.camera || bone && ! editable( editor, bone ) ) {
 
 		throw new Error( 'Choose an editable scene object and a bone outside that object’s hierarchy.' );
 
 	}
-	if ( ! bone && ! object.parent.isBone ) throw new Error( 'The object has no bone parent.' );
-	if ( object.parent === parent ) return;
-	const transform = keepWorld ? keepWorldTransform( object, parent ) : null;
+	const plan = planBoneAttachment( THREE, editor.scene, object, bone, keepWorld );
+	if ( ! plan ) return;
+	const { parent, transform } = plan;
 	const command = new MoveObjectCommand( editor, object, parent, null, transform );
 	editor.execute( command, bone ? 'Parent to Bone' : 'Clear Bone Parent' );
 	editor.selector.syncPivot();

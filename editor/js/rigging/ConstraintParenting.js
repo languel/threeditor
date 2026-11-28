@@ -1,5 +1,5 @@
 import { constraintSettings, constraintTargetFrame, findConstraint, resolveConstraint } from './ArmatureConstraints.js';
-import { hasConstraintDependencyCycle, withArmaturePose } from './ArmaturePose.js';
+import { hasConstraintDependencyCycle, withArmaturePose } from './ArmaturePose.js?v=bone-attachments';
 
 function childConstraint( owner, id ) {
 

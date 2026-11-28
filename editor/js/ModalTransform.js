@@ -1,12 +1,12 @@
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
- snapBaseHint, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber } from './modeling/TransformGesture.js?v=bendy-handles';
+ snapBaseHint, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber } from './modeling/TransformGesture.js?v=bone-attachments';
 import * as THREE from 'three';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetScaleCommand } from './commands/SetScaleCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
-import { groundOffset } from './modeling/GroundPlacement.js?v=bendy-handles';
+import { groundOffset } from './modeling/GroundPlacement.js?v=bone-attachments';
 
 function ModalTransform( editor ) {
  let mode=null,states=[],originals=[],objects=[],selection=[],axis=null,plane=false,local=false,numeric='',precision=false,x=0,y=0,startX=0,startY=0,lastX=0,lastY=0,commitPreview=null;

@@ -11,21 +11,22 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=bendy-handles';
-import { exportEditorHtml } from './EditorHtml.js?v=bendy-handles';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=bone-attachments';
+import { exportEditorHtml } from './EditorHtml.js?v=bone-attachments';
 import { armatureBones, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
-import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bendy-handles';
+import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bone-attachments';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, trackAxes } from './rigging/ArmatureConstraints.js';
-import { withArmaturePose } from './rigging/ArmaturePose.js';
-import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=bendy-handles';
-import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=bendy-handles';
+import { withArmaturePose } from './rigging/ArmaturePose.js?v=bone-attachments';
+import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=bone-attachments';
+import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=bone-attachments';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 import { boneCollectionTree, boneCollectionVisible } from './rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 import { armaturePoses } from './rigging/ArmaturePoseLibrary.js?v=bendy-handles';
-import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=bendy-handles';
+import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=bone-attachments';
 import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
+import { boneAttachment } from './rigging/BoneAttachments.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -403,6 +404,14 @@ function AgentAPI( editor ) {
   return { uuid: child.uuid, parent: child.parent?.uuid };
 
  } );
+ add( 'bone_attachment_get', 'Find the closest parent bone for an object. Also reports attachments inherited through scene groups.', {
+  uuid: { ...str, description: 'Scene object to inspect.' }
+ }, [ 'uuid' ], ( { uuid } ) => {
+
+  const attachment = boneAttachment( object( uuid ) );
+  return { uuid, bone: attachment?.bone.uuid ?? null, armature: attachment?.rig?.uuid ?? null, direct: attachment?.direct ?? false };
+
+ }, true );
  add( 'armature_bind', 'Bind editable geometry to an armature with automatic or bone envelope weights. Supports meshes, strokes, curves, and points. Omit the armature UUID to clear the binding.', {
   uuid: { ...str, description: 'Geometry object UUID.' },
   armature: { ...str, description: 'Armature object UUID. Omit to clear the binding.' },

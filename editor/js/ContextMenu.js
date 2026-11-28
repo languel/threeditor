@@ -1,7 +1,7 @@
 import { originActions } from './modeling/OriginActions.js?v=poly-context';
 import { outlineActions } from './modeling/OutlineActions.js?v=pencil-layout';
-import { formatCombo } from './Keymap.js?v=bendy-handles';
-import { changeParent } from './ObjectParenting.js?v=editor-panes';
+import { formatCombo } from './Keymap.js?v=bone-attachments';
+import { changeParent } from './ObjectParenting.js?v=bone-attachments';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 import { boneCollectionTree } from './rigging/BoneCollections.js';

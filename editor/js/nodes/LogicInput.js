@@ -1,6 +1,6 @@
 import { isVisible } from '../ObjectRestrictions.js';
-import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bendy-handles';
-import { withArmaturePose } from '../rigging/ArmaturePose.js';
+import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bone-attachments';
+import { withArmaturePose } from '../rigging/ArmaturePose.js?v=bone-attachments';
 
 const zero = Object.freeze( [ 0, 0, 0 ] );
 const miss = Object.freeze( { hit: false, object: '', point: zero, normal: zero, distance: 0 } );

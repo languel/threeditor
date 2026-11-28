@@ -12,12 +12,12 @@ import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
 import { GeometrySimulation } from '../nodes/GeometrySimulation.js';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=bendy-handles';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=bone-attachments';
 import { NodeComponentRuntime } from '../nodes/NodeComponents.js';
-import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bendy-handles';
-import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js';
-import { withArmaturePose } from '../rigging/ArmaturePose.js';
-import { readGamepads } from '../nodes/LogicInput.js?v=bendy-handles';
+import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bone-attachments';
+import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=bone-attachments';
+import { withArmaturePose } from '../rigging/ArmaturePose.js?v=bone-attachments';
+import { readGamepads } from '../nodes/LogicInput.js?v=bone-attachments';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5

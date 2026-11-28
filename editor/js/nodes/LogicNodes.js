@@ -173,6 +173,15 @@ export const LOGIC_DOMAIN = {
 			target, armature: object( 'Armature' ), influences: numberInput( 'Max Influences', 4, 1, 4 ),
 			mode: options( 'Weights', [ 'Automatic', 'Bone Envelopes' ] ), clear: flag( 'Clear Binding' )
 		} ) ],
+		[ 'logic.boneAttachment', {
+			label: 'Bone Attachment', category: 'Rigging', inputs: { target },
+			outputs: { bone: { label: 'Parent Bone', type: 'object' }, armature: { label: 'Armature', type: 'object' },
+				found: booleanOutput( 'Attached' ), direct: booleanOutput( 'Direct Parent' ) }
+		} ],
+		[ 'logic.attachToBone', action( 'Attach to Bone', 'Rigging', {
+			target, bone: object( 'Bone' ), keepWorld: flag( 'Keep World Transform', true )
+		} ) ],
+		[ 'logic.detachFromBone', action( 'Detach from Bone', 'Rigging', { target, keepWorld: flag( 'Keep World Transform', true ) } ) ],
 		[ 'logic.boneConstraint', {
 			label: 'Constraint State', category: 'Rigging', inputs: { target, name: text( 'Constraint Name or ID' ) },
 			outputs: { found: booleanOutput( 'Found' ), muted: booleanOutput( 'Muted' ), influence: numberOutput( 'Influence' ) }

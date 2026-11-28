@@ -1,6 +1,6 @@
 import { UIButton, UICheckbox, UINumber, UIPanel, UIRow, UISelect, UIText } from './libs/ui.js';
 import { hasRestriction } from './ObjectRestrictions.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=bendy-handles';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=bone-attachments';
 import { ikSettings, resolveIK } from './rigging/ArmatureIK.js';
 
 export function SidebarArmatureIK( editor, run ) {

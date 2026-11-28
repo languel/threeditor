@@ -1,20 +1,6 @@
 import { Command } from '../Command.js';
 
-function localTransform( object ) {
-
-	return { position: object.position.toArray(), rotation: object.rotation.toArray(), scale: object.scale.toArray() };
-
-}
-
-function applyLocalTransform( object, transform ) {
-
-	if ( ! transform ) return;
-	object.position.fromArray( transform.position );
-	object.rotation.fromArray( transform.rotation );
-	object.scale.fromArray( transform.scale );
-	object.updateMatrix();
-
-}
+import { applyLocalTransform, localTransform } from '../ObjectParentTransform.js';
 
 class MoveObjectCommand extends Command {
 

@@ -1,5 +1,5 @@
 import { armatureBones, boneRestScale, isArmature } from './Armature.js?v=armature-apply';
-import { withArmaturePose } from './ArmaturePose.js';
+import { withArmaturePose } from './ArmaturePose.js?v=bone-attachments';
 import { createWeightMirror, normalizeBoneWeights, paintBoneWeight, paintMirrorCenter, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { boneDeformSettings, envelopeFactor } from './BoneEnvelopes.js';

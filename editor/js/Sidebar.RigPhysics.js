@@ -1,7 +1,7 @@
 import { UICheckbox, UINumber, UIPanel, UIRow, UISelect, UIText } from './libs/ui.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { bonePhysicsSettings } from './rigging/ArmaturePhysicsConfig.js';
-import { setBonePhysics, setRigCollider } from './rigging/ArmatureTools.js?v=bendy-handles';
+import { setBonePhysics, setRigCollider } from './rigging/ArmatureTools.js?v=bone-attachments';
 
 const defaults = bonePhysicsSettings( { mode: 'dynamic' } );
 

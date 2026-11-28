@@ -12,7 +12,7 @@ function dependsOn( input, writes ) {
 
 }
 
-function poseOperations( scene, { stackOwner, stack, ik, skipRig } = {} ) {
+function poseOperations( scene, { stackOwner, stack, ik, skipRig, issues } = {} ) {
 
 	const operations = [];
 	scene.traverse( owner => {
@@ -31,6 +31,7 @@ function poseOperations( scene, { stackOwner, stack, ik, skipRig } = {} ) {
 				if ( ! settings || settings.muted || ! settings.influence ) continue;
 				const constraint = resolveConstraint( scene, owner, settings );
 				if ( ! constraint.error ) local.push( constraint );
+				else issues?.add( owner.uuid + '/constraint/' + settings.id );
 
 			}
 			if ( local.length ) operations.push( {
@@ -45,6 +46,7 @@ function poseOperations( scene, { stackOwner, stack, ik, skipRig } = {} ) {
 		if ( ! chain.error ) operations.push( {
 			owner, ik: chain, writes: new Set( chain.chain ), reads: [ chain.chain[ 0 ].parent, chain.target, chain.pole ]
 		} );
+		else issues?.add( owner.uuid + '/ik' );
 
 	} );
 	return operations;
@@ -111,6 +113,18 @@ export function hasConstraintDependencyCycle( scene, owner, stack ) {
 export function armaturePoseCycles( scene ) {
 
 	return new Set( posePlan( scene ).blocked.map( operation => operation.owner.uuid ) );
+
+}
+
+export function armaturePoseIssues( scene ) {
+
+	const issues = new Set();
+	for ( const operation of posePlan( scene, { issues } ).blocked ) {
+
+		issues.add( operation.owner.uuid + ( operation.ik ? '/ik-cycle' : '/constraint-cycle' ) );
+
+	}
+	return issues;
 
 }
 

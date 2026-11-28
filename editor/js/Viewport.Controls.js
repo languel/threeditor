@@ -2,7 +2,7 @@ import { shadingModes } from './ViewportShading.js?v=preview-menu';
 import { icon } from './Glyphs.js?v=viewport-tools';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { hasLightView } from './modeling/LightView.js';
-import { formatCombo } from './Keymap.js?v=bendy-handles';
+import { formatCombo } from './Keymap.js?v=bone-attachments';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
 import { ViewportParameters } from './Viewport.Parameters.js?v=component-layout';
 

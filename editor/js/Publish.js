@@ -384,6 +384,7 @@ async function collectPlayableProject( editor ) {
 	await project.copy( 'rigging/ArmaturePoseLibrary.js', 'editor/js/rigging/ArmaturePoseLibrary.js' );
 	await project.copy( 'rigging/BoneEnvelopes.js', 'editor/js/rigging/BoneEnvelopes.js' );
 	await project.copy( 'rigging/BendyBones.js', 'editor/js/rigging/BendyBones.js' );
+	await project.copy( 'rigging/BoneAttachments.js', 'editor/js/rigging/BoneAttachments.js' );
 	await project.copy( 'rigging/ArmatureDeformation.js', 'editor/js/rigging/ArmatureDeformation.js' );
 	await project.copy( 'rigging/ArmatureWeights.js', 'editor/js/rigging/ArmatureWeights.js' );
 	await project.copy( 'rigging/ArmatureIK.js', 'editor/js/rigging/ArmatureIK.js' );
@@ -417,6 +418,7 @@ async function collectPlayableProject( editor ) {
 
 	}
 	await project.copy( 'ObjectRestrictions.js', 'editor/js/ObjectRestrictions.js' );
+	await project.copy( 'ObjectParentTransform.js', 'editor/js/ObjectParentTransform.js' );
 	for ( const module of [ 'TimelineData', 'TimelineBindings', 'TimelineRuntime' ] ) {
 
 		await project.copy( 'animation/' + module + '.js', 'editor/js/animation/' + module + '.js' );

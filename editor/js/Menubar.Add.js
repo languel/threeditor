@@ -10,7 +10,7 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { meshPrimitives } from './modeling/MeshPrimitives.js?v=uv-sculpt';
 import { createEmpty, emptyDisplays } from './modeling/ReferenceObjects.js';
 import { addEmptyImage, chooseImageReference, chooseReferenceFile } from './assets/ReferenceAssets.js';
-import { createRig } from './rigging/ArmatureTools.js?v=bendy-handles';
+import { createRig } from './rigging/ArmatureTools.js?v=bone-attachments';
 
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
