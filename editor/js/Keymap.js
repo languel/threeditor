@@ -9,9 +9,10 @@ import * as THREE from 'three';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
 import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js';
 import { canParentSelection } from './ObjectParenting.js?v=editor-panes';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=bone-collections';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=pose-library';
 import { armatureOf } from './rigging/Armature.js';
 import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js';
 import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 
 const control = /Mac|iPhone|iPad/.test( navigator.platform ) ? 'ctrl' : 'mod';
@@ -60,6 +61,9 @@ const definitions = [
  ['symmetrizeBones','Symmetrize Bones','Rigging','',''],
  ['moveBonesToCollection','Move to Bone Collection','Rigging','','m'],
  ['editBoneCollectionMembership','Bone Collection Membership','Rigging','','shift+m'],
+ ['copyBonePose','Copy Pose','Rigging','mod+c',control+'+c'],
+ ['pasteBonePose','Paste Pose','Rigging','mod+v',control+'+v'],
+ ['pasteBonePoseFlipped','Paste Pose Flipped','Rigging','mod+shift+v',control+'+shift+v'],
  ['parentBones','Set Bone Parent','Rigging','',control+'+p'],
  ['clearBoneParent','Clear Bone Parent','Rigging','','alt+p'],
  ['clearPoseLocation','Clear Pose Location','Rigging','','alt+g'],
@@ -210,6 +214,10 @@ class Keymap {
   if ( id === 'extrudeBone' ) return armature?.canTransform;
   if ( ['deleteBones','deleteBonesAlternate','subdivideBones','symmetrizeBones'].includes(id) ) return armature?.canEditTopology;
   if ( id === 'moveBonesToCollection' || id === 'editBoneCollectionMembership' ) return armature?.mode && armature.selectedBones.length > 0 && !e.streams.playing && !e.modalTransform?.active;
+  if ( ['copyBonePose','pasteBonePose','pasteBonePoseFlipped'].includes(id) ) {
+   return armature?.mode === 'pose' && !e.streams.playing && !e.modalTransform?.active &&
+    (id === 'copyBonePose' ? armature.selectedBones.length > 0 : !!e.armaturePoseClipboard);
+  }
   if ( id === 'parentBones' ) return armature?.canTransform && armature.selectedBones.length > 1;
   if ( id === 'clearBoneParent' ) return armature?.canTransform && armature.selectedBones.some(bone=>bone.parent.isBone);
   if ( id.startsWith('clearPose') ) return armature?.mode === 'pose' && armature.selectedBones.length > 0;
@@ -322,6 +330,10 @@ class Keymap {
    case 'subdivideBones':if(this.actionAvailable(id))e.viewTools.run(()=>e.viewTools.armature.changeTopology('subdivide'));break;
    case 'symmetrizeBones':if(this.actionAvailable(id))e.viewTools.run(()=>e.viewTools.armature.changeTopology('symmetrize'));break;
    case 'moveBonesToCollection':case 'editBoneCollectionMembership':if(this.actionAvailable(id))e.contextMenu?.openBoneCollections(id==='moveBonesToCollection',this.pointer);break;
+   case 'copyBonePose':
+    if(this.actionAvailable(id))e.viewTools.run(()=>copyArmaturePose(e,e.viewTools.armature.rig,e.viewTools.armature.selectedBones));break;
+   case 'pasteBonePose':case 'pasteBonePoseFlipped':
+    if(this.actionAvailable(id))e.viewTools.run(()=>applyArmaturePose(e,e.viewTools.armature.rig,{flipped:id==='pasteBonePoseFlipped'}));break;
    case 'parentBones':case 'clearBoneParent':if(this.actionAvailable(id))e.contextMenu?.openBoneParent(id==='clearBoneParent',this.pointer);break;
    case 'clearPoseLocation':case 'clearPoseRotation':case 'clearPoseScale':
     if(this.actionAvailable(id))e.viewTools.run(()=>e.viewTools.armature.clearPose(id.slice(9).toLowerCase()));break;

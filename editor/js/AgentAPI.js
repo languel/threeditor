@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=bone-collections';
-import { exportEditorHtml } from './EditorHtml.js?v=bone-collections';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=pose-library';
+import { exportEditorHtml } from './EditorHtml.js?v=pose-library';
 import { armatureBones, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setBoneConstraints, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bone-collections';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, trackAxes } from './rigging/ArmatureConstraints.js';
@@ -22,6 +22,8 @@ import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 import { boneCollectionTree, boneCollectionVisible } from './rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
+import { armaturePoses } from './rigging/ArmaturePoseLibrary.js';
+import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -38,6 +40,7 @@ function AgentAPI( editor ) {
  const float = description => ( { type: 'number', description } );
  const describeCollections = rig => boneCollectionTree( rig ).map( ( { collection, depth } ) =>
   ( { ...collection, depth, effectiveVisibility: boneCollectionVisible( rig, collection ) } ) );
+ const describePose = ( { id, name, bones } ) => ( { id, name, boneCount: bones.length } );
  function describeBone( bone ) {
 
   const rest = bone.userData.armatureBone;
@@ -79,11 +82,45 @@ function AgentAPI( editor ) {
    if ( frame ) result[ index ].rigRest = { head: frame.head.toArray(), tail: frame.tail.toArray() };
 
   } ) );
-  return { uuid: rig.uuid, name: rig.name, bones: result, collections: describeCollections( rig ) };
+  return { uuid: rig.uuid, name: rig.name, bones: result, collections: describeCollections( rig ), poses: armaturePoses( rig ).map( describePose ) };
 
  }, true );
  const collectionArmature = { ...str, description: 'Authored armature object UUID.' };
  const collectionId = { ...str, description: 'Bone collection ID or name.' };
+ const poseId = { ...str, description: 'Saved pose ID or name.' };
+ const poseBones = { type: 'array', minItems: 1, items: str, description: 'Optional bone UUIDs in the target armature. Omit for all bones.' };
+ add( 'armature_pose_list', 'List poses saved on an authored armature. Optionally include all captured rest-relative channels.', {
+  armature: collectionArmature, includeChannels: { type: 'boolean' }
+ }, [ 'armature' ], a => {
+
+  const rig = object( a.armature );
+  if ( ! isArmature( rig ) ) throw new Error( 'Expected an authored armature object.' );
+  return { poses: armaturePoses( rig ).map( pose => a.includeChannels ? pose : describePose( pose ) ) };
+
+ }, true );
+ add( 'armature_pose_save', 'Save or update a pose from the authored bone transforms. Use capture=false to rename an existing pose without changing its channels.', {
+  armature: collectionArmature, pose: poseId, name: str, bones: poseBones, capture: { type: 'boolean' }
+ }, [ 'armature' ], a => setArmaturePoseAsset( editor, object( a.armature ), { ...a, bones: a.bones?.map( object ) } ) );
+ add( 'armature_pose_apply', 'Apply or blend a saved pose with undo and Auto Key. Matches bones by identity or by name and can flip the pose across the armature X axis.', {
+  armature: collectionArmature, pose: poseId, sourceArmature: { ...str, description: 'Source armature UUID. Defaults to the target armature.' },
+  bones: poseBones, factor: { type: 'number', minimum: 0, maximum: 1 }, flipped: { type: 'boolean' }
+ }, [ 'armature', 'pose' ], a => {
+
+  const matched = applyArmaturePose( editor, object( a.armature ), {
+   pose: a.pose, source: a.sourceArmature ? object( a.sourceArmature ) : undefined, bones: a.bones?.map( object ), factor: a.factor, flipped: a.flipped
+  } );
+  return { bones: matched.map( bone => bone.uuid ) };
+
+ } );
+ add( 'armature_pose_remove', 'Remove a saved pose with undo.', {
+  armature: collectionArmature, pose: poseId
+ }, [ 'armature', 'pose' ], a => {
+
+  const rig = object( a.armature );
+  removeArmaturePoseAsset( editor, rig, a.pose );
+  return { poses: armaturePoses( rig ).map( describePose ) };
+
+ } );
  add( 'bone_collection_list', 'List the armature’s bone collections in hierarchy order, including member UUIDs and effective guide visibility.', {
   armature: collectionArmature
  }, [ 'armature' ], a => {

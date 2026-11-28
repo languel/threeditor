@@ -6,7 +6,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
 import { timelineData } from './animation/TimelineData.js';
-import { remapLogicObjects } from './nodes/LogicNodes.js?v=bone-collections';
+import { remapLogicObjects } from './nodes/LogicNodes.js?v=pose-library';
 
 function duplicateTargets( editor ) {
 
@@ -143,6 +143,11 @@ export function duplicateObjects( editor, move ) {
 		for ( const collection of copy.userData.armature?.collections ?? [] ) {
 
 			collection.bones = collection.bones.map( uuid );
+
+		}
+		for ( const pose of copy.userData.armature?.poses ?? [] ) {
+
+			for ( const channel of pose.bones ) channel.bone = uuid( channel.bone );
 
 		}
 		if ( copy.userData.armatureBinding ) {

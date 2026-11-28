@@ -189,7 +189,7 @@ export function setBonePose( editor, bone, offsets ) {
 
 }
 
-function poseCommands( editor, bone, { position, quaternion, scale } ) {
+export function poseCommands( editor, bone, { position, quaternion, scale } ) {
 
 	const commands = [];
 	if ( ! bone.position.equals( position ) ) commands.push( new SetPositionCommand( editor, bone, position ) );
