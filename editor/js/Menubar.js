@@ -3,9 +3,9 @@ import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=nested-add';
 import { MenubarEdit } from './Menubar.Edit.js?v=unified-sync';
-import { MenubarFile } from './Menubar.File.js?v=editor-baseline';
+import { MenubarFile } from './Menubar.File.js?v=webgpu-compositor';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
-import { MenubarRender } from './Menubar.Render.js?v=editor-baseline';
+import { MenubarRender } from './Menubar.Render.js?v=webgpu-compositor';
 import { MenubarHelp } from './Menubar.Help.js';
 import { formatCombo } from './Keymap.js?v=armature-curves';
 

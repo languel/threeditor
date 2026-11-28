@@ -5,7 +5,7 @@ import { fitView, hasLightView, lightViewCamera } from '../modeling/LightView.js
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=editor-baseline';
+import { PostProcessingHost } from '../PostProcessing.js?v=webgpu-compositor';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
@@ -20,6 +20,7 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-ph
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=webgpu-compositor';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.
@@ -116,6 +117,7 @@ const APP = {
 
 				controller?.dispose();
 				controller = undefined;
+				postHost.dispose();
 				renderer.dispose();
 				this.canvas?.remove();
 				this.canvas = null;
@@ -127,10 +129,11 @@ const APP = {
 				? project.renderer === 'WebGPURenderer'
 				: __THREEEDITOR_RENDERER__ === 'WebGPURenderer' ) {
 
-				const { TSL, WebGPURenderer } = await import( 'three/webgpu' );
+				const { NodeMaterial, QuadMesh, TSL, WebGPURenderer } = await import( 'three/webgpu' );
 				renderer = new WebGPURenderer( { antialias: true, reversedDepthBuffer: true } );
 				await renderer.init();
 				installShaderGraphs( renderer, TSL );
+				installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh );
 
 			} else {
 

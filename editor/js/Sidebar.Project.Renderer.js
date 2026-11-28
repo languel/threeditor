@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { TSL, WebGPURenderer } from 'three/webgpu';
+import { NodeMaterial, QuadMesh, TSL, WebGPURenderer } from 'three/webgpu';
 import { installShaderGraphs } from './nodes/ShaderGraphRuntime.js';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=webgpu-compositor';
 
 import { UINumber, UIPanel, UIRow, UISelect, UIText } from './libs/ui.js';
 import { UIBoolean } from './libs/ui.three.js';
@@ -151,6 +152,7 @@ function SidebarProjectRenderer( editor ) {
 
 				await nextRenderer.init();
 				installShaderGraphs( nextRenderer, TSL );
+				installCompositorWebGPU( nextRenderer, TSL, NodeMaterial, QuadMesh );
 
 			}
 

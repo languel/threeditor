@@ -40,7 +40,7 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=editor-baseline';
+import { PostProcessingHost } from './PostProcessing.js?v=webgpu-compositor';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
@@ -1418,7 +1418,8 @@ function Viewport( editor ) {
 			if ( renderedFallback === undefined ) {
 
 				const effects = scene.userData.postprocessing;
-				renderedFallback = Boolean( effects?.bloom || effects?.dof || scene.fog );
+				const composite = scene.userData.compositorEnabled !== false && scene.userData.compositorGraph;
+				renderedFallback = Boolean( composite || effects?.bloom || effects?.dof || scene.fog );
 				scene.traverseVisible( object => {
 
 					if ( renderedFallback || ! isVisible( object ) || object.userData.annotation === true ) return;

@@ -11,10 +11,11 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=editor-baseline';
+import { APP } from './libs/app.js?v=webgpu-compositor';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=editor-baseline';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=webgpu-compositor';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=webgpu-compositor';
 
 function MenubarRender( editor ) {
 
@@ -316,10 +317,11 @@ class RenderImageDialog {
 
 				try {
 
-					const { TSL, WebGPURenderer } = await import( 'three/webgpu' );
+					const { NodeMaterial, QuadMesh, TSL, WebGPURenderer } = await import( 'three/webgpu' );
 					renderer = new WebGPURenderer( { antialias: true, reversedDepthBuffer: true } );
 					await renderer.init();
 					installShaderGraphs( renderer, TSL );
+					installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh );
 
 				} catch ( error ) {
 

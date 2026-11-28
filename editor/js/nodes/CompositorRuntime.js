@@ -1,6 +1,11 @@
 import * as THREE from 'three';
 import { evaluateDataflow } from './NodeGraph.js';
 import { planCompositor } from './CompositorNodes.js?v=editor-baseline';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=webgpu-compositor';
+
+const sceneTarget = Symbol( 'Scene color' );
+const blurTarget = Symbol( 'Blur scratch target' );
+const outputPass = Symbol( 'Composite output' );
 
 const formulas = {
 	color: 'gl_FragColor = vec4( rgb, factor );',
@@ -66,17 +71,28 @@ export class CompositorRuntime {
 
 	target( key, width, height, depth = false ) {
 
-		if ( ! this.targets.has( key ) ) this.targets.set( key, new THREE.WebGLRenderTarget( width, height, {
-			type: this.renderer.extensions.has( 'EXT_color_buffer_float' ) ? THREE.HalfFloatType : THREE.UnsignedByteType,
-			depthBuffer: depth
-		} ) );
+		if ( ! this.targets.has( key ) ) {
+
+			const webgl = this.renderer.isWebGLRenderer;
+			const Target = webgl ? THREE.WebGLRenderTarget : THREE.RenderTarget;
+			const type = ! webgl || this.renderer.extensions.has( 'EXT_color_buffer_float' ) ? THREE.HalfFloatType : THREE.UnsignedByteType;
+			this.targets.set( key, new Target( width, height, { type, depthBuffer: depth } ) );
+
+		}
 		const target = this.targets.get( key );
 		if ( target.width !== width || target.height !== height ) target.setSize( width, height );
 		return target;
 
 	}
 
-	draw( renderer, operation, inputs, target ) {
+	draw( renderer, key, operation, inputs ) {
+
+		if ( this.gpu ) {
+
+			this.gpu.draw( key, operation, inputs );
+			return;
+
+		}
 
 		if ( ! this.materials.has( operation ) ) this.materials.set( operation, material( operation ) );
 		this.quad.material = this.materials.get( operation );
@@ -89,7 +105,6 @@ export class CompositorRuntime {
 		uniforms.contrast.value = inputs.contrast ?? 1;
 		uniforms.saturation.value = inputs.saturation ?? 1;
 		uniforms.axis.value.set( inputs.dx ?? 0, inputs.dy ?? 0 );
-		renderer.setRenderTarget( target );
 		renderer.render( this.scene, this.camera );
 
 	}
@@ -99,21 +114,26 @@ export class CompositorRuntime {
 		if ( this.renderer !== renderer || this.graph !== graph ) {
 
 			this.disposeTargets();
+			this.gpu?.dispose();
+			this.gpu = renderer.isWebGPURenderer && graph ? createWebGPUCompositor( renderer ) : null;
 			this.renderer = renderer;
 			this.graph = graph;
 			try { this.plan = graph && planCompositor( graph ); }
 			catch { this.plan = null; }
 
 		}
-		if ( ! renderer.isWebGLRenderer || ! this.plan || this.plan.missing ) return false;
+		if ( ( ! renderer.isWebGLRenderer && ! this.gpu ) || ! this.plan || this.plan.missing || renderer.xr.isPresenting ) return false;
 		const destination = renderer.getRenderTarget();
+		const face = renderer.getActiveCubeFace();
+		const mip = renderer.getActiveMipmapLevel();
 		const viewport = renderer.getViewport( new THREE.Vector4() );
 		const scissor = renderer.getScissor( new THREE.Vector4() );
 		const scissorTest = renderer.getScissorTest();
 		const autoClear = renderer.autoClear;
 		const ratio = renderer.getPixelRatio();
 		const budget = 12_000_000 / ( this.plan.steps.length + 1 );
-		const scale = Math.min( ratio, Math.sqrt( budget / ( width * height ) ), renderer.capabilities.maxTextureSize / Math.max( width, height ) );
+		const limit = renderer.capabilities?.maxTextureSize ?? renderer.backend?.device?.limits.maxTextureDimension2D ?? 2048;
+		const scale = Math.min( ratio, Math.sqrt( budget / ( width * height ) ), limit / Math.max( width, height ) );
 		const w = Math.max( 1, Math.round( width * scale ) );
 		const h = Math.max( 1, Math.round( height * scale ) );
 		const restore = () => {
@@ -125,7 +145,7 @@ export class CompositorRuntime {
 				renderer.setScissorTest( scissorTest );
 
 			}
-			renderer.setRenderTarget( destination );
+			renderer.setRenderTarget( destination, face, mip );
 			renderer.autoClear = autoClear;
 
 		};
@@ -134,37 +154,39 @@ export class CompositorRuntime {
 
 			renderer.autoClear = false;
 			let layers;
-			const result = evaluateDataflow( this.plan, ( node, inputs ) => {
+			const result = evaluateDataflow( this.plan, ( node, inputs, step ) => {
 
 				const operation = node.type.slice( 'compositor.'.length );
 				if ( operation === 'renderLayers' ) {
 
 					if ( ! layers ) {
 
-						layers = this.target( 'renderLayers', w, h, true );
+						layers = this.target( sceneTarget, w, h, true );
 						renderer.setRenderTarget( layers );
-						renderer.clear();
+						renderer.clear( true, true, false );
 						drawScene();
 
 					}
 					return { image: layers.texture };
 
 				}
-				const target = this.target( node.id, w, h );
+				const target = this.target( node, w, h );
 				if ( operation === 'blur' ) {
 
-					const horizontal = this.target( 'blur scratch', w, h );
-					this.draw( renderer, operation, { ...inputs, dx: inputs.radius / ( 4 * width ) }, horizontal );
+					const horizontal = this.target( blurTarget, w, h );
+					renderer.setRenderTarget( horizontal );
+					this.draw( renderer, step, operation, { ...inputs, dx: inputs.radius / ( 4 * width ) } );
 					inputs = { image: horizontal.texture, dy: inputs.radius / ( 4 * height ) };
 
 				}
-				this.draw( renderer, operation, inputs, target );
+				renderer.setRenderTarget( target );
+				this.draw( renderer, node, operation, inputs );
 				return { image: target.texture };
 
 			} );
 			restore();
 			renderer.autoClear = false;
-			this.draw( renderer, 'output', result, destination );
+			this.draw( renderer, outputPass, 'output', result );
 			return true;
 
 		} finally {
@@ -185,6 +207,8 @@ export class CompositorRuntime {
 	dispose() {
 
 		this.disposeTargets();
+		this.gpu?.dispose();
+		this.gpu = null;
 		for ( const material of this.materials.values() ) material.dispose();
 		this.materials.clear();
 		this.quad.geometry.dispose();
