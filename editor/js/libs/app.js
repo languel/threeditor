@@ -12,11 +12,11 @@ import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
 import { GeometrySimulation } from '../nodes/GeometrySimulation.js?v=armature-curves';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=armature-curves';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=scene-physics';
 import { NodeComponentRuntime } from '../nodes/NodeComponents.js?v=armature-curves';
 import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=armature-deform';
 import { releaseSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=armature-deform';
-import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=stretch-to';
+import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-physics';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js';
@@ -155,8 +155,13 @@ const APP = {
 
 			}
 			rigPhysics = logic.physics = preparedPhysics;
-			if ( rigPhysics ) rigPhysics.onContact = ( first, second, entered ) =>
-				streams.emit( 'bonecontact', { first: first.uuid, second: second.uuid, entered } );
+			if ( rigPhysics ) rigPhysics.onContact = ( first, second, entered ) => {
+
+				const detail = { first: first.uuid, second: second.uuid, entered };
+				streams.emit( 'bodycontact', detail );
+				if ( first.isBone || second.isBone ) streams.emit( 'bonecontact', detail );
+
+			};
 			const mainUuid = previewView ? previewView.source : json.mainCamera || scene.userData.mainCamera;
 			const sceneCamera = scene.getObjectByProperty( 'uuid', mainUuid || ( previewView ? null : json.viewportCamera || json.camera.object.uuid ) );
 			const mainSource = sceneCamera && ! hasRestriction( sceneCamera, 'disabled' ) ? sceneCamera : null;

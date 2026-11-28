@@ -1,6 +1,6 @@
 import { parse } from './libs/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js';
+import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );

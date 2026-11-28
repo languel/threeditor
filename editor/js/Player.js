@@ -1,6 +1,6 @@
 import { UIPanel } from './libs/ui.js';
 import * as THREE from 'three';
-import { APP } from './libs/app.js?v=compositor-console';
+import { APP } from './libs/app.js?v=scene-physics';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
 import { serializeScript } from './ScriptParams.js';
 import { setupRenderEnvironment } from './RenderEnvironment.js';

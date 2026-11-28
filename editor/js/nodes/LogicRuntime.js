@@ -10,7 +10,7 @@ import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings,
 import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { LogicInput } from './LogicInput.js?v=armature-curves';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=stretch-to';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=scene-physics';
 import { validateSocketValue } from './NodeGraph.js';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 
@@ -19,7 +19,7 @@ const empty = [];
 const degrees = Math.PI / 180;
 const MAX_EVENTS = 1024;
 const MAX_ACTIONS = 4096;
-const inputEvents = new Set( [ 'keydown', 'keyup', 'pointerdown', 'pointerup', 'bonecontact' ] );
+const inputEvents = new Set( [ 'keydown', 'keyup', 'pointerdown', 'pointerup', 'bonecontact', 'bodycontact' ] );
 const deformChannels = { 'Head Radius': 'headRadius', 'Tail Radius': 'tailRadius', 'Envelope Distance': 'distance', 'Envelope Weight': 'weight' };
 const bendChannels = Object.fromEntries( Object.entries( bendFields ).map( ( [ key, field ] ) => [ field.label, key ] ) );
 
@@ -145,6 +145,7 @@ export class LogicRuntime {
 				return { value: weights?.at( Math.round( inputs.vertex ) )?.[ inputs.bone ] ?? 0 };
 
 			}
+			case 'logic.bodyVelocity':
 			case 'logic.boneVelocity': {
 
 				const velocity = this.physics?.velocity( this.target( instance, inputs.target ) ) ?? [ 0, 0, 0 ];
@@ -527,8 +528,12 @@ export class LogicRuntime {
 				break;
 
 			}
+			case 'logic.bodyImpulse':
 			case 'logic.boneImpulse':
 				this.physics?.impulse( object, inputs.impulse );
+				break;
+			case 'logic.bodySetVelocity':
+				this.physics?.setVelocity( object, inputs.velocity );
 				break;
 			case 'logic.setIKInfluence':
 				if ( object.isBone && object.userData.armatureIK ) object.userData.armatureIK.influence = inputs.influence;
@@ -717,10 +722,11 @@ export class LogicRuntime {
 			case 'keydown': return ( inputs.repeat || ! detail?.repeat ) && detail?.code === inputs.key ? 'then' : undefined;
 			case 'keyup': return detail?.code === inputs.key ? 'then' : undefined;
 			case 'held': return this.held.has( inputs.key ) ? 'then' : undefined;
+			case 'bodycontact':
 			case 'bonecontact': {
 
 				const bone = this.target( instance, inputs.target );
-				if ( ! bone?.isBone ) return;
+				if ( ! bone || kind === 'bonecontact' && ! bone.isBone ) return;
 				const other = detail?.first === bone.uuid ? detail.second : detail?.second === bone.uuid ? detail.first : undefined;
 				if ( other && ( ! inputs.other || other === inputs.other ) ) return detail.entered ? 'enter' : 'exit';
 				return;

@@ -8,7 +8,7 @@ import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
 import { openUVEditor } from './UVEditor.js?v=texture-projection';
 import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=armature-deform';
 import { openShaderGraph } from '../nodes/ShaderGraphEditor.js';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=stretch-to';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=scene-physics';
 import { openCompositor } from '../nodes/CompositorEditor.js';
 import { openEditorConsole } from '../EditorConsole.js';
 

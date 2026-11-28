@@ -6,7 +6,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
 import { timelineData } from './animation/TimelineData.js';
-import { remapLogicObjects } from './nodes/LogicNodes.js?v=stretch-to';
+import { remapLogicObjects } from './nodes/LogicNodes.js?v=scene-physics';
 import { GEOMETRY_MODIFIER, remapGeometryObjects } from './nodes/GeometryNodes.js?v=armature-deform';
 import { bendHandleKeys } from './rigging/BendyBones.js?v=bendy-handles';
 

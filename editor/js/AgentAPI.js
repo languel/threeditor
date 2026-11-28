@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=compositor-console';
-import { exportEditorHtml } from './EditorHtml.js?v=compositor-console';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=scene-physics';
+import { exportEditorHtml } from './EditorHtml.js?v=scene-physics';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -34,6 +34,8 @@ import { canModify, createModifier, setModifierStack } from './modeling/Modifier
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from './nodes/CompositorNodes.js';
 import { setCompositorGraph } from './nodes/CompositorEditor.js';
+import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
+import { setRigidBody } from './rigging/RigidBodyTools.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -68,6 +70,20 @@ function AgentAPI( editor ) {
   level: { type: 'string', enum: [ 'all', 'errors', 'error', 'warn', 'info', 'log', 'debug' ] },
   limit: { type: 'integer', minimum: 1, maximum: 500 }
  }, [], ( { level, limit = 50 } ) => consoleEntries( level ).slice( -limit ), true );
+ add( 'rigid_body_get', 'Read physics settings for a mesh.', { uuid: str }, [ 'uuid' ], ( { uuid } ) => {
+  const { rigidBody, armatureCollider } = object( uuid ).userData;
+  return rigidBodySettings( rigidBody ?? armatureCollider );
+ }, true );
+ add( 'rigid_body_set', 'Configure a mesh collider, dynamic rigid body, or sensor for Play Scene with undo.', {
+  uuid: str, mode: { type: 'string', enum: [ 'off', ...rigidBodyModes ] },
+  shape: { type: 'string', enum: rigidBodyShapes }, mass: float( 'Mass' ), damping: float( 'Velocity damping' ),
+  gravity: float( 'Gravity multiplier' ), friction: float( 'Surface friction' ), restitution: float( 'Bounciness from 0 to 1' ),
+  sensor: { type: 'boolean' }
+ }, [ 'uuid' ], ( { uuid, ...settings } ) => {
+  const mesh = object( uuid );
+  const current = rigidBodySettings( mesh.userData.rigidBody ?? mesh.userData.armatureCollider );
+  return setRigidBody( editor, mesh, { mode: 'dynamic', ...current, ...settings } );
+ } );
  add( 'compositor_get', 'Read the scene compositor graph and whether its output is enabled.', {}, [], () => ( {
   graph: editor.scene.userData.compositorGraph ?? null,
   enabled: !! editor.scene.userData.compositorGraph && editor.scene.userData.compositorEnabled !== false

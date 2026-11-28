@@ -227,6 +227,16 @@ export const LOGIC_DOMAIN = {
 			label: 'Bone Velocity', category: 'Rigging', inputs: { target },
 			outputs: { velocity: vector( 'World Velocity' ), speed: numberOutput( 'Speed' ) }
 		} ],
+		[ 'logic.bodyContact', {
+			...trigger( 'On Physics Contact', 'bodycontact', { target, other: { ...object( 'Other Collider' ), emptyLabel: 'Any collider' } },
+				{ enter: event( 'Enter' ), exit: event( 'Exit' ) } ), category: 'Physics'
+		} ],
+		[ 'logic.bodyImpulse', action( 'Apply Impulse', 'Physics', { target, impulse: vector( 'World Impulse', [ 0, 1, 0 ] ) } ) ],
+		[ 'logic.bodySetVelocity', action( 'Set Linear Velocity', 'Physics', { target, velocity: vector( 'World Velocity', [ 0, 0, 0 ] ) } ) ],
+		[ 'logic.bodyVelocity', {
+			label: 'Linear Velocity', category: 'Physics', inputs: { target },
+			outputs: { velocity: vector( 'World Velocity' ), speed: numberOutput( 'Speed' ) }
+		} ],
 		[ 'logic.boolean', { label: 'Boolean', category: 'Values', inputs: { value: flag( 'Value' ) }, outputs: condition } ],
 		[ 'logic.string', { label: 'Text', category: 'Values', inputs: { value: text( 'Text' ) }, outputs: stringOutput } ],
 		[ 'logic.eventValue', { label: 'Event Value', category: 'Values', inputs: { fallback: numberInput( 'Fallback' ) }, outputs: numeric } ],

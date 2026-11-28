@@ -73,3 +73,8 @@ In **Editable HTML**, hover near the top-right corner to reveal the stack icon a
 Serve extracted ZIPs over HTTP. For example, run `python3 -m http.server 8000` in the extracted folder and open `http://localhost:8000`.
 
 Import asset files and their companion files together. Use literal asset paths such as `assets/texture.png` and relative module imports such as `./assets/helper.js` from `main.js`. The publisher checks supported static dependencies before writing the file. For assets or modules loaded through custom runtime code, keep the dependencies local and use paths the publisher can resolve.
+### Rigid bodies and sensors
+
+Select a mesh and choose **Object → Rigid Body**. **Dynamic** bodies respond to gravity, impulses and contacts, **Kinematic** bodies follow their authored or animated transforms, and **Fixed** bodies stay in place. Choose a box, sphere, or Y-axis capsule fitted to the mesh bounds. Enable **Sensor** to detect overlaps without pushing bodies away. Meshes and armature bones share the Rapier world during Play Scene.
+
+In Logic Nodes, use **On Physics Contact** to route Enter or Exit into an interaction. The target defaults to the graph’s host and the other collider is optional. **Apply Impulse**, **Set Linear Velocity**, and **Linear Velocity** work with the physics world. Connect keyboard, gamepad, MIDI, serial, or other stream values using the existing input nodes. WebMCP exposes `threeditor_rigid_body_get` and `threeditor_rigid_body_set`.

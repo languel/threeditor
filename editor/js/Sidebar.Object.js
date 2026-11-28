@@ -1,3 +1,5 @@
+import { rigidBodySettings } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
+import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import { openProjectorOutput } from './modeling/ProjectorOutput.js';
 import { hasLightView } from './modeling/LightView.js';
@@ -533,6 +535,47 @@ function SidebarObject( editor ) {
 	const referenceRow = new UIRow().add( new UIText( 'Image Reference' ).setClass( 'Label' ), referenceImage, referenceOpacity );
 	container.add( referenceRow );
 
+	const bodyMode = new UISelect().setOptions( { off: 'Off', dynamic: 'Dynamic', fixed: 'Fixed', kinematic: 'Kinematic' } );
+	const bodyShape = new UISelect().setOptions( { box: 'Box', sphere: 'Sphere', capsule: 'Capsule' } );
+	const bodySensor = new UICheckbox();
+	const bodyFields = [
+		[ 'mass', 'Mass', .01, 1e4 ], [ 'damping', 'Damping', 0, 100 ], [ 'gravity', 'Gravity', -10, 10 ],
+		[ 'friction', 'Friction', 0, 4 ], [ 'restitution', 'Bounciness', 0, 1 ]
+	].map( ( [ key, label, min, max ] ) => [ key, label, new UINumber().setRange( min, max ) ] );
+	function changeBody() {
+
+		const settings = { mode: bodyMode.getValue(), shape: bodyShape.getValue(), sensor: bodySensor.getValue() };
+		for ( const [ key, , field ] of bodyFields ) settings[ key ] = field.getValue();
+		setRigidBody( editor, editor.selected, settings );
+
+	}
+	function bodyRow( label, field ) {
+
+		field.dom.setAttribute( 'aria-label', label );
+		const row = new UIRow().add( new UIText( label ).setClass( 'Label' ), field.onChange( changeBody ) );
+		container.add( row );
+		return row;
+
+	}
+	const bodyModeRow = bodyRow( 'Rigid Body', bodyMode );
+	const bodyRows = [ bodyRow( 'Collider Shape', bodyShape ), bodyRow( 'Sensor', bodySensor ),
+		...bodyFields.map( ( [ , label, field ] ) => bodyRow( label, field ) ) ];
+
+	function updateBody( object ) {
+
+		const supported = supportsRigidBody( object );
+		const settings = rigidBodySettings( object.userData.rigidBody ?? object.userData.armatureCollider );
+		const locked = hasRestriction( object, 'locked' ) || hasRestriction( object, 'disabled' );
+		const defaults = settings ?? rigidBodySettings( { mode: 'dynamic' } );
+		bodyModeRow.setDisplay( supported ? '' : 'none' );
+		bodyMode.setValue( settings?.mode ?? 'off' ).setDisabled( locked );
+		for ( const row of bodyRows ) row.setDisplay( supported && settings ? '' : 'none' );
+		bodyShape.setValue( defaults.shape ).setDisabled( locked );
+		bodySensor.setValue( defaults.sensor ).setDisabled( locked );
+		for ( const [ key, , field ] of bodyFields ) field.setValue( defaults[ key ] ).setDisabled( locked );
+
+	}
+
 	// frustumCulled
 
 	const objectFrustumCulledRow = new UIRow();
@@ -920,6 +963,8 @@ function SidebarObject( editor ) {
 	}
 
 	function updateUI( object ) {
+
+		updateBody( object );
 
 		const empty = object.userData.emptyDisplay;
 		const image = object.userData.modelReference?.kind === 'image';

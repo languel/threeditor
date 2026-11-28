@@ -1,5 +1,5 @@
 import { armatureOf, resetBoneTransform } from './Armature.js?v=armature-apply';
-import { bonePhysicsSettings, usesArmaturePhysics } from './ArmaturePhysicsConfig.js';
+import { bonePhysicsSettings, rigidBodySettings, usesArmaturePhysics } from './ArmaturePhysicsConfig.js?v=scene-physics';
 import { withArmaturePose } from './ArmaturePose.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
 
@@ -105,19 +105,31 @@ export class ArmaturePhysics {
 				if ( settings.mode === 'dynamic' ) {
 
 					dynamic.push( object );
-					this.initial.set( object, { position: object.position.clone(), rotation: object.quaternion.clone(), scale: object.scale.clone() } );
+					this.captureTransform( object );
 
 				} else this.kinematic.set( object, body );
 
-			} else if ( object.isMesh && object.userData.armatureCollider ) {
+			} else if ( object.isMesh && ! object.isInstancedMesh ) {
 
-				this.addSceneCollider( object, object.userData.armatureCollider );
+				const settings = rigidBodySettings( object.userData.rigidBody );
+				if ( settings ) this.addSceneCollider( object, settings, dynamic );
+				else if ( object.userData.armatureCollider?.mode === 'fixed' || object.userData.armatureCollider?.mode === 'kinematic' ) {
+
+					this.addSceneCollider( object, rigidBodySettings( object.userData.armatureCollider ) );
+
+				}
 
 			}
 
 		} );
 		this.dynamic = dynamic;
-		for ( const bone of dynamic ) this.connect( bone );
+		for ( const bone of dynamic ) if ( bone.isBone ) this.connect( bone );
+
+	}
+
+	captureTransform( object ) {
+
+		this.initial.set( object, { position: object.position.clone(), rotation: object.quaternion.clone(), scale: object.scale.clone() } );
 
 	}
 
@@ -139,10 +151,10 @@ export class ArmaturePhysics {
 
 	}
 
-	addSceneCollider( object, settings ) {
+	addSceneCollider( object, settings, dynamic ) {
 
 		const { rapier, position, rotation, scale } = this;
-		if ( ! [ 'fixed', 'kinematic' ].includes( settings.mode ) || ! object.geometry?.attributes.position?.count ) return;
+		if ( ! settings || ! object.geometry?.attributes.position?.count ) return;
 		if ( ! object.geometry.boundingBox ) object.geometry.computeBoundingBox();
 		const bounds = object.geometry.boundingBox;
 		if ( bounds.isEmpty() ) return;
@@ -150,12 +162,26 @@ export class ArmaturePhysics {
 		const center = bounds.getCenter( new this.THREE.Vector3() ).multiply( scale );
 		const half = bounds.getSize( new this.THREE.Vector3() ).multiply( scale ).multiplyScalar( .5 );
 		if ( ! Number.isFinite( half.x + half.y + half.z ) ) return;
-		const moving = settings.mode === 'kinematic';
-		const body = this.addBody( moving ? rapier.RigidBodyDesc.kinematicPositionBased() : rapier.RigidBodyDesc.fixed(), object );
-		const box = rapier.ColliderDesc.cuboid( Math.max( .005, Math.abs( half.x ) ), Math.max( .005, Math.abs( half.y ) ),
-			Math.max( .005, Math.abs( half.z ) ) ).setTranslation( center.x, center.y, center.z );
-		this.addCollider( box, body, object );
-		if ( moving ) this.kinematic.set( object, body );
+		const moving = settings.mode === 'dynamic';
+		const descriptor = moving ? rapier.RigidBodyDesc.dynamic().setGravityScale( settings.gravity )
+			.setLinearDamping( settings.damping ).setAngularDamping( settings.damping ).setCcdEnabled( true ) :
+			settings.mode === 'kinematic' ? rapier.RigidBodyDesc.kinematicPositionBased() : rapier.RigidBodyDesc.fixed();
+		const body = this.addBody( descriptor, object );
+		const [ x, y, z ] = half.toArray().map( size => Math.max( .005, Math.abs( size ) ) );
+		const radius = Math.max( x, z );
+		const collider = settings.shape === 'sphere' ? rapier.ColliderDesc.ball( Math.max( x, y, z ) ) :
+			settings.shape === 'capsule' ? rapier.ColliderDesc.capsule( Math.max( 0, y - radius ), radius ) : rapier.ColliderDesc.cuboid( x, y, z );
+		collider.setTranslation( center.x, center.y, center.z ).setMass( settings.mass )
+			.setFriction( settings.friction ).setRestitution( settings.restitution ).setSensor( settings.sensor );
+		if ( settings.sensor ) collider.setActiveCollisionTypes( rapier.ActiveCollisionTypes.ALL );
+		this.addCollider( collider, body, object );
+		this.bodies.set( object, { body, settings } );
+		if ( moving ) {
+
+			dynamic.push( object );
+			this.captureTransform( object );
+
+		} else if ( settings.mode === 'kinematic' ) this.kinematic.set( object, body );
 
 	}
 
@@ -219,7 +245,8 @@ export class ArmaturePhysics {
 			const { body, boneFromBody } = this.bodies.get( bone );
 			const p = body.translation(), q = body.rotation();
 			bone.position.set( p.x, p.y, p.z );
-			rotation.set( q.x, q.y, q.z, q.w ).multiply( boneFromBody );
+			rotation.set( q.x, q.y, q.z, q.w );
+			if ( boneFromBody ) rotation.multiply( boneFromBody );
 			if ( bone.parent ) {
 
 				bone.parent.updateWorldMatrix( true, false );
@@ -266,7 +293,7 @@ export class ArmaturePhysics {
 			this.eventQueue.drainCollisionEvents( ( a, b, entered ) => {
 
 				const first = this.colliderOwners.get( a ), second = this.colliderOwners.get( b );
-				if ( first && second && ( first.isBone || second.isBone ) ) this.onContact?.( first, second, entered );
+				if ( first && second ) this.onContact?.( first, second, entered );
 
 			} );
 
@@ -290,6 +317,15 @@ export class ArmaturePhysics {
 		if ( ! this.world || ! body ) return [ 0, 0, 0 ];
 		const velocity = body.linvel();
 		return [ velocity.x, velocity.y, velocity.z ];
+
+	}
+
+	setVelocity( object, velocity ) {
+
+		const entry = this.bodies.get( object );
+		if ( ! this.world || entry?.settings.mode !== 'dynamic' ) return false;
+		entry.body.setLinvel( { x: velocity[ 0 ], y: velocity[ 1 ], z: velocity[ 2 ] }, true );
+		return true;
 
 	}
 

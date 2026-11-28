@@ -11,7 +11,7 @@ import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
 import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=armature-deform';
-import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js';
+import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js?v=scene-physics';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
 import { hasConstraintDependencyCycle, hasIKDependencyCycle, stretchLengthBeforeConstraint, withArmaturePose } from './ArmaturePose.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintTypes, findConstraint, resolveConstraint } from './ArmatureConstraints.js?v=stretch-to';
