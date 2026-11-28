@@ -1,7 +1,6 @@
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=armature-curves';
-import { GEOMETRY_MODIFIER, hasSceneGeometry, planGeometryGraph } from './GeometryNodes.js?v=armature-curves';
-import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-curves';
+import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=armature-deform';
+import { GEOMETRY_MODIFIER, hasSceneGeometry, planGeometryGraph } from './GeometryNodes.js?v=armature-deform';
 
 const stacks = new WeakMap();
 const scenes = new WeakMap();
@@ -52,26 +51,25 @@ export function releaseSceneGeometry( scene ) {
 function evaluate( THREE, scene, host, record, plans ) {
 
 	const generated = new Map();
-	function sample( key, inputs ) {
+	function sample( key, inputs, read ) {
 
 		if ( ! generated.has( key ) ) {
 
-			const paths = sampleArmatureCurves( THREE, scene, host, inputs );
-			generated.set( key, { inputs, paths, signature: JSON.stringify( paths ) } );
+			generated.set( key, read( THREE, scene, host, inputs ) );
 
 		}
 		return generated.get( key );
 
 	}
-	if ( record.reads && [ ...record.reads ].every( ( [ key, read ] ) => sample( key, read.inputs ).signature === read.signature ) ) return;
+	if ( record.reads && [ ...record.reads ].every( ( [ key, entry ] ) => sample( key, entry.inputs, entry.read ).signature === entry.signature ) ) return;
 	const reads = new Map();
 	const context = {
-		scene, host, plans, sampleCurves: inputs => {
+		scene, host, plans, readScene: ( kind, inputs, read ) => {
 
-			const key = JSON.stringify( inputs );
-			const { paths, signature } = sample( key, inputs );
-			reads.set( key, { inputs, signature } );
-			return paths;
+			const key = kind + JSON.stringify( inputs );
+			const { value, signature } = sample( key, inputs, read );
+			reads.set( key, { inputs, read, signature } );
+			return value;
 
 		}
 	};

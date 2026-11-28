@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { isVisible } from '../ObjectRestrictions.js';
-import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=armature-curves';
+import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=armature-deform';
 
 export function rayToView( ray, layout, frame, x, y ) {
 

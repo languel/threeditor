@@ -1,7 +1,7 @@
 import { UIPanel } from './libs/ui.js';
 import { modelButton } from './modeling/ModelControls.js?v=modifiers';
-import { MODIFIERS, canModify, createModifier, setModifierStack, applyModifier } from './modeling/Modifiers.js?v=armature-curves';
-import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=armature-curves';
+import { MODIFIERS, canModify, createModifier, setModifierStack, applyModifier } from './modeling/Modifiers.js?v=armature-deform';
+import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=armature-deform';
 import { hasRestriction } from './ObjectRestrictions.js';
 
 export function SidebarModifiers( editor ) {

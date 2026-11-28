@@ -287,6 +287,10 @@ The graph runs at its position in the mesh’s **Modifiers** stack. A disconnect
 
 In Geometry Nodes, add **Armature Curves** and choose a rig or an individual bone. **Host Armature** uses the graph object’s bound rig, its attached bone, or the rig itself when the graph is on an armature. An optional **Bone Name or UUID** or **Bone Collection** filters the output. Each bone produces a separate spline in the graph host’s local coordinates, including the sampled centerline of a Bendy Bone.
 
+### Armature Deform
+
+Connect **Armature Deform** between any mesh-producing node and **Mesh Output**. Pick an armature or bone, choose **Automatic** or **Bone Envelopes**, and use **Influence** to blend the deformation per vertex. The node follows the evaluated pose, including bend, constraints, and playback. Use either a host armature binding or the node for a single deformation pass. The API and WebMCP tool `threeditor_geometry_add_armature_deform` create an editable modifier with the connections in place.
+
 Connect the output to **Curve to Mesh** with a **Curve Circle** profile to build tubes that follow the rig. **Curve to Points** can place instances along a bone instead. The output follows the evaluated pose, including constraints, IK, and playback physics. Turn on **Rest Pose** to read the authored shape. The editor API and WebMCP expose the same points through `threeditor_armature_sample_curves`.
 
 ### Repeat and Simulation

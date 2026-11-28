@@ -3,9 +3,9 @@ import { armatureBones, armatureOf, boneRestFrames } from '../rigging/Armature.j
 import { boneCollectionMembers, findBoneCollection } from '../rigging/BoneCollections.js';
 import { bendFrames, bendHandleFrames, bendHandles, posedBendFrames } from '../rigging/BendyBones.js?v=bendy-handles';
 
-export function sampleArmatureCurves( THREE, scene, host, { source, name = '', collection = '', rest = false } ) {
+export function resolveGeometryRig( scene, host, source ) {
 
-	if ( ! scene ) return [];
+	if ( ! scene ) return {};
 	let selected = source ? scene.getObjectByProperty( 'uuid', source ) : null;
 	let rig = armatureOf( selected );
 	if ( ! source ) {
@@ -20,7 +20,14 @@ export function sampleArmatureCurves( THREE, scene, host, { source, name = '', c
 		}
 
 	}
-	if ( ! rig || hasRestriction( rig, 'disabled' ) ) return [];
+	return rig && ! hasRestriction( rig, 'disabled' ) ? { rig, selected } : {};
+
+}
+
+export function sampleArmatureCurves( THREE, scene, host, { source, name = '', collection = '', rest = false } ) {
+
+	const { rig, selected } = resolveGeometryRig( scene, host, source );
+	if ( ! rig ) return [];
 	const group = collection.trim();
 	const sourceBones = group ? boneCollectionMembers( rig, findBoneCollection( rig, group ), true ) :
 		selected?.isBone ? [ selected ] : armatureBones( rig );

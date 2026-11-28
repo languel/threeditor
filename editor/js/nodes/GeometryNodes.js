@@ -6,7 +6,8 @@ import { createProximity } from './GeometryProximity.js';
 import { distributeOnFaces, realizeInstances, verticesToPoints } from './GeometryScatter.js';
 import { CURVE_NODES, curveOperations, spline } from './GeometryCurves.js?v=armature-curves';
 import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js';
-import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-curves';
+import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-deform';
+import { deformGeometryWithRig, sampleDeformRig } from './ArmatureDeformNode.js';
 
 export const GEOMETRY_MODIFIER = 'GEOMETRY_NODES';
 const sourceType = 'geometry.input';
@@ -18,6 +19,7 @@ const simulationType = 'geometry.simulation';
 const simulationInput = 'geometry.simulation.input';
 const simulationOutput = 'geometry.simulation.output';
 const armatureCurves = 'geometry.armatureCurves';
+export const ARMATURE_DEFORM_NODE = 'geometry.armatureDeform';
 const geometry = { geometry: { label: 'Geometry', type: 'geometry' } };
 const size = label => numberInput( label, 1, .0001, 1e6 );
 const numberOutput = label => ( { label, type: 'number' } );
@@ -124,6 +126,15 @@ const geometryNodes = [
 		},
 		outputs: { curve: { label: 'Curve', type: 'curve' } }
 	} ],
+	[ ARMATURE_DEFORM_NODE, {
+		label: 'Armature Deform', category: 'Rigging', outputs: geometry,
+		inputs: {
+			...geometry, source: { type: 'object', label: 'Armature', default: '', emptyLabel: 'Host Armature' },
+			weights: { type: 'string', label: 'Weights', default: 'Automatic', options: [ 'Automatic', 'Bone Envelopes' ] },
+			influences: numberInput( 'Max Influences', 4, 1, 4 ),
+			strength: fieldInput( 'Influence', 1 )
+		}
+	} ],
 	...VALUE_NODES,
 	...FIELD_NODES,
 	...CURVE_NODES
@@ -224,7 +235,8 @@ export function hasSimulation( plan ) {
 
 export function hasSceneGeometry( plan ) {
 
-	return !! plan.steps?.some( ( { node, body } ) => node.type === armatureCurves || body && hasSceneGeometry( body ) );
+	return !! plan.steps?.some( ( { node, body } ) =>
+		node.type === armatureCurves || node.type === ARMATURE_DEFORM_NODE || body && hasSceneGeometry( body ) );
 
 }
 
@@ -260,6 +272,13 @@ export function remapGeometryObjects( graph, remap ) {
 
 // A node owns new buffers and borrows its inputs. Transfer the final buffer to
 // the caller and release the other buffers even when an operation fails.
+function readArmatureCurves( THREE, scene, host, inputs ) {
+
+	const value = sampleArmatureCurves( THREE, scene, host, inputs );
+	return { value, signature: JSON.stringify( value ) };
+
+}
+
 export function evaluateGeometryGraph( THREE, graph, source, simulation, stage = 0, context ) {
 
 	const plan = simulation?.plans.get( graph ) ?? context?.plans?.get( graph ) ?? planGeometryGraph( graph );
@@ -267,6 +286,8 @@ export function evaluateGeometryGraph( THREE, graph, source, simulation, stage =
 	let result = source;
 	let vertices = 0;
 	let evaluations = 0;
+	const readScene = ( kind, inputs, read ) => context?.readScene ? context.readScene( kind, inputs, read ) :
+		read( THREE, context?.scene, context?.host, inputs ).value;
 	function checkVertices( count ) {
 
 		if ( vertices + count > 4e6 ) throw new Error( 'Geometry Nodes exceeds its evaluation budget of four million vertices.' );
@@ -475,9 +496,19 @@ export function evaluateGeometryGraph( THREE, graph, source, simulation, stage =
 			}
 			if ( node.type === armatureCurves ) {
 
-				const paths = context?.sampleCurves ? context.sampleCurves( inputs ) : sampleArmatureCurves( THREE, context?.scene, context?.host, inputs );
+				const paths = readScene( armatureCurves, inputs, readArmatureCurves );
 				reserve( paths.reduce( ( count, path ) => count + path.points.length, 0 ) );
 				return { curve: paths.map( path => spline( path.points.map( point => new THREE.Vector3().fromArray( point ) ) ) ) };
+
+			}
+			if ( node.type === ARMATURE_DEFORM_NODE ) {
+
+				const { geometry, source, weights, influences, strength } = inputs;
+				const rig = readScene( ARMATURE_DEFORM_NODE, { source }, sampleDeformRig );
+				if ( ! rig ) return { geometry };
+				checkVertices( geometry.attributes.position.count );
+				const output = deformGeometryWithRig( THREE, geometry, rig, weights, influences, strength );
+				return { geometry: output === geometry ? geometry : own( output ) };
 
 			}
 			return operations.get( node.type )( inputs );

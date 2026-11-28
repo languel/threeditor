@@ -1,21 +1,21 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=pencil-ribbon';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=armature-curves';
+import { Editor } from './Editor.js?v=armature-deform';
 import { Keymap } from './Keymap.js?v=armature-curves';
 import { ModalTransform } from './ModalTransform.js?v=armature-curves';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=armature-curves';
+import { Viewport } from './Viewport.js?v=armature-deform';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
-import { Player } from './Player.js?v=armature-curves';
-import { Sidebar } from './Sidebar.js?v=armature-curves';
-import { Menubar } from './Menubar.js?v=armature-curves';
+import { Player } from './Player.js?v=armature-deform';
+import { Sidebar } from './Sidebar.js?v=armature-deform';
+import { Menubar } from './Menubar.js?v=armature-deform';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=armature-curves';
-import { AgentAPI } from './AgentAPI.js?v=armature-curves';
+import { AgentAPI } from './AgentAPI.js?v=armature-deform';
 import { Resizer } from './Resizer.js?v=dock-split-menu';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';

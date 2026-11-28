@@ -1,4 +1,4 @@
-import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=armature-curves';
+import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=armature-deform';
 
 // Stack workflow and deformation formulas adapted from ThreeGrease modifiers.
 // Sources stay separate from evaluated buffers so ordinary Three.js rendering,

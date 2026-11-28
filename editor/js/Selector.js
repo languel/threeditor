@@ -2,7 +2,7 @@ import { hitPencilStroke, isPencilStroke } from './modeling/PencilSelection.js';
 import { worldMeasurePoints } from './modeling/Measurements.js';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-curves';
+import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-deform';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
 
 const mouse = new THREE.Vector2();

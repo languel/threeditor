@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { modelButton, modelField } from '../modeling/ModelControls.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureVertexWeights } from './ArmatureDeformation.js?v=armature-curves';
+import { armatureVertexWeights } from './ArmatureDeformation.js?v=armature-deform';
 import { withArmaturePose } from './ArmaturePose.js?v=stretch-to';
 import { commitArmatureWeights } from './ArmatureTools.js?v=stretch-to';
 import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightNeighbors, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';

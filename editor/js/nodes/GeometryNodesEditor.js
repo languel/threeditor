@@ -1,6 +1,6 @@
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=armature-curves';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=armature-deform';
 import { NodeGraphEditor } from './NodeGraphEditor.js';
-import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=armature-curves';
+import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=armature-deform';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';

@@ -386,6 +386,7 @@ async function collectPlayableProject( editor ) {
 	await project.copy( 'rigging/BendyBones.js', 'editor/js/rigging/BendyBones.js' );
 	await project.copy( 'rigging/BoneAttachments.js', 'editor/js/rigging/BoneAttachments.js' );
 	await project.copy( 'rigging/ArmatureDeformation.js', 'editor/js/rigging/ArmatureDeformation.js' );
+	await project.copy( 'rigging/ArmatureSkin.js', 'editor/js/rigging/ArmatureSkin.js' );
 	await project.copy( 'rigging/ArmatureWeights.js', 'editor/js/rigging/ArmatureWeights.js' );
 	await project.copy( 'rigging/ArmatureIK.js', 'editor/js/rigging/ArmatureIK.js' );
 	await project.copy( 'rigging/ArmatureConstraints.js', 'editor/js/rigging/ArmatureConstraints.js' );
@@ -405,7 +406,7 @@ async function collectPlayableProject( editor ) {
 	}
 	for ( const module of [
 		'GeometrySimulation', 'GeometryNodes', 'GeometryFields', 'GeometryOperations', 'GeometryProximity', 'GeometryScatter', 'GeometryCurves',
-		'ArmatureCurves', 'SceneGeometryNodes',
+		'ArmatureCurves', 'ArmatureDeformNode', 'SceneGeometryNodes',
 		'NodeGraph', 'NodeGroups', 'NodeComponents', 'ValueNodes', 'MathExpression',
 		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput'
 	] ) {

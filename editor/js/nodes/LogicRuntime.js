@@ -4,7 +4,7 @@ import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePos
 import { hasConstraintDependencyCycle, stretchLengthBeforeConstraint, withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { findConstraint, constraintSettings, constraintTypes, resolveConstraint } from '../rigging/ArmatureConstraints.js?v=stretch-to';
 import { switchedParentStack } from '../rigging/ConstraintParenting.js?v=stretch-to';
-import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=armature-curves';
+import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=armature-deform';
 import { boneDeformSettings, boneRestWithDeform, sampleBoneEnvelope } from '../rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone, updateBendHandle, updateBendSettings } from '../rigging/BendyBones.js?v=bendy-handles';
 import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js?v=stretch-to';

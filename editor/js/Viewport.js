@@ -1,10 +1,10 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=armature-curves';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=armature-deform';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-curves';
-import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=armature-curves';
+import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-deform';
+import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=armature-deform';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
 import * as THREE from 'three';
 import { PMREMGenerator } from 'three/webgpu';
