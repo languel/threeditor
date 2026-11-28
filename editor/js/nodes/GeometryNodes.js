@@ -4,8 +4,9 @@ import { joinGeometry } from './GeometryOperations.js';
 import { attributeInput, FIELD_NODES, FIELD_OPERATIONS, fieldInput, forEachVertex, sampleField, validAttributeName } from './GeometryFields.js';
 import { createProximity } from './GeometryProximity.js';
 import { distributeOnFaces, realizeInstances, verticesToPoints } from './GeometryScatter.js';
-import { CURVE_NODES, curveOperations } from './GeometryCurves.js';
-import { expandNodeGroups } from './NodeGroups.js';
+import { CURVE_NODES, curveOperations, spline } from './GeometryCurves.js?v=armature-curves';
+import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js';
+import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-curves';
 
 export const GEOMETRY_MODIFIER = 'GEOMETRY_NODES';
 const sourceType = 'geometry.input';
@@ -16,6 +17,7 @@ const repeatOutput = 'geometry.repeat.output';
 const simulationType = 'geometry.simulation';
 const simulationInput = 'geometry.simulation.input';
 const simulationOutput = 'geometry.simulation.output';
+const armatureCurves = 'geometry.armatureCurves';
 const geometry = { geometry: { label: 'Geometry', type: 'geometry' } };
 const size = label => numberInput( label, 1, .0001, 1e6 );
 const numberOutput = label => ( { label, type: 'number' } );
@@ -111,6 +113,16 @@ const geometryNodes = [
 	[ repeatType, {
 		label: 'Repeat', category: 'Zones', inputs: { ...stateInputs, count: numberInput( 'Iterations', 5, 0, 128 ) }, outputs: stateOutputs,
 		bodyDomain: () => REPEAT_BODY_DOMAIN
+	} ],
+	[ armatureCurves, {
+		label: 'Armature Curves', category: 'Rigging',
+		inputs: {
+			source: { type: 'object', label: 'Armature or Bone', default: '', emptyLabel: 'Host Armature' },
+			name: { type: 'string', label: 'Bone Name or UUID', default: '' },
+			collection: { type: 'string', label: 'Bone Collection', default: '' },
+			rest: flag( 'Rest Pose', false )
+		},
+		outputs: { curve: { label: 'Curve', type: 'curve' } }
 	} ],
 	...VALUE_NODES,
 	...FIELD_NODES,
@@ -210,11 +222,47 @@ export function hasSimulation( plan ) {
 
 }
 
+export function hasSceneGeometry( plan ) {
+
+	return !! plan.steps?.some( ( { node, body } ) => node.type === armatureCurves || body && hasSceneGeometry( body ) );
+
+}
+
+export function remapGeometryObjects( graph, remap ) {
+
+	if ( ! Array.isArray( graph?.nodes ) ) return;
+	function remapScope( scope, domain ) {
+
+		for ( const node of scope.nodes ) {
+
+			const definition = domain.nodes.get( node.type );
+			for ( const [ key, socket ] of Object.entries( definition?.inputs ?? {} ) ) {
+
+				if ( socket.type === 'object' && node.values?.[ key ] ) node.values[ key ] = remap( node.values[ key ] );
+
+			}
+			if ( node.type === armatureCurves && node.values?.name ) node.values.name = remap( node.values.name );
+			if ( node.body && definition?.bodyDomain ) remapScope( node.body, definition.bodyDomain() );
+
+		}
+
+	}
+	const domain = nodeGroupsDomain( GEOMETRY_DOMAIN, graph.groups );
+	remapScope( graph, domain );
+	for ( const group of graph.groups ?? [] ) {
+
+		for ( const socket of Object.values( group.inputs ?? {} ) ) if ( socket.type === 'object' && socket.default ) socket.default = remap( socket.default );
+		remapScope( group.body, domain );
+
+	}
+
+}
+
 // A node owns new buffers and borrows its inputs. Transfer the final buffer to
 // the caller and release the other buffers even when an operation fails.
-export function evaluateGeometryGraph( THREE, graph, source, simulation, stage = 0 ) {
+export function evaluateGeometryGraph( THREE, graph, source, simulation, stage = 0, context ) {
 
-	const plan = simulation?.plans.get( graph ) ?? planGeometryGraph( graph );
+	const plan = simulation?.plans.get( graph ) ?? context?.plans?.get( graph ) ?? planGeometryGraph( graph );
 	const buffers = new Set();
 	let result = source;
 	let vertices = 0;
@@ -423,6 +471,13 @@ export function evaluateGeometryGraph( THREE, graph, source, simulation, stage =
 				buffers.delete( snapshot );
 				simulation.next.set( key, { geometry: snapshot, value: state.value } );
 				return state;
+
+			}
+			if ( node.type === armatureCurves ) {
+
+				const paths = context?.sampleCurves ? context.sampleCurves( inputs ) : sampleArmatureCurves( THREE, context?.scene, context?.host, inputs );
+				reserve( paths.reduce( ( count, path ) => count + path.points.length, 0 ) );
+				return { curve: paths.map( path => spline( path.points.map( point => new THREE.Vector3().fromArray( point ) ) ) ) };
 
 			}
 			return operations.get( node.type )( inputs );

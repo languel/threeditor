@@ -15,12 +15,13 @@ import { Config } from './Config.js?v=armature-x-mirror';
 import { Loader } from './Loader.js?v=splat-filters';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
-import { releaseArmatureGeometry } from './rigging/ArmatureDeformation.js?v=stretch-to';
-import { NodeComponentRuntime } from './nodes/NodeComponents.js';
+import { releaseArmatureGeometry } from './rigging/ArmatureDeformation.js?v=armature-curves';
+import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=armature-curves';
+import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=armature-curves';
 import { History as _History } from './History.js?v=armature-symmetrize';
 import { Strings } from './Strings.js';
 import { Storage as _Storage } from './Storage.js';
-import { Selector } from './Selector.js?v=stretch-to';
+import { Selector } from './Selector.js?v=armature-curves';
 import { serializeScript } from './ScriptParams.js';
 
 var _DEFAULT_CAMERA = new THREE.PerspectiveCamera( 50, 1, 0.001, 1e10 );
@@ -925,6 +926,7 @@ Editor.prototype = {
 
 	clear: function () {
 
+		releaseSceneGeometry( this.scene );
 		this.userProjectPath = '';
 		this.cursor.set( 0, 0, 0 );
 		this.viewportVisibility.hidden.clear();

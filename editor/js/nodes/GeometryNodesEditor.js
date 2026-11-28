@@ -1,10 +1,11 @@
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=armature-curves';
 import { NodeGraphEditor } from './NodeGraphEditor.js';
-import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=poly-context';
+import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=armature-curves';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=armature-curves';
+import { armatureOf } from '../rigging/Armature.js?v=armature-apply';
 
 export function addGeometryGraph( editor, object, blank ) {
 
@@ -44,9 +45,18 @@ export function openGeometryNodes( editor ) {
 	const status = document.createElement( 'div' );
 	status.className = 'node-graph-status';
 	status.setAttribute( 'role', 'status' );
-	let object, modifier, component, canEdit, queued, closed;
-	const graphEditor = NodeGraphEditor( GEOMETRY_DOMAIN, { onChange: save, onError: error } );
+	let object, modifier, component, canEdit, queued, closed, references = [], referenceKey;
+	const graphEditor = NodeGraphEditor( GEOMETRY_DOMAIN, { onChange: save, onError: error, inputOptions } );
 	panel.append( controls, graphEditor.dom, status );
+
+	function inputOptions( spec, value ) {
+
+		if ( spec.type !== 'object' ) return;
+		const options = [ [ '', spec.emptyLabel ?? 'Host Armature' ], ...references ];
+		if ( value && ! options.some( ( [ id ] ) => id === value ) ) options.push( [ value, 'Missing armature or bone' ] );
+		return options;
+
+	}
 
 	function error( message ) {
 
@@ -96,9 +106,20 @@ export function openGeometryNodes( editor ) {
 		const graphs = supported ? ( selected.userData.modifiers || [] ).filter( item => item.type === GEOMETRY_MODIFIER ) : [];
 		const next = graphs.find( item => item.id === preferred ) || graphs[ 0 ];
 		const nextComponent = supported ? selected.userData.nodeComponents?.geometry : undefined;
+		const options = [];
+		if ( next || nextComponent ) editor.scene.traverse( candidate => {
+
+			const rig = armatureOf( candidate );
+			if ( ! rig || hasRestriction( candidate, 'disabled' ) ) return;
+			options.push( [ candidate.uuid, candidate === rig ? rig.name || 'Armature' : rig.name + ' / ' + candidate.name ] );
+
+		} );
+		const key = JSON.stringify( options );
 		const resetView = object !== selected || modifier?.id !== next?.id;
 		const editable = supported && ! locked;
-		const changed = resetView || next !== modifier || nextComponent !== component || canEdit !== editable;
+		const changed = resetView || next !== modifier || nextComponent !== component || canEdit !== editable || key !== referenceKey;
+		references = options;
+		referenceKey = key;
 		object = selected;
 		modifier = next;
 		component = nextComponent;
@@ -170,7 +191,7 @@ export function openGeometryNodes( editor ) {
 		} );
 
 	}
-	const signals = [ 'objectSelected', 'objectChanged', 'geometryChanged' ].map( key => editor.signals[ key ] );
+	const signals = [ 'objectSelected', 'objectChanged', 'geometryChanged', 'sceneGraphChanged' ].map( key => editor.signals[ key ] );
 	for ( const signal of signals ) signal.add( scheduleSync );
 	editor.geometryNodesEditor = { selectModifier: sync };
 	sync();

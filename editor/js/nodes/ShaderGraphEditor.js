@@ -5,7 +5,7 @@ import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js';
 import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from './ShaderNodes.js';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=armature-curves';
 
 export function openShaderGraph( editor ) {
 

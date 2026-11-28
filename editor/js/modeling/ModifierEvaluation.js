@@ -1,4 +1,4 @@
-import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js';
+import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=armature-curves';
 
 // Stack workflow and deformation formulas adapted from ThreeGrease modifiers.
 // Sources stay separate from evaluated buffers so ordinary Three.js rendering,
@@ -117,7 +117,7 @@ function smooth( THREE, geometry, mesh, factor, iterations ) {
 
 }
 
-export function evaluateModifierStack( THREE, source, stack, mesh = true, simulation ) {
+export function evaluateModifierStack( THREE, source, stack, mesh = true, simulation, context ) {
 
 	let geometry = copyModifierGeometry( THREE, source );
 	let normalsDirty = mesh && ! stack.some( mod => mod.enabled && mod.type === GEOMETRY_MODIFIER );
@@ -135,7 +135,7 @@ export function evaluateModifierStack( THREE, source, stack, mesh = true, simula
 
 				if ( normalsDirty ) geometry.computeVertexNormals();
 				normalsDirty = false;
-				const output = evaluateGeometryGraph( THREE, p.graph, geometry, simulation, index );
+				const output = evaluateGeometryGraph( THREE, p.graph, geometry, simulation, index, context );
 				if ( output !== geometry ) geometry.dispose();
 				geometry = output;
 

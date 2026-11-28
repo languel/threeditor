@@ -283,6 +283,12 @@ The graph runs at its position in the mesh’s **Modifiers** stack. A disconnect
 
 **Geometry Proximity** measures distance and finds the closest X, Y, and Z on a target mesh's faces, edges, or vertices. It samples the position of the current vertex or point. **Distribute Points on Faces** uses seeded, area-weighted sampling. **Instance on Points** can align copies to the surface normal and lets fields drive their scale and rotation. Connect **Realize Instances** to **Mesh Output** to produce the final mesh. [Blender Geometry Proximity reference](https://docs.blender.org/manual/en/5.1/modeling/geometry_nodes/geometry/sample/geometry_proximity.html)
 
+### Armature Curves
+
+In Geometry Nodes, add **Armature Curves** and choose a rig or an individual bone. **Host Armature** uses the graph object’s bound rig, its attached bone, or the rig itself when the graph is on an armature. An optional **Bone Name or UUID** or **Bone Collection** filters the output. Each bone produces a separate spline in the graph host’s local coordinates, including the sampled centerline of a Bendy Bone.
+
+Connect the output to **Curve to Mesh** with a **Curve Circle** profile to build tubes that follow the rig. **Curve to Points** can place instances along a bone instead. The output follows the evaluated pose, including constraints, IK, and playback physics. Turn on **Rest Pose** to read the authored shape. The editor API and WebMCP expose the same points through `threeditor_armature_sample_curves`.
+
 ### Repeat and Simulation
 
 **Repeat** runs its body for the number of **Iterations** you set. Open the body on the node card. **Repeat Input** provides the geometry and numeric value carried from the previous iteration, plus a zero-based **Iteration** count. Connect the updated state to **Repeat Output**. The node returns the final state to the parent graph. Zero iterations pass through the starting state, and a Repeat body can contain another Repeat.

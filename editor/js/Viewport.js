@@ -1,9 +1,10 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=stretch-to';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=armature-curves';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=stretch-to';
+import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-curves';
+import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=armature-curves';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
 import * as THREE from 'three';
 import { PMREMGenerator } from 'three/webgpu';
@@ -34,14 +35,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from './assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=stretch-to';
+import { ViewportTools } from './modeling/ViewportTools.js?v=armature-curves';
 import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
-import { ModelViewport } from './modeling/ModelViewport.js?v=stretch-to';
+import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
 import { PostProcessingHost } from './PostProcessing.js';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
-import { groundOffset } from './modeling/GroundPlacement.js?v=stretch-to';
+import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
 function Viewport( editor ) {
 
@@ -1421,7 +1422,7 @@ function Viewport( editor ) {
 
 					if ( renderedFallback || ! isVisible( object ) || object.userData.annotation === true ) return;
 					if ( object.splats || object.isPoints || object.userData.armatureBinding || object.userData.armatureIK ||
-						object.userData.armatureConstraints?.length || isProjector( object ) ) renderedFallback = true;
+						object.userData.armatureConstraints?.length || hasSceneGeometryStack( object.userData.modifiers ) || isProjector( object ) ) renderedFallback = true;
 					else if ( object.isLine || object.isSprite ||
 						[ object.material ].flat().some( material => material?.isShaderMaterial ) ) renderedFallback = true;
 

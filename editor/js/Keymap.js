@@ -7,13 +7,13 @@ import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
-import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js';
+import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=armature-curves';
 import { canParentSelection } from './ObjectParenting.js?v=bone-attachments';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=stretch-to';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=armature-curves';
 import { armatureOf } from './rigging/Armature.js';
 import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=stretch-to';
 import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=stretch-to';
-import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=stretch-to';
+import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
 
 const control = /Mac|iPhone|iPad/.test( navigator.platform ) ? 'ctrl' : 'mod';
 const alignCameraShortcut = control + '+alt+numpad0';

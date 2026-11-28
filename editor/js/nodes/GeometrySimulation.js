@@ -1,6 +1,8 @@
-import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js';
+import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=armature-curves';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js';
+import { GEOMETRY_MODIFIER, hasSceneGeometry, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=armature-curves';
+import { simulatedGeometry } from './SceneGeometryNodes.js?v=armature-curves';
+import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 
 export const SIMULATION_RATE = 60;
 
@@ -16,6 +18,7 @@ export class GeometrySimulation {
 	constructor( THREE, scene, onError = ( error, object ) => console.warn( 'Geometry Nodes on ' + ( object.name || object.uuid ), error ) ) {
 
 		this.THREE = THREE;
+		this.scene = scene;
 		this.onError = onError;
 		this.entries = [];
 		this.frame = 0;
@@ -37,7 +40,8 @@ export class GeometrySimulation {
 				if ( ! [ ...plans.values() ].some( hasSimulation ) ) return;
 				const source = loader.parseGeometries( [ modifierBase ] )[ modifierBase.uuid ];
 				if ( ! source ) throw new Error( 'The saved source mesh could not be loaded.' );
-				this.entries.push( { object, source, original: object.geometry, modifiers, plans, state: new Map() } );
+				const usesScene = [ ...plans.values() ].some( hasSceneGeometry );
+				this.entries.push( { object, source, original: object.geometry, modifiers, plans, usesScene, state: new Map() } );
 
 			} catch ( error ) {
 
@@ -66,14 +70,16 @@ export class GeometrySimulation {
 				const next = new Map();
 				try {
 
-					const geometry = evaluateModifierStack( this.THREE, entry.source, entry.modifiers, true, {
+					const evaluate = () => evaluateModifierStack( this.THREE, entry.source, entry.modifiers, true, {
 						plans: entry.plans, previous: entry.state, next,
 						delta: 1 / SIMULATION_RATE, time: this.frame / SIMULATION_RATE, frame: this.frame
-					} );
+					}, { scene: this.scene, host: entry.object } );
+					const geometry = entry.usesScene ? withArmaturePose( this.THREE, this.scene, evaluate ) : evaluate();
 					entry.output?.dispose();
 					disposeState( entry.state );
 					entry.state = next;
 					entry.object.geometry = entry.output = geometry;
+					if ( entry.usesScene ) simulatedGeometry.add( entry.object );
 
 				} catch ( error ) {
 
@@ -97,6 +103,7 @@ export class GeometrySimulation {
 			if ( entry.object.geometry === entry.output ) entry.object.geometry = entry.original;
 			entry.output?.dispose();
 			entry.output = undefined;
+			simulatedGeometry.delete( entry.object );
 			entry.failed = false;
 			disposeState( entry.state );
 

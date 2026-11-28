@@ -1,4 +1,7 @@
 import { withViewportShading } from './ViewportShading.js';
+import { releaseArmatureGeometry, withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=armature-curves';
+import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=armature-curves';
+import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=armature-curves';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIButton, UIInteger, UISelect, UIText } from './libs/ui.js';
@@ -8,7 +11,7 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=stretch-to';
+import { APP } from './libs/app.js?v=armature-curves';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
 
@@ -255,6 +258,16 @@ class RenderImageDialog {
 			const loader = new THREE.ObjectLoader();
 
 			const scene = await loader.parseAsync( json.scene );
+			const nodeComponents = new NodeComponentRuntime( THREE );
+			nodeComponents.syncTree( scene );
+			const withGeometry = draw => withEnabledObjects( scene, () => withArmatureDeformation( THREE, scene, draw ) );
+			output.addEventListener( 'beforeunload', () => {
+
+				scene.traverse( releaseArmatureGeometry );
+				releaseSceneGeometry( scene );
+				nodeComponents.removeTree( scene );
+
+			}, { once: true } );
 			const sceneCamera = scene.getObjectByProperty( 'uuid', json.mainCamera || json.viewportCamera || json.camera.object.uuid );
 			const camera = opticalCamera?.clone() || ( sceneCamera?.isCamera ? sceneCamera : await loader.parseAsync( json.camera ) );
 
@@ -368,7 +381,7 @@ class RenderImageDialog {
 				case 'normals':
 				case 'wireframe':
 
-					const draw = () => withEnabledObjects( scene, () =>
+					const draw = () => withGeometry( () =>
 						withViewportShading( scene, shadingTypeSelect.getValue(), () => withShaderGraphs( renderer, scene, () => renderer.render( scene, camera ) ) )
 					);
 					if ( opticalCamera ) renderFittedView( THREE, renderer, scene, camera, outputWidth, outputHeight, draw );
@@ -400,7 +413,7 @@ class RenderImageDialog {
 						pathTracer.useMegakernel( true );
 						pathTracer.renderDelay = 0;
 						pathTracer.dynamicLowRes = false;
-						withEnabledObjects( scene, () => pathTracer.setScene( scene, camera ) );
+						withGeometry( () => pathTracer.setScene( scene, camera ) );
 
 					} catch ( error ) {
 

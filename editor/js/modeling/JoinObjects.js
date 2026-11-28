@@ -8,7 +8,7 @@ import { SetMeshMaterialsCommand } from '../commands/SetMeshMaterialsCommand.js'
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
 import { timelineData } from '../animation/TimelineData.js';
-import { evaluateModifiers, modifierSource } from './Modifiers.js?v=poly-context';
+import { evaluateModifiers, modifierSource } from './Modifiers.js?v=armature-curves';
 import { joinMeshGeometry } from './MeshJoin.js';
 
 export function canJoinMeshes( editor ) {
@@ -61,7 +61,7 @@ export function joinObjects( editor ) {
 
 		try {
 
-			geometry = evaluateModifiers( base, stack );
+			geometry = evaluateModifiers( base, stack, true, { scene: editor.scene, host: active } );
 			commands.push( new SetValueCommand( editor, active, 'userData', { ...active.userData, modifierBase: base.toJSON() } ) );
 
 		} finally {

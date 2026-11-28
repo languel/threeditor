@@ -8,7 +8,7 @@ import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=bendy-handles';
 import { SidebarConstraints } from './Sidebar.Constraints.js?v=stretch-to';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
-import { canDeformWithArmature } from './rigging/ArmatureDeformation.js?v=stretch-to';
+import { canDeformWithArmature } from './rigging/ArmatureDeformation.js?v=armature-curves';
 import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { addRigBone, bindArmature, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=stretch-to';

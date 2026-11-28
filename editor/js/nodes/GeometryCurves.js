@@ -44,7 +44,7 @@ export const CURVE_NODES = [
 	}, { geometry: { label: 'Geometry', type: 'geometry' } } ]
 ].map( ( [ type, label, inputs, outputs = curve ] ) => [ type, { label, category: 'Curves', inputs, outputs } ] );
 
-function spline( input, cyclic = false ) {
+export function spline( input, cyclic = false ) {
 
 	const points = input.filter( ( point, index ) => ! index || ! point.equals( input[ index - 1 ] ) );
 	if ( points.some( point => ! finitePosition( point ) ) ) {

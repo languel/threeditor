@@ -1,17 +1,17 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=poly-context';
-import { canModify } from './modeling/Modifiers.js?v=poly-context';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=armature-curves';
+import { canModify } from './modeling/Modifiers.js?v=armature-curves';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
 import { SidebarObject } from './Sidebar.Object.js?v=image-textures';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=apply-transforms';
 import { SidebarMaterial } from './Sidebar.Material.js?v=material-look-layout';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=stretch-to';
-import { editableMesh } from './modeling/ModelViewport.js?v=stretch-to';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=armature-curves';
+import { editableMesh } from './modeling/ModelViewport.js?v=armature-curves';
 import { canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import { isProjector } from './assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=stretch-to';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=stretch-to';
+import { SidebarScript } from './Sidebar.Script.js?v=armature-curves';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=armature-curves';
 import { armatureOf } from './rigging/Armature.js';
 import { canOwnConstraints } from './rigging/ArmatureConstraints.js?v=stretch-to';
 import { SidebarConstraints } from './Sidebar.Constraints.js?v=stretch-to';

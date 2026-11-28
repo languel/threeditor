@@ -11,13 +11,14 @@ import { createCameraController } from 'three/addons/controls/CameraController.j
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
-import { GeometrySimulation } from '../nodes/GeometrySimulation.js';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=stretch-to';
-import { NodeComponentRuntime } from '../nodes/NodeComponents.js';
-import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=stretch-to';
+import { GeometrySimulation } from '../nodes/GeometrySimulation.js?v=armature-curves';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=armature-curves';
+import { NodeComponentRuntime } from '../nodes/NodeComponents.js?v=armature-curves';
+import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=armature-curves';
+import { releaseSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=armature-curves';
 import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=stretch-to';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
-import { readGamepads } from '../nodes/LogicInput.js?v=stretch-to';
+import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
@@ -324,6 +325,7 @@ const APP = {
 			rigPhysics?.dispose();
 			rigPhysics = undefined;
 			scene?.traverse( releaseArmatureGeometry );
+			if ( scene ) releaseSceneGeometry( scene );
 			nodeComponents.removeTree( scene );
 			scene = value;
 			nodeComponents.syncTree( scene );
@@ -567,6 +569,7 @@ const APP = {
 			rigPhysics?.dispose();
 			rigPhysics = undefined;
 			scene?.traverse( releaseArmatureGeometry );
+			if ( scene ) releaseSceneGeometry( scene );
 			nodeComponents.removeTree( scene );
 			logic?.stop();
 			logic = null;

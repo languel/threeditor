@@ -11,11 +11,11 @@ import { scriptParameterControl } from './ScriptParameterControl.js?v=component-
 import { modelButton } from './modeling/ModelControls.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { addGeometryGraph } from './nodes/GeometryNodesEditor.js';
-import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js';
+import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=armature-curves';
+import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=armature-curves';
 import { createShaderGraph } from './nodes/ShaderNodes.js';
 import { createLogicGraph } from './nodes/LogicNodes.js?v=stretch-to';
-import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js';
+import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=armature-curves';
 
 const spinSource = `// @param speed = 45 (-360..360)
 // @label speed = "Degrees per second"

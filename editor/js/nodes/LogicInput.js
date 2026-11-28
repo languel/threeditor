@@ -1,5 +1,5 @@
 import { isVisible } from '../ObjectRestrictions.js';
-import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=stretch-to';
+import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=armature-curves';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 
 const zero = Object.freeze( [ 0, 0, 0 ] );

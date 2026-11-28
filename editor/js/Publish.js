@@ -405,6 +405,7 @@ async function collectPlayableProject( editor ) {
 	}
 	for ( const module of [
 		'GeometrySimulation', 'GeometryNodes', 'GeometryFields', 'GeometryOperations', 'GeometryProximity', 'GeometryScatter', 'GeometryCurves',
+		'ArmatureCurves', 'SceneGeometryNodes',
 		'NodeGraph', 'NodeGroups', 'NodeComponents', 'ValueNodes', 'MathExpression',
 		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput'
 	] ) {

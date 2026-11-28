@@ -7,6 +7,7 @@ import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
 import { timelineData } from './animation/TimelineData.js';
 import { remapLogicObjects } from './nodes/LogicNodes.js?v=stretch-to';
+import { GEOMETRY_MODIFIER, remapGeometryObjects } from './nodes/GeometryNodes.js?v=armature-curves';
 import { bendHandleKeys } from './rigging/BendyBones.js?v=bendy-handles';
 
 function duplicateTargets( editor ) {
@@ -186,6 +187,8 @@ export function duplicateObjects( editor, move ) {
 		if ( copy.userData.threeditor?.cameraFollow ) copy.userData.threeditor.cameraFollow = uuid( copy.userData.threeditor.cameraFollow );
 		for ( const point of copy.userData.measurement?.points || [] ) if ( point.target ) point.target = uuid( point.target );
 		remapLogicObjects( copy.userData.logicGraph, uuid );
+		remapGeometryObjects( copy.userData.nodeComponents?.geometry, uuid );
+		for ( const modifier of copy.userData.modifiers ?? [] ) if ( modifier.type === GEOMETRY_MODIFIER ) remapGeometryObjects( modifier.params.graph, uuid );
 
 		const clipIds = new Map();
 		copy.animations = source.animations.map( clip => {

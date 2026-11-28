@@ -8,7 +8,7 @@ import { hasRestriction } from '../ObjectRestrictions.js';
 
 import { openAssetBrowser } from '../AssetBrowser.js';
 import { loadAssetTexture } from '../assets/AssetTexture.js';
-import { isMovingAsset } from '../assets/AssetController.js?v=stretch-to';
+import { isMovingAsset } from '../assets/AssetController.js?v=armature-curves';
 import { ASSET_MIME } from '../assets/AssetLibrary.js';
 
 class UITexture extends UISpan {

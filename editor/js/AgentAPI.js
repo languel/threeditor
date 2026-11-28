@@ -11,15 +11,15 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=stretch-to';
-import { exportEditorHtml } from './EditorHtml.js?v=stretch-to';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=armature-curves';
+import { exportEditorHtml } from './EditorHtml.js?v=armature-curves';
 import { armatureBones, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
-import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=stretch-to';
+import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=armature-curves';
 import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=stretch-to';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=stretch-to';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
 import { boneCollectionTree, boneCollectionVisible } from './rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 import { armaturePoses } from './rigging/ArmaturePoseLibrary.js?v=bendy-handles';
@@ -27,6 +27,7 @@ import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from
 import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
 import { boneAttachment } from './rigging/BoneAttachments.js?v=stretch-to';
+import { sampleArmatureCurves } from './nodes/ArmatureCurves.js?v=armature-curves';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -92,6 +93,20 @@ function AgentAPI( editor ) {
 
  }, true );
  const collectionArmature = { ...str, description: 'Authored armature object UUID.' };
+ add( 'armature_sample_curves', 'Read the centerlines used by Armature Curves in Geometry Nodes, including Bendy Bone segments.', {
+  source: { ...str, description: 'Authored armature or bone UUID.' },
+  host: { ...str, description: 'Optional scene object whose local coordinates to use. Omit for world coordinates.' },
+  name: { ...str, description: 'Optional bone name or UUID filter.' },
+  collection: { ...str, description: 'Optional bone collection name or ID, including its subcollections.' },
+  rest: { type: 'boolean', description: 'Sample the rest shape instead of the evaluated pose.' }
+ }, [ 'source' ], a => {
+
+  object( a.source );
+  const host = a.host ? object( a.host ) : null;
+  const sample = () => sampleArmatureCurves( THREE, editor.scene, host, a );
+  return { curves: a.rest ? sample() : withArmaturePose( THREE, editor.scene, sample ) };
+
+ }, true );
  const collectionId = { ...str, description: 'Bone collection ID or name.' };
  const poseId = { ...str, description: 'Saved pose ID or name.' };
  const poseBones = { type: 'array', minItems: 1, items: str, description: 'Optional bone UUIDs in the target armature. Omit for all bones.' };

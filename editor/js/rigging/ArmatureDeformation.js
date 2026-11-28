@@ -4,6 +4,7 @@ import { createWeightMirror, normalizeBoneWeights, paintBoneWeight, paintMirrorC
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { boneDeformSettings, envelopeFactor } from './BoneEnvelopes.js';
 import { bendFrames, bendHandleFrames, bendHandles } from './BendyBones.js?v=bendy-handles';
+import { withSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=armature-curves';
 
 const records = new WeakMap();
 const activeScenes = new WeakSet();
@@ -402,11 +403,12 @@ function deform( THREE, object, rig, entry ) {
 // scene serialization can continue to use the original editable rest geometry.
 export function withArmatureDeformation( THREE, scene, draw, skip = null, skipRig = null ) {
 
-	return withArmaturePose( THREE, scene, () => withWeightedPose( THREE, scene, draw, skip, skipRig ), skipRig );
+	return withArmaturePose( THREE, scene, () =>
+		withSceneGeometry( THREE, scene, visit => withWeightedPose( THREE, scene, draw, skip, skipRig, visit ), skip ), skipRig );
 
 }
 
-function withWeightedPose( THREE, scene, draw, skip, skipRig ) {
+function withWeightedPose( THREE, scene, draw, skip, skipRig, visitSceneGeometry ) {
 
 	if ( activeScenes.has( scene ) ) return draw();
 	activeScenes.add( scene );
@@ -415,6 +417,7 @@ function withWeightedPose( THREE, scene, draw, skip, skipRig ) {
 
 		scene.traverseVisible( object => {
 
+			visitSceneGeometry?.( object );
 			const binding = object.userData.armatureBinding;
 			if ( ! binding ) {
 

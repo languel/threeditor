@@ -1,4 +1,4 @@
-import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js';
+import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js?v=armature-curves';
 
 export function supportsNodeComponents( scene, object ) {
 
@@ -56,7 +56,9 @@ export class NodeComponentRuntime {
 		const base = source.toJSON();
 		try {
 
-			geometry = evaluateGeometryGraph( THREE, graph, source );
+			let scene = object;
+			while ( scene.parent ) scene = scene.parent;
+			geometry = evaluateGeometryGraph( THREE, graph, source, undefined, 0, { scene, host: object } );
 
 		} catch ( problem ) {
 

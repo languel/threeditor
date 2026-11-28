@@ -2,7 +2,7 @@ import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js';
 import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js';
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
-import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=poly-context';
+import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=armature-curves';
 import { separateMesh } from './MeshSeparation.js';
 import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints } from './SculptBrush.js?v=stroke-edit';
 import * as THREE from 'three';
@@ -12,15 +12,15 @@ import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { modelSurfaceHit, modelSurfaceNormal, paintSurfaces } from './SurfacePicking.js?v=stretch-to';
+import { modelSurfaceHit, modelSurfaceNormal, paintSurfaces } from './SurfacePicking.js?v=armature-curves';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { interpolatePoint, segmentCount } from './Contour.js';
 import { joinMeshGeometry } from './MeshJoin.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
-import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=stretch-to';
+import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=armature-curves';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
-	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber } from './TransformGesture.js?v=stretch-to';
+	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber } from './TransformGesture.js?v=armature-curves';
 import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=texture-projection';
 
 
@@ -726,7 +726,7 @@ export class ModelViewport {
 		try {
 
 			for ( const part of parts ) evaluated.push( stack?.length ?
-				{ geometry: evaluateModifiers( part, stack, true ), userData: { ...object.userData, modifierBase: part.toJSON() } } :
+				{ geometry: evaluateModifiers( part, stack, true, { scene: editor.scene, host: object } ), userData: { ...object.userData, modifierBase: part.toJSON() } } :
 				{ geometry: part, userData: object.userData } );
 
 		} catch ( error ) {

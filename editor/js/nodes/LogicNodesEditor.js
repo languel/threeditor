@@ -3,7 +3,7 @@ import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js';
 import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=stretch-to';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=armature-curves';
 
 export function openLogicNodes( editor ) {
 

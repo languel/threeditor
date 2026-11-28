@@ -1,4 +1,4 @@
-import { meshHit, rayToView } from '../modeling/SurfacePicking.js?v=stretch-to';
+import { meshHit, rayToView } from '../modeling/SurfacePicking.js?v=armature-curves';
 import { poseScript } from '../streams/PoseDriver.js';
 import * as THREE from 'three';
 import { storeSourceFiles, isImageAsset, isImportAsset, isTextureAsset } from '../ProjectAssets.js';
