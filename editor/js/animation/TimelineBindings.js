@@ -2,7 +2,7 @@ import { hasRestriction } from '../ObjectRestrictions.js';
 import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { constraintSettings } from '../rigging/ArmatureConstraints.js';
-import { bendFields, updateBendSettings } from '../rigging/BendyBones.js';
+import { bendFields, updateBendSettings } from '../rigging/BendyBones.js?v=bendy-handles';
 
 const properties = new Set( [
 	'position', 'rotation', 'scale', 'visible', 'renderOrder', 'color', 'groundColor', 'intensity', 'distance', 'decay',

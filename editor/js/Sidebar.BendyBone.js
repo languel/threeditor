@@ -1,7 +1,8 @@
 import { UIPanel, UINumber, UIRow, UIText } from './libs/ui.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
-import { bendFields, bendSettings } from './rigging/BendyBones.js';
-import { setBendyBone } from './rigging/ArmatureTools.js?v=bendy-bones';
+import { armatureBones, armatureOf } from './rigging/Armature.js?v=armature-apply';
+import { bendFields, bendHandleKeys, bendHandleModes, bendSettings } from './rigging/BendyBones.js?v=bendy-handles';
+import { setBendyBone, setBendyBoneHandle } from './rigging/ArmatureTools.js?v=bendy-handles';
 
 export function SidebarBendyBone( editor, run ) {
 
@@ -15,6 +16,24 @@ export function SidebarBendyBone( editor, run ) {
 	panel.add( new UIRow().add( new UIText( 'Segments' ).setClass( 'Label' ), segments ) );
 	const controls = new UIPanel();
 	panel.add( controls );
+	const handles = bendHandleKeys.map( ( key, index ) => {
+
+		const label = index ? 'End Handle' : 'Start Handle';
+		const row = new UIRow().add( new UIText( label ).setClass( 'Label' ) );
+		const mode = document.createElement( 'select' );
+		mode.className = 'Select';
+		mode.setAttribute( 'aria-label', 'Bendy Bone ' + label + ' Type' );
+		for ( const [ value, name ] of Object.entries( bendHandleModes ) ) mode.add( new Option( name, value ) );
+		const target = document.createElement( 'select' );
+		target.className = 'Select';
+		target.setAttribute( 'aria-label', 'Bendy Bone ' + label + ' Bone' );
+		const change = () => run( () => setBendyBoneHandle( editor, bone, key, mode.value, editor.objectByUuid( target.value ) ) );
+		mode.onchange = target.onchange = change;
+		row.dom.append( mode, target );
+		controls.add( row );
+		return { key, mode, target };
+
+	} );
 	const fields = Object.entries( bendFields ).map( ( [ key, spec ] ) => {
 
 		const units = key.startsWith( 'roll' ) ? 180 / Math.PI : 1;
@@ -42,6 +61,18 @@ export function SidebarBendyBone( editor, run ) {
 		heading.setValue( posing ? 'Bendy Bone Pose Offsets' : 'Bendy Bones' );
 		segments.setValue( settings.segments ).setDisabled( locked || posing );
 		controls.setDisplay( settings.segments > 1 ? '' : 'none' );
+		const candidates = armatureBones( armatureOf( bone ) ).filter( item => item !== bone && item.userData.armatureBone );
+		for ( const { key, mode, target } of handles ) {
+
+			const handle = settings[ key ];
+			mode.value = handle.mode;
+			mode.disabled = locked;
+			target.replaceChildren( new Option( 'None', '' ), ...candidates.map( item => new Option( item.name, item.uuid ) ) );
+			target.value = candidates.some( item => item.uuid === handle.bone ) ? handle.bone : '';
+			target.hidden = handle.mode === 'auto';
+			target.disabled = locked;
+
+		}
 		for ( const { key, spec, units, input } of fields ) {
 
 			const value = posing ? bone.userData.armatureBendPose?.[ key ] ?? 0 : settings[ key ];

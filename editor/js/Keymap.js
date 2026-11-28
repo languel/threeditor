@@ -9,10 +9,10 @@ import * as THREE from 'three';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
 import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js';
 import { canParentSelection } from './ObjectParenting.js?v=editor-panes';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=pose-library';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=bendy-handles';
 import { armatureOf } from './rigging/Armature.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=bendy-bones';
-import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=bendy-bones';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=bendy-handles';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=bendy-handles';
 import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 
 const control = /Mac|iPhone|iPad/.test( navigator.platform ) ? 'ctrl' : 'mod';

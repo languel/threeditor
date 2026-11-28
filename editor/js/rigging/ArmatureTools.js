@@ -10,7 +10,7 @@ import { keepWorldTransform } from '../ObjectParenting.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
-import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bendy-bones';
+import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bendy-handles';
 import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
 import { hasConstraintDependencyCycle, hasIKDependencyCycle, withArmaturePose } from './ArmaturePose.js';
@@ -20,7 +20,7 @@ import { createEmpty } from '../modeling/ReferenceObjects.js';
 import { boneCollections } from './BoneCollections.js';
 import { boneCollectionsCommand } from './BoneCollectionTools.js';
 import { boneRestWithDeform } from './BoneEnvelopes.js';
-import { updateBendSettings } from './BendyBones.js';
+import { updateBendHandle, updateBendSettings } from './BendyBones.js?v=bendy-handles';
 
 function editable( editor, object ) {
 
@@ -279,6 +279,17 @@ export function setBendyBone( editor, bone, patch, pose = false ) {
 	const command = new SetValueCommand( editor, bone, 'userData', { ...bone.userData, ...data } );
 	command.updatable = false;
 	editor.execute( command, pose ? 'Edit Bendy Bone Pose' : 'Edit Bendy Bone Rest' );
+
+}
+
+export function setBendyBoneHandle( editor, bone, key, mode, target ) {
+
+	if ( ! editable( editor, bone ) ) throw new Error( 'Choose an editable authored bone.' );
+	const next = updateBendHandle( bone, key, mode, target );
+	if ( next === bone.userData.armatureBone ) return;
+	const command = new SetValueCommand( editor, bone, 'userData', { ...bone.userData, armatureBone: next } );
+	command.updatable = false;
+	editor.execute( command, 'Set Bendy Bone Handle' );
 
 }
 

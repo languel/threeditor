@@ -1,14 +1,14 @@
 import { icon } from '../Glyphs.js?v=transform-gizmos';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=projector-shadows';
-import { editableMesh } from './ModelViewport.js?v=bendy-bones';
+import { editableMesh } from './ModelViewport.js?v=bendy-handles';
 import { isProjector } from '../assets/Projector.js?v=projector-shadows';
 import { modelButton } from './ModelControls.js?v=color-sampler';
 import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
 import { openUVEditor } from './UVEditor.js?v=texture-projection';
 import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js';
 import { openShaderGraph } from '../nodes/ShaderGraphEditor.js';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=bendy-bones';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=bendy-handles';
 
 export function createEditWorkspace( editor ) {
 

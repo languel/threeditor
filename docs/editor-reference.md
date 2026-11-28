@@ -127,9 +127,13 @@ Use **Bone Envelope** in Logic Nodes to inspect settings and sample a world poin
 
 Select a bone in Armature Edit Mode and set **Bendy Bones → Segments** to a value from 2 to 32. Weighted geometry follows the curved segments. Connected neighboring bones guide the start and end tangents. **Ease In** and **Ease Out** change the handle lengths. **Curve In/Out X/Z** shift the handles across the bone, and **Roll In/Out** twist the curve. With the bone selected, the viewport shows its sampled centerline.
 
+Choose **Start Handle** or **End Handle** to use a different bone in the same armature. **Automatic** follows the connected parent or first connected child. **Absolute** aims from the start control’s head or toward the end control’s tail. **Relative** uses the control’s displacement from rest inside the rig, and **Tangent** uses its local Y orientation. A custom type with no assigned bone gives a straight tangent. You can use nondeforming control bones as handles.
+
 In Pose Mode, the same controls add offsets to the rest curve. They support Timeline keyframes, Auto Key, and the Pose Library. The bone still has one transform for rigid attachments, IK, and Rapier. Set Segments to one before subdividing the actual bone hierarchy. [Blender Bendy Bones](https://docs.blender.org/manual/en/latest/animation/armatures/bones/properties/bendy_bones.html)
 
 **Bendy Bone** in Logic Nodes reports the pose offsets and samples a world-space point and tangent. **Set Bendy Bone Pose** sets one offset. Roll uses degrees in the inspector and Logic. The editor API and WebMCP expose `threeditor_bone_set_bend` and `threeditor_bone_sample_bend`. The setter takes roll in radians.
+
+Use **Bendy Bone Handle** to read the configured type and effective handle bone. **Set Bendy Bone Handle** changes a handle at runtime, and `threeditor_bone_set_bend_handle` edits it with undo. Duplicating or symmetrizing a rig remaps handle bones along with the rig. Deleting a handle clears its assignment, and subdivision preserves Absolute end handles at the original tail.
 
 ### Weight Paint
 

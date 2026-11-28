@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { modelSnapMode, snapMeshFeature } from './ModelSnap.js?v=bendy-bones';
+import { modelSnapMode, snapMeshFeature } from './ModelSnap.js?v=bendy-handles';
 import { icon } from '../Glyphs.js?v=transform-gizmos';
 
 export const transformModes = new Map( [ [ 'g', 'translate' ], [ 'r', 'rotate' ], [ 's', 'scale' ] ] );

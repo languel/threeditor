@@ -1,7 +1,7 @@
 import { activeGraph, addNode, createGraph, dataflowOrder, indexGraph } from './NodeGraph.js';
 import { numberInput, VALUE_NODES } from './ValueNodes.js';
 import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js';
-import { bendFields } from '../rigging/BendyBones.js';
+import { bendFields, bendHandleModes } from '../rigging/BendyBones.js?v=bendy-handles';
 
 const event = label => ( { label, type: 'event' } );
 const flag = ( label, value = false ) => ( { label, type: 'boolean', default: value } );
@@ -151,6 +151,14 @@ export const LOGIC_DOMAIN = {
 		[ 'logic.setBendyBonePose', action( 'Set Bendy Bone Pose', 'Rigging', {
 			target, channel: options( 'Channel', Object.values( bendFields ).map( field => field.label ) ),
 			value: numberInput( 'Pose Offset (Roll in Degrees)' )
+		} ) ],
+		[ 'logic.bendyBoneHandle', {
+			label: 'Bendy Bone Handle', category: 'Rigging', inputs: { target, end: options( 'End', [ 'Start', 'End' ] ) },
+			outputs: { bone: { label: 'Handle Bone', type: 'object' }, mode: { label: 'Type', type: 'string' }, found: booleanOutput( 'Found' ) }
+		} ],
+		[ 'logic.setBendyBoneHandle', action( 'Set Bendy Bone Handle', 'Rigging', {
+			target, end: options( 'End', [ 'Start', 'End' ] ), mode: options( 'Type', Object.values( bendHandleModes ) ),
+			handle: { ...object( 'Handle Bone' ), emptyLabel: 'None' }
 		} ) ],
 		[ 'logic.setBoneDeform', action( 'Set Bone Deform', 'Rigging', {
 			target, channel: options( 'Channel', [ 'Deform', 'Head Radius', 'Tail Radius', 'Envelope Distance', 'Envelope Weight' ] ),

@@ -3,11 +3,11 @@ import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=nested-add';
 import { MenubarEdit } from './Menubar.Edit.js?v=unified-sync';
-import { MenubarFile } from './Menubar.File.js?v=bendy-bones';
+import { MenubarFile } from './Menubar.File.js?v=bendy-handles';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
-import { MenubarRender } from './Menubar.Render.js?v=bendy-bones';
+import { MenubarRender } from './Menubar.Render.js?v=bendy-handles';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=transform-gizmos';
+import { formatCombo } from './Keymap.js?v=bendy-handles';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock, toolbar } ) {
 

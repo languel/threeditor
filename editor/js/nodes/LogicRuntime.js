@@ -1,15 +1,15 @@
 import { armatureBones, armatureOf, bonePoseOffsets, bonePoseTransform, mirroredBoneName, resetBoneTransform } from '../rigging/Armature.js?v=armature-apply';
 import { boneCollectionMembers, findBoneCollection } from '../rigging/BoneCollections.js';
-import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePoseLibrary.js?v=bendy-bones';
+import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePoseLibrary.js?v=bendy-handles';
 import { hasConstraintDependencyCycle, withArmaturePose } from '../rigging/ArmaturePose.js';
 import { findConstraint, constraintSettings, constraintTypes, resolveConstraint } from '../rigging/ArmatureConstraints.js';
 import { switchedParentStack } from '../rigging/ConstraintParenting.js';
-import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=bendy-bones';
+import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=bendy-handles';
 import { boneDeformSettings, boneRestWithDeform, sampleBoneEnvelope } from '../rigging/BoneEnvelopes.js';
-import { bendFields, bendSettings, sampleBendyBone, updateBendSettings } from '../rigging/BendyBones.js';
+import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone, updateBendHandle, updateBendSettings } from '../rigging/BendyBones.js?v=bendy-handles';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { LogicInput } from './LogicInput.js?v=bendy-bones';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=bendy-bones';
+import { LogicInput } from './LogicInput.js?v=bendy-handles';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=bendy-handles';
 import { validateSocketValue } from './NodeGraph.js';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 
@@ -218,6 +218,13 @@ export class LogicRuntime {
 				return { ...offsets, ...sample, found: !! rest, segments: rest ? bendSettings( rest ).segments : 0 };
 
 			}
+			case 'logic.bendyBoneHandle': {
+
+				const bone = this.target( instance, inputs.target );
+				const handle = bone?.userData.armatureBone && bendHandles( bone )[ inputs.end === 'End' ? 1 : 0 ];
+				return { bone: handle?.bone?.uuid ?? '#missing-bone', mode: bendHandleModes[ handle?.mode ] ?? '', found: !! handle?.bone };
+
+			}
 			case 'logic.armatureBinding': {
 
 				const binding = this.target( instance, inputs.target )?.userData.armatureBinding;
@@ -381,6 +388,17 @@ export class LogicRuntime {
 		const { x, y, z, local } = inputs;
 		switch ( node.type ) {
 
+			case 'logic.setBendyBoneHandle': {
+
+				if ( ! object.userData.armatureBone ) return;
+				const mode = Object.keys( bendHandleModes ).find( key => bendHandleModes[ key ] === inputs.mode );
+				if ( ! mode ) return;
+				const handle = inputs.handle && this.target( instance, inputs.handle );
+				if ( mode !== 'auto' && inputs.handle && ! handle ) return;
+				object.userData.armatureBone = updateBendHandle( object, bendHandleKeys[ inputs.end === 'End' ? 1 : 0 ], mode, handle );
+				break;
+
+			}
 			case 'logic.setBendyBonePose': {
 
 				if ( ! object.userData.armatureBone ) return;

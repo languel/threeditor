@@ -3,7 +3,7 @@ import { withArmaturePose } from './ArmaturePose.js';
 import { createWeightMirror, normalizeBoneWeights, paintBoneWeight, paintMirrorCenter, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { boneDeformSettings, envelopeFactor } from './BoneEnvelopes.js';
-import { bendFrames, bendHandles } from './BendyBones.js';
+import { bendFrames, bendHandleFrames, bendHandles } from './BendyBones.js?v=bendy-handles';
 
 const records = new WeakMap();
 const activeScenes = new WeakSet();
@@ -61,16 +61,19 @@ function restEntries( THREE, rig ) {
 		} );
 
 	}
+	let byId;
 	for ( const entry of entries ) {
 
 		const { bone, rest } = entry;
 		if ( !( rest.bend?.segments > 1 ) ) continue;
-		const handles = bendHandles( bone );
-		const frames = bendFrames( THREE, rest, null, matrixByBone.get( bone ), ...handles.map( handle => matrixByBone.get( handle ) ) );
+		byId ??= new Map( [ ...matrixByBone.keys() ].map( bone => [ bone.uuid, bone ] ) );
+		const handles = bendHandles( bone, byId );
+		const frames = bendFrames( THREE, rest, null, matrixByBone.get( bone ), ...bendHandleFrames( handles, handle => matrixByBone.get( handle ) ) );
 		if ( ! frames ) continue;
 		const centers = frames.map( matrix => new THREE.Vector3().setFromMatrixPosition( matrix ) );
 		entry.bend = {
 			handles, restFrames: frames.map( matrix => matrix.invert() ),
+			restHandleMatrices: handles.map( ( { bone } ) => matrixByBone.get( bone ) ),
 			pieces: centers.slice( 1 ).map( ( center, index ) => new THREE.Line3( centers[ index ], center ) )
 		};
 
@@ -333,7 +336,9 @@ function deform( THREE, object, rig, entry ) {
 		matrices[ index ].multiplyMatrices( worldToMesh, bone.matrixWorld ).multiply( inverseRest ).multiply( meshToRig );
 		normals[ index ].getNormalMatrix( matrices[ index ] );
 		if ( ! bend ) continue;
-		const frames = bendFrames( THREE, rest, bone.userData.armatureBendPose, bone.matrixWorld, ...bend.handles.map( handle => handle?.matrixWorld ) );
+		const handles = bendHandleFrames( bend.handles, handle => handle.matrixWorld,
+			( _handle, index ) => bend.restHandleMatrices[ index ]?.clone().premultiply( rig.matrixWorld ) );
+		const frames = bendFrames( THREE, rest, bone.userData.armatureBendPose, bone.matrixWorld, ...handles );
 		const from = inverseRest.clone().multiply( meshToRig );
 		const into = worldToMesh.clone().multiply( bone.matrixWorld );
 		bend.matrices = frames?.map( ( frame, index ) => into.clone().multiply( frame ).multiply( bend.restFrames[ index ] ).multiply( from ) );

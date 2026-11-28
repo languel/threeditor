@@ -5,7 +5,7 @@ import {
 import { boneVisibleInCollections } from './BoneCollections.js';
 import { armatureOf } from './Armature.js?v=armature-apply';
 import { boneDeformSettings } from './BoneEnvelopes.js';
-import { bendFrames, bendHandles } from './BendyBones.js';
+import { posedBendFrames } from './BendyBones.js?v=bendy-handles';
 
 const head = [ 0, 0, 0 ];
 const tail = [ 0, 1, 0 ];
@@ -120,10 +120,7 @@ export function createBoneHelper( editor, bone ) {
 		for ( const guide of guides ?? [] ) guide.visible = !! visible;
 		if ( helper.visible && rest.bend?.segments > 1 && editor.selector.selection.includes( bone ) ) {
 
-			const handles = bendHandles( bone );
-			for ( const handle of handles ) handle?.updateWorldMatrix( true, false );
-			const frames = bendFrames( THREE, rest, editing ? null : bone.userData.armatureBendPose, bone.matrixWorld,
-				...handles.map( handle => handle?.matrixWorld ) );
+			const frames = posedBendFrames( THREE, bone, rest, editing );
 			if ( frames ) {
 
 				if ( ! bendGuide ) {

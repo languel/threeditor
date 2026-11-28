@@ -10,7 +10,7 @@ import { armaturePoseCycles } from './ArmaturePose.js?v=armature-symmetrize';
 import { constraintSettings, resolveConstraint } from './ArmatureConstraints.js';
 import { boneCollections } from './BoneCollections.js';
 import { splitBoneEnvelope } from './BoneEnvelopes.js';
-import { mirroredBend } from './BendyBones.js';
+import { bendHandleKeys, mirroredBend } from './BendyBones.js?v=bendy-handles';
 
 function editable( object ) {
 
@@ -127,6 +127,18 @@ export function deleteRigBones( editor, rig, bones ) {
 
 	}
 	const removedIds = new Set( edit.bones.map( bone => bone.uuid ) );
+	for ( const bone of armatureBones( rig ) ) {
+
+		if ( removed.has( bone ) ) continue;
+		const previous = bone.userData.armatureBone;
+		const stale = bendHandleKeys.filter( key => removedIds.has( previous?.bend?.[ key ]?.bone ) );
+		if ( ! stale.length ) continue;
+		const rest = edit.entry( bone ).after.data?.armatureBone ?? previous;
+		const bend = { ...rest.bend };
+		for ( const key of stale ) bend[ key ] = { ...bend[ key ], bone: '' };
+		edit.data( bone, { armatureBone: { ...rest, bend } } );
+
+	}
 	edit.updateCollections( collection => collection.bones.filter( id => ! removedIds.has( id ) ) );
 	edit.run( 'Delete Bones' );
 	return promoted;
@@ -177,6 +189,16 @@ function adjustSplitReferences( editor, rig, frames, splits, edit ) {
 
 		const data = object.userData;
 		if ( data.runtimeOnly ) return;
+		const endHandle = data.armatureBone?.bend?.endHandle;
+		const tailSplit = endHandle?.mode === 'absolute' && splits.get( endHandle.bone );
+		if ( tailSplit ) {
+
+			const rest = edit.entry( object ).after.data?.armatureBone ?? data.armatureBone;
+			edit.data( object, { armatureBone: { ...rest,
+				bend: { ...rest.bend, endHandle: { ...endHandle, bone: tailSplit.segments.at( - 1 ).uuid } }
+			} } );
+
+		}
 		if ( data.armatureConstraints?.some( entry => splits.has( entry?.target ) && entry.headTail > 0 ) ) {
 
 			const constraints = data.armatureConstraints.map( entry => {
@@ -487,7 +509,7 @@ export function symmetrizeRigBones( editor, rig, bones ) {
 		const parentFrame = restFrame( parent );
 		const connected = Boolean( sourceRest.connected && parentFrame && parentFrame.tail.distanceToSquared( frame.head ) < 1e-14 );
 		const rest = restInParentFrame( THREE, { ...sourceRest, connected }, frame, parentFrame );
-		if ( rest.bend ) rest.bend = mirroredBend( rest.bend );
+		if ( rest.bend ) rest.bend = mirroredBend( rest.bend, retarget );
 		if ( sourceRest.weightGroup ) {
 
 			if ( ! weightGroups.has( sourceRest.weightGroup ) ) {

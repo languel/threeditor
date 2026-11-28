@@ -6,7 +6,8 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
 import { timelineData } from './animation/TimelineData.js';
-import { remapLogicObjects } from './nodes/LogicNodes.js?v=bendy-bones';
+import { remapLogicObjects } from './nodes/LogicNodes.js?v=bendy-handles';
+import { bendHandleKeys } from './rigging/BendyBones.js?v=bendy-handles';
 
 function duplicateTargets( editor ) {
 
@@ -162,6 +163,8 @@ export function duplicateObjects( editor, move ) {
 
 		}
 		const group = copy.userData.armatureBone?.weightGroup;
+		const bend = copy.userData.armatureBone?.bend;
+		if ( bend ) for ( const key of bendHandleKeys ) if ( bend[ key ]?.bone ) bend[ key ].bone = uuid( bend[ key ].bone );
 		if ( group ) {
 
 			if ( ! weightGroups.has( group ) ) weightGroups.set( group, copies.get( group )?.uuid || MathUtils.generateUUID() );

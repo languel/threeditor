@@ -11,21 +11,21 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=bendy-bones';
-import { exportEditorHtml } from './EditorHtml.js?v=bendy-bones';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=bendy-handles';
+import { exportEditorHtml } from './EditorHtml.js?v=bendy-handles';
 import { armatureBones, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
-import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bendy-bones';
+import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bendy-handles';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, trackAxes } from './rigging/ArmatureConstraints.js';
 import { withArmaturePose } from './rigging/ArmaturePose.js';
-import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=bendy-bones';
-import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=bendy-bones';
+import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=bendy-handles';
+import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=bendy-handles';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 import { boneCollectionTree, boneCollectionVisible } from './rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
-import { armaturePoses } from './rigging/ArmaturePoseLibrary.js?v=bendy-bones';
-import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=bendy-bones';
+import { armaturePoses } from './rigging/ArmaturePoseLibrary.js?v=bendy-handles';
+import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=bendy-handles';
 import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
-import { bendFields, bendSettings, sampleBendyBone } from './rigging/BendyBones.js';
+import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -53,7 +53,8 @@ function AgentAPI( editor ) {
    constraints: bone.userData.armatureConstraints || [],
    pose: bonePoseOffsets( THREE, bone ),
    deform: rest ? boneDeformSettings( rest ) : null,
-   bend: rest ? { rest: bendSettings( rest ), pose: bone.userData.armatureBendPose ?? {} } : null,
+   bend: rest ? { rest: bendSettings( rest ), pose: bone.userData.armatureBendPose ?? {},
+    handles: bendHandles( bone ).map( handle => handle.bone?.uuid ?? null ) } : null,
    rest: rest ? { head: rest.position, tail: boneRestTail( THREE, rest ), roll: rest.roll, length: rest.length, scale: boneRestScale( rest ), connected: rest.connected } : null
   };
 
@@ -370,6 +371,18 @@ function AgentAPI( editor ) {
    factors.map( factor => ( { factor, ...sampleBendyBone( THREE, bone, factor ) } ) ) ) };
 
  }, true );
+ add( 'bone_set_bend_handle', 'Choose an automatic or custom handle for a Bendy Bone with undo. A custom handle without a bone uses a straight tangent.', {
+  uuid: { ...str, description: 'Authored Bendy Bone UUID.' },
+  end: { type: 'string', enum: [ 'start', 'end' ] },
+  mode: { type: 'string', enum: Object.keys( bendHandleModes ) },
+  handle: { ...str, description: 'Another bone in the same armature. Omit to clear the custom bone.' }
+ }, [ 'uuid', 'end', 'mode' ], a => {
+
+  const bone = object( a.uuid );
+  setBendyBoneHandle( editor, bone, bendHandleKeys[ a.end === 'end' ? 1 : 0 ], a.mode, a.handle && object( a.handle ) );
+  return describeBone( bone );
+
+ } );
  add( 'armature_reset_pose', 'Restore the rest transforms on one bone or all bones in an armature. Supports undo.', {
   uuid: { ...str, description: 'Armature or bone UUID.' },
   channels: { type: 'string', enum: [ 'all', 'location', 'rotation', 'scale' ], description: 'Channels to clear. Defaults to all.' }

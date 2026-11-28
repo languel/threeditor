@@ -1,3 +1,5 @@
+import { armatureOf, boneRestScale } from './Armature.js?v=armature-apply';
+
 export const bendFields = Object.freeze( {
 	easeIn: { label: 'Ease In', value: 1, min: 0, max: 4 },
 	easeOut: { label: 'Ease Out', value: 1, min: 0, max: 4 },
@@ -10,12 +12,41 @@ export const bendFields = Object.freeze( {
 } );
 
 const fieldKeys = Object.keys( bendFields );
+export const bendHandleKeys = [ 'startHandle', 'endHandle' ];
+export const bendHandleModes = Object.freeze( { auto: 'Automatic', absolute: 'Absolute', relative: 'Relative', tangent: 'Tangent' } );
 
 export function bendSettings( rest ) {
 
 	const data = rest?.bend;
 	const segments = Number.isInteger( data?.segments ) ? Math.max( 1, Math.min( 32, data.segments ) ) : 1;
-	return { segments, ...Object.fromEntries( fieldKeys.map( key => [ key, data?.[ key ] ?? bendFields[ key ].value ] ) ) };
+	return {
+		segments, ...Object.fromEntries( fieldKeys.map( key => [ key, data?.[ key ] ?? bendFields[ key ].value ] ) ),
+		...Object.fromEntries( bendHandleKeys.map( key => [ key, { mode: bendHandleMode( data?.[ key ] ), bone: data?.[ key ]?.bone || '' } ] ) )
+	};
+
+}
+
+function bendHandleMode( handle ) {
+
+	return Object.hasOwn( bendHandleModes, handle?.mode ) ? handle.mode : 'auto';
+
+}
+
+export function updateBendHandle( bone, key, mode, target ) {
+
+	if ( ! bendHandleKeys.includes( key ) || ! Object.hasOwn( bendHandleModes, mode ) ) throw new Error( 'Choose a valid Bendy Bone handle mode.' );
+	const previous = bone?.userData.armatureBone;
+	const rig = armatureOf( bone );
+	if ( ! previous || ! rig ) throw new Error( 'Choose an authored Bendy Bone.' );
+	if ( mode !== 'auto' && target && ( target === bone || ! target.userData.armatureBone || armatureOf( target ) !== rig ) ) {
+
+		throw new Error( 'Choose a different authored bone in the same armature.' );
+
+	}
+	const uuid = mode === 'auto' ? '' : target?.uuid ?? '';
+	const current = previous.bend?.[ key ];
+	if ( mode === bendHandleMode( current ) && uuid === ( current?.bone || '' ) ) return previous;
+	return { ...previous, bend: { ...previous.bend, [ key ]: { mode, bone: uuid } } };
 
 }
 
@@ -37,18 +68,55 @@ export function updateBendSettings( rest, patch, pose = false ) {
 
 }
 
-export function bendHandles( bone ) {
+export function bendHandles( bone, byId ) {
 
-	return [ bone.userData.armatureBone.connected && bone.parent?.userData.armatureBone ? bone.parent : null,
-		bone.children.find( child => child.isBone && child.userData.armatureBone?.connected ) ];
+	const rest = bone.userData.armatureBone;
+	const automatic = [
+		rest.connected && bone.parent?.userData.armatureBone ? bone.parent : null,
+		bone.children.find( child => child.isBone && child.userData.armatureBone?.connected )
+	];
+	return bendHandleKeys.map( ( key, index ) => {
+
+		const handle = rest.bend?.[ key ];
+		const mode = bendHandleMode( handle );
+		if ( mode === 'auto' ) return { mode, bone: automatic[ index ] };
+		const target = handle.bone && ( byId ? byId.get( handle.bone ) : armatureOf( bone )?.getObjectByProperty( 'uuid', handle.bone ) );
+		return { mode, bone: target !== bone && target?.userData?.armatureBone && armatureOf( target ) === armatureOf( bone ) ? target : null };
+
+	} );
 
 }
 
-export function mirroredBend( bend ) {
+export function bendHandleFrames( handles, matrix, restMatrix ) {
+
+	return handles.map( ( { mode, bone }, index ) => bone && ( {
+		mode, basis: matrix( bone ), length: bone.userData.armatureBone.length,
+		restBasis: mode === 'relative' ? restMatrix?.( bone, index ) : null
+	} ) );
+
+}
+
+function rigRestMatrix( THREE, bone ) {
+
+	const rest = bone.userData.armatureBone;
+	const local = new THREE.Matrix4().compose(
+		new THREE.Vector3().fromArray( rest.position ), new THREE.Quaternion().fromArray( rest.quaternion ),
+		new THREE.Vector3().setScalar( boneRestScale( rest ) )
+	);
+	return bone.parent?.userData.armatureBone ? local.premultiply( rigRestMatrix( THREE, bone.parent ) ) : local;
+
+}
+
+export function mirroredBend( bend, retarget ) {
 
 	if ( ! bend ) return bend;
 	const next = { ...bend };
 	for ( const key of [ 'curveInX', 'curveOutX', 'rollIn', 'rollOut' ] ) if ( next[ key ] !== undefined ) next[ key ] *= - 1;
+	if ( retarget ) for ( const key of bendHandleKeys ) if ( next[ key ]?.bone ) {
+
+		next[ key ] = { ...next[ key ], bone: retarget( next[ key ].bone ) };
+
+	}
 	return next;
 
 }
@@ -62,18 +130,36 @@ export function bendFrames( THREE, rest, pose, basis, previous, following ) {
 	for ( const key of fieldKeys ) settings[ key ] += pose?.[ key ] ?? 0;
 	const axis = new THREE.Vector3( 0, 1, 0 );
 	const inverse = basis.clone().invert();
-	function tangent( handle ) {
+	const length = rest.length;
+	const end = new THREE.Vector3( 0, length, 0 );
+	function tangent( handle, atStart ) {
 
-		if ( ! handle ) return axis.clone();
-		const direction = axis.clone().transformDirection( handle ).transformDirection( inverse ).add( axis );
+		if ( ! handle?.basis ) return axis.clone();
+		const direction = axis.clone();
+		if ( handle.mode === 'absolute' ) {
+
+			direction.set( 0, atStart ? 0 : handle.length, 0 ).applyMatrix4( handle.basis ).applyMatrix4( inverse );
+			if ( atStart ) direction.negate();
+			else direction.sub( end );
+
+		} else if ( handle.mode === 'relative' ) {
+
+			if ( ! handle.restBasis ) return axis.clone();
+			const origin = new THREE.Vector3().setFromMatrixPosition( handle.restBasis ).applyMatrix4( inverse );
+			direction.setFromMatrixPosition( handle.basis ).applyMatrix4( inverse ).sub( origin );
+
+		} else {
+
+			direction.transformDirection( handle.basis ).transformDirection( inverse );
+			if ( handle.mode === 'auto' ) direction.add( axis );
+
+		}
 		return direction.lengthSq() > 1e-12 ? direction.normalize() : axis.clone();
 
 	}
-	const length = rest.length;
-	const end = new THREE.Vector3( 0, length, 0 );
-	const first = tangent( previous ).multiplyScalar( length * Math.max( 0, settings.easeIn ) / 3 );
+	const first = tangent( previous, true ).multiplyScalar( length * Math.max( 0, settings.easeIn ) / 3 );
 	first.add( new THREE.Vector3( settings.curveInX, 0, settings.curveInZ ) );
-	const last = end.clone().addScaledVector( tangent( following ), - length * Math.max( 0, settings.easeOut ) / 3 );
+	const last = end.clone().addScaledVector( tangent( following, false ), - length * Math.max( 0, settings.easeOut ) / 3 );
 	last.add( new THREE.Vector3( settings.curveOutX, 0, settings.curveOutZ ) );
 	const frames = [];
 	const one = new THREE.Vector3( 1, 1, 1 );
@@ -94,13 +180,22 @@ export function bendFrames( THREE, rest, pose, basis, previous, following ) {
 
 }
 
+export function posedBendFrames( THREE, bone, rest, restOnly = false ) {
+
+	if ( !( rest.bend?.segments > 1 ) ) return;
+	const rig = armatureOf( bone );
+	const handles = bendHandles( bone );
+	const matrix = target => { target.updateWorldMatrix( true, false ); return target.matrixWorld; };
+	const restMatrix = ! restOnly && rig ? target => rigRestMatrix( THREE, target ).premultiply( rig.matrixWorld ) : null;
+	return bendFrames( THREE, rest, restOnly ? null : bone.userData.armatureBendPose, bone.matrixWorld, ...bendHandleFrames( handles, matrix, restMatrix ) );
+
+}
+
 export function sampleBendyBone( THREE, bone, t ) {
 
 	const rest = bone.userData.armatureBone;
 	bone.updateWorldMatrix( true, false );
-	const handles = rest.bend?.segments > 1 ? bendHandles( bone ) : [];
-	for ( const handle of handles ) handle?.updateWorldMatrix( true, false );
-	const frames = bendFrames( THREE, rest, bone.userData.armatureBendPose, bone.matrixWorld, ...handles.map( handle => handle?.matrixWorld ) );
+	const frames = posedBendFrames( THREE, bone, rest );
 	const position = new THREE.Vector3( 0, rest.length * t, 0 );
 	const tangent = new THREE.Vector3( 0, 1, 0 );
 	if ( frames ) {

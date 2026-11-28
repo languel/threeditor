@@ -4,7 +4,7 @@ import * as THREE from '../build/three.module.js';
 import { createArmature, createBone, boneRestFromPoints } from '../editor/js/rigging/Armature.js';
 import { createArmatureBinding, withArmatureDeformation } from '../editor/js/rigging/ArmatureDeformation.js';
 import { armaturePoseTransforms, capturePoseChannels } from '../editor/js/rigging/ArmaturePoseLibrary.js';
-import { sampleBendyBone, updateBendSettings } from '../editor/js/rigging/BendyBones.js';
+import { bendHandles, sampleBendyBone, updateBendHandle, updateBendSettings } from '../editor/js/rigging/BendyBones.js';
 import { availableTargets, timelineBinding } from '../editor/js/animation/TimelineBindings.js';
 import { autoKeySamples } from '../editor/js/animation/TimelineAutoKey.js';
 import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
@@ -98,6 +98,63 @@ test( 'Logic graph actions drive the skin and can read the evaluated bend', () =
 	assert.equal( state.segments, 8 );
 	assert.equal( state.curveInX, .8 );
 	near( points()[ 3 ], state.point[ 0 ] );
+	runtime.stop();
+
+} );
+
+test( 'Custom handles use absolute position, relative movement, or orientation in the armature', () => {
+
+	const { rig, bone, points } = fixture();
+	const ctrl = createBone( THREE, 'Controller', boneRestFromPoints( THREE, [ -.5, -.5, 0 ], [ -.5, .5, 0 ] ) );
+	ctrl.userData.armatureBone.deform = false;
+	rig.add( ctrl );
+	const place = mode => { bone.userData.armatureBone = updateBendHandle( bone, 'startHandle', mode, ctrl ); };
+	const midpoint = () => sampleBendyBone( THREE, bone, .5 ).point;
+	assert.throws( () => updateBendHandle( bone, 'startHandle', 'tangent', bone ), /different authored bone/ );
+	assert.throws( () => updateBendHandle( bone, 'startHandle', 'absolute', createArmature( THREE ).children[ 0 ] ), /same armature/ );
+	place( 'absolute' );
+	assert.ok( midpoint()[ 0 ] > .08 );
+	ctrl.position.x = .5;
+	assert.ok( midpoint()[ 0 ] < -.08 );
+	ctrl.position.x = -.5;
+	place( 'relative' );
+	near( midpoint()[ 0 ], 0 );
+	ctrl.position.x = 0;
+	near( midpoint()[ 0 ], .125 );
+	near( points()[ 3 ], .125 );
+	rig.position.set( 2, 3, 4 );
+	rig.rotation.z = .33;
+	rig.scale.set( 1.2, .8, .6 );
+	const local = rig.worldToLocal( new THREE.Vector3().fromArray( midpoint() ) );
+	near( local.x, .125 );
+	place( 'tangent' );
+	ctrl.rotateZ( - Math.PI / 2 );
+	const first = midpoint();
+	ctrl.position.x += 2;
+	midpoint().forEach( ( value, index ) => near( value, first[ index ] ) );
+	bone.userData.armatureBone = updateBendHandle( bone, 'startHandle', 'tangent', null );
+	assert.equal( bendHandles( bone )[ 0 ].bone, null );
+	near( rig.worldToLocal( new THREE.Vector3().fromArray( midpoint() ) ).x, 0 );
+
+} );
+
+test( 'Logic can assign and inspect a Bendy Bone handle on scene start', () => {
+
+	const { scene, rig, bone, cloud, points } = fixture();
+	const ctrl = createBone( THREE, 'Controller', boneRestFromPoints( THREE, [ 0, 0, 0 ], [ 0, 1, 0 ] ) );
+	ctrl.userData.armatureBone.deform = false;
+	rig.add( ctrl );
+	ctrl.position.x = 1;
+	const graph = createLogicGraph();
+	const set = addNode( graph, 'logic.setBendyBoneHandle', 50, 50 );
+	Object.assign( set.values, { target: bone.uuid, mode: 'Relative', handle: ctrl.uuid } );
+	connectNodes( graph, LOGIC_DOMAIN, { node: 'logic.start', socket: 'then' }, { node: set.id, socket: 'run' } );
+	cloud.userData.logicGraph = graph;
+	const runtime = new LogicRuntime( THREE, scene, { on: () => () => {} } );
+	runtime.start();
+	assert.deepEqual( runtime.value( { owner: cloud }, 'logic.bendyBoneHandle', { target: bone.uuid, end: 'Start' }, {} ),
+		{ bone: ctrl.uuid, mode: 'Relative', found: true } );
+	near( points()[ 3 ], .125 );
 	runtime.stop();
 
 } );

@@ -1,5 +1,5 @@
 import { armatureBones, boneRestFrames, boneRestScale, mirroredBoneName } from './Armature.js?v=armature-apply';
-import { bendFields, mirroredBend, updateBendSettings } from './BendyBones.js';
+import { bendFields, mirroredBend, updateBendSettings } from './BendyBones.js?v=bendy-handles';
 
 const empty = Object.freeze( [] );
 

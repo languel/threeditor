@@ -2,11 +2,11 @@ import { MathUtils } from 'three';
 import { UIPanel } from './libs/ui.js';
 import { icon } from './Glyphs.js?v=timeline-autokey';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=timeline-autokey';
-import { autoKeySamples } from './animation/TimelineAutoKey.js?v=bendy-bones';
+import { autoKeySamples } from './animation/TimelineAutoKey.js?v=bendy-handles';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { availableTargets, authoredParam, discreteTarget, timelineBinding } from './animation/TimelineBindings.js?v=bendy-bones';
+import { availableTargets, authoredParam, discreteTarget, timelineBinding } from './animation/TimelineBindings.js?v=bendy-handles';
 import { putKey, targetId, timelineData, timelineEnd } from './animation/TimelineData.js?v=timeline-keying';
-import { TimelineRuntime } from './animation/TimelineRuntime.js?v=bendy-bones';
+import { TimelineRuntime } from './animation/TimelineRuntime.js?v=bendy-handles';
 import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js';
 
 function trackAt( clip, target ) {
