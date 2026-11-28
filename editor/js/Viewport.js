@@ -1,10 +1,10 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=compositor-media';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=compositor-depth';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
 import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
-import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=editor-baseline';
+import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=compositor-depth';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
 import * as THREE from 'three';
 import { PMREMGenerator } from 'three/webgpu';
@@ -40,9 +40,10 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=compositor-media';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-media';
-import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
+import { PostProcessingHost } from './PostProcessing.js?v=compositor-depth';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-depth';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-depth';
+import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=compositor-depth';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
 function Viewport( editor ) {
@@ -122,7 +123,9 @@ function Viewport( editor ) {
 	editor.viewportSidebar = new ViewportSidebar( editor, container.dom, header, layout, render );
 	const splatHost = new SplatHost();
 	let secondarySplats = null;
-	const postHost = new PostProcessingHost( path => editor.sourceFiles.get( path )?.file, () => queueSplatRender() );
+	const compositorSource = path => editor.sourceFiles.get( path )?.file;
+	const postHost = new PostProcessingHost( compositorSource, () => queueSplatRender() );
+	let sourceCompositor;
 	let splatRenderQueued = false;
 	const queueSplatRender = () => {
 
@@ -780,6 +783,8 @@ function Viewport( editor ) {
 
 			renderer.setAnimationLoop( null );
 			postHost.dispose();
+			sourceCompositor?.dispose();
+			sourceCompositor = null;
 			environmentTarget?.dispose();
 			environmentTarget = null;
 
@@ -1464,7 +1469,7 @@ function Viewport( editor ) {
 	let viewToolMode;
 	const authoredGizmo = { object: new THREE.Matrix4(), parent: new THREE.Matrix4() };
 
-	function drawScene( view, host, width, height, post, editorView = true, split = false ) {
+	function drawScene( view, host, width, height, post, editorView = true, pane ) {
 
 		const visibility = editorView ? withViewportObjects : withEnabledObjects;
 		const shading = editorView && editor.viewportXRay ? 'xray' : editor.viewportShading;
@@ -1475,10 +1480,11 @@ function Viewport( editor ) {
 			const raster = () => model.withPreview( () => withArmatureDeformation( THREE, scene,
 				() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
 				armature.editing ? armature.rig : null ) );
-			if ( post && split ) {
+			if ( post && pane ) {
 
 				const graph = activeCompositorGraph( scene );
-				if ( ! graph || scene.overrideMaterial || ! postHost.compositor.render( renderer, graph, width, height, raster ) ) raster();
+				const compositor = pane === 'source' ? sourceCompositor ||= new CompositorRuntime( compositorSource, queueSplatRender ) : postHost.compositor;
+				if ( scene.overrideMaterial || ! compositor.render( renderer, graph, width, height, raster, view ) ) raster();
 
 			} else if ( post ) postHost.render( renderer, scene, view, width, height, raster, queueSplatRender );
 			else raster();
@@ -1624,6 +1630,8 @@ function Viewport( editor ) {
 		renderer.setViewport( 0, 0, width, height );
 		if ( ! tiled ) {
 
+			sourceCompositor?.dispose();
+			sourceCompositor = null;
 			const view = frames[ 0 ].camera;
 			drawScene( view, splatHost, width, height, usesSceneEffects( mode ) );
 			drawGuides( frames[ 0 ] );
@@ -1653,7 +1661,7 @@ function Viewport( editor ) {
 					renderer.setViewport( rect.x, y, rect.width, rect.height );
 					renderer.setScissor( rect.x, y, rect.width, rect.height );
 					drawScene( view, key === 'source' && secondarySplats ? secondarySplats : splatHost,
-						rect.width, rect.height, usesSceneEffects( mode ), frame.director, true );
+						rect.width, rect.height, usesSceneEffects( mode ), frame.director, key );
 					drawGuides( frame );
 
 				}

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { NodeMaterial, QuadMesh, TSL, WebGPURenderer } from 'three/webgpu';
-import { installShaderGraphs } from './nodes/ShaderGraphRuntime.js';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-media';
+import { installShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=compositor-depth';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-depth';
 
 import { UINumber, UIPanel, UIRow, UISelect, UIText } from './libs/ui.js';
 import { UIBoolean } from './libs/ui.three.js';

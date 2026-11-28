@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { evaluateDataflow } from './NodeGraph.js';
-import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=compositor-media';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=compositor-media';
-import { CompositorImages } from './CompositorImages.js?v=compositor-media';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-media';
+import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=compositor-depth';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=compositor-depth';
+import { CompositorImages } from './CompositorImages.js?v=compositor-depth';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-depth';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
@@ -16,6 +16,8 @@ const formulas = {
 	levels: 'gl_FragColor = vec4( pow( clamp( ( a.rgb - black ) / max( white - black, 1e-6 ), 0.0, 1.0 ), vec3( 1.0 / gamma ) ), a.a );',
 	luminance: 'gl_FragColor = vec4( vec3( luminance( a.rgb ) ), a.a );',
 	alpha: 'gl_FragColor = vec4( vec3( a.a ), 1.0 );',
+	depthRange: 'float z = rangeDepth(); gl_FragColor = vec4( vec3( mix( z, 1.0 - z, invert ) ), 1.0 );',
+	depthFog: 'gl_FragColor = vec4( mix( a.rgb, rgb, rangeDepth() * factor ), a.a );',
 	threshold: 'gl_FragColor = vec4( vec3( step( factor, luminance( a.rgb ) ) ), a.a );',
 	vignette: 'gl_FragColor = vec4( a.rgb * ( 1.0 - factor * smoothstep( 0.16, 0.71, distance( coord, vec2( 0.5 ) ) ) ), a.a );',
 	mix: `
@@ -62,16 +64,24 @@ function material( operation ) {
 
 	return new THREE.ShaderMaterial( {
 		depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: operation === 'output',
-		uniforms: { first: { value: null }, second: { value: null }, ...createCompositorUniforms() },
+		uniforms: { first: { value: null }, second: { value: null }, sceneDepth: { value: null }, ...createCompositorUniforms() },
 		vertexShader: 'varying vec2 coord; void main() { coord = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
 		fragmentShader: `
 			varying vec2 coord;
-			uniform sampler2D first, second;
+			uniform sampler2D first, second, sceneDepth;
 			uniform vec3 rgb;
 			uniform vec2 axis, offset, scale, rotation;
 			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
+			uniform float cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd, invert;
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
+			float rangeDepth() {
+				float raw = texture2D( sceneDepth, coord ).r;
+				float depth = mix( raw, 1.0 - raw, reversed );
+				float z = orthographic > 0.5 ? mix( cameraNear, cameraFar, depth ) :
+					cameraNear * cameraFar / max( cameraFar * ( 1.0 - depth ) + cameraNear * depth, 1e-6 );
+				return clamp( ( z - depthStart ) / ( depthEnd - depthStart ), 0.0, 1.0 );
+			}
 			void main() {
 				vec4 a = texture2D( first, coord );
 				vec4 b = texture2D( second, coord );
@@ -120,7 +130,8 @@ export class CompositorRuntime {
 			const webgl = this.renderer.isWebGLRenderer;
 			const Target = webgl ? THREE.WebGLRenderTarget : THREE.RenderTarget;
 			const type = ! webgl || this.renderer.extensions.has( 'EXT_color_buffer_float' ) ? THREE.HalfFloatType : THREE.UnsignedByteType;
-			this.targets.set( key, new Target( width, height, { type, depthBuffer: depth } ) );
+			const depthTexture = depth && this.captureDepth ? new THREE.DepthTexture( width, height, THREE.FloatType ) : null;
+			this.targets.set( key, new Target( width, height, { type, depthBuffer: depth, depthTexture } ) );
 
 		}
 		const target = this.targets.get( key );
@@ -143,12 +154,13 @@ export class CompositorRuntime {
 		const uniforms = this.quad.material.uniforms;
 		uniforms.first.value = inputs.image ?? null;
 		uniforms.second.value = inputs.other ?? inputs.image ?? null;
+		uniforms.sceneDepth.value = inputs.depth?.texture ?? null;
 		updateCompositorUniforms( uniforms, inputs );
 		renderer.render( this.scene, this.camera );
 
 	}
 
-	render( renderer, graph, width, height, drawScene ) {
+	render( renderer, graph, width, height, drawScene, camera ) {
 
 		if ( this.renderer !== renderer || this.graph !== graph ) {
 
@@ -160,9 +172,11 @@ export class CompositorRuntime {
 			try { this.plan = graph && planCompositor( graph ); }
 			catch { this.plan = null; }
 			this.images.keep( compositorImagePaths( this.plan ) );
+			this.captureDepth = this.plan?.steps?.some( step => step.bindings.some( binding => binding.socket.type === 'depth' && binding.from ) );
 
 		}
 		if ( ( ! renderer.isWebGLRenderer && ! this.gpu ) || ! this.plan || this.plan.missing || renderer.xr.isPresenting ) return false;
+		if ( this.captureDepth && ! camera ) return false;
 		const destination = renderer.getRenderTarget();
 		const face = renderer.getActiveCubeFace();
 		const mip = renderer.getActiveMipmapLevel();
@@ -209,7 +223,15 @@ export class CompositorRuntime {
 						catch ( error ) { sceneDrawFailed = true; throw error; }
 
 					}
-					return { image: layers.texture };
+					return {
+						image: layers.texture,
+						depth: this.captureDepth ? {
+							texture: layers.depthTexture, near: camera.near,
+							far: Number.isFinite( camera.far ) ? camera.far : 1e6,
+							orthographic: camera.isOrthographicCamera === true,
+							reversed: renderer.reversedDepthBuffer ?? renderer.capabilities.reversedDepthBuffer
+						} : undefined
+					};
 
 				}
 				const target = this.target( node, w, h );

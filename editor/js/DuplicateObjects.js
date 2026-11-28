@@ -6,8 +6,8 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
-import { remapLogicObjects } from './nodes/LogicNodes.js?v=editor-baseline';
-import { GEOMETRY_MODIFIER, remapGeometryObjects } from './nodes/GeometryNodes.js?v=editor-baseline';
+import { remapLogicObjects } from './nodes/LogicNodes.js?v=compositor-depth';
+import { GEOMETRY_MODIFIER, remapGeometryObjects } from './nodes/GeometryNodes.js?v=compositor-depth';
 import { bendHandleKeys } from './rigging/BendyBones.js?v=bendy-handles';
 
 function duplicateTargets( editor ) {

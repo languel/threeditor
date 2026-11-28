@@ -2,12 +2,13 @@ import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, remove
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode, wireBend } from './NodeGraphEdits.js';
 import { createNodeCatalog } from './NodeCatalog.js';
 import { registerGraphKeyboard } from './GraphKeyboard.js';
-import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from './NodeGroups.js?v=editor-baseline';
+import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from './NodeGroups.js?v=compositor-depth';
 
 let clipboard;
 
 const PORT_COLORS = {
 	geometry: '#59c6a1', curve: '#9bd97b', points: '#83d5bf', instances: '#30dcc6', number: '#91a8ff', field: '#70baff', color: '#f3bd72', vec2: '#d2a6ef', vec3: '#b799ed',
+	image: '#e19aeb', depth: '#a6b5c2',
 	boolean: '#f792a5', string: '#8cdbd1', object: '#efdb8b', event: '#ffad73'
 };
 const portColor = type => Object.hasOwn( PORT_COLORS, type ) ? PORT_COLORS[ type ] : '#b0a8c6';

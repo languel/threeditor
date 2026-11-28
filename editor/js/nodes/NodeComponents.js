@@ -1,4 +1,4 @@
-import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js?v=editor-baseline';
+import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js?v=compositor-depth';
 
 export function supportsNodeComponents( scene, object ) {
 

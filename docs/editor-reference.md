@@ -331,6 +331,8 @@ To overlay a logo or background, use **Import Image**, add an **Image** node, an
 
 Use **Set Alpha** with an **Ellipse Mask** or another image to control transparency. The mask uses luminance multiplied by its own alpha. **Chroma Key** makes pixels near the chosen color transparent, and **Alpha to BW** exposes an image’s alpha as grayscale. **Levels** controls the black point, white point, and gamma. Mix supports Add, Subtract, Multiply, Screen, and Difference. [Blender Set Alpha](https://docs.blender.org/manual/en/5.0/compositing/types/color/set_alpha.html)
 
+**Render Layers** also provides a **Depth** socket for raster renders. Connect it to **Depth Range** to convert the camera distance to an image between two distances, or use it with the scene image in **Depth Fog**. Each viewport pane uses its own camera for depth.
+
 ## Paths, shapes, and meshes
 
 Selection uses an orange silhouette outline by default in WebGL and WebGPU, including for Pencil strokes and sculpted meshes. Under **Settings → General → Selection highlight**, choose **Outline + bounds** or **Bounds** when you need a bounding box. Outlines appear in the Director editing view and its split companion. Preview and Play hide the 3D cursor and selection guides.

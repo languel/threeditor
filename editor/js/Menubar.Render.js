@@ -1,7 +1,7 @@
 import { withViewportShading } from './ViewportShading.js';
 import { releaseArmatureGeometry, withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
-import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=editor-baseline';
-import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=editor-baseline';
+import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=compositor-depth';
+import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=compositor-depth';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIButton, UIInteger, UISelect, UIText } from './libs/ui.js';
@@ -11,12 +11,12 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=compositor-media';
+import { APP } from './libs/app.js?v=compositor-depth';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
-import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-media';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-media';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-media';
+import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=compositor-depth';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-depth';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-depth';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-depth';
 
 function MenubarRender( editor ) {
 
@@ -392,7 +392,7 @@ class RenderImageDialog {
 						withShaderGraphs( renderer, scene, () => {
 
 							const raster = () => renderer.render( scene, camera );
-							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster ) ) raster();
+							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster, camera ) ) raster();
 
 						} )
 					) );

@@ -10,7 +10,7 @@ import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings,
 import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { LogicInput } from './LogicInput.js?v=armature-curves';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=editor-baseline';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=compositor-depth';
 import { validateSocketValue } from './NodeGraph.js';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 

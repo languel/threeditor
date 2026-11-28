@@ -2,7 +2,7 @@ import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js';
 import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js';
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
-import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=editor-baseline';
+import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=compositor-depth';
 import { separateMesh } from './MeshSeparation.js';
 import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints } from './SculptBrush.js?v=stroke-edit';
 import * as THREE from 'three';

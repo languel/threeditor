@@ -1,7 +1,7 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { COMPOSITOR_DOMAIN, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=compositor-media';
+import { COMPOSITOR_DOMAIN, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=compositor-depth';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=editor-baseline';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
 
 export function setCompositorGraph( editor, graph, enabled = true, label = 'Edit compositor' ) {

@@ -5,7 +5,7 @@ import { attributeInput, FIELD_NODES, FIELD_OPERATIONS, fieldInput, forEachVerte
 import { createProximity } from './GeometryProximity.js';
 import { distributeOnFaces, realizeInstances, verticesToPoints } from './GeometryScatter.js';
 import { CURVE_NODES, curveOperations, spline } from './GeometryCurves.js?v=armature-curves';
-import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=editor-baseline';
+import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=compositor-depth';
 import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-deform';
 import { deformGeometryWithRig, sampleDeformRig } from './ArmatureDeformNode.js?v=editor-baseline';
 

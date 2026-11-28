@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector2 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=compositor-media';
+import { compositorBlendModes } from './CompositorNodes.js?v=compositor-depth';
 
 export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 
@@ -9,7 +9,9 @@ export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 		offset: wrap( new Vector2() ), scale: wrap( new Vector2( 1, 1 ) ),
 		rotation: wrap( new Vector2( 1, 0 ) ), aspect: wrap( 1 ), softness: wrap( 0 ),
 		black: wrap( 0 ), white: wrap( 1 ), gamma: wrap( 1 ),
-		hasMask: wrap( 0 ), replaceAlpha: wrap( 0 ), blend: wrap( 0 )
+		hasMask: wrap( 0 ), replaceAlpha: wrap( 0 ), blend: wrap( 0 ),
+		cameraNear: wrap( .1 ), cameraFar: wrap( 1000 ), reversed: wrap( 0 ), orthographic: wrap( 0 ),
+		depthStart: wrap( 0 ), depthEnd: wrap( 1 ), invert: wrap( 0 )
 	};
 
 }
@@ -34,6 +36,13 @@ export function updateCompositorUniforms( uniforms, inputs ) {
 	uniforms.hasMask.value = inputs.other ? 1 : 0;
 	uniforms.replaceAlpha.value = inputs.mode === 'Replace' ? 1 : 0;
 	uniforms.blend.value = Math.max( 0, compositorBlendModes.indexOf( inputs.blend ) );
+	uniforms.cameraNear.value = inputs.depth?.near ?? .1;
+	uniforms.cameraFar.value = inputs.depth?.far ?? 1000;
+	uniforms.reversed.value = inputs.depth?.reversed ? 1 : 0;
+	uniforms.orthographic.value = inputs.depth?.orthographic ? 1 : 0;
+	uniforms.depthStart.value = inputs.start ?? 0;
+	uniforms.depthEnd.value = Math.max( uniforms.depthStart.value + .001, inputs.end ?? 1 );
+	uniforms.invert.value = inputs.invert ? 1 : 0;
 
 }
 

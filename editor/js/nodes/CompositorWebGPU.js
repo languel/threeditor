@@ -1,5 +1,5 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-media';
+import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-depth';
 
 const implementations = new WeakMap();
 
@@ -37,6 +37,16 @@ export function createWebGPUCompositor( renderer ) {
 		const luma = color => color.dot( vec3( 0.2126, 0.7152, 0.0722 ) );
 		const { rgb, factor, exposure, contrast, saturation, axis, offset, scale, rotation,
 			aspect, softness, black, white, gamma, replaceAlpha, blend } = params;
+		const rangeDepth = () => {
+
+			const { cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd } = params;
+			const raw = texture( inputs.depth.texture ).sample( coord ).r;
+			const fraction = mix( raw, raw.oneMinus(), reversed );
+			const perspective = cameraNear.mul( cameraFar ).div( max( mix( cameraFar, cameraNear, fraction ), 1e-6 ) );
+			const z = orthographic.greaterThan( 0.5 ).select( mix( cameraNear, cameraFar, fraction ), perspective );
+			return z.sub( depthStart ).div( depthEnd.sub( depthStart ) ).clamp( 0, 1 );
+
+		};
 		let fragment;
 
 		switch ( operation ) {
@@ -61,6 +71,14 @@ export function createWebGPUCompositor( renderer ) {
 				break;
 			case 'alpha':
 				fragment = vec4( vec3( a.a ), 1 );
+				break;
+			case 'depthRange': {
+				const z = rangeDepth();
+				fragment = vec4( vec3( mix( z, z.oneMinus(), params.invert ) ), 1 );
+				break;
+			}
+			case 'depthFog':
+				fragment = vec4( mix( a.rgb, rgb, rangeDepth().mul( factor ) ), a.a );
 				break;
 			case 'threshold':
 				fragment = vec4( vec3( step( factor, luma( a.rgb ) ) ), a.a );
@@ -125,7 +143,7 @@ export function createWebGPUCompositor( renderer ) {
 		}
 
 		material.fragmentNode = fragment;
-		return { material, params, image: inputs.image, other: inputs.other };
+		return { material, params, image: inputs.image, other: inputs.other, depth: inputs.depth?.texture };
 
 	}
 
@@ -133,7 +151,7 @@ export function createWebGPUCompositor( renderer ) {
 		draw( key, operation, inputs ) {
 
 			let pass = passes.get( key );
-			if ( ! pass || pass.image !== inputs.image || pass.other !== inputs.other ) {
+			if ( ! pass || pass.image !== inputs.image || pass.other !== inputs.other || pass.depth !== inputs.depth?.texture ) {
 
 				pass?.material.dispose();
 				pass = createPass( operation, inputs );

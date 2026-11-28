@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
-import { createGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=editor-baseline';
-import { copyModifierGeometry, evaluateModifierStack, MODIFIERS } from './ModifierEvaluation.js?v=editor-baseline';
+import { createGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=compositor-depth';
+import { copyModifierGeometry, evaluateModifierStack, MODIFIERS } from './ModifierEvaluation.js?v=compositor-depth';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 
 export { MODIFIERS };

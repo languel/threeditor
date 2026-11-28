@@ -1,9 +1,10 @@
 import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planDataflow } from './NodeGraph.js';
-import { expandNodeGroups } from './NodeGroups.js?v=editor-baseline';
+import { expandNodeGroups } from './NodeGroups.js?v=compositor-depth';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';
 const image = { image: { type: 'image', label: 'Image' } };
+const depth = { depth: { type: 'depth', label: 'Depth' } };
 const number = ( label, value, min, max ) => ( { type: 'number', label, default: value, min, max } );
 const effect = ( label, category, inputs ) => ( { label, category, inputs, outputs: image } );
 const choice = ( label, options ) => ( { type: 'string', label, options, default: options[ 0 ] } );
@@ -12,6 +13,10 @@ const mask = { other: { type: 'image', label: 'Mask', optional: true } };
 const axes = {
 	x: number( 'X', 0, -4, 4 ),
 	y: number( 'Y', 0, -4, 4 )
+};
+const depthRange = {
+	start: number( 'Start Distance', 0, 0, 1e6 ),
+	end: number( 'End Distance', 25, 0, 1e6 )
 };
 
 export const compositorBlendModes = [ 'Mix', 'Add', 'Subtract', 'Multiply', 'Screen', 'Difference' ];
@@ -32,7 +37,7 @@ export const compositorAssetURL = path => 'assets/' + path.split( '/' ).map( enc
 export const COMPOSITOR_DOMAIN = {
 	id: 'compositor', label: 'Compositor', sink: output, validateLinks: dataflowOrder,
 	nodes: new Map( [
-		[ renderLayers, { label: 'Render Layers', category: 'Input', outputs: image } ],
+		[ renderLayers, { label: 'Render Layers', category: 'Input', outputs: { ...image, ...depth } } ],
 		[ 'compositor.loadImage', effect( 'Image', 'Input', {
 			path: { type: 'string', label: 'Image File', default: '', maxLength: 1024, projectImage: true, validate: validAssetPath },
 			fit: choice( 'Fit', [ 'Contain', 'Cover', 'Stretch' ] )
@@ -52,6 +57,10 @@ export const COMPOSITOR_DOMAIN = {
 		[ 'compositor.vignette', effect( 'Vignette', 'Filter', { ...image, factor: number( 'Strength', 0.5, 0, 1 ) } ) ],
 		[ 'compositor.luminance', effect( 'RGB to BW', 'Converter', image ) ],
 		[ 'compositor.alpha', effect( 'Alpha to BW', 'Converter', image ) ],
+		[ 'compositor.depthRange', effect( 'Depth Range', 'Converter', { ...depth, ...depthRange,
+			invert: { type: 'boolean', label: 'Invert', default: false } } ) ],
+		[ 'compositor.depthFog', effect( 'Depth Fog', 'Filter', { ...image, ...depth, ...depthRange,
+			color: color( 'Fog Color', '#c4d6ef' ), factor: number( 'Strength', 1, 0, 1 ) } ) ],
 		[ 'compositor.threshold', effect( 'Luminance Threshold', 'Mask', { ...image, level: number( 'Threshold', 0.5, 0, 1 ) } ) ],
 		[ 'compositor.ellipse', effect( 'Ellipse Mask', 'Mask', { ...axes,
 			width: number( 'Width', .5, .001, 4 ), height: number( 'Height', .5, .001, 4 ), softness: number( 'Feather', .1, 0, 1 ) } ) ],
