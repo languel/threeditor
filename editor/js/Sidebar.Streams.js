@@ -1,6 +1,6 @@
 import { createTopicPicker, streamTopicLabel } from './streams/TopicPicker.js';
 import { drawStreamPreview } from './streams/LandmarkPreview.js';
-import { isInputAsset, isMovingAsset, isStillInput } from './assets/AssetController.js?v=bone-attachments';
+import { isInputAsset, isMovingAsset, isStillInput } from './assets/AssetController.js?v=stretch-to';
 import { fileKind } from './assets/AssetLibrary.js';
 import { openAssetBrowser, textureEntries } from './AssetBrowser.js';
 import { scriptParams } from './ScriptParams.js';

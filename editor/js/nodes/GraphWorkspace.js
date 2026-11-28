@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=bone-attachments';
+import { comboFromEvent } from '../Keymap.js?v=stretch-to';
 
 export function bindGraphHistory( editor, panel ) {
 

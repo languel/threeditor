@@ -11,22 +11,22 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=bone-attachments';
-import { exportEditorHtml } from './EditorHtml.js?v=bone-attachments';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=stretch-to';
+import { exportEditorHtml } from './EditorHtml.js?v=stretch-to';
 import { armatureBones, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
-import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bone-attachments';
-import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, trackAxes } from './rigging/ArmatureConstraints.js';
-import { withArmaturePose } from './rigging/ArmaturePose.js?v=bone-attachments';
-import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=bone-attachments';
-import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=bone-attachments';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
+import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
+import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
+import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
+import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=stretch-to';
+import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=stretch-to';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=stretch-to';
 import { boneCollectionTree, boneCollectionVisible } from './rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 import { armaturePoses } from './rigging/ArmaturePoseLibrary.js?v=bendy-handles';
-import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=bone-attachments';
+import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=stretch-to';
 import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
-import { boneAttachment } from './rigging/BoneAttachments.js';
+import { boneAttachment } from './rigging/BoneAttachments.js?v=stretch-to';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -240,6 +240,13 @@ function AgentAPI( editor ) {
      max: limits( 'Upper bounds for X, Y, Z. Null disables that axis bound. Rotations use radians.' ),
      trackAxis: { ...str, enum: trackAxes },
      distance: { type: 'number', minimum: 0 }, mode: { ...str, enum: distanceModes },
+     originalLength: { type: 'number', minimum: 0, description: 'Stretch To unscaled length. Zero derives it from the rest bone or one object unit.' },
+     volume: { ...str, enum: stretchVolumeModes, description: 'Stretch To transverse axes for volume preservation.' },
+     rotation: { ...str, enum: stretchRotationModes, description: 'Stretch To swing or preserved transverse rotation axis.' },
+     bulge: { type: 'number', exclusiveMinimum: 0, maximum: 16, description: 'Stretch To volume exponent.' },
+     bulgeMin: { anyOf: [ { type: 'null' }, { type: 'number', minimum: 0, maximum: 1 } ] },
+     bulgeMax: { anyOf: [ { type: 'null' }, { type: 'number', minimum: 1 } ] },
+     smooth: unitNumber( 'Blend from hard to smooth Stretch To bulge limits.' ),
      inverse: { anyOf: [ { type: 'null' }, { type: 'array', items: { type: 'number' }, minItems: 16, maxItems: 16 } ],
       description: 'Child Of inverse matrix in column-major order. Null clears the inverse.' },
      ownerPoseBasis: { type: 'array', items: { type: 'number' }, minItems: 16, maxItems: 16, description: 'Saved owner pose-space calibration matrix.' },
@@ -288,6 +295,11 @@ function AgentAPI( editor ) {
   uuid: constraintOwner, constraint: constraintName, target: { ...str, description: 'New target UUID. Omit to use the constraint’s assigned target.' }
  }, [ 'uuid', 'constraint' ], a => ( {
   uuid: a.uuid, constraints: switchConstraintParent( editor, object( a.uuid ), a.constraint, a.target )
+ } ) );
+ add( 'constraint_capture_stretch_length', 'Capture a Stretch To constraint’s current unscaled length before its effect and later stack entries. Supports undo.', {
+  uuid: constraintOwner, constraint: constraintName
+ }, [ 'uuid', 'constraint' ], a => ( {
+  uuid: a.uuid, originalLength: captureStretchLength( editor, object( a.uuid ), a.constraint )
  } ) );
  add( 'bone_edit_joints', 'Move rest joints in armature-local space. Shared joints stay connected and untouched endpoints stay in place. Supports undo.', {
   uuid: { ...str, description: 'Authored bone UUID.' },

@@ -99,11 +99,19 @@ Use **Apply Armature Pose** in Logic Nodes to respond to an event. It can read a
 
 ### Object and bone constraints
 
-Open **Constraints** on an object or **Armature → Bone Constraints** on an authored bone. Add Copy Location, Copy Rotation, Copy Scale, Copy Transforms, Limit Location, Limit Rotation, Limit Scale, Limit Distance, Damped Track, or Child Of. Choose an entry to set its target, influence, and available axes or bounds. Use the arrows to reorder the stack. The stack evaluates top to bottom, then IK runs on its affected bones. [Blender constraint stack](https://docs.blender.org/manual/en/4.1/animation/constraints/interface/stack.html)
+Open **Constraints** on an object or **Armature → Bone Constraints** on an authored bone. Add Copy Location, Copy Rotation, Copy Scale, Copy Transforms, Limit Location, Limit Rotation, Limit Scale, Limit Distance, Damped Track, Stretch To, or Child Of. Choose an entry to set its target, influence, and available axes or bounds. Use the arrows to reorder the stack. The stack evaluates top to bottom, then IK runs on its affected bones. [Blender constraint stack](https://docs.blender.org/manual/en/4.1/animation/constraints/interface/stack.html)
 
 Copy constraints can target a scene object or another bone. Use **Head / Tail** to select a point along a target bone when the constraint uses a position. **World Space** uses scene coordinates, **Local Space** uses rest-relative transforms for bones, and **Pose Space** uses each bone’s armature coordinates. Limit Distance uses world units, and Damped Track aims the selected local axis at the target. Limits affect the evaluated pose while the inspector and transform gizmo edit the authored values. A missing target leaves its constraint inactive. Tools reject dependencies that would make a bone follow its own evaluated result.
 
 Click the diamond next to **Influence** to keyframe it on the Timeline. **Constraint State**, **Set Constraint Influence**, and **Set Constraint Target** work on objects and bones by constraint name or ID. **Evaluated Transform** reads world-space location, rotation, and scale. **Bone Pose** reads rest-relative offsets. WebMCP tools `threeditor_constraint_get_stack` and `threeditor_constraint_set_stack` inspect or replace an ordered stack. Use radians for API rotation limits and degrees in the inspector. [Tracking boom tutorial](../editor/examples/lessons/README.md#constrain-a-tracking-boom)
+
+### Stretch To
+
+Add **Stretch To** to a bone or scene object and choose a target. The constraint aims along local Y and scales that axis as the target moves. With **Original Length** blank, a bone uses its rest length and an object uses one local unit. **Capture Length** stores the current target distance before this constraint and later stack entries, with the owner’s Y scale factored out. For a bone target, use **Head / Tail** to choose where along it to reach.
+
+**Swing** aims with the smallest rotation. **Keep X** and **Keep Z** use the selected local axis to control twist. **Maintain Stretch Volume** can adjust both transverse axes, one axis, or neither. **Bulge** controls the amount of squash, and the optional limits and smoothness control how it tapers. [Blender Stretch To reference](https://docs.blender.org/manual/en/latest/animation/constraints/tracking/stretch_to.html)
+
+In Logic Nodes, **Stretch To State** reads the current unscaled target distance, original length, and stretch ratio. **Set Stretch To** changes length, captures it, or adjusts volume and rotation. Use the existing constraint nodes to change the target and influence. WebMCP can configure `stretchTo` via `threeditor_constraint_set_stack` and capture length with `threeditor_constraint_capture_stretch_length`.
 
 ### Child Of and parent switching
 

@@ -3,7 +3,7 @@ import { shadingModes } from './ViewportShading.js?v=preview-menu';
 import { icon } from './Glyphs.js?v=editor-glyphs';
 import { interactionModes } from './modeling/InteractionModes.js';
 
-import { modelSnapMode, modelSnapTargets } from './modeling/ModelSnap.js?v=bone-attachments';
+import { modelSnapMode, modelSnapTargets } from './modeling/ModelSnap.js?v=stretch-to';
 import { cursorSnapActions } from './modeling/CursorSnap.js';
 
 export function transformSnapStep( config, held = false ) {

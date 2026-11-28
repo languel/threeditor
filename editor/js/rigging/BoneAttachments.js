@@ -1,7 +1,7 @@
 import { applyLocalTransform, localTransform, relativeTransform } from '../ObjectParentTransform.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureOf } from './Armature.js?v=armature-apply';
-import { armaturePoseIssues, withArmaturePose } from './ArmaturePose.js?v=bone-attachments';
+import { armaturePoseIssues, withArmaturePose } from './ArmaturePose.js?v=stretch-to';
 
 export function boneAttachment( object ) {
 

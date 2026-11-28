@@ -1,21 +1,21 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=pencil-ribbon';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=bone-attachments';
-import { Keymap } from './Keymap.js?v=bone-attachments';
-import { ModalTransform } from './ModalTransform.js?v=bone-attachments';
+import { Editor } from './Editor.js?v=stretch-to';
+import { Keymap } from './Keymap.js?v=stretch-to';
+import { ModalTransform } from './ModalTransform.js?v=stretch-to';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=bone-attachments';
+import { Viewport } from './Viewport.js?v=stretch-to';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
-import { Player } from './Player.js?v=bone-attachments';
-import { Sidebar } from './Sidebar.js?v=bone-attachments';
-import { Menubar } from './Menubar.js?v=bone-attachments';
+import { Player } from './Player.js?v=stretch-to';
+import { Sidebar } from './Sidebar.js?v=stretch-to';
+import { Menubar } from './Menubar.js?v=stretch-to';
 import { MenuAutoHide } from './MenuAutoHide.js';
-import { ContextMenu } from './ContextMenu.js?v=bone-attachments';
-import { AgentAPI } from './AgentAPI.js?v=bone-attachments';
+import { ContextMenu } from './ContextMenu.js?v=stretch-to';
+import { AgentAPI } from './AgentAPI.js?v=stretch-to';
 import { Resizer } from './Resizer.js?v=dock-split-menu';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
@@ -23,7 +23,7 @@ import { WorkspaceEditors } from './WorkspaceEditors.js?v=pane-navigation';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=editor-panes';
 import { CodePanel } from './CodePanel.js?v=editor-panes';
 import { AnimationResizer } from './AnimationResizer.js?v=dock-split-menu';
-import { Animation } from './Animation.js?v=bendy-bones';
+import { Animation } from './Animation.js?v=stretch-to';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 

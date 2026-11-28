@@ -9,8 +9,8 @@ import { SetScaleCommand } from '../commands/SetScaleCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { pencilSamples } from './ModelGeometry.js?v=texture-projection';
 import { isArmature } from '../rigging/Armature.js';
-import { constraintSettings } from '../rigging/ArmatureConstraints.js';
-import { armatureTransformBake, bakedArmatureLinks, bakedRestBone, rebasedArmatureTimeline } from '../rigging/ArmatureTransformBake.js';
+import { constraintSettings } from '../rigging/ArmatureConstraints.js?v=stretch-to';
+import { armatureTransformBake, bakedArmatureLinks, bakedRestBone, rebasedArmatureTimeline } from '../rigging/ArmatureTransformBake.js?v=stretch-to';
 
 export const applyTransformOptions = [
 	[ 'location', 'Location' ],

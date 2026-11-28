@@ -1,4 +1,4 @@
-import { constraintSettings } from './ArmatureConstraints.js';
+import { constraintSettings } from './ArmatureConstraints.js?v=stretch-to';
 import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js';
 
 export function reflectBoneFrame( THREE, frame ) {

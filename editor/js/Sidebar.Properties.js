@@ -6,15 +6,15 @@ import { UIPanel } from './libs/ui.js';
 import { SidebarObject } from './Sidebar.Object.js?v=image-textures';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=apply-transforms';
 import { SidebarMaterial } from './Sidebar.Material.js?v=material-look-layout';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=bone-attachments';
-import { editableMesh } from './modeling/ModelViewport.js?v=bone-attachments';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=stretch-to';
+import { editableMesh } from './modeling/ModelViewport.js?v=stretch-to';
 import { canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import { isProjector } from './assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=bone-attachments';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=bone-attachments';
+import { SidebarScript } from './Sidebar.Script.js?v=stretch-to';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=stretch-to';
 import { armatureOf } from './rigging/Armature.js';
-import { canOwnConstraints } from './rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js';
+import { canOwnConstraints } from './rigging/ArmatureConstraints.js?v=stretch-to';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=stretch-to';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;

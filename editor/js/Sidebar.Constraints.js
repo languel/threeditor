@@ -5,14 +5,16 @@ import { icon } from './Glyphs.js';
 import { armatureOf } from './rigging/Armature.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import {
-	AXES, canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, trackAxes
-} from './rigging/ArmatureConstraints.js';
-import { setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=bone-attachments';
+	AXES, canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint,
+	stretchRotationModes, stretchVolumeModes, trackAxes
+} from './rigging/ArmatureConstraints.js?v=stretch-to';
+import { captureStretchLength, setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=stretch-to';
 
 const labels = {
 	world: 'World Space', local: 'Local Space', pose: 'Pose Space',
 	replace: 'Replace', add: 'Add', before: 'Before Original', after: 'After Original', multiply: 'Multiply',
-	inside: 'Inside', outside: 'Outside', surface: 'On Surface'
+	inside: 'Inside', outside: 'Outside', surface: 'On Surface',
+	xz: 'X and Z', x: 'X', z: 'Z', none: 'None', swing: 'Swing', keepX: 'Keep X', keepZ: 'Keep Z'
 };
 
 export function SidebarConstraints( editor, run ) {
@@ -242,6 +244,30 @@ export function SidebarConstraints( editor, run ) {
 
 			withRow( 'Mode', pick( 'Distance Mode', 'mode', distanceModes ) );
 			withRow( 'Distance', field( 'Distance', 'number', current.distance, distance => set( { distance } ), { min: 0, step: 'any' } ) );
+
+		}
+		if ( current.type === 'stretchTo' ) {
+
+			const capture = document.createElement( 'button' );
+			capture.type = 'button';
+			capture.className = 'Button';
+			capture.textContent = 'Capture Length';
+			capture.disabled = ! result.target;
+			capture.onclick = () => run( () => captureStretchLength( editor, owner, current.id ) );
+			withRow( 'Original Length', field( 'Stretch Original Length', 'number', current.originalLength || '',
+				originalLength => set( { originalLength: originalLength ?? 0 } ), { placeholder: 'Auto', min: 0, step: 'any' } ), capture );
+			withRow( 'Rotation', pick( 'Stretch Rotation', 'rotation', stretchRotationModes ) );
+			withRow( 'Volume', pick( 'Maintain Stretch Volume', 'volume', stretchVolumeModes ) );
+			if ( current.volume !== 'none' ) {
+
+				withRow( 'Bulge', field( 'Stretch Bulge', 'number', current.bulge, bulge => set( { bulge } ), { min: .001, max: 16, step: .05 } ) );
+				withRow( 'Bulge Limits', field( 'Stretch Bulge Minimum', 'number', current.bulgeMin ?? '',
+					bulgeMin => set( { bulgeMin } ), { min: 0, max: 1, placeholder: 'Min', step: 'any' } ),
+				field( 'Stretch Bulge Maximum', 'number', current.bulgeMax ?? '',
+					bulgeMax => set( { bulgeMax } ), { min: 1, placeholder: 'Max', step: 'any' } ) );
+				withRow( 'Smooth', field( 'Stretch Bulge Smoothness', 'number', current.smooth, smooth => set( { smooth } ), { min: 0, max: 1, step: .05 } ) );
+
+			}
 
 		}
 		if ( current.type === 'childOf' ) {

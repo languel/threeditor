@@ -9,11 +9,11 @@ import * as THREE from 'three';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
 import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js';
 import { canParentSelection } from './ObjectParenting.js?v=bone-attachments';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=bone-attachments';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=stretch-to';
 import { armatureOf } from './rigging/Armature.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=bone-attachments';
-import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=bone-attachments';
-import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=stretch-to';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=stretch-to';
+import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=stretch-to';
 
 const control = /Mac|iPhone|iPad/.test( navigator.platform ) ? 'ctrl' : 'mod';
 const alignCameraShortcut = control + '+alt+numpad0';

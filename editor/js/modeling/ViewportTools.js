@@ -8,7 +8,7 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=expressive-pencil';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=bone-attachments';
+import { formatCombo } from '../Keymap.js?v=stretch-to';
 import { modelButton, modelField } from './ModelControls.js?v=armature-symmetrize';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
@@ -20,14 +20,14 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=mask-editor';
 import { maskShapes } from './ProjectionMask.js?v=mask-editor';
 import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
-import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=bone-attachments';
+import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=stretch-to';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
 import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?v=surface-tools';
 import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../rigging/Armature.js';
-import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=bone-attachments';
-import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=bone-attachments';
+import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=stretch-to';
+import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=stretch-to';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
 

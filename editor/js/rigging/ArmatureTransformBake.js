@@ -1,5 +1,5 @@
 import { armatureOf, boneRestScale } from './Armature.js?v=armature-apply';
-import { constraintSettings } from './ArmatureConstraints.js';
+import { constraintSettings } from './ArmatureConstraints.js?v=stretch-to';
 import { timelineData } from '../animation/TimelineData.js';
 
 export function armatureTransformBake( THREE, matrix ) {
@@ -84,7 +84,7 @@ export function bakedArmatureLinks( THREE, scene, bakes, children, change ) {
 			}
 			if ( targetRoot ) {
 
-				const positionOnly = [ 'copyLocation', 'limitDistance', 'dampedTrack' ].includes( settings.type );
+				const positionOnly = [ 'copyLocation', 'limitDistance', 'dampedTrack', 'stretchTo' ].includes( settings.type );
 				if ( ! positionOnly || targetRoot.translates || settings.targetSpace === 'pose' ) {
 
 					throw new Error( 'The constraint ' + settings.name + ' on ' + object.name + ' reads the armature origin. Choose a bone or an attached Empty as its target.' );

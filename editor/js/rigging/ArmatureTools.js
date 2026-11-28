@@ -10,18 +10,18 @@ import { keepWorldTransform } from '../ObjectParenting.js?v=bone-attachments';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
-import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bone-attachments';
+import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=stretch-to';
 import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
-import { hasConstraintDependencyCycle, hasIKDependencyCycle, withArmaturePose } from './ArmaturePose.js?v=bone-attachments';
-import { canOwnConstraints, constraintSettings, constraintTypes, resolveConstraint } from './ArmatureConstraints.js';
-import { switchedParentStack, withChildInverse } from './ConstraintParenting.js?v=bone-attachments';
+import { hasConstraintDependencyCycle, hasIKDependencyCycle, stretchLengthBeforeConstraint, withArmaturePose } from './ArmaturePose.js?v=stretch-to';
+import { canOwnConstraints, constraintSettings, constraintTypes, findConstraint, resolveConstraint } from './ArmatureConstraints.js?v=stretch-to';
+import { switchedParentStack, withChildInverse } from './ConstraintParenting.js?v=stretch-to';
 import { createEmpty } from '../modeling/ReferenceObjects.js';
 import { boneCollections } from './BoneCollections.js';
 import { boneCollectionsCommand } from './BoneCollectionTools.js';
 import { boneRestWithDeform } from './BoneEnvelopes.js';
 import { updateBendHandle, updateBendSettings } from './BendyBones.js?v=bendy-handles';
-import { planBoneAttachment } from './BoneAttachments.js';
+import { planBoneAttachment } from './BoneAttachments.js?v=stretch-to';
 
 function editable( editor, object ) {
 
@@ -459,6 +459,16 @@ export function setConstraintStack( editor, owner, input, { autoKey = false } = 
 	if ( autoKey ) editor.execute( command, 'Edit Constraints' );
 	else editor.history.execute( command, 'Edit Constraints' );
 	return stack;
+
+}
+
+export function captureStretchLength( editor, owner, id ) {
+
+	const entry = findConstraint( owner, id );
+	const originalLength = stretchLengthBeforeConstraint( THREE, editor.scene, owner, id );
+	if ( ! ( originalLength > 1e-7 ) ) throw new Error( 'Stretch To needs a nonzero distance and Y scale to capture length.' );
+	setConstraintStack( editor, owner, owner.userData.armatureConstraints.map( item => item === entry ? { ...item, originalLength } : item ) );
+	return originalLength;
 
 }
 

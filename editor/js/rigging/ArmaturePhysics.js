@@ -1,6 +1,6 @@
 import { armatureOf, resetBoneTransform } from './Armature.js?v=armature-apply';
 import { bonePhysicsSettings, usesArmaturePhysics } from './ArmaturePhysicsConfig.js';
-import { withArmaturePose } from './ArmaturePose.js?v=bone-attachments';
+import { withArmaturePose } from './ArmaturePose.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
 
 export const RIG_STEP_RATE = 60;

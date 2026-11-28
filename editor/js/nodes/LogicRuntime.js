@@ -1,16 +1,16 @@
 import { armatureBones, armatureOf, bonePoseOffsets, bonePoseTransform, mirroredBoneName, resetBoneTransform } from '../rigging/Armature.js?v=armature-apply';
 import { boneCollectionMembers, findBoneCollection } from '../rigging/BoneCollections.js';
 import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePoseLibrary.js?v=bendy-handles';
-import { hasConstraintDependencyCycle, withArmaturePose } from '../rigging/ArmaturePose.js?v=bone-attachments';
-import { findConstraint, constraintSettings, constraintTypes, resolveConstraint } from '../rigging/ArmatureConstraints.js';
-import { switchedParentStack } from '../rigging/ConstraintParenting.js?v=bone-attachments';
-import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=bone-attachments';
+import { hasConstraintDependencyCycle, stretchLengthBeforeConstraint, withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
+import { findConstraint, constraintSettings, constraintTypes, resolveConstraint } from '../rigging/ArmatureConstraints.js?v=stretch-to';
+import { switchedParentStack } from '../rigging/ConstraintParenting.js?v=stretch-to';
+import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=stretch-to';
 import { boneDeformSettings, boneRestWithDeform, sampleBoneEnvelope } from '../rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone, updateBendHandle, updateBendSettings } from '../rigging/BendyBones.js?v=bendy-handles';
-import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js';
+import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { LogicInput } from './LogicInput.js?v=bone-attachments';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=bone-attachments';
+import { LogicInput } from './LogicInput.js?v=stretch-to';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=stretch-to';
 import { validateSocketValue } from './NodeGraph.js';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 
@@ -255,6 +255,17 @@ export class LogicRuntime {
 
 				const settings = constraintSettings( findConstraint( this.target( instance, inputs.target ), inputs.name.trim() ) );
 				return { found: !! settings, muted: settings?.muted ?? false, influence: settings?.influence ?? 0 };
+
+			}
+			case 'logic.stretchState': {
+
+				const owner = this.target( instance, inputs.target );
+				const settings = constraintSettings( findConstraint( owner, inputs.name.trim() ) );
+				if ( settings?.type !== 'stretchTo' ) return { found: false, ready: false, length: 0, originalLength: 0, ratio: 0 };
+				const measured = resolveConstraint( this.scene, owner, settings ).error ? undefined :
+					stretchLengthBeforeConstraint( this.THREE, this.scene, owner, settings.id );
+				const originalLength = settings.originalLength || owner.userData.armatureBone?.length || 1;
+				return { found: true, ready: measured !== undefined, originalLength, length: measured ?? 0, ratio: ( measured ?? 0 ) / originalLength };
 
 			}
 			case 'logic.evaluatedTransform': {
@@ -525,6 +536,27 @@ export class LogicRuntime {
 			case 'logic.setConstraintInfluence':
 				this.changeConstraint( object, inputs.name, { influence: inputs.influence, muted: inputs.muted } );
 				break;
+			case 'logic.setStretchTo': {
+
+				const settings = constraintSettings( findConstraint( object, inputs.name.trim() ) );
+				if ( settings?.type !== 'stretchTo' ) return;
+				let patch;
+				if ( inputs.channel === 'Capture Length' ) {
+
+					const originalLength = stretchLengthBeforeConstraint( this.THREE, this.scene, object, settings.id );
+					if ( ! ( originalLength > 1e-7 ) ) throw new Error( 'Stretch To needs a nonzero distance and Y scale to capture length.' );
+					patch = { originalLength };
+
+				} else if ( inputs.channel === 'Volume' ) patch = {
+					volume: inputs.volume.toLowerCase(), bulge: inputs.bulge, smooth: inputs.smooth,
+					bulgeMin: inputs.bulgeMin < 0 ? null : inputs.bulgeMin, bulgeMax: inputs.bulgeMax < 0 ? null : Math.max( 1, inputs.bulgeMax )
+				};
+				else if ( inputs.channel === 'Rotation' ) patch = { rotation: { Swing: 'swing', 'Keep X': 'keepX', 'Keep Z': 'keepZ' }[ inputs.rotation ] };
+				else patch = { originalLength: inputs.length };
+				this.changeConstraint( object, settings.id, patch );
+				break;
+
+			}
 			case 'logic.setConstraintTarget': {
 
 				const constraint = constraintSettings( findConstraint( object, inputs.name.trim() ) );

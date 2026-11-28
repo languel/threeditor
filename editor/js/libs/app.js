@@ -1,4 +1,4 @@
-import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=bendy-handles';
+import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=stretch-to';
 import { timelineData } from '../animation/TimelineData.js?v=timeline-keying';
 import { isProjector } from '../assets/Projector.js';
 import { fitView, hasLightView, lightViewCamera } from '../modeling/LightView.js';
@@ -12,12 +12,12 @@ import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
 import { GeometrySimulation } from '../nodes/GeometrySimulation.js';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=bone-attachments';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=stretch-to';
 import { NodeComponentRuntime } from '../nodes/NodeComponents.js';
-import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bone-attachments';
-import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=bone-attachments';
-import { withArmaturePose } from '../rigging/ArmaturePose.js?v=bone-attachments';
-import { readGamepads } from '../nodes/LogicInput.js?v=bone-attachments';
+import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=stretch-to';
+import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=stretch-to';
+import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
+import { readGamepads } from '../nodes/LogicInput.js?v=stretch-to';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5

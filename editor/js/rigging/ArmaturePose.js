@@ -1,5 +1,5 @@
 import { armatureOf } from './Armature.js';
-import { canOwnConstraints, constraintSettings, resolveConstraint, solveConstraint } from './ArmatureConstraints.js';
+import { canOwnConstraints, constraintSettings, findConstraint, resolveConstraint, solveConstraint, stretchMeasurement } from './ArmatureConstraints.js?v=stretch-to';
 import { ikSettings, resolveIK, solveIK } from './ArmatureIK.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 
@@ -125,6 +125,19 @@ export function armaturePoseIssues( scene ) {
 
 	}
 	return issues;
+
+}
+
+export function stretchLengthBeforeConstraint( THREE, scene, owner, id ) {
+
+	const entry = findConstraint( owner, id );
+	const settings = constraintSettings( entry );
+	if ( settings?.type !== 'stretchTo' ) throw new Error( 'Choose a Stretch To constraint.' );
+	const result = resolveConstraint( scene, owner, settings );
+	if ( result.error ) throw new Error( result.error );
+	const stack = owner.userData.armatureConstraints;
+	return withArmaturePose( THREE, scene, () => stretchMeasurement( THREE, owner, result.target, settings.headTail )?.length,
+		undefined, { stackOwner: owner, stack: stack.slice( 0, stack.indexOf( entry ) ) } );
 
 }
 

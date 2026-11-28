@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { modelButton, modelField } from '../modeling/ModelControls.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureVertexWeights } from './ArmatureDeformation.js?v=bone-attachments';
-import { withArmaturePose } from './ArmaturePose.js?v=bone-attachments';
-import { commitArmatureWeights } from './ArmatureTools.js?v=bone-attachments';
+import { armatureVertexWeights } from './ArmatureDeformation.js?v=stretch-to';
+import { withArmaturePose } from './ArmaturePose.js?v=stretch-to';
+import { commitArmatureWeights } from './ArmatureTools.js?v=stretch-to';
 import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightNeighbors, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 
 const cellSize = 48;

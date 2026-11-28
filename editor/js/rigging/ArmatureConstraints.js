@@ -10,6 +10,7 @@ export const constraintTypes = {
 	limitRotation: { label: 'Limit Rotation', channel: 'rotation', limit: true },
 	limitScale: { label: 'Limit Scale', channel: 'scale', limit: true },
 	dampedTrack: { label: 'Damped Track', target: true },
+	stretchTo: { label: 'Stretch To', target: true },
 	limitDistance: { label: 'Limit Distance', target: true },
 	childOf: { label: 'Child Of', target: true }
 };
@@ -17,6 +18,8 @@ export const constraintTypes = {
 export const constraintSpaces = [ 'world', 'local', 'pose' ];
 export const trackAxes = [ 'X', 'Y', 'Z', '-X', '-Y', '-Z' ];
 export const distanceModes = [ 'inside', 'outside', 'surface' ];
+export const stretchVolumeModes = [ 'xz', 'x', 'z', 'none' ];
+export const stretchRotationModes = [ 'swing', 'keepX', 'keepZ' ];
 export const eulerOrders = [ 'XYZ', 'XZY', 'YXZ', 'YZX', 'ZXY', 'ZYX' ];
 export const AXES = 'XYZ';
 
@@ -99,6 +102,18 @@ export function constraintSettings( value ) {
 		const { distance = 1, mode = 'inside' } = value;
 		if ( ! Number.isFinite( distance ) || distance < 0 || ! distanceModes.includes( mode ) ) return null;
 		Object.assign( settings, { distance, mode } );
+
+	}
+	if ( type === 'stretchTo' ) {
+
+		const { originalLength = 0, volume = 'xz', bulge = 1, bulgeMin = null, bulgeMax = null, smooth = 0, rotation = 'swing' } = value;
+		if ( ! Number.isFinite( originalLength ) || originalLength < 0 ||
+			! stretchVolumeModes.includes( volume ) || ! stretchRotationModes.includes( rotation ) ||
+			! Number.isFinite( bulge ) || bulge <= 0 || bulge > 16 ||
+			bulgeMin !== null && ( ! Number.isFinite( bulgeMin ) || bulgeMin < 0 || bulgeMin > 1 ) ||
+			bulgeMax !== null && ( ! Number.isFinite( bulgeMax ) || bulgeMax < 1 ) ||
+			! Number.isFinite( smooth ) || smooth < 0 || smooth > 1 ) return null;
+		Object.assign( settings, { originalLength, volume, bulge, bulgeMin, bulgeMax, smooth, rotation } );
 
 	}
 	if ( type === 'childOf' ) {
@@ -352,18 +367,89 @@ function applyTransform( THREE, bone, settings, target ) {
 
 }
 
+function targetDirection( THREE, owner, target, headTail ) {
+
+	owner.parent.updateWorldMatrix( true, false );
+	if ( ! owner.parent.matrixWorld.determinant() ) return;
+	const point = target.localToWorld( new THREE.Vector3( 0, ( target.userData.armatureBone?.length ?? 0 ) * headTail, 0 ) );
+	return owner.parent.worldToLocal( point ).sub( owner.position );
+
+}
+
 function track( THREE, bone, target, settings ) {
 
-	bone.parent.updateWorldMatrix( true, false );
-	if ( ! bone.parent.matrixWorld.determinant() ) return;
-	const point = target.localToWorld( new THREE.Vector3( 0, ( target.userData.armatureBone?.length ?? 0 ) * settings.headTail, 0 ) );
-	const toward = bone.parent.worldToLocal( point ).sub( bone.position );
+	const toward = targetDirection( THREE, bone, target, settings.headTail );
 	const axis = new THREE.Vector3().setComponent( AXES.indexOf( settings.trackAxis.at( - 1 ) ), settings.trackAxis.startsWith( '-' ) ? - 1 : 1 );
 	axis.multiply( bone.scale );
-	if ( toward.lengthSq() < 1e-12 || axis.lengthSq() < 1e-12 ) return;
+	if ( ! toward || toward.lengthSq() < 1e-12 || axis.lengthSq() < 1e-12 ) return;
 	axis.normalize().applyQuaternion( bone.quaternion );
 	const goal = new THREE.Quaternion().setFromUnitVectors( axis, toward.normalize() ).multiply( bone.quaternion );
 	bone.quaternion.slerp( goal, settings.influence );
+
+}
+
+export function stretchMeasurement( THREE, owner, target, headTail ) {
+
+	const toward = targetDirection( THREE, owner, target, headTail );
+	const length = toward?.length() / Math.abs( owner.scale.y );
+	return Number.isFinite( length ) ? { toward, length } : null;
+
+}
+
+function stretchLimit( factor, settings ) {
+
+	const bound = factor < 1 ? settings.bulgeMin : settings.bulgeMax;
+	if ( bound === null ) return factor;
+	const hard = factor < 1 ? Math.max( factor, bound ) : Math.min( factor, bound );
+	const range = Math.abs( bound - 1 );
+	if ( ! range || ! settings.smooth ) return hard;
+	const soft = 1 + Math.sign( bound - 1 ) * range * Math.atan( Math.abs( factor - 1 ) / range ) * 2 / Math.PI;
+	return hard + ( soft - hard ) * settings.smooth;
+
+}
+
+function stretchOrientation( THREE, owner, toward, mode ) {
+
+	const y = toward.normalize().multiplyScalar( Math.sign( owner.scale.y ) );
+	if ( mode !== 'swing' ) {
+
+		const preferred = new THREE.Vector3( mode === 'keepX' ? 1 : 0, 0, mode === 'keepZ' ? 1 : 0 ).applyQuaternion( owner.quaternion );
+		preferred.addScaledVector( y, - preferred.dot( y ) );
+		if ( preferred.lengthSq() > 1e-12 ) {
+
+			preferred.normalize();
+			const x = mode === 'keepX' ? preferred : y.clone().cross( preferred );
+			const z = mode === 'keepZ' ? preferred : preferred.clone().cross( y );
+			return new THREE.Quaternion().setFromRotationMatrix( new THREE.Matrix4().makeBasis( x, y, z ) );
+
+		}
+
+	}
+	const axis = new THREE.Vector3( 0, 1, 0 ).applyQuaternion( owner.quaternion );
+	return new THREE.Quaternion().setFromUnitVectors( axis, y ).multiply( owner.quaternion );
+
+}
+
+function stretchTo( THREE, owner, target, settings ) {
+
+	const measurement = stretchMeasurement( THREE, owner, target, settings.headTail );
+	if ( ! measurement ) return;
+	const { length, toward } = measurement;
+	const original = settings.originalLength || owner.userData.armatureBone?.length || 1;
+	const ratio = Math.max( 1e-6, length / original );
+	const scale = owner.scale.clone();
+	scale.y *= ratio;
+	if ( settings.volume !== 'none' ) {
+
+		const bulge = stretchLimit( ratio ** - settings.bulge, settings );
+		const sides = settings.volume === 'xz' ? Math.sqrt( bulge ) : bulge;
+		if ( settings.volume.includes( 'x' ) ) scale.x *= sides;
+		if ( settings.volume.includes( 'z' ) ) scale.z *= sides;
+
+	}
+	if ( ! [ scale.x, scale.y, scale.z ].every( Number.isFinite ) ) return;
+	if ( toward.lengthSq() > 1e-12 ) owner.quaternion.slerp( stretchOrientation( THREE, owner, toward, settings.rotation ), settings.influence );
+	owner.scale.lerp( scale, settings.influence );
 
 }
 
@@ -426,6 +512,7 @@ export function solveConstraint( THREE, bone, { settings, target } ) {
 
 	}
 	if ( settings.type === 'dampedTrack' ) track( THREE, bone, target, settings );
+	else if ( settings.type === 'stretchTo' ) stretchTo( THREE, bone, target, settings );
 	else if ( settings.type === 'limitDistance' ) limitDistance( THREE, bone, target, settings );
 	else applyTransform( THREE, bone, settings, target );
 	bone.updateMatrix();

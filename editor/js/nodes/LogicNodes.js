@@ -186,6 +186,19 @@ export const LOGIC_DOMAIN = {
 			label: 'Constraint State', category: 'Rigging', inputs: { target, name: text( 'Constraint Name or ID' ) },
 			outputs: { found: booleanOutput( 'Found' ), muted: booleanOutput( 'Muted' ), influence: numberOutput( 'Influence' ) }
 		} ],
+		[ 'logic.stretchState', {
+			label: 'Stretch To State', category: 'Rigging', inputs: { target, name: text( 'Constraint Name or ID', 'Stretch To' ) },
+			outputs: { found: booleanOutput( 'Found' ), ready: booleanOutput( 'Target Ready' ),
+				length: numberOutput( 'Unscaled Target Distance' ), originalLength: numberOutput( 'Original Length' ), ratio: numberOutput( 'Ratio' ) }
+		} ],
+		[ 'logic.setStretchTo', action( 'Set Stretch To', 'Rigging', {
+			target, name: text( 'Constraint Name or ID', 'Stretch To' ),
+			channel: options( 'Channel', [ 'Length', 'Capture Length', 'Volume', 'Rotation' ] ),
+			length: numberInput( 'Original Length', 0, 0, 1e8 ), rotation: options( 'Rotation', [ 'Swing', 'Keep X', 'Keep Z' ] ),
+			volume: options( 'Maintain Volume', [ 'XZ', 'X', 'Z', 'None' ] ),
+			bulge: numberInput( 'Bulge', 1, .001, 16 ), bulgeMin: numberInput( 'Bulge Min (−1 off)', -1, -1, 1 ),
+			bulgeMax: numberInput( 'Bulge Max (−1 off)', -1, -1, 1e8 ), smooth: unit( 'Bulge Smoothness', 0 )
+		} ) ],
 		[ 'logic.setConstraintInfluence', action( 'Set Constraint Influence', 'Rigging', {
 			target, name: text( 'Constraint Name or ID' ), influence: unit( 'Influence', 1 ), muted: flag( 'Mute' )
 		} ) ],

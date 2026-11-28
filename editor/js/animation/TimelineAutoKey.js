@@ -1,5 +1,5 @@
 import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js';
-import { availableTargets, readValue } from './TimelineBindings.js?v=bendy-handles';
+import { availableTargets, readValue } from './TimelineBindings.js?v=stretch-to';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { targetId } from './TimelineData.js';
 
