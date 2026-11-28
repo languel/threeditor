@@ -369,8 +369,12 @@ async function collectPlayableProject( editor ) {
 	await project.moduleFile( 'three/addons/geometries/TextGeometry.js', 'index.html' );
 	await project.moduleFile( 'three/addons/controls/CameraController.js', 'js/app.js' );
 	await project.copy( 'js/app.js', 'editor/js/libs/app.js' );
-	const postProcessing = await project.copy( 'PostProcessing.js', 'editor/js/PostProcessing.js' );
-	await project.inspect( await postProcessing.text(), 'PostProcessing.js', { runtime: false } );
+	await project.copy( 'PostProcessing.js', 'editor/js/PostProcessing.js' );
+	for ( const name of [ 'EffectComposer', 'RenderPass', 'UnrealBloomPass', 'BokehPass', 'OutputPass' ] ) {
+
+		await project.moduleFile( 'three/addons/postprocessing/' + name + '.js', 'PostProcessing.js' );
+
+	}
 	await project.copy( 'P5Sketch.js', 'editor/js/P5Sketch.js' );
 	await project.copy( 'assets/SplatHost.js', 'editor/js/assets/SplatHost.js' );
 	await project.copy( 'assets/Projector.js', 'editor/js/assets/Projector.js' );
@@ -408,7 +412,7 @@ async function collectPlayableProject( editor ) {
 		'GeometrySimulation', 'GeometryNodes', 'GeometryFields', 'GeometryOperations', 'GeometryProximity', 'GeometryScatter', 'GeometryCurves',
 		'ArmatureCurves', 'ArmatureDeformNode', 'SceneGeometryNodes',
 		'NodeGraph', 'NodeGroups', 'NodeComponents', 'ValueNodes', 'MathExpression',
-		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput'
+		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput', 'CompositorNodes', 'CompositorRuntime'
 	] ) {
 
 		await project.copy( 'nodes/' + module + '.js', 'editor/js/nodes/' + module + '.js' );

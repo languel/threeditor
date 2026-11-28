@@ -1,4 +1,6 @@
-// Optional per-scene post-processing (Depth of Field / Focus + Unreal Bloom) for WebGLRenderer.
+import { CompositorRuntime } from './nodes/CompositorRuntime.js';
+
+// Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {
 	bloom: false,
 	bloomStrength: 0.65,
@@ -15,6 +17,7 @@ export class PostProcessingHost {
 	constructor() {
 
 		this.modules = null;
+		this.compositor = new CompositorRuntime();
 		this.loading = null;
 		this.composer = null;
 		this.renderPass = null;
@@ -111,6 +114,8 @@ export class PostProcessingHost {
 	render( renderer, scene, camera, width, height, drawFallback, onReady ) {
 
 		const cfg = scene?.userData?.postprocessing;
+		const graph = scene?.userData?.compositorEnabled === false ? null : scene?.userData?.compositorGraph;
+		if ( ! scene?.overrideMaterial && this.compositor.render( renderer, graph, width, height, drawFallback ) ) return;
 		const wantBloom = Boolean( cfg?.bloom );
 		const wantDof = Boolean( cfg?.dof );
 		if ( ( ! wantBloom && ! wantDof ) || renderer?.isWebGPURenderer || scene?.overrideMaterial ) {
@@ -188,6 +193,7 @@ export class PostProcessingHost {
 	dispose() {
 
 		this.disposeComposer();
+		this.compositor.dispose();
 		this.renderer = null;
 
 	}

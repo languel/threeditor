@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=armature-deform';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=compositor-console';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
@@ -40,7 +40,7 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js';
+import { PostProcessingHost } from './PostProcessing.js?v=compositor-console';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
@@ -776,6 +776,7 @@ function Viewport( editor ) {
 		if ( renderer !== null ) {
 
 			renderer.setAnimationLoop( null );
+			postHost.dispose();
 			environmentTarget?.dispose();
 			environmentTarget = null;
 
@@ -1459,7 +1460,7 @@ function Viewport( editor ) {
 	let viewToolMode;
 	const authoredGizmo = { object: new THREE.Matrix4(), parent: new THREE.Matrix4() };
 
-	function drawScene( view, host, width, height, post, editorView = true ) {
+	function drawScene( view, host, width, height, post, editorView = true, split = false ) {
 
 		const visibility = editorView ? withViewportObjects : withEnabledObjects;
 		const shading = editorView && editor.viewportXRay ? 'xray' : editor.viewportShading;
@@ -1470,7 +1471,12 @@ function Viewport( editor ) {
 			const raster = () => model.withPreview( () => withArmatureDeformation( THREE, scene,
 				() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
 				armature.editing ? armature.rig : null ) );
-			if ( post ) postHost.render( renderer, scene, view, width, height, raster, queueSplatRender );
+			if ( post && split ) {
+
+				const graph = scene.userData.compositorEnabled === false ? null : scene.userData.compositorGraph;
+				if ( ! graph || scene.overrideMaterial || ! postHost.compositor.render( renderer, graph, width, height, raster ) ) raster();
+
+			} else if ( post ) postHost.render( renderer, scene, view, width, height, raster, queueSplatRender );
 			else raster();
 
 		} ), queueSplatRender ), editorView && editor.viewportOverlays && ! cleanShading( editor.viewportShading ) );
@@ -1642,7 +1648,8 @@ function Viewport( editor ) {
 					const y = renderer.isWebGPURenderer ? rect.y : height - rect.y - rect.height;
 					renderer.setViewport( rect.x, y, rect.width, rect.height );
 					renderer.setScissor( rect.x, y, rect.width, rect.height );
-					drawScene( view, key === 'source' && secondarySplats ? secondarySplats : splatHost, width, height, false, frame.director );
+					drawScene( view, key === 'source' && secondarySplats ? secondarySplats : splatHost,
+						rect.width, rect.height, usesSceneEffects( mode ), frame.director, true );
 					drawGuides( frame );
 
 				}

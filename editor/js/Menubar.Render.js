@@ -11,9 +11,10 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=armature-deform';
+import { APP } from './libs/app.js?v=compositor-console';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js';
 
 function MenubarRender( editor ) {
 
@@ -381,11 +382,20 @@ class RenderImageDialog {
 				case 'normals':
 				case 'wireframe':
 
-					const draw = () => withGeometry( () =>
-						withViewportShading( scene, shadingTypeSelect.getValue(), () => withShaderGraphs( renderer, scene, () => renderer.render( scene, camera ) ) )
-					);
+					const compositor = new CompositorRuntime();
+					const draw = () => withGeometry( () => withViewportShading( scene, shadingTypeSelect.getValue(), () =>
+						withShaderGraphs( renderer, scene, () => {
+
+							const raster = () => renderer.render( scene, camera );
+							const graph = scene.userData.compositorEnabled === false ? null : scene.userData.compositorGraph;
+							if ( shadingTypeSelect.getValue() !== 'preview' || opticalCamera ||
+								scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster ) ) raster();
+
+						} )
+					) );
 					if ( opticalCamera ) renderFittedView( THREE, renderer, scene, camera, outputWidth, outputHeight, draw );
 					else draw();
+					compositor.dispose();
 					environmentTarget?.dispose();
 					renderer.dispose();
 

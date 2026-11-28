@@ -315,6 +315,12 @@ The Outliner stays above Properties, with a divider you can drag or resize with 
 
 Use the editor-type glyph at the top left of the main view, Outliner, Properties, or Timeline to change what that pane hosts. Choosing a docked editor moves its live panel. Script and 2D editing share one live editor and open alongside the viewport.
 
+**Console** under **Scripting** shows recent editor and Play Scene messages. Filter by level or search by message and source. Warnings, errors, uncaught exceptions, and promise rejections appear alongside normal logs. **Clear** empties the current session’s history. WebMCP can read the same messages with `threeditor_console_get`.
+
+### Compositor
+
+Choose **Compositor** under **Nodes**, then click **New Compositor**. **Render Layers** supplies the rendered scene image. Connect RGB, Color Grade, Invert, Blur, Vignette, RGB to BW, Luminance Threshold, Mix, and Alpha Over nodes, then connect the result to **Composite**. **Material Preview**, **Preview**, Play Scene, and raster image renders in Preview mode use the graph with the WebGL renderer. An enabled, connected graph takes over from the scene’s Bloom and Focus settings. Disable or remove it in the compositor toolbar to return to those effects. The graph saves with the scene and is included in playable exports. WebMCP exposes `threeditor_compositor_get` and `threeditor_compositor_set`. [Blender Render Layers](https://docs.blender.org/manual/en/4.5/compositing/types/input/scene/render_layers.html)
+
 ## Paths, shapes, and meshes
 
 Selection uses an orange silhouette outline by default in WebGL and WebGPU, including for Pencil strokes and sculpted meshes. Under **Settings → General → Selection highlight**, choose **Outline + bounds** or **Bounds** when you need a bounding box. Outlines appear in the Director editing view and its split companion. Preview and Play hide the 3D cursor and selection guides.

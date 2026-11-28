@@ -8,27 +8,29 @@ import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=armature-deform';
+import { Viewport } from './Viewport.js?v=compositor-console';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
-import { Player } from './Player.js?v=armature-deform';
+import { Player } from './Player.js?v=compositor-console';
 import { Sidebar } from './Sidebar.js?v=armature-deform';
-import { Menubar } from './Menubar.js?v=armature-deform';
+import { Menubar } from './Menubar.js?v=compositor-console';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=armature-curves';
-import { AgentAPI } from './AgentAPI.js?v=armature-deform';
+import { AgentAPI } from './AgentAPI.js?v=compositor-console';
 import { Resizer } from './Resizer.js?v=dock-split-menu';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
-import { WorkspaceEditors } from './WorkspaceEditors.js?v=pane-navigation';
+import { WorkspaceEditors } from './WorkspaceEditors.js?v=compositor-console';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=editor-panes';
 import { CodePanel } from './CodePanel.js?v=editor-panes';
 import { AnimationResizer } from './AnimationResizer.js?v=dock-split-menu';
 import { Animation } from './Animation.js?v=stretch-to';
+import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
 async function startEditor( portable = null ) {
 
+	installEditorConsole();
 	installNumericScrubbing();
 
 	window.URL = window.URL || window.webkitURL;

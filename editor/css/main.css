@@ -3094,6 +3094,22 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 	border-block-start: 1px solid var(--theme-surface);
 }
 .node-graph-status.is-error { color: var(--theme-danger, #d45d52); }
+.editor-console-entries {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 4px 8px;
+	user-select: text;
+}
+.editor-console-entries pre {
+	margin: 0;
+	padding: 6px 2px;
+	border-block-end: 1px solid var(--theme-surface);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.editor-console-entries [data-level="warn"] { color: var(--theme-warning, #eab454); }
+.editor-console-entries [data-level="error"] { color: var(--theme-danger, #d45d52); }
 .node-graph-board {
 	position: relative;
 	flex: 1;

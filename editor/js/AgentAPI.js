@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=armature-deform';
-import { exportEditorHtml } from './EditorHtml.js?v=armature-deform';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=compositor-console';
+import { exportEditorHtml } from './EditorHtml.js?v=compositor-console';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -31,13 +31,13 @@ import { sampleArmatureCurves } from './nodes/ArmatureCurves.js?v=armature-defor
 import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=armature-deform';
 import { addNode, connectNodes } from './nodes/NodeGraph.js';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=armature-deform';
+import { consoleEntries } from './EditorConsole.js';
+import { createCompositorGraph } from './nodes/CompositorNodes.js';
+import { setCompositorGraph } from './nodes/CompositorEditor.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
- const tools=[]; const refs=new WeakMap(),elements=new Map(); let nextRef=0; const errors=[];
- for(const level of ['error','warn']){const original=console[level].bind(console);console[level]=(...args)=>{errors.push({source:'console.'+level,message:args.map(value=>value instanceof Error?value.message:String(value)).join(' ')});if(errors.length>100)errors.shift();original(...args);};}
- window.addEventListener('error',e=>{errors.push({message:e.message,source:e.filename,line:e.lineno});if(errors.length>100)errors.shift();});
- window.addEventListener('unhandledrejection',e=>{errors.push({message:String(e.reason?.message||e.reason),source:'promise'});if(errors.length>100)errors.shift();});
+ const tools=[]; const refs=new WeakMap(),elements=new Map(); let nextRef=0;
  const object=id=>{const o=id===editor.camera.uuid?editor.camera:id===editor.scene.uuid?editor.scene:editor.scene.getObjectByProperty('uuid',id);if(!o)throw new Error('Object not found: '+id);return o;};
  const describe=o=>({uuid:o.uuid,name:o.name,type:o.type,parent:o.parent?.uuid||null,children:o.children.map(c=>c.uuid),position:o.position.toArray(),rotation:o.rotation.toArray().slice(0,3),scale:o.scale.toArray(),visible:o.visible,userData:o.userData,material:o.material?{uuid:o.material.uuid,type:o.material.type,color:o.material.color?.getHexString(),opacity:o.material.opacity,transparent:o.material.transparent}:null});
  const add=(name,description,properties,required,run,readOnly=false)=>tools.push({name:'threeditor_'+name,description,inputSchema:{type:'object',properties,required,additionalProperties:false},run,readOnly});
@@ -64,6 +64,22 @@ function AgentAPI( editor ) {
   };
 
  }
+ add( 'console_get', 'Read recent editor and Play Scene console messages.', {
+  level: { type: 'string', enum: [ 'all', 'errors', 'error', 'warn', 'info', 'log', 'debug' ] },
+  limit: { type: 'integer', minimum: 1, maximum: 500 }
+ }, [], ( { level, limit = 50 } ) => consoleEntries( level ).slice( -limit ), true );
+ add( 'compositor_get', 'Read the scene compositor graph and whether its output is enabled.', {}, [], () => ( {
+  graph: editor.scene.userData.compositorGraph ?? null,
+  enabled: !! editor.scene.userData.compositorGraph && editor.scene.userData.compositorEnabled !== false
+ } ), true );
+ add( 'compositor_set', 'Set or enable the scene compositor, create its default graph if absent, or remove it with undo.', {
+  graph: { type: 'object' }, enabled: { type: 'boolean' }, remove: { type: 'boolean' }
+ }, [], ( { graph, enabled, remove } ) => {
+  const next = remove ? null : graph ?? editor.scene.userData.compositorGraph ?? createCompositorGraph();
+  const active = enabled ?? editor.scene.userData.compositorEnabled !== false;
+  setCompositorGraph( editor, next, active );
+  return { graph: next, enabled: !! next && active };
+ } );
  add( 'geometry_add_armature_deform', 'Add an undoable Geometry Nodes modifier that deforms a mesh with a live armature pose.', {
   host: { ...str, description: 'Editable mesh UUID.' },
   source: { ...str, description: 'Armature or bone UUID. Omit to use the host armature.' },
@@ -548,7 +564,7 @@ function AgentAPI( editor ) {
   uuid: { ...str, description: 'Collider mesh UUID.' },
   mode: { type: 'string', enum: [ 'off', 'fixed', 'kinematic' ], description: 'Fixed stays at its start transform. Kinematic follows timeline, node, or script movement.' }
  }, [ 'uuid', 'mode' ], ( { uuid, mode } ) => ( { uuid, collider: setRigCollider( editor, object( uuid ), mode ) } ) );
- add('state','Inspect the scene hierarchy, selection, camera, renderer, keymap and editor state.',{},[],()=>{const objects=[];editor.scene.traverse(o=>objects.push(describe(o)));return {objects,selection:editor.selector.selection.map(o=>o.uuid),editorCamera:describe(editor.camera),viewportCamera:editor.viewportCamera.uuid,shading:editor.viewportShading,renderer:editor.config.getKey('project/renderer/type'),projectTitle:editor.config.getKey('project/title'),keymap:editor.keymap.preset,errors:errors.slice(-20)};},true);
+ add('state','Inspect the scene hierarchy, selection, camera, renderer, keymap and editor state.',{},[],()=>{const objects=[];editor.scene.traverse(o=>objects.push(describe(o)));return {objects,selection:editor.selector.selection.map(o=>o.uuid),editorCamera:describe(editor.camera),viewportCamera:editor.viewportCamera.uuid,shading:editor.viewportShading,renderer:editor.config.getKey('project/renderer/type'),projectTitle:editor.config.getKey('project/title'),keymap:editor.keymap.preset,errors:consoleEntries('errors').slice(-20)};},true);
  add('object_get','Inspect a scene object by UUID.',{uuid:str},['uuid'],a=>describe(object(a.uuid)),true);
  add('object_create','Create an ordinary three.js primitive, group, camera or light as an undoable editor action.',{type:{type:'string',enum:['box','sphere','plane','cylinder','cone','group','perspectiveCamera','orthographicCamera','ambientLight','directionalLight','pointLight']},name:str,position:vec},['type'],a=>{const constructors={box:()=>new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshStandardMaterial()),sphere:()=>new THREE.Mesh(new THREE.SphereGeometry(.5,32,16),new THREE.MeshStandardMaterial()),plane:()=>new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial()),cylinder:()=>new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1,32),new THREE.MeshStandardMaterial()),cone:()=>new THREE.Mesh(new THREE.ConeGeometry(.5,1,32),new THREE.MeshStandardMaterial()),group:()=>new THREE.Group(),perspectiveCamera:()=>new THREE.PerspectiveCamera(50,1,.1,2000),orthographicCamera:()=>new THREE.OrthographicCamera(-5,5,5,-5,.1,2000),ambientLight:()=>new THREE.AmbientLight(0xffffff,1),directionalLight:()=>new THREE.DirectionalLight(0xffffff,1),pointLight:()=>new THREE.PointLight(0xffffff,1)};if(!constructors[a.type])throw new Error('Unknown object type');const o=constructors[a.type]();o.name=a.name||a.type;if(a.position)o.position.fromArray(vector(a.position));editor.execute(new AddObjectCommand(editor,o));return describe(o);});
  add('object_update','Set an object name, visibility, position, rotation in radians, or scale with undo.',{uuid:str,name:str,visible:{type:'boolean'},position:vec,rotation:vec,scale:vec},['uuid'],a=>{const o=object(a.uuid),commands=[];if(a.position)commands.push(new SetPositionCommand(editor,o,new THREE.Vector3().fromArray(vector(a.position))));if(a.rotation)commands.push(new SetRotationCommand(editor,o,new THREE.Euler(...vector(a.rotation))));if(a.scale)commands.push(new SetScaleCommand(editor,o,new THREE.Vector3().fromArray(vector(a.scale))));for(const k of ['name','visible'])if(a[k]!==undefined){if(typeof a[k]!== (k==='visible'?'boolean':'string'))throw new Error('Invalid '+k);commands.push(new SetValueCommand(editor,o,k,a[k]));}if(commands.length)editor.execute(commands.length===1?commands[0]:new MultiCmdsCommand(editor,commands));return describe(o);});

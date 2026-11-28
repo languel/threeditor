@@ -9,13 +9,15 @@ import { openUVEditor } from './UVEditor.js?v=texture-projection';
 import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=armature-deform';
 import { openShaderGraph } from '../nodes/ShaderGraphEditor.js';
 import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=stretch-to';
+import { openCompositor } from '../nodes/CompositorEditor.js';
+import { openEditorConsole } from '../EditorConsole.js';
 
 export function createEditWorkspace( editor ) {
 
 	const sessions = new Map();
 	const names = {
 		mask: 'Mask', image: 'Image & Vector', uv: 'UV', warp: 'Warp', script: 'Script Window',
-		nodes: 'Geometry Nodes', shader: 'Shader Graph', logic: 'Logic Nodes'
+		nodes: 'Geometry Nodes', shader: 'Shader Graph', logic: 'Logic Nodes', compositor: 'Compositor', console: 'Console'
 	};
 	let current, requestedHost, nextId = 0;
 
@@ -76,9 +78,11 @@ export function createEditWorkspace( editor ) {
 	const nodesButton = modelButton( modes, 'Geometry Nodes', 'editorNodes', () => openGeometryNodes( editor ) );
 	const shaderButton = modelButton( modes, 'Shader Graph', 'editorShaderGraph', () => openShaderGraph( editor ) );
 	const logicButton = modelButton( modes, 'Logic Nodes', 'editorLogicNodes', () => openLogicNodes( editor ) );
+	const compositorButton = modelButton( modes, 'Compositor', 'editorNodes', () => openCompositor( editor ) );
+	const consoleButton = modelButton( modes, 'Console', 'editorScript', () => openEditorConsole( editor ) );
 	const buttons = {
 		mask: maskButton, image: imageButton, uv: uvButton, warp: warpButton, script: scriptButton,
-		nodes: nodesButton, shader: shaderButton, logic: logicButton
+		nodes: nodesButton, shader: shaderButton, logic: logicButton, compositor: compositorButton, console: consoleButton
 	};
 	function switchMode( mode, object, open ) {
 

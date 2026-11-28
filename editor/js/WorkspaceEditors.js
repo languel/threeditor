@@ -11,11 +11,12 @@ const groups = [
 	] ],
 	[ 'Nodes', [
 		[ 'nodes', 'Geometry Nodes', 'editorNodes', 'editor' ],
+		[ 'compositor', 'Compositor', 'editorNodes', 'editor' ],
 		[ 'shader', 'Shader Graph', 'editorShaderGraph', 'editor' ],
 		[ 'logic', 'Logic Nodes', 'editorLogicNodes', 'editor' ]
 	] ],
 	[ 'Animation', [ [ 'timeline', 'Timeline', 'editorTimeline' ] ] ],
-	[ 'Scripting', [ [ 'script', 'Script Window', 'editorScript', 'editor' ] ] ],
+	[ 'Scripting', [ [ 'script', 'Script Window', 'editorScript', 'editor' ], [ 'console', 'Console', 'editorScript', 'editor' ] ] ],
 	[ 'Data', [
 		[ 'outliner', 'Outliner', 'editorOutliner' ],
 		[ 'properties', 'Properties', 'editorProperties' ],
