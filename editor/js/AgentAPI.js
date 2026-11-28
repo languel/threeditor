@@ -11,19 +11,20 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=pose-library';
-import { exportEditorHtml } from './EditorHtml.js?v=pose-library';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=bone-envelopes';
+import { exportEditorHtml } from './EditorHtml.js?v=bone-envelopes';
 import { armatureBones, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
-import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setBoneConstraints, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bone-collections';
+import { addRigBone, attachToBone, bindArmature, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=bone-envelopes';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, trackAxes } from './rigging/ArmatureConstraints.js';
 import { withArmaturePose } from './rigging/ArmaturePose.js';
-import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js';
-import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=bone-collections';
+import { armatureVertexWeights, weightsForVertexEdits } from './rigging/ArmatureDeformation.js?v=bone-envelopes';
+import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=bone-envelopes';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 import { boneCollectionTree, boneCollectionVisible } from './rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 import { armaturePoses } from './rigging/ArmaturePoseLibrary.js';
 import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js';
+import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
 function AgentAPI( editor ) {
@@ -50,6 +51,7 @@ function AgentAPI( editor ) {
    ik: bone.userData.armatureIK || null,
    constraints: bone.userData.armatureConstraints || [],
    pose: bonePoseOffsets( THREE, bone ),
+   deform: rest ? boneDeformSettings( rest ) : null,
    rest: rest ? { head: rest.position, tail: boneRestTail( THREE, rest ), roll: rest.roll, length: rest.length, scale: boneRestScale( rest ), connected: rest.connected } : null
   };
 
@@ -319,6 +321,29 @@ function AgentAPI( editor ) {
   return describeBone( bone );
 
  } );
+ const envelopeLength = description => ( { type: 'number', minimum: 0, description } );
+ add( 'bone_set_deform', 'Edit the bone’s Deform flag and rest-space envelope parameters with undo. Omitted settings are unchanged.', {
+  uuid: { ...str, description: 'Authored bone UUID.' },
+  enabled: { type: 'boolean', description: 'Allow this bone to influence weighted geometry.' },
+  headRadius: envelopeLength( 'Inner radius at the head in bone-local rest units.' ),
+  tailRadius: envelopeLength( 'Inner radius at the tail in bone-local rest units.' ),
+  distance: envelopeLength( 'Quadratic falloff distance beyond the inner envelope.' ),
+  weight: { type: 'number', minimum: 0, maximum: 1, description: 'Relative weight where envelopes overlap.' }
+ }, [ 'uuid' ], a => {
+
+  const bone = object( a.uuid );
+  setBoneDeform( editor, bone, a );
+  return describeBone( bone );
+
+ } );
+ add( 'armature_set_envelope_overlay', 'Show or hide envelope guides on selected bones of an authored armature.', {
+  armature: collectionArmature, show: { type: 'boolean' }
+ }, [ 'armature', 'show' ], a => {
+
+  setArmatureEnvelopeOverlay( editor, object( a.armature ), a.show );
+  return { show: a.show };
+
+ } );
  add( 'armature_reset_pose', 'Restore the rest transforms on one bone or all bones in an armature. Supports undo.', {
   uuid: { ...str, description: 'Armature or bone UUID.' },
   channels: { type: 'string', enum: [ 'all', 'location', 'rotation', 'scale' ], description: 'Channels to clear. Defaults to all.' }
@@ -339,14 +364,15 @@ function AgentAPI( editor ) {
   return { uuid: child.uuid, parent: child.parent?.uuid };
 
  } );
- add( 'armature_bind', 'Bind editable geometry to an armature with distance-based weights. Supports meshes, strokes, curves, and points. Omit the armature UUID to clear the binding.', {
+ add( 'armature_bind', 'Bind editable geometry to an armature with automatic or bone envelope weights. Supports meshes, strokes, curves, and points. Omit the armature UUID to clear the binding.', {
   uuid: { ...str, description: 'Geometry object UUID.' },
   armature: { ...str, description: 'Armature object UUID. Omit to clear the binding.' },
-  influences: { type: 'integer', minimum: 1, maximum: 4, description: 'Maximum number of bones per vertex. Defaults to four.' }
+  influences: { type: 'integer', minimum: 1, maximum: 4, description: 'Maximum number of bones per vertex. Defaults to four.' },
+  mode: { type: 'string', enum: [ 'automatic', 'envelope' ], description: 'Defaults to automatic distance-based weights.' }
  }, [ 'uuid' ], a => {
 
   const target = object( a.uuid );
-  bindArmature( editor, target, a.armature === undefined ? null : object( a.armature ), a.influences );
+  bindArmature( editor, target, a.armature === undefined ? null : object( a.armature ), a.influences, a.mode );
   return { uuid: target.uuid, binding: target.userData.armatureBinding || null };
 
  } );

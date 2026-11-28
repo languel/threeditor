@@ -9,6 +9,7 @@ import { reflectBoneFrame, mirroredBoneConstraint, mirroredBonePhysics } from '.
 import { armaturePoseCycles } from './ArmaturePose.js?v=armature-symmetrize';
 import { constraintSettings, resolveConstraint } from './ArmatureConstraints.js';
 import { boneCollections } from './BoneCollections.js';
+import { splitBoneEnvelope } from './BoneEnvelopes.js';
 
 function editable( object ) {
 
@@ -241,7 +242,7 @@ export function subdivideRigBones( editor, rig, bones, cuts = 1 ) {
 		if ( ! Number.isFinite( length ) || length < 1e-5 ) throw new Error( bone.name + ' is too short for this number of cuts.' );
 		const weightGroup = rest.weightGroup || bone.uuid;
 		const stagedRest = edit.entry( bone ).after.data?.armatureBone ?? rest;
-		edit.data( bone, { armatureBone: { ...stagedRest, length, weightGroup } } );
+		edit.data( bone, { armatureBone: { ...stagedRest, length, weightGroup, envelope: splitBoneEnvelope( rest, 0, 1 / ( cuts + 1 ) ) } } );
 		const segments = [ bone ];
 		let suffix = 1;
 		for ( let i = 0; i < cuts; i ++ ) {
@@ -251,7 +252,8 @@ export function subdivideRigBones( editor, rig, bones, cuts = 1 ) {
 			names.add( name );
 			const piece = createBone( THREE, name, {
 				position: [ 0, length, 0 ], quaternion: [ 0, 0, 0, 1 ], roll: 0,
-				length, connected: true, deform: rest.deform, weightGroup
+				length, connected: true, deform: rest.deform, weightGroup,
+				envelope: splitBoneEnvelope( rest, ( i + 1 ) / ( cuts + 1 ), ( i + 2 ) / ( cuts + 1 ) )
 			} );
 			edit.add( piece, segments.at( -1 ) );
 			segments.push( piece );

@@ -115,6 +115,14 @@ Select the end bone and choose **Add IK Target** in the **Armature** tab to plac
 
 Logic Nodes can move the target with object actions, change the blend with **Set IK Influence**, or read the result with **Armature Bone**. WebMCP exposes `threeditor_bone_set_ik` and `threeditor_bone_create_ik_target`. The armature inspection tool returns evaluated world heads and tails alongside the saved local transforms. [Reach-controlled arm tutorial](../editor/examples/lessons/README.md#pose-a-reach-controlled-arm)
 
+### Bone deformation and envelopes
+
+Select a bone in **Armature** and turn off **Deform** to use it as a control bone. That bone can still drive IK, constraints, children, and rigid attachments. Its painted weights remain stored for when Deform is enabled again.
+
+On bindable geometry, set **Weights** to **Bone Envelopes** and choose **Bind Envelope Weights**. In the bone inspector, set **Head Radius**, **Tail Radius**, **Envelope Distance**, and **Envelope Weight**. Radii taper along the rest bone and use spherical ends. Distance adds a quadratic falloff outside the inner envelope, and Weight changes the balance where influences overlap. Changes apply live. Vertices outside every envelope stay in place unless you paint weights on them. Existing bindings use automatic distance-based weights. Enable **Show Bone Envelopes** to see the inner radius and falloff guides for selected bones. [Blender bone deformation reference](https://docs.blender.org/manual/en/5.0/animation/armatures/bones/properties/deform.html)
+
+Use **Bone Envelope** in Logic Nodes to inspect settings and sample a world point against the evaluated pose. **Set Bone Deform** changes one setting, and **Bind Armature** and **Armature Binding** manage and inspect a geometry binding. For the editor API and WebMCP, use `threeditor_bone_set_deform`, inspect `deform` in `threeditor_armature_get`, and pass `mode: "envelope"` to `threeditor_armature_bind`.
+
 ### Weight Paint
 
 Select bound geometry and choose **Armature → Paint Weights** or **Weight Paint** from the viewport mode menu. Pick a **Weight Bone** to see its influence from blue at zero to red at full weight. Set the brush radius, strength, and weight, then drag over the rest geometry. **Shift+drag** reduces the active bone’s weight. **Smooth** blends weights across adjacent mesh or curve vertices. **Paint Through** includes back-facing mesh vertices. Each stroke can be undone, or cancelled with **Esc** before release. [Blender weight-paint reference](https://docs.blender.org/manual/en/5.0/sculpt_paint/weight_paint/introduction.html)

@@ -2,11 +2,11 @@ import { UITabbedPanel } from './libs/ui.js';
 import { icon, KEY_ICONS } from './Glyphs.js?v=transform-gizmos';
 
 import { SidebarScene } from './Sidebar.Scene.js?v=editor-panes';
-import { SidebarProperties } from './Sidebar.Properties.js?v=pose-library';
+import { SidebarProperties } from './Sidebar.Properties.js?v=bone-envelopes';
 import { SidebarProject } from './Sidebar.Project.js';
 import { SidebarSettings } from './Sidebar.Settings.js?v=transform-gizmos';
 import { SidebarStreams } from './Sidebar.Streams.js';
-import { SidebarAssets } from './Sidebar.Assets.js?v=image-textures';
+import { SidebarAssets } from './Sidebar.Assets.js?v=bone-envelopes';
 
 function Sidebar( editor ) {
 

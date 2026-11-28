@@ -10,7 +10,7 @@ import { keepWorldTransform } from '../ObjectParenting.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
-import { canDeformWithArmature, releaseArmatureGeometry } from './ArmatureDeformation.js';
+import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bone-envelopes';
 import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
 import { hasConstraintDependencyCycle, hasIKDependencyCycle, withArmaturePose } from './ArmaturePose.js';
@@ -19,6 +19,7 @@ import { switchedParentStack, withChildInverse } from './ConstraintParenting.js'
 import { createEmpty } from '../modeling/ReferenceObjects.js';
 import { boneCollections } from './BoneCollections.js';
 import { boneCollectionsCommand } from './BoneCollectionTools.js';
+import { boneRestWithDeform } from './BoneEnvelopes.js';
 
 function editable( editor, object ) {
 
@@ -245,9 +246,33 @@ export function attachToBone( editor, object, bone, keepWorld = true ) {
 
 }
 
-export function bindArmature( editor, object, rig, influences = 4 ) {
+export function setBoneDeform( editor, bone, settings ) {
 
-	if ( ! editable( editor, object ) || rig && ! canDeformWithArmature( object ) ) {
+	const rest = bone?.userData.armatureBone;
+	if ( ! rest || ! editable( editor, bone ) || ! armatureOf( bone ) ) throw new Error( 'Choose an editable authored bone.' );
+	const next = boneRestWithDeform( rest, settings );
+	if ( next === rest ) return;
+	const command = new SetValueCommand( editor, bone, 'userData', { ...bone.userData, armatureBone: next } );
+	command.updatable = false;
+	editor.execute( command, 'Edit Bone Deform' );
+
+}
+
+export function setArmatureEnvelopeOverlay( editor, rig, show ) {
+
+	if ( ! isArmature( rig ) || ! editable( editor, rig ) ) throw new Error( 'Choose an editable authored armature.' );
+	if ( typeof show !== 'boolean' ) throw new Error( 'Specify whether to show bone envelopes.' );
+	const command = new SetValueCommand( editor, rig, 'userData', {
+		...rig.userData, armature: { ...rig.userData.armature, showBoneEnvelopes: show }
+	} );
+	command.updatable = false;
+	editor.execute( command, 'Show Bone Envelopes' );
+
+}
+
+export function bindArmature( editor, object, rig, influences = 4, mode = 'automatic' ) {
+
+	if ( ! editable( editor, object ) ) {
 
 		throw new Error( 'Select an editable mesh, stroke, curve, or point cloud.' );
 
@@ -255,19 +280,8 @@ export function bindArmature( editor, object, rig, influences = 4 ) {
 	const userData = { ...object.userData };
 	if ( rig ) {
 
-		if ( ! editable( editor, rig ) || ! isArmature( rig ) || ! armatureBones( rig ).some( bone => bone.userData.armatureBone ) ) {
-
-			throw new Error( 'Choose an editable armature with at least one bone.' );
-
-		}
-		if ( ! Number.isInteger( influences ) || influences < 1 || influences > 4 ) throw new Error( 'Choose one to four bone influences.' );
-		rig.updateWorldMatrix( true, false );
-		object.updateWorldMatrix( true, false );
-		if ( ! rig.matrixWorld.determinant() || ! object.matrixWorld.determinant() ) throw new Error( 'Rig and object must have nonzero scale.' );
-		const objectToRig = new THREE.Matrix4().copy( rig.matrixWorld ).invert().multiply( object.matrixWorld ).toArray();
-		const previous = object.userData.armatureBinding;
-		userData.armatureBinding = { rig: rig.uuid, objectToRig, influences };
-		if ( previous?.rig === rig.uuid && previous.weightSamples ) userData.armatureBinding.weightSamples = previous.weightSamples;
+		if ( ! editable( editor, rig ) ) throw new Error( 'Choose an editable armature.' );
+		userData.armatureBinding = createArmatureBinding( THREE, object, rig, influences, mode );
 
 	} else {
 

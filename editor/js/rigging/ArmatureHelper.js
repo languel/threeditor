@@ -2,11 +2,44 @@ import {
 	BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, OctahedronGeometry, Vector3
 } from 'three';
 import { boneVisibleInCollections } from './BoneCollections.js';
+import { armatureOf } from './Armature.js?v=armature-apply';
+import { boneDeformSettings } from './BoneEnvelopes.js';
 
 const head = [ 0, 0, 0 ];
 const tail = [ 0, 1, 0 ];
 const crossSection = [ [ .14, .25, 0 ], [ 0, .25, .14 ], [ - .14, .25, 0 ], [ 0, .25, - .14 ] ];
 const lines = crossSection.flatMap( ( point, i ) => [ ...head, ...point, ...point, ...tail, ...point, ...crossSection[ ( i + 1 ) % 4 ] ] );
+
+function envelopeGuide( headRadius, tailRadius ) {
+
+	const positions = [];
+	const slices = 24;
+	const point = ( radius, y, angle ) => [ radius * Math.cos( angle ), y, radius * Math.sin( angle ) ];
+	for ( let i = 0; i < slices; i ++ ) {
+
+		const a = i / slices * Math.PI * 2, b = ( i + 1 ) / slices * Math.PI * 2;
+		for ( const [ radius, y ] of [ [ headRadius, 0 ], [ tailRadius, 1 ] ] ) {
+
+			positions.push( ...point( radius, y, a ), ...point( radius, y, b ) );
+
+		}
+		if ( i % 6 !== 0 ) continue;
+		positions.push( ...point( headRadius, 0, a ), ...point( tailRadius, 1, a ) );
+		for ( const [ radius, y, sign ] of [ [ headRadius, 0, - 1 ], [ tailRadius, 1, 1 ] ] ) {
+
+			const meridian = angle => point( radius * Math.cos( angle ), y + sign * radius * Math.sin( angle ), a );
+			for ( let step = 0; step < 6; step ++ ) {
+
+				positions.push( ...meridian( step * Math.PI / 12 ), ...meridian( ( step + 1 ) * Math.PI / 12 ) );
+
+			}
+
+		}
+
+	}
+	return new BufferGeometry().setAttribute( 'position', new Float32BufferAttribute( positions, 3 ) );
+
+}
 
 export function createBoneHelper( editor, bone ) {
 
@@ -48,6 +81,7 @@ export function createBoneHelper( editor, bone ) {
 
 	const update = helper.updateMatrixWorld;
 	const scale = new Vector3();
+	let guides, guideRest;
 	helper.updateMatrixWorld = function ( force ) {
 
 		bone.updateWorldMatrix( true, false );
@@ -57,6 +91,30 @@ export function createBoneHelper( editor, bone ) {
 		this.matrix.copy( bone.matrixWorld ).scale( scale.setScalar( rest.length ) );
 		this.matrixWorldNeedsUpdate = true;
 		this.material.color.setHex( editor.selected === bone ? 0x65b5ff : editor.selector.selection.includes( bone ) ? 0x4089c1 : 0xaeb8c8 );
+		const visible = helper.visible && editor.selector.selection.includes( bone ) && rest.deform !== false &&
+			armatureOf( bone )?.userData.armature.showBoneEnvelopes;
+		if ( visible && guideRest !== rest ) {
+
+			const { headRadius, tailRadius, distance } = boneDeformSettings( rest );
+			guides ??= [ .8, .38 ].map( opacity => {
+
+				const line = new LineSegments( new BufferGeometry(), new LineBasicMaterial( { color: 0x65b5ff, transparent: true, opacity, depthTest: false } ) );
+				line.renderOrder = 3;
+				line.frustumCulled = false;
+				helper.add( line );
+				return line;
+
+			} );
+			[ 0, distance ].forEach( ( extra, index ) => {
+
+				guides[ index ].geometry.dispose();
+				guides[ index ].geometry = envelopeGuide( ( headRadius + extra ) / rest.length, ( tailRadius + extra ) / rest.length );
+
+			} );
+			guideRest = rest;
+
+		}
+		for ( const guide of guides ?? [] ) guide.visible = !! visible;
 		for ( const { marker, part } of joints ) {
 
 			marker.visible = !! editing && ( part === 'tail' || ! rest.connected || ! boneVisibleInCollections( bone.parent ) );
@@ -75,6 +133,12 @@ export function createBoneHelper( editor, bone ) {
 		picker.material.dispose();
 		jointGeometry.dispose();
 		for ( const { marker } of joints ) marker.material.dispose();
+		for ( const guide of guides ?? [] ) {
+
+			guide.geometry.dispose();
+			guide.material.dispose();
+
+		}
 
 	};
 	return helper;

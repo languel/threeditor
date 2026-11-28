@@ -1,21 +1,21 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=pencil-ribbon';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=bone-collections';
+import { Editor } from './Editor.js?v=bone-envelopes';
 import { Keymap } from './Keymap.js?v=pose-library';
-import { ModalTransform } from './ModalTransform.js?v=transform-gizmos';
+import { ModalTransform } from './ModalTransform.js?v=bone-envelopes';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=pose-library';
+import { Viewport } from './Viewport.js?v=bone-envelopes';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
-import { Player } from './Player.js?v=pose-library';
-import { Sidebar } from './Sidebar.js?v=pose-library';
-import { Menubar } from './Menubar.js?v=pose-library';
+import { Player } from './Player.js?v=bone-envelopes';
+import { Sidebar } from './Sidebar.js?v=bone-envelopes';
+import { Menubar } from './Menubar.js?v=bone-envelopes';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=pose-library';
-import { AgentAPI } from './AgentAPI.js?v=pose-library';
+import { AgentAPI } from './AgentAPI.js?v=bone-envelopes';
 import { Resizer } from './Resizer.js?v=dock-split-menu';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';

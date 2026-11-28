@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js';
+import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bone-envelopes';
 
 export function groundOffset( scene, objects ) {
 

@@ -1,4 +1,4 @@
-import { meshHit, rayToView } from '../modeling/SurfacePicking.js?v=local-view';
+import { meshHit, rayToView } from '../modeling/SurfacePicking.js?v=bone-envelopes';
 import { poseScript } from '../streams/PoseDriver.js';
 import * as THREE from 'three';
 import { storeSourceFiles, isImageAsset, isImportAsset, isTextureAsset } from '../ProjectAssets.js';

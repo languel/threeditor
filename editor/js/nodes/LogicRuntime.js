@@ -4,10 +4,11 @@ import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePos
 import { hasConstraintDependencyCycle, withArmaturePose } from '../rigging/ArmaturePose.js';
 import { findConstraint, constraintSettings, constraintTypes, resolveConstraint } from '../rigging/ArmatureConstraints.js';
 import { switchedParentStack } from '../rigging/ConstraintParenting.js';
-import { armatureVertexWeights, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js';
+import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=bone-envelopes';
+import { boneDeformSettings, boneRestWithDeform, sampleBoneEnvelope } from '../rigging/BoneEnvelopes.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { LogicInput } from './LogicInput.js';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=pose-library';
+import { LogicInput } from './LogicInput.js?v=bone-envelopes';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=bone-envelopes';
 import { validateSocketValue } from './NodeGraph.js';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 
@@ -17,6 +18,7 @@ const degrees = Math.PI / 180;
 const MAX_EVENTS = 1024;
 const MAX_ACTIONS = 4096;
 const inputEvents = new Set( [ 'keydown', 'keyup', 'pointerdown', 'pointerup', 'bonecontact' ] );
+const deformChannels = { 'Head Radius': 'headRadius', 'Tail Radius': 'tailRadius', 'Envelope Distance': 'distance', 'Envelope Weight': 'weight' };
 
 function numeric( value, fallback ) {
 
@@ -188,6 +190,30 @@ export class LogicRuntime {
 				return { found: !! pose, count: pose?.bones.length ?? 0 };
 
 			}
+			case 'logic.boneEnvelope': {
+
+				const bone = this.target( instance, inputs.target );
+				const rest = bone?.userData.armatureBone;
+				if ( ! rest ) return { found: false, enabled: false, headRadius: 0, tailRadius: 0, distance: 0, weight: 0, influence: 0 };
+				const influence = withArmaturePose( this.THREE, this.scene, () => {
+
+					bone.updateWorldMatrix( true, false );
+					return bone.matrixWorld.determinant() ? sampleBoneEnvelope( rest,
+						bone.worldToLocal( new this.THREE.Vector3().fromArray( inputs.point ) ) ) : 0;
+
+				} );
+				return { ...boneDeformSettings( rest ), found: true, influence };
+
+			}
+			case 'logic.armatureBinding': {
+
+				const binding = this.target( instance, inputs.target )?.userData.armatureBinding;
+				const rig = binding && this.target( instance, binding.rig );
+				const bound = !! rig?.userData.armature;
+				return { armature: bound ? rig.uuid : '#missing-armature', bound,
+					influences: bound ? binding.influences : 0, envelopes: bound && binding.mode === 'envelope' };
+
+			}
 			case 'logic.bonePose': {
 
 				const bone = this.target( instance, inputs.target );
@@ -342,6 +368,46 @@ export class LogicRuntime {
 		const { x, y, z, local } = inputs;
 		switch ( node.type ) {
 
+			case 'logic.setBoneDeform': {
+
+				const rest = object.userData.armatureBone;
+				if ( ! rest || ! armatureOf( object ) ) return;
+				const channel = deformChannels[ inputs.channel ];
+				const patch = channel ? { [ channel ]: channel === 'weight' ? Math.min( 1, inputs.value ) : inputs.value } : { enabled: inputs.enabled };
+				object.userData.armatureBone = boneRestWithDeform( rest, patch );
+				break;
+
+			}
+			case 'logic.bindArmature': {
+
+				const previous = object.userData.armatureBinding;
+				if ( inputs.clear ) {
+
+					if ( previous ) {
+
+						delete object.userData.armatureBinding;
+						releaseArmatureGeometry( object );
+
+					}
+					break;
+
+				}
+				const rig = inputs.armature ? this.rigFor( this.target( instance, inputs.armature ) ) : this.rigFor( object );
+				if ( ! rig ) return;
+				const influences = Math.round( inputs.influences );
+				const mode = inputs.mode === 'Bone Envelopes' ? 'envelope' : 'automatic';
+				if ( previous?.rig === rig.uuid ) {
+
+					if ( influences !== previous.influences || mode !== ( previous.mode || 'automatic' ) ) {
+
+						object.userData.armatureBinding = { ...previous, influences, mode };
+
+					}
+
+				} else object.userData.armatureBinding = createArmatureBinding( this.THREE, object, rig, influences, mode );
+				break;
+
+			}
 			case 'logic.applyArmaturePose': {
 
 				const rig = this.rigFor( object );

@@ -20,14 +20,14 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=mask-editor';
 import { maskShapes } from './ProjectionMask.js?v=mask-editor';
 import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
-import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=surface-tools';
+import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=bone-envelopes';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
 import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?v=surface-tools';
 import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../rigging/Armature.js';
-import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=bone-collections';
-import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=armature-x-mirror';
+import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=bone-envelopes';
+import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=bone-envelopes';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
 

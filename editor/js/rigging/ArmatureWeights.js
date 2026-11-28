@@ -22,10 +22,11 @@ export function normalizeBoneWeights( weights, boneIds, count ) {
 
 // Keep the active bone's requested share and distribute the rest to the
 // remaining influences in their previous proportions.
-export function paintBoneWeight( current, bone, value, boneIds, count ) {
+export function paintBoneWeight( current, bone, value, boneIds, count, allowUnweighted = false ) {
 
 	const others = { ...current };
 	delete others[ bone ];
+	if ( allowUnweighted && ! Object.keys( others ).length ) return value > 0 ? { [ bone ]: 1 } : {};
 	const fallback = boneIds.find( id => id !== bone );
 	if ( ! fallback ) return { [ bone ]: 1 };
 	if ( count === 1 ) {
@@ -43,11 +44,12 @@ export function paintBoneWeight( current, bone, value, boneIds, count ) {
 
 }
 
-export function paintMirrorCenter( current, bone, other, value, boneIds, count ) {
+export function paintMirrorCenter( current, bone, other, value, boneIds, count, allowUnweighted = false ) {
 
-	if ( bone === other || count === 1 ) return paintBoneWeight( current, bone, value, boneIds, count );
+	if ( bone === other || count === 1 ) return paintBoneWeight( current, bone, value, boneIds, count, allowUnweighted );
 	const others = boneIds.filter( id => id !== bone && id !== other );
 	const normalized = normalizeBoneWeights( current, others, count - ( value > 0 ? 2 : 0 ) );
+	if ( allowUnweighted && ! normalized ) return value > 0 ? { [ bone ]: .5, [ other ]: .5 } : {};
 	if ( ! normalized && ( ! others.length || count === 2 && value > 0 ) ) return { [ bone ]: .5, [ other ]: .5 };
 	const share = Math.min( .5, value );
 	const result = {};

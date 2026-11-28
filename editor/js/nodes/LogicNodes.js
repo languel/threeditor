@@ -136,6 +136,25 @@ export const LOGIC_DOMAIN = {
 			label: 'Armature Pose Asset', category: 'Rigging', inputs: { armature: object( 'Armature' ), name: text( 'Pose Name or ID' ) },
 			outputs: { found: booleanOutput( 'Found' ), count: numberOutput( 'Captured Bones' ) }
 		} ],
+		[ 'logic.boneEnvelope', {
+			label: 'Bone Envelope', category: 'Rigging', inputs: { target, point: vector( 'World Point', [ 0, 0, 0 ] ) },
+			outputs: { found: booleanOutput( 'Found' ), enabled: booleanOutput( 'Deform' ),
+				headRadius: numberOutput( 'Head Radius' ), tailRadius: numberOutput( 'Tail Radius' ),
+				distance: numberOutput( 'Envelope Distance' ), weight: numberOutput( 'Envelope Weight' ), influence: numberOutput( 'Influence at Point' ) }
+		} ],
+		[ 'logic.setBoneDeform', action( 'Set Bone Deform', 'Rigging', {
+			target, channel: options( 'Channel', [ 'Deform', 'Head Radius', 'Tail Radius', 'Envelope Distance', 'Envelope Weight' ] ),
+			enabled: flag( 'Deform', true ), value: numberInput( 'Value', .1, 0, 1e6 )
+		} ) ],
+		[ 'logic.armatureBinding', {
+			label: 'Armature Binding', category: 'Rigging', inputs: { target },
+			outputs: { armature: { label: 'Armature', type: 'object' }, bound: booleanOutput( 'Bound' ),
+				influences: numberOutput( 'Max Influences' ), envelopes: booleanOutput( 'Bone Envelopes' ) }
+		} ],
+		[ 'logic.bindArmature', action( 'Bind Armature', 'Rigging', {
+			target, armature: object( 'Armature' ), influences: numberInput( 'Max Influences', 4, 1, 4 ),
+			mode: options( 'Weights', [ 'Automatic', 'Bone Envelopes' ] ), clear: flag( 'Clear Binding' )
+		} ) ],
 		[ 'logic.boneConstraint', {
 			label: 'Constraint State', category: 'Rigging', inputs: { target, name: text( 'Constraint Name or ID' ) },
 			outputs: { found: booleanOutput( 'Found' ), muted: booleanOutput( 'Muted' ), influence: numberOutput( 'Influence' ) }

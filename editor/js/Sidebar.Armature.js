@@ -7,9 +7,10 @@ import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js';
 import { SidebarConstraints } from './Sidebar.Constraints.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
-import { canDeformWithArmature } from './rigging/ArmatureDeformation.js';
+import { canDeformWithArmature } from './rigging/ArmatureDeformation.js?v=bone-envelopes';
 import { boneVisibleInCollections } from './rigging/BoneCollections.js';
-import { addRigBone, bindArmature, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setBonePose } from './rigging/ArmatureTools.js?v=bone-collections';
+import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
+import { addRigBone, bindArmature, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=bone-envelopes';
 
 function sceneArmatures( scene ) {
 
@@ -46,7 +47,8 @@ export function SidebarArmature( editor ) {
 	pose.add( new UIRow().add( editMode, poseMode ), new UIRow().add( root, extrude ), new UIRow().add( reset ) );
 	const collections = SidebarBoneCollections( editor, run );
 	const library = SidebarArmaturePoses( editor, run );
-	pose.add( collections.panel, library.panel );
+	const envelopeOverlay = checkbox( 'Show Bone Envelopes', value => setArmatureEnvelopeOverlay( editor, rig, value ) );
+	pose.add( collections.panel, library.panel, envelopeOverlay.row );
 
 	const restPanel = new UIPanel();
 	pose.add( restPanel );
@@ -78,6 +80,21 @@ export function SidebarArmature( editor ) {
 
 		} ) ) ] ) );
 	pose.add( offsetsPanel );
+	const deformPanel = new UIPanel();
+	const deform = checkbox( 'Deform', enabled => setBoneDeform( editor, bone, { enabled } ) );
+	deformPanel.add( deform.row );
+	const envelopeFields = new Map();
+	for ( const [ key, label ] of [ [ 'headRadius', 'Head Radius' ], [ 'tailRadius', 'Tail Radius' ],
+		[ 'distance', 'Envelope Distance' ], [ 'weight', 'Envelope Weight' ] ] ) {
+
+		const field = new UINumber( 0 ).setRange( 0, key === 'weight' ? 1 : Infinity ).setPrecision( 3 ).setStep( .01 ).setWidth( '68px' )
+			.onChange( () => run( () => setBoneDeform( editor, bone, { [ key ]: field.getValue() } ) ) );
+		field.dom.setAttribute( 'aria-label', label );
+		deformPanel.add( new UIRow().add( new UIText( label ).setClass( 'Label' ), field ) );
+		envelopeFields.set( key, field );
+
+	}
+	pose.add( deformPanel );
 	const physics = SidebarBonePhysics( editor, run );
 	const ik = SidebarArmatureIK( editor, run );
 	const constraints = SidebarConstraints( editor, run );
@@ -88,9 +105,16 @@ export function SidebarArmature( editor ) {
 	rigPicker.setAttribute( 'aria-label', 'Deform with armature' );
 	const rigRow = new UIRow().add( new UIText( 'Armature' ).setClass( 'Label' ) );
 	rigRow.dom.appendChild( rigPicker );
+	const weightMode = document.createElement( 'select' );
+	weightMode.className = 'Select';
+	weightMode.setAttribute( 'aria-label', 'Armature weighting method' );
+	weightMode.add( new Option( 'Automatic', 'automatic' ) );
+	weightMode.add( new Option( 'Bone Envelopes', 'envelope' ) );
+	const methodRow = new UIRow().add( new UIText( 'Weights' ).setClass( 'Label' ) );
+	methodRow.dom.append( weightMode );
 	const bind = new UIButton( 'Bind Automatic Weights' ).onClick( () => run( () => {
 
-		bindArmature( editor, editor.selected, editor.objectByUuid( rigPicker.value ), influences.getValue() );
+		bindArmature( editor, editor.selected, editor.objectByUuid( rigPicker.value ), influences.getValue(), weightMode.value );
 
 	} ) );
 	const clear = new UIButton( 'Clear Binding' ).onClick( () => run( () => bindArmature( editor, editor.selected, null ) ) );
@@ -98,7 +122,7 @@ export function SidebarArmature( editor ) {
 	const resetWeights = new UIButton( 'Reset Painted Weights' ).onClick( () => run( () => commitArmatureWeights( editor, editor.selected, null ) ) );
 	const influences = new UINumber( 4 ).setPrecision( 0 ).setRange( 1, 4 ).setStep( 1 ).setWidth( '56px' );
 	influences.dom.setAttribute( 'aria-label', 'Max bone influences' );
-	binding.add( rigRow, new UIRow().add( new UIText( 'Influences' ).setClass( 'Label' ), influences ), new UIRow().add( bind, clear ), new UIRow().add( paint, resetWeights ) );
+	binding.add( rigRow, methodRow, new UIRow().add( new UIText( 'Influences' ).setClass( 'Label' ), influences ), new UIRow().add( bind, clear ), new UIRow().add( paint, resetWeights ) );
 	panel.add( binding );
 	const collider = SidebarRigCollider( editor, run );
 	panel.add( collider );
@@ -107,6 +131,19 @@ export function SidebarArmature( editor ) {
 	panel.dom.appendChild( status );
 	let rig, bone;
 	let boundObject, boundData;
+
+	function checkbox( text, change ) {
+
+		const input = document.createElement( 'input' );
+		input.type = 'checkbox';
+		const label = document.createElement( 'label' );
+		label.append( input, ' ' + text );
+		const row = new UIRow();
+		row.dom.append( label );
+		input.onchange = () => run( () => change( input.checked ) );
+		return { input, row };
+
+	}
 
 	function pointFields( host, label, change ) {
 
@@ -179,6 +216,17 @@ export function SidebarArmature( editor ) {
 		extrude.setDisplay( bone ? '' : 'none' ).setDisabled( locked || posing );
 		reset.setDisabled( locked );
 		const rest = bone?.userData.armatureBone;
+		envelopeOverlay.input.checked = !! rig.userData.armature.showBoneEnvelopes;
+		envelopeOverlay.input.disabled = rigLocked;
+		deformPanel.setDisplay( rest ? '' : 'none' );
+		if ( rest ) {
+
+			const settings = boneDeformSettings( rest );
+			deform.input.checked = settings.enabled;
+			deform.input.disabled = locked;
+			for ( const [ key, field ] of envelopeFields ) field.setValue( settings[ key ] ).setDisabled( locked || ! settings.enabled );
+
+		}
 		restPanel.setDisplay( rest && ! posing ? '' : 'none' );
 		offsetsPanel.setDisplay( rest && posing ? '' : 'none' );
 		if ( rest && posing ) {
@@ -223,12 +271,19 @@ export function SidebarArmature( editor ) {
 		if ( data && ! rigs.some( item => item.uuid === data.rig ) ) options.unshift( new Option( 'Missing armature', data.rig ) );
 		rigPicker.replaceChildren( ...options );
 		if ( options.some( option => option.value === picked ) ) rigPicker.value = picked;
-		if ( boundObject !== object || boundData !== data ) influences.setValue( data?.influences ?? 4 );
+		if ( boundObject !== object || boundData !== data ) {
+
+			influences.setValue( data?.influences ?? 4 );
+			weightMode.value = data?.mode === 'envelope' ? 'envelope' : 'automatic';
+
+		}
 		boundObject = object;
 		boundData = data;
 		const locked = hasRestriction( object, 'locked' ) || hasRestriction( object, 'disabled' );
 		rigPicker.disabled = locked || ! rigs.length;
+		weightMode.disabled = rigPicker.disabled;
 		influences.setDisabled( locked || ! supportsGeometry );
+		bind.setTextContent( weightMode.value === 'envelope' ? 'Bind Envelope Weights' : 'Bind Automatic Weights' );
 		bind.setDisabled( locked || ! rigs.some( item => item.uuid === rigPicker.value ) );
 		clear.setDisplay( data ? '' : 'none' ).setDisabled( locked );
 		paint.setDisplay( data ? '' : 'none' ).setDisabled( locked || ! rigs.some( item => item.uuid === data?.rig ) );
@@ -238,6 +293,7 @@ export function SidebarArmature( editor ) {
 
 	picker.onchange = () => { status.textContent = ''; editor.selectByUuid( picker.value ); };
 	rigPicker.onchange = sync;
+	weightMode.onchange = sync;
 	editor.signals.objectSelected.add( () => { status.textContent = ''; sync(); } );
 	editor.signals.sceneGraphChanged.add( sync );
 	editor.signals.transformSettingsChanged.add( key => { if ( key === 'armatureMode' ) sync(); } );

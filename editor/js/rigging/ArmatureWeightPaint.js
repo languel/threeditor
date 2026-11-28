@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { modelButton, modelField } from '../modeling/ModelControls.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureVertexWeights } from './ArmatureDeformation.js';
+import { armatureVertexWeights } from './ArmatureDeformation.js?v=bone-envelopes';
 import { withArmaturePose } from './ArmaturePose.js';
-import { commitArmatureWeights } from './ArmatureTools.js';
-import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightNeighbors, weightPointKey } from './ArmatureWeights.js?v=armature-x-mirror';
+import { commitArmatureWeights } from './ArmatureTools.js?v=bone-envelopes';
+import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightNeighbors, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 
 const cellSize = 48;
 
@@ -186,8 +186,9 @@ export class ArmatureWeightPaint {
 		}
 		const weight = THREE.MathUtils.lerp( read( current ), target, coverage );
 		stroke.coverage.set( key, { coverage, direct } );
-		stroke.draft[ key ] = center ? paintMirrorCenter( current, bone, other, weight, data.boneIds, data.count ) :
-			paintBoneWeight( current, bone, weight, data.boneIds, data.count );
+		const allowUnweighted = stroke.binding.mode === 'envelope';
+		stroke.draft[ key ] = center ? paintMirrorCenter( current, bone, other, weight, data.boneIds, data.count, allowUnweighted ) :
+			paintBoneWeight( current, bone, weight, data.boneIds, data.count, allowUnweighted );
 		return true;
 
 	}

@@ -1,7 +1,8 @@
 import { armatureBones, boneRestScale, isArmature } from './Armature.js?v=armature-apply';
 import { withArmaturePose } from './ArmaturePose.js';
-import { createWeightMirror, normalizeBoneWeights, paintBoneWeight, paintMirrorCenter, weightPointKey } from './ArmatureWeights.js?v=armature-x-mirror';
+import { createWeightMirror, normalizeBoneWeights, paintBoneWeight, paintMirrorCenter, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 import { hasRestriction } from '../ObjectRestrictions.js';
+import { boneDeformSettings, envelopeFactor } from './BoneEnvelopes.js';
 
 const records = new WeakMap();
 const activeScenes = new WeakSet();
@@ -11,6 +12,27 @@ export function canDeformWithArmature( object ) {
 	const positions = object?.geometry?.attributes.position;
 	return !! positions?.count && positions.itemSize === 3 && ( object.isMesh || object.isLine || object.isPoints ) &&
 		! object.isSkinnedMesh && ! object.isInstancedMesh && ! object.isBatchedMesh && ! object.splats && ! object.userData.runtimeOnly;
+
+}
+
+export function createArmatureBinding( THREE, object, rig, influences = 4, mode = 'automatic' ) {
+
+	if ( ! canDeformWithArmature( object ) ) throw new Error( 'Select an editable mesh, stroke, curve, or point cloud.' );
+	if ( ! isArmature( rig ) || ! armatureBones( rig ).some( bone => bone.userData.armatureBone ) ) {
+
+		throw new Error( 'Choose an armature with at least one authored bone.' );
+
+	}
+	if ( ! Number.isInteger( influences ) || influences < 1 || influences > 4 ) throw new Error( 'Choose one to four bone influences.' );
+	if ( mode !== 'automatic' && mode !== 'envelope' ) throw new Error( 'Choose automatic or envelope weights.' );
+	rig.updateWorldMatrix( true, false );
+	object.updateWorldMatrix( true, false );
+	if ( ! rig.matrixWorld.determinant() || ! object.matrixWorld.determinant() ) throw new Error( 'Rig and object must have nonzero scale.' );
+	const objectToRig = new THREE.Matrix4().copy( rig.matrixWorld ).invert().multiply( object.matrixWorld ).toArray();
+	const previous = object.userData.armatureBinding;
+	const binding = { rig: rig.uuid, objectToRig, influences, mode };
+	if ( previous?.rig === rig.uuid && previous.weightSamples ) binding.weightSamples = previous.weightSamples;
+	return binding;
 
 }
 
@@ -30,7 +52,7 @@ function restEntries( THREE, rig ) {
 		else if ( bone.parent !== rig ) continue;
 		matrixByBone.set( bone, matrix );
 		if ( rest.deform !== false ) entries.push( {
-			bone, rest, inverseRest: matrix.clone().invert(),
+			bone, rest, inverseRest: matrix.clone().invert(), envelope: boneDeformSettings( rest ), scale: matrix.getMaxScaleOnAxis(),
 			segment: new THREE.Line3(
 				new THREE.Vector3().setFromMatrixPosition( matrix ),
 				new THREE.Vector3( 0, rest.length, 0 ).applyMatrix4( matrix )
@@ -44,7 +66,7 @@ function restEntries( THREE, rig ) {
 
 // Pick the nearest bone segments and normalize their distance-based weights.
 // Measuring in armature rest space keeps weights fixed while the rig is posed.
-function automaticWeights( THREE, position, bones, objectToRig, count, distanceScale ) {
+function restWeights( THREE, position, bones, objectToRig, count, distanceScale, envelopes ) {
 
 	const indices = new Uint32Array( count * position.count );
 	const weights = new Float32Array( indices.length );
@@ -68,20 +90,24 @@ function automaticWeights( THREE, position, bones, objectToRig, count, distanceS
 
 			// A subdivided bone still ranks as one influence against the rest
 			// of the rig. Its nearest segment receives that influence.
-			let id = group[ 0 ], distance2 = Infinity;
+			let id = group[ 0 ], best = - Infinity;
 			for ( const candidate of group ) {
 
-				bones[ candidate ].segment.closestPointToPoint( point, true, nearest );
-				const distance = point.distanceToSquared( nearest );
-				if ( distance < distance2 ) {
+				const { segment, envelope, scale } = bones[ candidate ];
+				const along = segment.closestPointToPointParameter( point, true );
+				segment.at( along, nearest );
+				const squared = point.distanceToSquared( nearest );
+				const metric = envelopes ? envelope.weight * envelopeFactor( squared,
+					( envelope.headRadius + ( envelope.tailRadius - envelope.headRadius ) * along ) * scale, envelope.distance * scale ) : - squared;
+				if ( metric > best ) {
 
 					id = candidate;
-					distance2 = distance;
+					best = metric;
 
 				}
 
 			}
-			const score = 1 / ( ( distance2 / distanceScaleSquared + .0025 ) ** 2 );
+			const score = envelopes ? best : 1 / ( ( - best / distanceScaleSquared + .0025 ) ** 2 );
 			for ( let rank = 0; rank < count; rank ++ ) {
 
 				if ( score <= scores[ rank ] ) continue;
@@ -99,7 +125,7 @@ function automaticWeights( THREE, position, bones, objectToRig, count, distanceS
 
 		}
 		const total = scores.reduce( ( sum, value ) => sum + value, 0 );
-		for ( let rank = 0; rank < count; rank ++ ) weights[ start + rank ] = total ? scores[ rank ] / total : ( rank === 0 ? 1 : 0 );
+		for ( let rank = 0; rank < count; rank ++ ) weights[ start + rank ] = total ? scores[ rank ] / total : 0;
 
 	}
 	return { indices, weights };
@@ -139,17 +165,18 @@ function skinRecord( THREE, object, rig, binding ) {
 	const count = Math.min( segments.length, binding.influences );
 	const reference = new THREE.Matrix4().fromArray( binding.objectToRig );
 	const scale = binding.weightDistanceScale;
-	const skin = automaticWeights( THREE, position, segments, reference, count, Number.isFinite( scale ) && scale > 0 ? scale : 1 );
+	const skin = restWeights( THREE, position, segments, reference, count, Number.isFinite( scale ) && scale > 0 ? scale : 1, binding.mode === 'envelope' );
 	const boneIds = segments.map( entry => entry.bone.uuid );
 	const samples = binding.weightSamples;
 	if ( samples ) for ( let vertex = 0; vertex < position.count; vertex ++ ) {
 
 		const override = samples[ weightPointKey( position, vertex ) ];
 		const normalized = override && normalizeBoneWeights( override, boneIds, count );
-		if ( ! normalized ) continue;
+		const erased = binding.mode === 'envelope' && override && ! Object.keys( override ).length;
+		if ( ! normalized && ! erased ) continue;
 		let slot = vertex * count;
 		skin.weights.fill( 0, slot, slot + count );
-		for ( const [ bone, weight ] of Object.entries( normalized ) ) {
+		for ( const [ bone, weight ] of Object.entries( normalized ?? {} ) ) {
 
 			skin.indices[ slot ] = boneIds.indexOf( bone );
 			skin.weights[ slot ++ ] = weight;
@@ -202,13 +229,15 @@ export function weightsForVertexEdits( THREE, scene, object, bone, vertices, val
 	if ( ! weights?.boneIds.includes( bone ) ) throw new Error( 'Choose a deforming bone from the object’s armature.' );
 	if ( ! Number.isFinite( value ) || value < 0 || value > 1 ) throw new Error( 'Weight must be between zero and one.' );
 	const samples = {};
-	const mirror = mirrorX ? createWeightMirror( THREE, weights, object.userData.armatureBinding.objectToRig, bone ) : null;
+	const binding = object.userData.armatureBinding;
+	const allowUnweighted = binding.mode === 'envelope';
+	const mirror = mirrorX ? createWeightMirror( THREE, weights, binding.objectToRig, bone ) : null;
 	for ( const vertex of vertices ) {
 
 		const current = weights.at( vertex );
 		if ( ! current ) throw new Error( 'Vertex index is outside the rest geometry.' );
 		const key = weightPointKey( weights.position, vertex );
-		samples[ key ] = paintBoneWeight( current, bone, value, weights.boneIds, weights.count );
+		samples[ key ] = paintBoneWeight( current, bone, value, weights.boneIds, weights.count, allowUnweighted );
 
 	}
 	if ( ! mirror ) return samples;
@@ -217,10 +246,10 @@ export function weightsForVertexEdits( THREE, scene, object, bone, vertices, val
 		const key = weightPointKey( weights.position, vertex );
 		const other = mirror.pairedVertex( vertex );
 		const otherKey = other === undefined ? undefined : weightPointKey( weights.position, other );
-		if ( otherKey === key ) samples[ key ] = paintMirrorCenter( weights.at( vertex ), bone, mirror.bone, value, weights.boneIds, weights.count );
+		if ( otherKey === key ) samples[ key ] = paintMirrorCenter( weights.at( vertex ), bone, mirror.bone, value, weights.boneIds, weights.count, allowUnweighted );
 		if ( otherKey !== undefined && ! Object.hasOwn( samples, otherKey ) ) {
 
-			samples[ otherKey ] = paintBoneWeight( weights.at( other ), mirror.bone, value, weights.boneIds, weights.count );
+			samples[ otherKey ] = paintBoneWeight( weights.at( other ), mirror.bone, value, weights.boneIds, weights.count, allowUnweighted );
 
 		}
 
@@ -259,19 +288,23 @@ function deform( THREE, object, rig, entry ) {
 		vertex.set( 0, 0, 0 );
 		if ( normal ) initialNormal.fromBufferAttribute( normal, index );
 		sumNormal.set( 0, 0, 0 );
+		let influenced = false;
 		for ( let influence = index * count; influence < ( index + 1 ) * count; influence ++ ) {
 
 			const weight = weights[ influence ];
 			if ( weight === 0 ) continue;
+			influenced = true;
 			const joint = indices[ influence ];
 			vertex.addScaledVector( component.copy( initial ).applyMatrix4( matrices[ joint ] ), weight );
 			if ( normal ) sumNormal.addScaledVector( component.copy( initialNormal ).applyMatrix3( normals[ joint ] ), weight );
 
 		}
+		if ( ! influenced ) vertex.copy( initial );
 		deformed.setXYZ( index, vertex.x, vertex.y, vertex.z );
 		if ( normal ) {
 
-			sumNormal.normalize();
+			if ( influenced ) sumNormal.normalize();
+			else sumNormal.copy( initialNormal );
 			deformedNormal.setXYZ( index, sumNormal.x, sumNormal.y, sumNormal.z );
 
 		}
