@@ -3,8 +3,8 @@ import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, isArmature } from './Armature.js?v=armature-apply';
-import { armaturePoses, armaturePoseTransforms, capturePoseChannels, findArmaturePose } from './ArmaturePoseLibrary.js';
-import { poseCommands } from './ArmatureTools.js?v=bone-envelopes';
+import { armaturePoses, armaturePoseTransforms, capturePoseChannels, findArmaturePose } from './ArmaturePoseLibrary.js?v=bendy-bones';
+import { poseCommands } from './ArmatureTools.js?v=bendy-bones';
 
 function checkRig( editor, rig ) {
 

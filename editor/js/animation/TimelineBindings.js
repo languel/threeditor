@@ -2,6 +2,7 @@ import { hasRestriction } from '../ObjectRestrictions.js';
 import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { constraintSettings } from '../rigging/ArmatureConstraints.js';
+import { bendFields, updateBendSettings } from '../rigging/BendyBones.js';
 
 const properties = new Set( [
 	'position', 'rotation', 'scale', 'visible', 'renderOrder', 'color', 'groundColor', 'intensity', 'distance', 'decay',
@@ -138,6 +139,11 @@ export function availableTargets( object, scripts ) {
 		if ( settings ) items.push( { object: id, kind: 'constraint', constraintId: settings.id, property: 'influence', label: settings.name + ' · Influence' } );
 
 	}
+	if ( object.userData.armatureBone?.bend?.segments > 1 ) for ( const [ property, field ] of Object.entries( bendFields ) ) {
+
+		items.push( { object: id, kind: 'boneBend', property, label: 'Bendy Bone · ' + field.label } );
+
+	}
 	for ( let index = 0; index < ( object.morphTargetInfluences?.length || 0 ); index ++ ) {
 
 		const label = Object.keys( object.morphTargetDictionary || {} ).find( name => object.morphTargetDictionary[ name ] === index );
@@ -153,6 +159,22 @@ export function timelineBinding( context, target ) {
 	const object = context.object( target.object );
 	const { kind, property } = target;
 	if ( ! object || hasRestriction( object, 'disabled' ) || reserved.has( property ) ) return;
+	if ( kind === 'boneBend' && Object.hasOwn( bendFields, property ) && object.userData.armatureBone?.bend?.segments > 1 ) {
+
+		return {
+			read: () => object.userData.armatureBendPose?.[ property ] ?? 0,
+			write: value => {
+
+				if ( ! Number.isFinite( value ) ) return;
+				const max = bendFields[ property ].max;
+				const previous = object.userData.armatureBendPose;
+				const next = updateBendSettings( previous, { [ property ]: Math.max( - max, Math.min( max, value ) ) }, true );
+				if ( next !== previous ) object.userData.armatureBendPose = next;
+
+			}
+		};
+
+	}
 	if ( kind === 'constraint' && property === 'influence' ) {
 
 		const current = () => constraintSettings( object.userData.armatureConstraints?.find?.( entry => entry?.id === target.constraintId ) );

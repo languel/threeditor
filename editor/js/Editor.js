@@ -14,13 +14,13 @@ import { cameraControllerSettings } from './CameraControllerScript.js';
 import { Config } from './Config.js?v=armature-x-mirror';
 import { Loader } from './Loader.js?v=splat-filters';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
-import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-envelopes';
-import { releaseArmatureGeometry } from './rigging/ArmatureDeformation.js?v=bone-envelopes';
+import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bendy-bones';
+import { releaseArmatureGeometry } from './rigging/ArmatureDeformation.js?v=bendy-bones';
 import { NodeComponentRuntime } from './nodes/NodeComponents.js';
 import { History as _History } from './History.js?v=armature-symmetrize';
 import { Strings } from './Strings.js';
 import { Storage as _Storage } from './Storage.js';
-import { Selector } from './Selector.js?v=bone-envelopes';
+import { Selector } from './Selector.js?v=bendy-bones';
 import { serializeScript } from './ScriptParams.js';
 
 var _DEFAULT_CAMERA = new THREE.PerspectiveCamera( 50, 1, 0.001, 1e10 );

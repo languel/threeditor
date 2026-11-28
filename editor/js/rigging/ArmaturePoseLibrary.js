@@ -1,4 +1,5 @@
 import { armatureBones, boneRestFrames, boneRestScale, mirroredBoneName } from './Armature.js?v=armature-apply';
+import { bendFields, mirroredBend, updateBendSettings } from './BendyBones.js';
 
 const empty = Object.freeze( [] );
 
@@ -28,7 +29,8 @@ export function capturePoseChannels( THREE, rig, bones ) {
 			location: bone.position.clone().sub( new THREE.Vector3().fromArray( rest.position ) ).applyQuaternion( inverse ).divideScalar( scale ).toArray(),
 			quaternion: inverse.multiply( bone.quaternion ).normalize().toArray(),
 			scale: bone.scale.clone().divideScalar( scale ).toArray(),
-			restOrientation: frames.get( bone ).quaternion.toArray()
+			restOrientation: frames.get( bone ).quaternion.toArray(),
+			...( rest.bend?.segments > 1 ? { bend: { ...bone.userData.armatureBendPose } } : {} )
 		};
 
 	} );
@@ -78,10 +80,24 @@ export function armaturePoseTransforms( THREE, rig, pose, { factor = 1, flipped 
 		const position = location.multiplyScalar( scale ).applyQuaternion( orientation ).add( new THREE.Vector3().fromArray( rest.position ) );
 		const quaternion = orientation.multiply( rotation ).normalize();
 		const dimensions = new THREE.Vector3().fromArray( channel.scale ).multiplyScalar( scale );
-		transforms.set( target, {
+		const next = {
 			position: target.position.clone().lerp( position, blend ), quaternion: target.quaternion.clone().slerp( quaternion, blend ),
 			scale: target.scale.clone().lerp( dimensions, blend )
-		} );
+		};
+		if ( channel.bend && rest.bend?.segments > 1 ) {
+
+			const current = target.userData.armatureBendPose;
+			const desired = flipped ? mirroredBend( channel.bend ) : channel.bend;
+			const patch = Object.fromEntries( Object.keys( bendFields ).map( key => {
+
+				const start = current?.[ key ] ?? 0;
+				return [ key, start + ( ( desired[ key ] ?? 0 ) - start ) * blend ];
+
+			} ) );
+			next.bendPose = updateBendSettings( current, patch, true );
+
+		}
+		transforms.set( target, next );
 
 	}
 	return transforms;

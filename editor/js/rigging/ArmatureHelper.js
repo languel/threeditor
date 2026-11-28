@@ -1,9 +1,11 @@
+import * as THREE from 'three';
 import {
-	BufferGeometry, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, OctahedronGeometry, Vector3
+	BufferGeometry, Float32BufferAttribute, Line, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, OctahedronGeometry, Vector3
 } from 'three';
 import { boneVisibleInCollections } from './BoneCollections.js';
 import { armatureOf } from './Armature.js?v=armature-apply';
 import { boneDeformSettings } from './BoneEnvelopes.js';
+import { bendFrames, bendHandles } from './BendyBones.js';
 
 const head = [ 0, 0, 0 ];
 const tail = [ 0, 1, 0 ];
@@ -82,6 +84,7 @@ export function createBoneHelper( editor, bone ) {
 	const update = helper.updateMatrixWorld;
 	const scale = new Vector3();
 	let guides, guideRest;
+	let bendGuide;
 	helper.updateMatrixWorld = function ( force ) {
 
 		bone.updateWorldMatrix( true, false );
@@ -115,6 +118,37 @@ export function createBoneHelper( editor, bone ) {
 
 		}
 		for ( const guide of guides ?? [] ) guide.visible = !! visible;
+		if ( helper.visible && rest.bend?.segments > 1 && editor.selector.selection.includes( bone ) ) {
+
+			const handles = bendHandles( bone );
+			for ( const handle of handles ) handle?.updateWorldMatrix( true, false );
+			const frames = bendFrames( THREE, rest, editing ? null : bone.userData.armatureBendPose, bone.matrixWorld,
+				...handles.map( handle => handle?.matrixWorld ) );
+			if ( frames ) {
+
+				if ( ! bendGuide ) {
+
+					const curve = new BufferGeometry().setAttribute( 'position', new Float32BufferAttribute( new Float32Array( 33 * 3 ), 3 ) );
+					bendGuide = new Line( curve, new LineBasicMaterial( { color: 0x81e8d6, depthTest: false, toneMapped: false } ) );
+					bendGuide.frustumCulled = false;
+					bendGuide.renderOrder = 4;
+					helper.add( bendGuide );
+
+				}
+				const positions = bendGuide.geometry.attributes.position;
+				frames.forEach( ( frame, index ) => {
+
+					point.setFromMatrixPosition( frame ).divideScalar( rest.length );
+					positions.setXYZ( index, point.x, point.y, point.z );
+
+				} );
+				positions.needsUpdate = true;
+				bendGuide.geometry.setDrawRange( 0, frames.length );
+
+			}
+			if ( bendGuide ) bendGuide.visible = !! frames;
+
+		} else if ( bendGuide ) bendGuide.visible = false;
 		for ( const { marker, part } of joints ) {
 
 			marker.visible = !! editing && ( part === 'tail' || ! rest.connected || ! boneVisibleInCollections( bone.parent ) );
@@ -139,6 +173,8 @@ export function createBoneHelper( editor, bone ) {
 			guide.material.dispose();
 
 		}
+		bendGuide?.geometry.dispose();
+		bendGuide?.material.dispose();
 
 	};
 	return helper;

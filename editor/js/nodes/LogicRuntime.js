@@ -1,14 +1,15 @@
 import { armatureBones, armatureOf, bonePoseOffsets, bonePoseTransform, mirroredBoneName, resetBoneTransform } from '../rigging/Armature.js?v=armature-apply';
 import { boneCollectionMembers, findBoneCollection } from '../rigging/BoneCollections.js';
-import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePoseLibrary.js';
+import { armaturePoseTransforms, findArmaturePose } from '../rigging/ArmaturePoseLibrary.js?v=bendy-bones';
 import { hasConstraintDependencyCycle, withArmaturePose } from '../rigging/ArmaturePose.js';
 import { findConstraint, constraintSettings, constraintTypes, resolveConstraint } from '../rigging/ArmatureConstraints.js';
 import { switchedParentStack } from '../rigging/ConstraintParenting.js';
-import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=bone-envelopes';
+import { armatureVertexWeights, createArmatureBinding, releaseArmatureGeometry, weightsForVertexEdits } from '../rigging/ArmatureDeformation.js?v=bendy-bones';
 import { boneDeformSettings, boneRestWithDeform, sampleBoneEnvelope } from '../rigging/BoneEnvelopes.js';
+import { bendFields, bendSettings, sampleBendyBone, updateBendSettings } from '../rigging/BendyBones.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { LogicInput } from './LogicInput.js?v=bone-envelopes';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=bone-envelopes';
+import { LogicInput } from './LogicInput.js?v=bendy-bones';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=bendy-bones';
 import { validateSocketValue } from './NodeGraph.js';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 
@@ -19,6 +20,7 @@ const MAX_EVENTS = 1024;
 const MAX_ACTIONS = 4096;
 const inputEvents = new Set( [ 'keydown', 'keyup', 'pointerdown', 'pointerup', 'bonecontact' ] );
 const deformChannels = { 'Head Radius': 'headRadius', 'Tail Radius': 'tailRadius', 'Envelope Distance': 'distance', 'Envelope Weight': 'weight' };
+const bendChannels = Object.fromEntries( Object.entries( bendFields ).map( ( [ key, field ] ) => [ field.label, key ] ) );
 
 function numeric( value, fallback ) {
 
@@ -205,6 +207,17 @@ export class LogicRuntime {
 				return { ...boneDeformSettings( rest ), found: true, influence };
 
 			}
+			case 'logic.bendyBone': {
+
+				const bone = this.target( instance, inputs.target );
+				const rest = bone?.userData.armatureBone;
+				const offsets = Object.fromEntries( Object.keys( bendFields ).map( key => [ key,
+					( bone?.userData.armatureBendPose?.[ key ] ?? 0 ) / ( key.startsWith( 'roll' ) ? degrees : 1 ) ] ) );
+				const sample = rest ? withArmaturePose( this.THREE, this.scene, () => sampleBendyBone( this.THREE, bone, inputs.factor ) ) :
+					{ point: [ 0, 0, 0 ], tangent: [ 0, 0, 0 ] };
+				return { ...offsets, ...sample, found: !! rest, segments: rest ? bendSettings( rest ).segments : 0 };
+
+			}
 			case 'logic.armatureBinding': {
 
 				const binding = this.target( instance, inputs.target )?.userData.armatureBinding;
@@ -368,6 +381,19 @@ export class LogicRuntime {
 		const { x, y, z, local } = inputs;
 		switch ( node.type ) {
 
+			case 'logic.setBendyBonePose': {
+
+				if ( ! object.userData.armatureBone ) return;
+				const key = bendChannels[ inputs.channel ];
+				if ( ! Object.hasOwn( bendFields, key ) ) return;
+				const max = bendFields[ key ].max;
+				const value = inputs.value * ( key.startsWith( 'roll' ) ? degrees : 1 );
+				const previous = object.userData.armatureBendPose;
+				const next = updateBendSettings( previous, { [ key ]: Math.max( - max, Math.min( max, value ) ) }, true );
+				if ( next !== previous ) object.userData.armatureBendPose = next;
+				break;
+
+			}
 			case 'logic.setBoneDeform': {
 
 				const rest = object.userData.armatureBone;
@@ -417,7 +443,9 @@ export class LogicRuntime {
 				const bones = collectionName ? boneCollectionMembers( rig, findBoneCollection( rig, collectionName ), true ) : undefined;
 				for ( const [ bone, transform ] of armaturePoseTransforms( this.THREE, rig, pose, { factor: inputs.factor, flipped: inputs.flipped, bones } ) ) {
 
-					if ( hasRestriction( bone, 'disabled' ) || bone.userData.armaturePhysics?.mode === 'dynamic' ) continue;
+					if ( hasRestriction( bone, 'disabled' ) ) continue;
+					if ( transform.bendPose && transform.bendPose !== bone.userData.armatureBendPose ) bone.userData.armatureBendPose = transform.bendPose;
+					if ( bone.userData.armaturePhysics?.mode === 'dynamic' ) continue;
 					bone.position.copy( transform.position );
 					bone.quaternion.copy( transform.quaternion );
 					bone.scale.copy( transform.scale );
@@ -430,6 +458,7 @@ export class LogicRuntime {
 			case 'logic.resetBone':
 				if ( object.isBone ) {
 
+					delete object.userData.armatureBendPose;
 					if ( this.physics ) this.physics.resetBone( object );
 					else resetBoneTransform( object );
 

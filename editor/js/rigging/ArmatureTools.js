@@ -10,7 +10,7 @@ import { keepWorldTransform } from '../ObjectParenting.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
-import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bone-envelopes';
+import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=bendy-bones';
 import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
 import { hasConstraintDependencyCycle, hasIKDependencyCycle, withArmaturePose } from './ArmaturePose.js';
@@ -20,6 +20,7 @@ import { createEmpty } from '../modeling/ReferenceObjects.js';
 import { boneCollections } from './BoneCollections.js';
 import { boneCollectionsCommand } from './BoneCollectionTools.js';
 import { boneRestWithDeform } from './BoneEnvelopes.js';
+import { updateBendSettings } from './BendyBones.js';
 
 function editable( editor, object ) {
 
@@ -190,7 +191,7 @@ export function setBonePose( editor, bone, offsets ) {
 
 }
 
-export function poseCommands( editor, bone, { position, quaternion, scale } ) {
+export function poseCommands( editor, bone, { position, quaternion, scale, bendPose } ) {
 
 	const commands = [];
 	if ( ! bone.position.equals( position ) ) commands.push( new SetPositionCommand( editor, bone, position ) );
@@ -200,6 +201,13 @@ export function poseCommands( editor, bone, { position, quaternion, scale } ) {
 
 	}
 	if ( ! bone.scale.equals( scale ) ) commands.push( new SetScaleCommand( editor, bone, scale ) );
+	if ( bendPose && bendPose !== bone.userData.armatureBendPose ) {
+
+		const command = new SetValueCommand( editor, bone, 'userData', { ...bone.userData, armatureBendPose: bendPose } );
+		command.updatable = false;
+		commands.push( command );
+
+	}
 	return commands;
 
 }
@@ -221,7 +229,9 @@ export function resetBonesPose( editor, bones, channels = 'all' ) {
 	for ( const bone of bones ) {
 
 		if ( ! bone.userData.armatureBone || ! editable( editor, bone ) ) continue;
-		commands.push( ...poseCommands( editor, bone, bonePoseTransform( THREE, bone, reset ) ) );
+		const transform = bonePoseTransform( THREE, bone, reset );
+		if ( channels === 'all' && Object.values( bone.userData.armatureBendPose ?? {} ).some( value => value !== 0 ) ) transform.bendPose = {};
+		commands.push( ...poseCommands( editor, bone, transform ) );
 
 	}
 	if ( commands.length ) editor.execute( new MultiCmdsCommand( editor, commands ), 'Reset Pose' );
@@ -255,6 +265,20 @@ export function setBoneDeform( editor, bone, settings ) {
 	const command = new SetValueCommand( editor, bone, 'userData', { ...bone.userData, armatureBone: next } );
 	command.updatable = false;
 	editor.execute( command, 'Edit Bone Deform' );
+
+}
+
+export function setBendyBone( editor, bone, patch, pose = false ) {
+
+	const rest = bone?.userData.armatureBone;
+	if ( ! rest || ! editable( editor, bone ) || ! armatureOf( bone ) ) throw new Error( 'Choose an editable authored bone.' );
+	const previous = pose ? bone.userData.armatureBendPose : rest.bend;
+	const next = updateBendSettings( previous, patch, pose );
+	if ( next === previous ) return;
+	const data = pose ? { armatureBendPose: next } : { armatureBone: { ...rest, bend: next } };
+	const command = new SetValueCommand( editor, bone, 'userData', { ...bone.userData, ...data } );
+	command.updatable = false;
+	editor.execute( command, pose ? 'Edit Bendy Bone Pose' : 'Edit Bendy Bone Rest' );
 
 }
 

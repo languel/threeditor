@@ -7,7 +7,7 @@ import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import {
 	AXES, canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, trackAxes
 } from './rigging/ArmatureConstraints.js';
-import { setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js';
+import { setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=bendy-bones';
 
 const labels = {
 	world: 'World Space', local: 'Local Space', pose: 'Pose Space',

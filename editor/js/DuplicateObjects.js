@@ -6,7 +6,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
 import { timelineData } from './animation/TimelineData.js';
-import { remapLogicObjects } from './nodes/LogicNodes.js?v=pose-library';
+import { remapLogicObjects } from './nodes/LogicNodes.js?v=bendy-bones';
 
 function duplicateTargets( editor ) {
 

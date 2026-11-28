@@ -1,5 +1,5 @@
 import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js';
-import { availableTargets, readValue } from './TimelineBindings.js?v=timeline-autokey';
+import { availableTargets, readValue } from './TimelineBindings.js?v=bendy-bones';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { targetId } from './TimelineData.js';
 
@@ -45,6 +45,13 @@ function collect( editor, command ) {
 	// Scene userData is also used by timeline commands and unrelated scene settings.
 	if ( type === 'SetValueCommand' && attributeName === 'userData' ) {
 
+		if ( oldValue?.armatureBendPose !== newValue?.armatureBendPose ) {
+
+			const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'boneBend' );
+			const offset = ( data, target ) => data?.armatureBendPose?.[ target.property ] ?? 0;
+			return changed( targets, target => offset( oldValue, target ), target => offset( newValue, target ) );
+
+		}
 		if ( ! object.isScene && oldValue?.armatureConstraints !== newValue?.armatureConstraints ) {
 
 			const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'constraint' );

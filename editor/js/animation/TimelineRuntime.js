@@ -1,6 +1,6 @@
 import { AnimationMixer, LoopOnce } from 'three';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { timelineBinding } from './TimelineBindings.js?v=timeline-keying';
+import { timelineBinding } from './TimelineBindings.js?v=bendy-bones';
 import { targetId, valueAt } from './TimelineData.js?v=timeline-keying';
 
 const equal = ( a, b ) => Array.isArray( a ) && Array.isArray( b ) ?

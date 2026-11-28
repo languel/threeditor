@@ -1,8 +1,8 @@
 import { UIButton, UINumber, UIPanel, UIRow, UIText } from './libs/ui.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { armatureOf } from './rigging/Armature.js?v=armature-apply';
-import { armaturePoses, findArmaturePose } from './rigging/ArmaturePoseLibrary.js';
-import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js';
+import { armaturePoses, findArmaturePose } from './rigging/ArmaturePoseLibrary.js?v=bendy-bones';
+import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=bendy-bones';
 
 export function SidebarArmaturePoses( editor, run ) {
 

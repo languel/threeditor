@@ -383,6 +383,7 @@ async function collectPlayableProject( editor ) {
 	await project.copy( 'rigging/BoneCollections.js', 'editor/js/rigging/BoneCollections.js' );
 	await project.copy( 'rigging/ArmaturePoseLibrary.js', 'editor/js/rigging/ArmaturePoseLibrary.js' );
 	await project.copy( 'rigging/BoneEnvelopes.js', 'editor/js/rigging/BoneEnvelopes.js' );
+	await project.copy( 'rigging/BendyBones.js', 'editor/js/rigging/BendyBones.js' );
 	await project.copy( 'rigging/ArmatureDeformation.js', 'editor/js/rigging/ArmatureDeformation.js' );
 	await project.copy( 'rigging/ArmatureWeights.js', 'editor/js/rigging/ArmatureWeights.js' );
 	await project.copy( 'rigging/ArmatureIK.js', 'editor/js/rigging/ArmatureIK.js' );

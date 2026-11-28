@@ -10,6 +10,7 @@ import { armaturePoseCycles } from './ArmaturePose.js?v=armature-symmetrize';
 import { constraintSettings, resolveConstraint } from './ArmatureConstraints.js';
 import { boneCollections } from './BoneCollections.js';
 import { splitBoneEnvelope } from './BoneEnvelopes.js';
+import { mirroredBend } from './BendyBones.js';
 
 function editable( object ) {
 
@@ -238,6 +239,7 @@ export function subdivideRigBones( editor, rig, bones, cuts = 1 ) {
 
 		if ( bone.userData.armaturePhysics ) throw new Error( 'Remove Rapier body settings from ' + bone.name + ' before subdividing it.' );
 		const rest = bone.userData.armatureBone;
+		if ( rest.bend?.segments > 1 ) throw new Error( 'Set ' + bone.name + ' to one Bendy Bone segment before subdividing it.' );
 		const length = rest.length / ( cuts + 1 );
 		if ( ! Number.isFinite( length ) || length < 1e-5 ) throw new Error( bone.name + ' is too short for this number of cuts.' );
 		const weightGroup = rest.weightGroup || bone.uuid;
@@ -485,6 +487,7 @@ export function symmetrizeRigBones( editor, rig, bones ) {
 		const parentFrame = restFrame( parent );
 		const connected = Boolean( sourceRest.connected && parentFrame && parentFrame.tail.distanceToSquared( frame.head ) < 1e-14 );
 		const rest = restInParentFrame( THREE, { ...sourceRest, connected }, frame, parentFrame );
+		if ( rest.bend ) rest.bend = mirroredBend( rest.bend );
 		if ( sourceRest.weightGroup ) {
 
 			if ( ! weightGroups.has( sourceRest.weightGroup ) ) {
@@ -530,6 +533,7 @@ export function symmetrizeRigBones( editor, rig, bones ) {
 		} );
 		edit.data( target, {
 			armatureBone: rest, armaturePhysics: mirroredBonePhysics( source.userData.armaturePhysics ) || undefined,
+			armatureBendPose: mirroredBend( source.userData.armatureBendPose ),
 			armatureIK: ik ? { ...ik, target: retarget( ik.target ), pole: retarget( ik.pole ) } : undefined,
 			armatureConstraints: constraints.length ? constraints : undefined
 		} );

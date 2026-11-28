@@ -12,15 +12,15 @@ import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { modelSurfaceHit, modelSurfaceNormal, paintSurfaces } from './SurfacePicking.js?v=bone-envelopes';
+import { modelSurfaceHit, modelSurfaceNormal, paintSurfaces } from './SurfacePicking.js?v=bendy-bones';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { interpolatePoint, segmentCount } from './Contour.js';
 import { joinMeshGeometry } from './MeshJoin.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
-import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=bone-envelopes';
+import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=bendy-bones';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
-	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber } from './TransformGesture.js?v=bone-envelopes';
+	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber } from './TransformGesture.js?v=bendy-bones';
 import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=texture-projection';
 
 

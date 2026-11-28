@@ -3,6 +3,7 @@ import { withArmaturePose } from './ArmaturePose.js';
 import { createWeightMirror, normalizeBoneWeights, paintBoneWeight, paintMirrorCenter, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { boneDeformSettings, envelopeFactor } from './BoneEnvelopes.js';
+import { bendFrames, bendHandles } from './BendyBones.js';
 
 const records = new WeakMap();
 const activeScenes = new WeakSet();
@@ -60,7 +61,57 @@ function restEntries( THREE, rig ) {
 		} );
 
 	}
+	for ( const entry of entries ) {
+
+		const { bone, rest } = entry;
+		if ( !( rest.bend?.segments > 1 ) ) continue;
+		const handles = bendHandles( bone );
+		const frames = bendFrames( THREE, rest, null, matrixByBone.get( bone ), ...handles.map( handle => matrixByBone.get( handle ) ) );
+		if ( ! frames ) continue;
+		const centers = frames.map( matrix => new THREE.Vector3().setFromMatrixPosition( matrix ) );
+		entry.bend = {
+			handles, restFrames: frames.map( matrix => matrix.invert() ),
+			pieces: centers.slice( 1 ).map( ( center, index ) => new THREE.Line3( centers[ index ], center ) )
+		};
+
+	}
 	return entries;
+
+}
+
+function bendParameters( THREE, position, segments, reference, count, skin ) {
+
+	if ( ! segments.some( segment => segment.bend ) ) return;
+	const point = new THREE.Vector3(), closest = new THREE.Vector3();
+	const output = new Float32Array( skin.weights.length );
+	const references = segments.map( segment => segment.bend && segment.inverseRest.clone().multiply( reference ) );
+	for ( let vertex = 0; vertex < position.count; vertex ++ ) {
+
+		for ( let slot = vertex * count; slot < ( vertex + 1 ) * count; slot ++ ) {
+
+			if ( skin.weights[ slot ] === 0 ) continue;
+			const id = skin.indices[ slot ];
+			const bend = segments[ id ].bend;
+			if ( ! bend ) continue;
+			point.fromBufferAttribute( position, vertex ).applyMatrix4( references[ id ] );
+			let nearest = Infinity;
+			for ( const [ index, piece ] of bend.pieces.entries() ) {
+
+				const t = piece.distanceSq() > 1e-16 ? piece.closestPointToPointParameter( point, true ) : 0;
+				const distance = piece.at( t, closest ).distanceToSquared( point );
+				if ( distance < nearest ) {
+
+					nearest = distance;
+					output[ slot ] = index + t;
+
+				}
+
+			}
+
+		}
+
+	}
+	return output;
 
 }
 
@@ -187,8 +238,10 @@ function skinRecord( THREE, object, rig, binding ) {
 	entry = {
 		binding, source, position, normal, attributes, versions, bones, rest, parents,
 		segments, count, boneIds, ...skin, output: source.clone(), meshWorld: null, boneWorld: [],
-		matrices: segments.map( () => new THREE.Matrix4() ), normals: segments.map( () => new THREE.Matrix3() )
+		matrices: segments.map( () => new THREE.Matrix4() ), normals: segments.map( () => new THREE.Matrix3() ),
+		bendParameters: bendParameters( THREE, position, segments, reference, count, skin )
 	};
+	entry.poseBones = entry.bendParameters ? bones : segments.map( segment => segment.bone );
 	records.set( object, entry );
 	return entry;
 
@@ -260,28 +313,43 @@ export function weightsForVertexEdits( THREE, scene, object, bone, vertices, val
 
 function deform( THREE, object, rig, entry ) {
 
-	const { segments, output, position, normal, matrices, normals, count, indices, weights } = entry;
+	const { segments, output, position, normal, matrices, normals, count, indices, weights, poseBones, bendParameters } = entry;
 	object.updateWorldMatrix( true, false );
 	rig.updateWorldMatrix( true, true );
 	if ( ! object.matrixWorld.determinant() || ! rig.matrixWorld.determinant() ) return;
 	const meshToRig = new THREE.Matrix4().copy( rig.matrixWorld ).invert().multiply( object.matrixWorld );
+	const bendPoses = bendParameters && poseBones.map( bone => bone.userData.armatureBendPose );
 	if ( entry.meshWorld?.equals( object.matrixWorld ) && entry.rigWorld.equals( rig.matrixWorld ) &&
-		segments.every( ( { bone }, index ) => entry.boneWorld[ index ].equals( bone.matrixWorld ) ) ) return output;
+		poseBones.every( ( bone, index ) => entry.boneWorld[ index ].equals( bone.matrixWorld ) &&
+			( ! bendPoses || entry.bendPoses[ index ] === bendPoses[ index ] ) ) ) return output;
 	entry.meshWorld = object.matrixWorld.clone();
 	entry.rigWorld = rig.matrixWorld.clone();
-	entry.boneWorld = segments.map( ( { bone } ) => bone.matrixWorld.clone() );
+	entry.boneWorld = poseBones.map( bone => bone.matrixWorld.clone() );
+	entry.bendPoses = bendPoses;
 	const worldToMesh = new THREE.Matrix4().copy( object.matrixWorld ).invert();
 
-	for ( const [ index, { bone, inverseRest } ] of segments.entries() ) {
+	for ( const [ index, { bone, inverseRest, rest, bend } ] of segments.entries() ) {
 
 		matrices[ index ].multiplyMatrices( worldToMesh, bone.matrixWorld ).multiply( inverseRest ).multiply( meshToRig );
 		normals[ index ].getNormalMatrix( matrices[ index ] );
+		if ( ! bend ) continue;
+		const frames = bendFrames( THREE, rest, bone.userData.armatureBendPose, bone.matrixWorld, ...bend.handles.map( handle => handle?.matrixWorld ) );
+		const from = inverseRest.clone().multiply( meshToRig );
+		const into = worldToMesh.clone().multiply( bone.matrixWorld );
+		bend.matrices = frames?.map( ( frame, index ) => into.clone().multiply( frame ).multiply( bend.restFrames[ index ] ).multiply( from ) );
+		bend.normals = bend.matrices?.map( matrix => new THREE.Matrix3().getNormalMatrix( matrix ) );
 
 	}
 	const deformed = output.attributes.position;
 	const deformedNormal = output.attributes.normal;
 	const initial = new THREE.Vector3(), vertex = new THREE.Vector3(), component = new THREE.Vector3();
 	const initialNormal = new THREE.Vector3(), sumNormal = new THREE.Vector3();
+	function accumulate( matrix, normalMatrix, weight ) {
+
+		vertex.addScaledVector( component.copy( initial ).applyMatrix4( matrix ), weight );
+		if ( normal ) sumNormal.addScaledVector( component.copy( initialNormal ).applyMatrix3( normalMatrix ), weight );
+
+	}
 	for ( let index = 0; index < position.count; index ++ ) {
 
 		initial.fromBufferAttribute( position, index );
@@ -295,8 +363,16 @@ function deform( THREE, object, rig, entry ) {
 			if ( weight === 0 ) continue;
 			influenced = true;
 			const joint = indices[ influence ];
-			vertex.addScaledVector( component.copy( initial ).applyMatrix4( matrices[ joint ] ), weight );
-			if ( normal ) sumNormal.addScaledVector( component.copy( initialNormal ).applyMatrix3( normals[ joint ] ), weight );
+			const bend = segments[ joint ].bend;
+			if ( bend?.matrices ) {
+
+				const t = bendParameters[ influence ];
+				const a = Math.min( Math.floor( t ), bend.matrices.length - 2 );
+				const mix = t - a;
+				accumulate( bend.matrices[ a ], bend.normals[ a ], weight * ( 1 - mix ) );
+				if ( mix > 0 ) accumulate( bend.matrices[ a + 1 ], bend.normals[ a + 1 ], weight * mix );
+
+			} else accumulate( matrices[ joint ], normals[ joint ], weight );
 
 		}
 		if ( ! influenced ) vertex.copy( initial );

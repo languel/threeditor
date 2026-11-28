@@ -1,4 +1,4 @@
-import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=timeline-keying';
+import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=bendy-bones';
 import { timelineData } from '../animation/TimelineData.js?v=timeline-keying';
 import { isProjector } from '../assets/Projector.js';
 import { fitView, hasLightView, lightViewCamera } from '../modeling/LightView.js';
@@ -12,12 +12,12 @@ import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
 import { GeometrySimulation } from '../nodes/GeometrySimulation.js';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=bone-envelopes';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=bendy-bones';
 import { NodeComponentRuntime } from '../nodes/NodeComponents.js';
-import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bone-envelopes';
+import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=bendy-bones';
 import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js';
 import { withArmaturePose } from '../rigging/ArmaturePose.js';
-import { readGamepads } from '../nodes/LogicInput.js';
+import { readGamepads } from '../nodes/LogicInput.js?v=bendy-bones';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5

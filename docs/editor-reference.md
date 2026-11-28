@@ -123,6 +123,14 @@ On bindable geometry, set **Weights** to **Bone Envelopes** and choose **Bind En
 
 Use **Bone Envelope** in Logic Nodes to inspect settings and sample a world point against the evaluated pose. **Set Bone Deform** changes one setting, and **Bind Armature** and **Armature Binding** manage and inspect a geometry binding. For the editor API and WebMCP, use `threeditor_bone_set_deform`, inspect `deform` in `threeditor_armature_get`, and pass `mode: "envelope"` to `threeditor_armature_bind`.
 
+### Bendy Bones
+
+Select a bone in Armature Edit Mode and set **Bendy Bones → Segments** to a value from 2 to 32. Weighted geometry follows the curved segments. Connected neighboring bones guide the start and end tangents. **Ease In** and **Ease Out** change the handle lengths. **Curve In/Out X/Z** shift the handles across the bone, and **Roll In/Out** twist the curve. With the bone selected, the viewport shows its sampled centerline.
+
+In Pose Mode, the same controls add offsets to the rest curve. They support Timeline keyframes, Auto Key, and the Pose Library. The bone still has one transform for rigid attachments, IK, and Rapier. Set Segments to one before subdividing the actual bone hierarchy. [Blender Bendy Bones](https://docs.blender.org/manual/en/latest/animation/armatures/bones/properties/bendy_bones.html)
+
+**Bendy Bone** in Logic Nodes reports the pose offsets and samples a world-space point and tangent. **Set Bendy Bone Pose** sets one offset. Roll uses degrees in the inspector and Logic. The editor API and WebMCP expose `threeditor_bone_set_bend` and `threeditor_bone_sample_bend`. The setter takes roll in radians.
+
 ### Weight Paint
 
 Select bound geometry and choose **Armature → Paint Weights** or **Weight Paint** from the viewport mode menu. Pick a **Weight Bone** to see its influence from blue at zero to red at full weight. Set the brush radius, strength, and weight, then drag over the rest geometry. **Shift+drag** reduces the active bone’s weight. **Smooth** blends weights across adjacent mesh or curve vertices. **Paint Through** includes back-facing mesh vertices. Each stroke can be undone, or cancelled with **Esc** before release. [Blender weight-paint reference](https://docs.blender.org/manual/en/5.0/sculpt_paint/weight_paint/introduction.html)

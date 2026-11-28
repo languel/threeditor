@@ -1,9 +1,9 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=bone-envelopes';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=bendy-bones';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=bone-envelopes';
+import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=bendy-bones';
 import { withArmaturePose } from './rigging/ArmaturePose.js';
 import * as THREE from 'three';
 import { PMREMGenerator } from 'three/webgpu';
@@ -34,14 +34,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from './assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=bone-envelopes';
+import { ViewportTools } from './modeling/ViewportTools.js?v=bendy-bones';
 import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
-import { ModelViewport } from './modeling/ModelViewport.js?v=bone-envelopes';
+import { ModelViewport } from './modeling/ModelViewport.js?v=bendy-bones';
 import { PostProcessingHost } from './PostProcessing.js';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
-import { groundOffset } from './modeling/GroundPlacement.js?v=bone-envelopes';
+import { groundOffset } from './modeling/GroundPlacement.js?v=bendy-bones';
 
 function Viewport( editor ) {
 

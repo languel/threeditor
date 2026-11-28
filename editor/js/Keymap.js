@@ -11,8 +11,8 @@ import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js';
 import { canParentSelection } from './ObjectParenting.js?v=editor-panes';
 import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=pose-library';
 import { armatureOf } from './rigging/Armature.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js';
-import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=bendy-bones';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=bendy-bones';
 import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-apply';
 
 const control = /Mac|iPhone|iPad/.test( navigator.platform ) ? 'ctrl' : 'mod';

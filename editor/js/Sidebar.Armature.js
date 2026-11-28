@@ -4,13 +4,14 @@ import { SidebarBonePhysics, SidebarRigCollider } from './Sidebar.RigPhysics.js'
 import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js';
 import { SidebarBoneCollections } from './Sidebar.BoneCollections.js';
 import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js';
+import { SidebarBendyBone } from './Sidebar.BendyBone.js';
 import { SidebarConstraints } from './Sidebar.Constraints.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
-import { canDeformWithArmature } from './rigging/ArmatureDeformation.js?v=bone-envelopes';
+import { canDeformWithArmature } from './rigging/ArmatureDeformation.js?v=bendy-bones';
 import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
-import { addRigBone, bindArmature, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=bone-envelopes';
+import { addRigBone, bindArmature, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=bendy-bones';
 
 function sceneArmatures( scene ) {
 
@@ -95,6 +96,8 @@ export function SidebarArmature( editor ) {
 
 	}
 	pose.add( deformPanel );
+	const bendy = SidebarBendyBone( editor, run );
+	pose.add( bendy.panel );
 	const physics = SidebarBonePhysics( editor, run );
 	const ik = SidebarArmatureIK( editor, run );
 	const constraints = SidebarConstraints( editor, run );
@@ -216,6 +219,7 @@ export function SidebarArmature( editor ) {
 		extrude.setDisplay( bone ? '' : 'none' ).setDisabled( locked || posing );
 		reset.setDisabled( locked );
 		const rest = bone?.userData.armatureBone;
+		bendy.update( rest ? bone : null, posing, locked );
 		envelopeOverlay.input.checked = !! rig.userData.armature.showBoneEnvelopes;
 		envelopeOverlay.input.disabled = rigLocked;
 		deformPanel.setDisplay( rest ? '' : 'none' );
