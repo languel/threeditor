@@ -20,7 +20,8 @@ const groups = [
 		[ 'dope', 'Dope Sheet', 'keyframe', 'timeline' ],
 		[ 'curves', 'Curve Editor', 'editorTimeline', 'timeline' ],
 		[ 'nla', 'Nonlinear Animation', 'editorTimeline', 'timeline' ],
-		[ 'drivers', 'Drivers', 'editorTimeline', 'timeline' ]
+		[ 'drivers', 'Drivers', 'editorTimeline', 'timeline' ],
+		[ 'movie', 'Movie Editor', 'editorTimeline', 'editor' ]
 	] ],
 	[ 'Scripting', [ [ 'script', 'Script Window', 'editorScript', 'editor' ], [ 'console', 'Console', 'editorScript', 'editor' ] ] ],
 	[ 'Data', [

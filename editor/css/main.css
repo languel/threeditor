@@ -3123,6 +3123,45 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 }
 .editor-console-entries [data-level="warn"] { color: var(--theme-warning, #eab454); }
 .editor-console-entries [data-level="error"] { color: var(--theme-danger, #d45d52); }
+.movie-editor { overflow: auto; }
+.movie-monitor {
+	flex: 1 0 100px;
+	min-height: 100px;
+	position: relative;
+	background: #000;
+}
+.movie-monitor canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.movie-editor input[type="range"] { flex: 1; min-width: 90px; }
+.movie-tracks { flex: 0 1 28%; min-height: 60px; overflow: auto; }
+.movie-track { display: grid; grid-template-columns: 30px 1fr; min-height: 27px; }
+.movie-track > span { text-align: center; padding-top: 6px; }
+.movie-lane { position: relative; background: var(--theme-surface); border-block-end: 1px solid var(--theme-border, #444); }
+.movie-lane::after {
+	content: '';
+	position: absolute;
+	left: var(--movie-playhead, 0);
+	inset-block: 0;
+	border-inline-start: 1px solid var(--theme-danger, #ff9a72);
+	pointer-events: none;
+	z-index: 2;
+}
+.movie-lane button {
+	position: absolute;
+	top: 2px;
+	height: 23px;
+	min-width: 8px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	touch-action: none;
+	background: #284a68;
+}
+.movie-lane button[data-kind="audio"] { background: #306245; }
+.movie-lane button[data-kind="image"] { background: #54386e; }
+.movie-lane button[aria-pressed="true"] { outline: 1px solid var(--theme-accent, #9ccaff); z-index: 1; }
+.movie-inspector label { display: inline-flex; align-items: center; gap: 4px; }
+.movie-inspector input { width: 82px; }
+.movie-inspector input[type="number"] { width: 53px; }
 .node-graph-board {
 	position: relative;
 	flex: 1;

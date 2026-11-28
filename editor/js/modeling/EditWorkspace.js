@@ -11,13 +11,15 @@ import { openShaderGraph } from '../nodes/ShaderGraphEditor.js';
 import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=scene-physics';
 import { openCompositor } from '../nodes/CompositorEditor.js';
 import { openEditorConsole } from '../EditorConsole.js';
+import { openMovieEditor } from '../animation/MovieEditor.js';
 
 export function createEditWorkspace( editor ) {
 
 	const sessions = new Map();
 	const names = {
 		mask: 'Mask', image: 'Image & Vector', uv: 'UV', warp: 'Warp', script: 'Script Window',
-		nodes: 'Geometry Nodes', shader: 'Shader Graph', logic: 'Logic Nodes', compositor: 'Compositor', console: 'Console'
+		nodes: 'Geometry Nodes', shader: 'Shader Graph', logic: 'Logic Nodes', compositor: 'Compositor', console: 'Console',
+		movie: 'Movie Editor'
 	};
 	let current, requestedHost, nextId = 0;
 
@@ -80,9 +82,11 @@ export function createEditWorkspace( editor ) {
 	const logicButton = modelButton( modes, 'Logic Nodes', 'editorLogicNodes', () => openLogicNodes( editor ) );
 	const compositorButton = modelButton( modes, 'Compositor', 'editorNodes', () => openCompositor( editor ) );
 	const consoleButton = modelButton( modes, 'Console', 'editorScript', () => openEditorConsole( editor ) );
+	const movieButton = modelButton( modes, 'Movie Editor', 'editorTimeline', () => openMovieEditor( editor ) );
 	const buttons = {
 		mask: maskButton, image: imageButton, uv: uvButton, warp: warpButton, script: scriptButton,
-		nodes: nodesButton, shader: shaderButton, logic: logicButton, compositor: compositorButton, console: consoleButton
+		nodes: nodesButton, shader: shaderButton, logic: logicButton, compositor: compositorButton, console: consoleButton,
+		movie: movieButton
 	};
 	function switchMode( mode, object, open ) {
 
