@@ -1,4 +1,5 @@
-import { Color, NoBlending, Vector2 } from 'three';
+import { NoBlending } from 'three';
+import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-media';
 
 const implementations = new WeakMap();
 
@@ -16,7 +17,7 @@ export function createWebGPUCompositor( renderer ) {
 	const { TSL, NodeMaterial, QuadMesh } = implementation;
 	const quad = new QuadMesh();
 	const passes = new Map();
-	const { texture, uv, vec3, vec4, uniform, mix, exp2, step, smoothstep, max } = TSL;
+	const { texture, uv, vec2, vec3, vec4, uniform, mix, exp2, step, smoothstep, max } = TSL;
 
 	function createPass( operation, inputs ) {
 
@@ -26,17 +27,16 @@ export function createWebGPUCompositor( renderer ) {
 		material.blending = NoBlending;
 		material.toneMapped = operation === 'output';
 
-		const params = {
-			rgb: uniform( new Color() ), factor: uniform( 1 ), exposure: uniform( 0 ),
-			contrast: uniform( 1 ), saturation: uniform( 1 ), axis: uniform( new Vector2() )
-		};
+		const params = createCompositorUniforms( uniform );
 		const coord = uv();
+		const bottomUp = coord.flipY();
 		const first = inputs.image ? texture( inputs.image ) : null;
 		const second = inputs.other ? texture( inputs.other ) : first;
 		const a = first?.sample( coord );
 		const b = second?.sample( coord );
 		const luma = color => color.dot( vec3( 0.2126, 0.7152, 0.0722 ) );
-		const { rgb, factor, exposure, contrast, saturation, axis } = params;
+		const { rgb, factor, exposure, contrast, saturation, axis, offset, scale, rotation,
+			aspect, softness, black, white, gamma, replaceAlpha, blend } = params;
 		let fragment;
 
 		switch ( operation ) {
@@ -52,8 +52,15 @@ export function createWebGPUCompositor( renderer ) {
 			case 'invert':
 				fragment = vec4( mix( a.rgb, vec3( 1 ).sub( a.rgb ), factor ), a.a );
 				break;
+			case 'levels':
+				fragment = vec4( a.rgb.sub( black ).div( max( white.sub( black ), 1e-6 ) )
+					.clamp( 0, 1 ).pow( gamma.reciprocal() ), a.a );
+				break;
 			case 'luminance':
 				fragment = vec4( vec3( luma( a.rgb ) ), a.a );
+				break;
+			case 'alpha':
+				fragment = vec4( vec3( a.a ), 1 );
 				break;
 			case 'threshold':
 				fragment = vec4( vec3( step( factor, luma( a.rgb ) ) ), a.a );
@@ -61,14 +68,44 @@ export function createWebGPUCompositor( renderer ) {
 			case 'vignette':
 				fragment = vec4( a.rgb.mul( factor.mul( smoothstep( 0.16, 0.71, coord.sub( 0.5 ).length() ) ).oneMinus() ), a.a );
 				break;
-			case 'mix':
-				fragment = mix( a, b, factor );
+			case 'mix': {
+				const modes = [
+					a.rgb.add( b.rgb ), a.rgb.sub( b.rgb ), a.rgb.mul( b.rgb ),
+					a.rgb.oneMinus().mul( b.rgb.oneMinus() ).oneMinus(), a.rgb.sub( b.rgb ).abs()
+				];
+				const blended = modes.reduce( ( result, value, index ) => blend.equal( index + 1 ).select( value, result ), b.rgb );
+				fragment = mix( a, vec4( blended, b.a ), factor );
 				break;
+			}
 			case 'over': {
 				const foreground = b.a.mul( factor );
 				const background = a.a.mul( foreground.oneMinus() );
 				const alpha = foreground.add( background );
 				fragment = vec4( b.rgb.mul( foreground ).add( a.rgb.mul( background ) ).div( max( alpha, 1e-6 ) ), alpha );
+				break;
+			}
+			case 'setAlpha': {
+				const mask = inputs.other ? luma( b.rgb ).mul( b.a ) : 1;
+				fragment = vec4( a.rgb, mix( a.a, 1, replaceAlpha ).mul( factor.mul( mask ).clamp( 0, 1 ) ) );
+				break;
+			}
+			case 'chromaKey': {
+				const chroma = c => c.div( max( c.r.add( c.g ).add( c.b ), 1e-6 ) );
+				const delta = chroma( a.rgb ).distance( chroma( rgb ) );
+				fragment = vec4( a.rgb, a.a.mul( smoothstep( factor, factor.add( max( softness, 1e-6 ) ), delta ) ) );
+				break;
+			}
+			case 'transform': {
+				const relative = bottomUp.sub( 0.5 ).sub( offset ).mul( vec2( aspect, 1 ) );
+				const rotated = vec2( relative.dot( rotation ), relative.dot( vec2( rotation.y.negate(), rotation.x ) ) );
+				const at = rotated.div( vec2( aspect, 1 ) ).div( scale ).add( 0.5 );
+				const inside = step( vec2( 0 ), at ).mul( step( at, vec2( 1 ) ) );
+				fragment = first.sample( at.flipY() ).mul( inside.x.mul( inside.y ) );
+				break;
+			}
+			case 'ellipse': {
+				const radius = bottomUp.sub( 0.5 ).sub( offset ).mul( 2 ).div( scale ).length();
+				fragment = vec4( vec3( smoothstep( max( softness, 1e-6 ).oneMinus(), 1, radius ).oneMinus() ), 1 );
 				break;
 			}
 			case 'blur': {
@@ -103,13 +140,7 @@ export function createWebGPUCompositor( renderer ) {
 				passes.set( key, pass );
 
 			}
-			const params = pass.params;
-			params.factor.value = inputs.factor ?? inputs.alpha ?? inputs.level ?? 1;
-			params.rgb.value.set( inputs.color ?? '#ffffff' );
-			params.exposure.value = inputs.exposure ?? 0;
-			params.contrast.value = inputs.contrast ?? 1;
-			params.saturation.value = inputs.saturation ?? 1;
-			params.axis.value.set( inputs.dx ?? 0, inputs.dy ?? 0 );
+			updateCompositorUniforms( pass.params, inputs );
 			quad.material = pass.material;
 			quad.render( renderer );
 

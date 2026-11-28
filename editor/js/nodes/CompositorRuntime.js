@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { evaluateDataflow } from './NodeGraph.js';
-import { planCompositor } from './CompositorNodes.js?v=editor-baseline';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=webgpu-compositor';
+import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=compositor-media';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=compositor-media';
+import { CompositorImages } from './CompositorImages.js?v=compositor-media';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-media';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
@@ -11,11 +13,39 @@ const formulas = {
 	color: 'gl_FragColor = vec4( rgb, factor );',
 	grade: 'a.rgb = ( a.rgb * exp2( exposure ) - 0.18 ) * contrast + 0.18; a.rgb = max( vec3( 0.0 ), mix( vec3( luminance( a.rgb ) ), a.rgb, saturation ) ); gl_FragColor = a;',
 	invert: 'gl_FragColor = vec4( mix( a.rgb, vec3( 1.0 ) - a.rgb, factor ), a.a );',
+	levels: 'gl_FragColor = vec4( pow( clamp( ( a.rgb - black ) / max( white - black, 1e-6 ), 0.0, 1.0 ), vec3( 1.0 / gamma ) ), a.a );',
 	luminance: 'gl_FragColor = vec4( vec3( luminance( a.rgb ) ), a.a );',
+	alpha: 'gl_FragColor = vec4( vec3( a.a ), 1.0 );',
 	threshold: 'gl_FragColor = vec4( vec3( step( factor, luminance( a.rgb ) ) ), a.a );',
 	vignette: 'gl_FragColor = vec4( a.rgb * ( 1.0 - factor * smoothstep( 0.16, 0.71, distance( coord, vec2( 0.5 ) ) ) ), a.a );',
-	mix: 'gl_FragColor = mix( a, b, factor );',
+	mix: `
+		vec3 blended = b.rgb;
+		if ( blend == 1.0 ) blended = a.rgb + b.rgb;
+		if ( blend == 2.0 ) blended = a.rgb - b.rgb;
+		if ( blend == 3.0 ) blended = a.rgb * b.rgb;
+		if ( blend == 4.0 ) blended = 1.0 - ( 1.0 - a.rgb ) * ( 1.0 - b.rgb );
+		if ( blend == 5.0 ) blended = abs( a.rgb - b.rgb );
+		gl_FragColor = mix( a, vec4( blended, b.a ), factor );
+	`,
 	over: 'float foreground = b.a * factor; float alpha = foreground + a.a * ( 1.0 - foreground ); gl_FragColor = vec4( ( b.rgb * foreground + a.rgb * a.a * ( 1.0 - foreground ) ) / max( alpha, 1e-6 ), alpha );',
+	setAlpha: 'float mask = mix( 1.0, luminance( b.rgb ) * b.a, hasMask ); gl_FragColor = vec4( a.rgb, mix( a.a, 1.0, replaceAlpha ) * clamp( factor * mask, 0.0, 1.0 ) );',
+	chromaKey: `
+		float delta = distance( chroma( a.rgb ), chroma( rgb ) );
+		gl_FragColor = vec4( a.rgb, a.a * smoothstep( factor, factor + max( softness, 1e-6 ), delta ) );
+	`,
+	transform: `
+		vec2 at = coord - 0.5 - offset;
+		at.x *= aspect;
+		at = vec2( dot( at, rotation ), dot( at, vec2( -rotation.y, rotation.x ) ) );
+		at.x /= aspect;
+		at = at / scale + 0.5;
+		gl_FragColor = all( greaterThanEqual( at, vec2( 0.0 ) ) ) && all( lessThanEqual( at, vec2( 1.0 ) ) )
+			? texture2D( first, at ) : vec4( 0.0 );
+	`,
+	ellipse: `
+		float radius = length( 2.0 * ( coord - 0.5 - offset ) / scale );
+		gl_FragColor = vec4( vec3( 1.0 - smoothstep( 1.0 - max( softness, 1e-6 ), 1.0, radius ) ), 1.0 );
+	`,
 	blur: `
 		vec4 sum = vec4( 0.0 );
 		for ( int i = -4; i <= 4; i ++ ) {
@@ -32,19 +62,16 @@ function material( operation ) {
 
 	return new THREE.ShaderMaterial( {
 		depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: operation === 'output',
-		uniforms: {
-			first: { value: null }, second: { value: null }, rgb: { value: new THREE.Color() },
-			axis: { value: new THREE.Vector2() }, factor: { value: 1 }, exposure: { value: 0 },
-			contrast: { value: 1 }, saturation: { value: 1 }
-		},
+		uniforms: { first: { value: null }, second: { value: null }, ...createCompositorUniforms() },
 		vertexShader: 'varying vec2 coord; void main() { coord = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
 		fragmentShader: `
 			varying vec2 coord;
 			uniform sampler2D first, second;
 			uniform vec3 rgb;
-			uniform vec2 axis;
-			uniform float factor, exposure, contrast, saturation;
+			uniform vec2 axis, offset, scale, rotation;
+			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
+			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
 			void main() {
 				vec4 a = texture2D( first, coord );
 				vec4 b = texture2D( second, coord );
@@ -57,7 +84,7 @@ function material( operation ) {
 
 export class CompositorRuntime {
 
-	constructor() {
+	constructor( assetSource, onImageReady ) {
 
 		this.scene = new THREE.Scene();
 		this.camera = new THREE.Camera();
@@ -66,6 +93,23 @@ export class CompositorRuntime {
 		this.scene.add( this.quad );
 		this.materials = new Map();
 		this.targets = new Map();
+		this.images = new CompositorImages( assetSource, onImageReady );
+
+	}
+
+	async prepareImages( graph ) {
+
+		if ( ! graph ) return;
+		let plan;
+		try { plan = planCompositor( graph ); }
+		catch { return; }
+		await this.images.prepare( compositorImagePaths( plan ) );
+
+	}
+
+	setAssetSource( assetSource ) {
+
+		this.images.setSource( assetSource );
 
 	}
 
@@ -99,12 +143,7 @@ export class CompositorRuntime {
 		const uniforms = this.quad.material.uniforms;
 		uniforms.first.value = inputs.image ?? null;
 		uniforms.second.value = inputs.other ?? inputs.image ?? null;
-		uniforms.factor.value = inputs.factor ?? inputs.alpha ?? inputs.level ?? 1;
-		uniforms.rgb.value.set( inputs.color ?? '#ffffff' );
-		uniforms.exposure.value = inputs.exposure ?? 0;
-		uniforms.contrast.value = inputs.contrast ?? 1;
-		uniforms.saturation.value = inputs.saturation ?? 1;
-		uniforms.axis.value.set( inputs.dx ?? 0, inputs.dy ?? 0 );
+		updateCompositorUniforms( uniforms, inputs );
 		renderer.render( this.scene, this.camera );
 
 	}
@@ -120,6 +159,7 @@ export class CompositorRuntime {
 			this.graph = graph;
 			try { this.plan = graph && planCompositor( graph ); }
 			catch { this.plan = null; }
+			this.images.keep( compositorImagePaths( this.plan ) );
 
 		}
 		if ( ( ! renderer.isWebGLRenderer && ! this.gpu ) || ! this.plan || this.plan.missing || renderer.xr.isPresenting ) return false;
@@ -136,6 +176,7 @@ export class CompositorRuntime {
 		const scale = Math.min( ratio, Math.sqrt( budget / ( width * height ) ), limit / Math.max( width, height ) );
 		const w = Math.max( 1, Math.round( width * scale ) );
 		const h = Math.max( 1, Math.round( height * scale ) );
+		let sceneDrawFailed = false;
 		const restore = () => {
 
 			if ( ! destination ) {
@@ -156,7 +197,7 @@ export class CompositorRuntime {
 			let layers;
 			const result = evaluateDataflow( this.plan, ( node, inputs, step ) => {
 
-				const operation = node.type.slice( 'compositor.'.length );
+				let operation = node.type.slice( 'compositor.'.length );
 				if ( operation === 'renderLayers' ) {
 
 					if ( ! layers ) {
@@ -164,13 +205,22 @@ export class CompositorRuntime {
 						layers = this.target( sceneTarget, w, h, true );
 						renderer.setRenderTarget( layers );
 						renderer.clear( true, true, false );
-						drawScene();
+						try { drawScene(); }
+						catch ( error ) { sceneDrawFailed = true; throw error; }
 
 					}
 					return { image: layers.texture };
 
 				}
 				const target = this.target( node, w, h );
+				if ( operation === 'loadImage' ) {
+
+					const image = this.images.texture( inputs.path );
+					inputs = fitCompositorImage( image, inputs.fit, width / height );
+					operation = 'transform';
+
+				} else if ( operation === 'transform' ) inputs.aspect = width / height;
+
 				if ( operation === 'blur' ) {
 
 					const horizontal = this.target( blurTarget, w, h );
@@ -188,6 +238,13 @@ export class CompositorRuntime {
 			renderer.autoClear = false;
 			this.draw( renderer, outputPass, 'output', result );
 			return true;
+
+		} catch ( error ) {
+
+			if ( sceneDrawFailed ) throw error;
+			this.plan = null;
+			console.error( 'Compositor render failed.', error );
+			return false;
 
 		} finally {
 
@@ -207,6 +264,7 @@ export class CompositorRuntime {
 	dispose() {
 
 		this.disposeTargets();
+		this.images.dispose();
 		this.gpu?.dispose();
 		this.gpu = null;
 		for ( const material of this.materials.values() ) material.dispose();

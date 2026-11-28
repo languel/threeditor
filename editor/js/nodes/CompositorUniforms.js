@@ -1,0 +1,48 @@
+import { Color, MathUtils, Vector2 } from 'three';
+import { compositorBlendModes } from './CompositorNodes.js?v=compositor-media';
+
+export function createCompositorUniforms( wrap = value => ( { value } ) ) {
+
+	return {
+		rgb: wrap( new Color() ), factor: wrap( 1 ),
+		axis: wrap( new Vector2() ), exposure: wrap( 0 ), contrast: wrap( 1 ), saturation: wrap( 1 ),
+		offset: wrap( new Vector2() ), scale: wrap( new Vector2( 1, 1 ) ),
+		rotation: wrap( new Vector2( 1, 0 ) ), aspect: wrap( 1 ), softness: wrap( 0 ),
+		black: wrap( 0 ), white: wrap( 1 ), gamma: wrap( 1 ),
+		hasMask: wrap( 0 ), replaceAlpha: wrap( 0 ), blend: wrap( 0 )
+	};
+
+}
+
+export function updateCompositorUniforms( uniforms, inputs ) {
+
+	const angle = MathUtils.degToRad( inputs.angle ?? 0 );
+	uniforms.rgb.value.set( inputs.color ?? '#ffffff' );
+	uniforms.factor.value = inputs.factor ?? inputs.alpha ?? inputs.level ?? 1;
+	uniforms.axis.value.set( inputs.dx ?? 0, inputs.dy ?? 0 );
+	uniforms.exposure.value = inputs.exposure ?? 0;
+	uniforms.contrast.value = inputs.contrast ?? 1;
+	uniforms.saturation.value = inputs.saturation ?? 1;
+	uniforms.offset.value.set( inputs.x ?? 0, inputs.y ?? 0 );
+	uniforms.scale.value.set( inputs.width ?? inputs.scale ?? 1, inputs.height ?? inputs.scale ?? 1 );
+	uniforms.rotation.value.set( Math.cos( angle ), Math.sin( angle ) );
+	uniforms.aspect.value = inputs.aspect ?? 1;
+	uniforms.softness.value = inputs.softness ?? 0;
+	uniforms.black.value = inputs.black ?? 0;
+	uniforms.white.value = inputs.white ?? 1;
+	uniforms.gamma.value = inputs.gamma ?? 1;
+	uniforms.hasMask.value = inputs.other ? 1 : 0;
+	uniforms.replaceAlpha.value = inputs.mode === 'Replace' ? 1 : 0;
+	uniforms.blend.value = Math.max( 0, compositorBlendModes.indexOf( inputs.blend ) );
+
+}
+
+export function fitCompositorImage( texture, fit, aspect ) {
+
+	const { width, height } = texture.image;
+	if ( fit === 'Stretch' || ! width || ! height ) return { image: texture };
+	const ratio = width / height / aspect;
+	const extent = fit === 'Cover' ? Math.max : Math.min;
+	return { image: texture, width: extent( 1, ratio ), height: extent( 1, 1 / ratio ) };
+
+}

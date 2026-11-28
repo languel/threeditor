@@ -6,22 +6,61 @@ const output = 'compositor.output';
 const image = { image: { type: 'image', label: 'Image' } };
 const number = ( label, value, min, max ) => ( { type: 'number', label, default: value, min, max } );
 const effect = ( label, category, inputs ) => ( { label, category, inputs, outputs: image } );
+const choice = ( label, options ) => ( { type: 'string', label, options, default: options[ 0 ] } );
+const color = ( label, value ) => ( { type: 'color', label, default: value } );
+const mask = { other: { type: 'image', label: 'Mask', optional: true } };
+const axes = {
+	x: number( 'X', 0, -4, 4 ),
+	y: number( 'Y', 0, -4, 4 )
+};
+
+export const compositorBlendModes = [ 'Mix', 'Add', 'Subtract', 'Multiply', 'Screen', 'Difference' ];
+
+function validAssetPath( path ) {
+
+	if ( ! path ) return;
+	if ( path.includes( '\\' ) || path.split( '/' ).some( segment => ! segment || segment === '.' || segment === '..' ) ) {
+
+		throw new Error( 'Choose a file inside the project.' );
+
+	}
+
+}
+
+export const compositorAssetURL = path => 'assets/' + path.split( '/' ).map( encodeURIComponent ).join( '/' );
 
 export const COMPOSITOR_DOMAIN = {
 	id: 'compositor', label: 'Compositor', sink: output, validateLinks: dataflowOrder,
 	nodes: new Map( [
 		[ renderLayers, { label: 'Render Layers', category: 'Input', outputs: image } ],
-		[ 'compositor.color', effect( 'RGB', 'Input', { color: { type: 'color', label: 'Color', default: '#ffffff' },
+		[ 'compositor.loadImage', effect( 'Image', 'Input', {
+			path: { type: 'string', label: 'Image File', default: '', maxLength: 1024, projectImage: true, validate: validAssetPath },
+			fit: choice( 'Fit', [ 'Contain', 'Cover', 'Stretch' ] )
+		} ) ],
+		[ 'compositor.color', effect( 'RGB', 'Input', { color: color( 'Color', '#ffffff' ),
 			alpha: number( 'Alpha', 1, 0, 1 ) } ) ],
 		[ 'compositor.grade', effect( 'Color Grade', 'Color', { ...image,
 			exposure: number( 'Exposure', 0, -12, 12 ), contrast: number( 'Contrast', 1, 0, 4 ),
 			saturation: number( 'Saturation', 1, 0, 4 ) } ) ],
 		[ 'compositor.invert', effect( 'Invert', 'Color', { ...image, factor: number( 'Factor', 1, 0, 1 ) } ) ],
+		[ 'compositor.levels', effect( 'Levels', 'Color', { ...image,
+			black: number( 'Black Point', 0, 0, 1 ), white: number( 'White Point', 1, 0, 4 ),
+			gamma: number( 'Gamma', 1, .01, 10 ) } ) ],
+		[ 'compositor.transform', effect( 'Transform', 'Distort', { ...image, ...axes,
+			angle: number( 'Angle (°)', 0, -3600, 3600 ), scale: number( 'Scale', 1, .001, 8 ) } ) ],
 		[ 'compositor.blur', effect( 'Blur', 'Filter', { ...image, radius: number( 'Radius', 4, 0, 128 ) } ) ],
 		[ 'compositor.vignette', effect( 'Vignette', 'Filter', { ...image, factor: number( 'Strength', 0.5, 0, 1 ) } ) ],
 		[ 'compositor.luminance', effect( 'RGB to BW', 'Converter', image ) ],
+		[ 'compositor.alpha', effect( 'Alpha to BW', 'Converter', image ) ],
 		[ 'compositor.threshold', effect( 'Luminance Threshold', 'Mask', { ...image, level: number( 'Threshold', 0.5, 0, 1 ) } ) ],
+		[ 'compositor.ellipse', effect( 'Ellipse Mask', 'Mask', { ...axes,
+			width: number( 'Width', .5, .001, 4 ), height: number( 'Height', .5, .001, 4 ), softness: number( 'Feather', .1, 0, 1 ) } ) ],
+		[ 'compositor.setAlpha', effect( 'Set Alpha', 'Mask', { ...image, ...mask,
+			mode: choice( 'Mode', [ 'Multiply', 'Replace' ] ), alpha: number( 'Alpha', 1, 0, 1 ) } ) ],
+		[ 'compositor.chromaKey', effect( 'Chroma Key', 'Mask', { ...image, color: color( 'Key Color', '#00ff00' ),
+			level: number( 'Tolerance', .22, 0, 1.5 ), softness: number( 'Softness', .08, 0, 1 ) } ) ],
 		[ 'compositor.mix', effect( 'Mix', 'Mix', { ...image, other: { type: 'image', label: 'Second Image' },
+			blend: choice( 'Blend', compositorBlendModes ),
 			factor: number( 'Factor', 0.5, 0, 1 ) } ) ],
 		[ 'compositor.over', effect( 'Alpha Over', 'Mix', { ...image, other: { type: 'image', label: 'Foreground' },
 			factor: number( 'Opacity', 1, 0, 1 ) } ) ],
@@ -50,5 +89,19 @@ export function planCompositor( graph ) {
 	const outputs = [ ...nodes.values() ].filter( node => node.type === output );
 	if ( outputs.length !== 1 ) throw new Error( 'A compositor graph needs one Composite output.' );
 	return planDataflow( graph, COMPOSITOR_DOMAIN, outputs[ 0 ].id );
+
+}
+
+export function activeCompositorGraph( scene ) {
+
+	return scene?.userData?.compositorEnabled !== false ? scene?.userData?.compositorGraph : null;
+
+}
+
+export function compositorImagePaths( plan ) {
+
+	return new Set( ( plan?.steps ?? [] ).flatMap( ( { node, bindings } ) =>
+		node.type === 'compositor.loadImage' ? bindings.filter( binding => binding.name === 'path' && ! binding.from && binding.value )
+			.map( binding => binding.value ) : [] ) );
 
 }

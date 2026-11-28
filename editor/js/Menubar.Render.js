@@ -11,11 +11,12 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=webgpu-compositor';
+import { APP } from './libs/app.js?v=compositor-media';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=webgpu-compositor';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=webgpu-compositor';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-media';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-media';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-media';
 
 function MenubarRender( editor ) {
 
@@ -384,14 +385,14 @@ class RenderImageDialog {
 				case 'normals':
 				case 'wireframe':
 
-					const compositor = new CompositorRuntime();
+					const compositor = new CompositorRuntime( path => editor.sourceFiles.get( path )?.file );
+					const graph = shadingTypeSelect.getValue() === 'preview' && ! opticalCamera ? activeCompositorGraph( scene ) : null;
+					await compositor.prepareImages( graph );
 					const draw = () => withGeometry( () => withViewportShading( scene, shadingTypeSelect.getValue(), () =>
 						withShaderGraphs( renderer, scene, () => {
 
 							const raster = () => renderer.render( scene, camera );
-							const graph = scene.userData.compositorEnabled === false ? null : scene.userData.compositorGraph;
-							if ( shadingTypeSelect.getValue() !== 'preview' || opticalCamera ||
-								scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster ) ) raster();
+							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster ) ) raster();
 
 						} )
 					) );
@@ -584,7 +585,7 @@ class RenderVideoDialog {
 			let environmentTarget;
 			try {
 
-				await player.load( project );
+				await player.load( project, undefined, path => editor.sourceFiles.get( path )?.file );
 				environmentTarget = await setupRenderEnvironment( player.getScene(), player.getRenderer(), project.environmentType );
 
 			} catch ( error ) {

@@ -1,4 +1,5 @@
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=webgpu-compositor';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-media';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-media';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {
@@ -14,10 +15,10 @@ export const DEFAULT_POSTPROCESSING = {
 
 export class PostProcessingHost {
 
-	constructor() {
+	constructor( assetSource, onImageReady ) {
 
 		this.modules = null;
-		this.compositor = new CompositorRuntime();
+		this.compositor = new CompositorRuntime( assetSource, onImageReady );
 		this.loading = null;
 		this.composer = null;
 		this.renderPass = null;
@@ -114,7 +115,7 @@ export class PostProcessingHost {
 	render( renderer, scene, camera, width, height, drawFallback, onReady ) {
 
 		const cfg = scene?.userData?.postprocessing;
-		const graph = scene?.userData?.compositorEnabled === false ? null : scene?.userData?.compositorGraph;
+		const graph = activeCompositorGraph( scene );
 		if ( ! scene?.overrideMaterial && this.compositor.render( renderer, graph, width, height, drawFallback ) ) return;
 		const wantBloom = Boolean( cfg?.bloom );
 		const wantDof = Boolean( cfg?.dof );

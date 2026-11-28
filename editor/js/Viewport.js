@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=editor-baseline';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=compositor-media';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
@@ -40,7 +40,8 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=webgpu-compositor';
+import { PostProcessingHost } from './PostProcessing.js?v=compositor-media';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-media';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
@@ -121,7 +122,7 @@ function Viewport( editor ) {
 	editor.viewportSidebar = new ViewportSidebar( editor, container.dom, header, layout, render );
 	const splatHost = new SplatHost();
 	let secondarySplats = null;
-	const postHost = new PostProcessingHost();
+	const postHost = new PostProcessingHost( path => editor.sourceFiles.get( path )?.file, () => queueSplatRender() );
 	let splatRenderQueued = false;
 	const queueSplatRender = () => {
 
@@ -136,6 +137,8 @@ function Viewport( editor ) {
 		} );
 
 	};
+
+	signals.assetsChanged.add( queueSplatRender );
 	let contextRetries = 0;
 	let pmremGenerator = null;
 	let environmentTarget = null;
@@ -1418,7 +1421,7 @@ function Viewport( editor ) {
 			if ( renderedFallback === undefined ) {
 
 				const effects = scene.userData.postprocessing;
-				const composite = scene.userData.compositorEnabled !== false && scene.userData.compositorGraph;
+				const composite = activeCompositorGraph( scene );
 				renderedFallback = Boolean( composite || effects?.bloom || effects?.dof || scene.fog );
 				scene.traverseVisible( object => {
 
@@ -1474,7 +1477,7 @@ function Viewport( editor ) {
 				armature.editing ? armature.rig : null ) );
 			if ( post && split ) {
 
-				const graph = scene.userData.compositorEnabled === false ? null : scene.userData.compositorGraph;
+				const graph = activeCompositorGraph( scene );
 				if ( ! graph || scene.overrideMaterial || ! postHost.compositor.render( renderer, graph, width, height, raster ) ) raster();
 
 			} else if ( post ) postHost.render( renderer, scene, view, width, height, raster, queueSplatRender );

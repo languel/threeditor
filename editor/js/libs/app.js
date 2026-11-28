@@ -5,7 +5,8 @@ import { fitView, hasLightView, lightViewCamera } from '../modeling/LightView.js
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=webgpu-compositor';
+import { PostProcessingHost } from '../PostProcessing.js?v=compositor-media';
+import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=compositor-media';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
@@ -20,7 +21,7 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-ph
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js';
-import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=webgpu-compositor';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=compositor-media';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.
@@ -103,7 +104,7 @@ const APP = {
 		this.width = 500;
 		this.height = 500;
 
-		this.load = async function ( json, previewView ) {
+		this.load = async function ( json, previewView, compositorSource ) {
 
 			const project = json.project;
 			panePlayback = !! previewView;
@@ -150,7 +151,11 @@ const APP = {
 
 			this.setScene( loader.parse( json.scene ) );
 			const loadedScene = scene;
-			const preparedPhysics = await prepareArmaturePhysics( THREE, loadedScene );
+			postHost.compositor.setAssetSource( compositorSource );
+			const [ preparedPhysics ] = await Promise.all( [
+				prepareArmaturePhysics( THREE, loadedScene ),
+				postHost.compositor.prepareImages( activeCompositorGraph( loadedScene ) )
+			] );
 			if ( scene !== loadedScene ) {
 
 				preparedPhysics?.dispose();

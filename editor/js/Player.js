@@ -1,6 +1,6 @@
 import { UIPanel } from './libs/ui.js';
 import * as THREE from 'three';
-import { APP } from './libs/app.js?v=webgpu-compositor';
+import { APP } from './libs/app.js?v=compositor-media';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
 import { serializeScript } from './ScriptParams.js';
 import { setupRenderEnvironment } from './RenderEnvironment.js';
@@ -124,7 +124,7 @@ function Player( editor ) {
 				camera: frame.camera.toJSON(),
 				target: editor.controls.getCenter( frame.camera ).toArray()
 			} : undefined;
-			await player.load( json, view );
+			await player.load( json, view, path => editor.sourceFiles.get( path )?.file );
 			if ( request !== playRequest ) return;
 
 			// Match the editor's look in the player's separate renderer.

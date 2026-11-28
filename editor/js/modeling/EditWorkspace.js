@@ -9,7 +9,7 @@ import { openUVEditor } from './UVEditor.js?v=texture-projection';
 import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=editor-baseline';
 import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=editor-baseline';
 import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=editor-baseline';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=editor-baseline';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=compositor-media';
 import { openEditorConsole } from '../EditorConsole.js';
 import { openMovieEditor } from '../animation/MovieEditor.js';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
