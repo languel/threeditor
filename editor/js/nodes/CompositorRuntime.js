@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=blender-fisheye';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=blender-fisheye';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=surface-compositing';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=surface-compositing';
+import { CompositorSurfacePass } from './CompositorSurfacePass.js?v=surface-compositing';
 import { CompositorImages } from './CompositorImages.js?v=lens-compositor';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=blender-fisheye';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=surface-compositing';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
@@ -13,6 +14,8 @@ import { UVWarpTextures } from '../modeling/UVWarpTextures.js?v=uv-calibration';
 import { brownLensGLSL, lensDirectionGLSL } from './LensProjection.js?v=blender-fisheye';
 
 const sceneTarget = Symbol( 'Scene color' );
+const uvTarget = Symbol( 'Scene UV coordinates' );
+const indexTarget = Symbol( 'Scene object indices' );
 const blurTarget = Symbol( 'Blur scratch target' );
 const outputPass = Symbol( 'Composite output' );
 const pinCoordinates = 'bool inside; vec2 at = projectiveUV( vec2( coord.x, 1.0 - coord.y ), inside );';
@@ -23,9 +26,28 @@ const warpSample = `
 	vec4 source = texture2D( first, at.xy );
 	gl_FragColor = vec4( source.rgb * at.z, source.a * warp.a );
 `;
+const cameraCubeSample = 'vec4 ray = lensDirection( coord ); gl_FragColor = textureCube( lensCube, ray.xyz ) * ray.a;';
+const displayColor = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
+const usesLens = operation => [ 'panorama', 'cameraPanorama', 'cameraDataPanorama' ].includes( operation );
+
 const formulas = {
 	uvWarp: warpSample,
-	cameraWarp: warpSample + '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>',
+	cameraWarp: warpSample + displayColor,
+	cameraDataWarp: warpSample.replace( 'source.rgb * at.z', 'source.rgb' ),
+	mapUV: `
+		vec2 valid = step( vec2( 0.0 ), b.xy ) * step( b.xy, vec2( 1.0 ) );
+		float coverage = b.a * ( uvAddress > 0.5 ? 1.0 : valid.x * valid.y );
+		vec2 at = uvAddress > 0.5 && uvAddress < 1.5 ? fract( b.xy ) : clamp( b.xy, 0.0, 1.0 );
+		if ( uvNearest > 0.5 ) at = ( floor( at * imageSize ) + 0.5 ) / imageSize;
+		vec4 source = texture2D( first, at );
+		gl_FragColor = vec4( source.rgb, source.a * coverage );
+	`,
+	uvImage: 'gl_FragColor = a;',
+	objectMask: `
+		float id = dot( floor( a.rgb * 255.0 + 0.5 ), vec3( 1.0, 256.0, 65536.0 ) );
+		float maskValue = step( idRange.x, id ) * step( id, idRange.y ) * step( 0.5, a.a );
+		gl_FragColor = vec4( vec3( maskValue ), 1.0 );
+	`,
 	color: 'gl_FragColor = vec4( rgb, factor );',
 	grade: 'a.rgb = ( a.rgb * exp2( exposure ) - 0.18 ) * contrast + 0.18; a.rgb = max( vec3( 0.0 ), mix( vec3( luminance( a.rgb ) ), a.rgb, saturation ) ); gl_FragColor = a;',
 	invert: 'gl_FragColor = vec4( mix( a.rgb, vec3( 1.0 ) - a.rgb, factor ), a.a );',
@@ -66,7 +88,8 @@ const formulas = {
 	`,
 	cornerPin: pinCoordinates + 'gl_FragColor = inside ? texture2D( first, vec2( at.x, 1.0 - at.y ) ) : vec4( 0.0 );',
 	cornerPinMask: pinCoordinates + 'gl_FragColor = vec4( vec3( inside ? 1.0 : 0.0 ), 1.0 );',
-	cameraPanorama: 'vec4 ray = lensDirection( coord ); gl_FragColor = textureCube( lensCube, ray.xyz ) * ray.a;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>',
+	cameraPanorama: cameraCubeSample + displayColor,
+	cameraDataPanorama: cameraCubeSample,
 	panorama: 'vec4 ray = lensDirection( coord ); gl_FragColor = texture2D( first, panoramaUV( ray.xyz ) ) * ray.a;',
 	lensDistortion: `
 		vec2 at = brownSample( coord );
@@ -96,11 +119,12 @@ function material( operation ) {
 			uniform sampler2D first, second, sceneDepth, calibration;
 			uniform samplerCube lensCube;
 			uniform vec3 rgb;
-			uniform vec2 axis, offset, scale, rotation;
+			uniform vec2 axis, offset, scale, rotation, imageSize, idRange;
+			uniform float uvAddress, uvNearest;
 			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
 			uniform float cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd, invert;
 			${ projectiveUVGLSL }
-			${ ( operation === 'panorama' || operation === 'cameraPanorama' ) ? lensDirectionGLSL : operation === 'lensDistortion' ? brownLensGLSL : '' }
+			${ usesLens( operation ) ? lensDirectionGLSL : operation === 'lensDistortion' ? brownLensGLSL : '' }
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
 			float rangeDepth() {
@@ -132,6 +156,7 @@ export class CompositorRuntime {
 		this.materials = new Map();
 		this.targets = new Map();
 		this.warps = new UVWarpTextures();
+		this.surfacePass = new CompositorSurfacePass();
 		this.images = new CompositorImages( assetSource, onImageReady );
 
 	}
@@ -152,15 +177,17 @@ export class CompositorRuntime {
 
 	}
 
-	target( key, width, height, depth = false ) {
+	target( key, width, height, depth = false, data = false ) {
 
 		if ( ! this.targets.has( key ) ) {
 
 			const webgl = this.renderer.isWebGLRenderer;
 			const Target = webgl ? THREE.WebGLRenderTarget : THREE.RenderTarget;
 			const type = ! webgl || this.renderer.extensions.has( 'EXT_color_buffer_float' ) ? THREE.HalfFloatType : THREE.UnsignedByteType;
-			const depthTexture = depth && this.captureDepth ? new THREE.DepthTexture( width, height, THREE.FloatType ) : null;
-			this.targets.set( key, new Target( width, height, { type, depthBuffer: depth, depthTexture } ) );
+			const depthTexture = depth && ! data && this.captureDepth ? new THREE.DepthTexture( width, height, THREE.FloatType ) : null;
+			const options = { type, depthBuffer: depth, depthTexture };
+			if ( data ) options.minFilter = options.magFilter = THREE.NearestFilter;
+			this.targets.set( key, new Target( width, height, options ) );
 
 		}
 		const target = this.targets.get( key );
@@ -187,7 +214,7 @@ export class CompositorRuntime {
 		uniforms.lensCube.value = inputs.cube ?? null;
 		uniforms.calibration.value = inputs.warpMap ?? null;
 		updateCompositorUniforms( uniforms, inputs );
-		if ( operation === 'panorama' || operation === 'lensDistortion' || operation === 'cameraPanorama' ) updateLensUniforms( uniforms, inputs );
+		if ( usesLens( operation ) || operation === 'lensDistortion' ) updateLensUniforms( uniforms, inputs );
 		renderer.render( this.scene, this.camera );
 
 	}
@@ -205,13 +232,19 @@ export class CompositorRuntime {
 			try { this.plan = graph && planCompositor( graph, viewer ); }
 			catch { this.plan = null; }
 			this.images.keep( compositorImagePaths( this.plan ) );
-			this.captureDepth = this.plan?.steps?.some( step => step.bindings.some( binding => binding.socket.type === 'depth' && binding.from ) );
+			const uses = type => this.plan?.steps?.some( step => step.bindings.some( binding => binding.socket.type === type && binding.from ) );
+			const renderSources = new Set( ( this.plan?.steps ?? [] ).filter( step => step.node.type === 'compositor.renderLayers' ).map( step => step.node.id ) );
+			this.captureColor = this.plan?.steps?.some( step => step.bindings.some( binding =>
+				binding.from?.socket === 'image' && renderSources.has( binding.from.node ) ) );
+			this.captureDepth = uses( 'depth' );
+			this.captureUV = uses( 'surface-uv' );
+			this.captureIndex = uses( 'object-index' );
 			this.planeMasks = new Set( ( this.plan?.steps ?? [] ).flatMap( step =>
 				step.bindings.filter( binding => binding.from?.socket === 'mask' ).map( binding => binding.from.node ) ) );
 
 		}
 		if ( ( ! renderer.isWebGLRenderer && ! this.gpu ) || ! this.plan || this.plan.missing || renderer.xr.isPresenting ) return false;
-		if ( this.captureDepth && ! camera ) return false;
+		if ( ( this.captureDepth && ! camera ) || ( ( this.captureUV || this.captureIndex ) && ( ! camera || ! scene ) ) ) return false;
 		const destination = renderer.getRenderTarget();
 		const face = renderer.getActiveCubeFace();
 		const mip = renderer.getActiveMipmapLevel();
@@ -220,7 +253,7 @@ export class CompositorRuntime {
 		const scissorTest = renderer.getScissorTest();
 		const autoClear = renderer.autoClear;
 		const ratio = renderer.getPixelRatio();
-		const budget = 12_000_000 / ( this.plan.steps.length + this.planeMasks.size + 1 );
+		const budget = 12_000_000 / ( this.plan.steps.length + this.planeMasks.size + Number( !! this.captureUV ) + Number( !! this.captureIndex ) + 1 );
 		const limit = renderer.capabilities?.maxTextureSize ?? renderer.backend?.device?.limits.maxTextureDimension2D ?? 2048;
 		const scale = Math.min( ratio, Math.sqrt( budget / ( width * height ) ), limit / Math.max( width, height ) );
 		const w = Math.max( 1, Math.round( width * scale ) );
@@ -244,6 +277,15 @@ export class CompositorRuntime {
 
 			renderer.autoClear = false;
 			let layers;
+			const captureSurface = ( key, kind ) => {
+
+				const target = this.target( key, w, h, true, true );
+				const pass = { kind };
+				renderer.setRenderTarget( target );
+				drawScene( actual => this.surfacePass.draw( renderer, scene, actual, pass ) );
+				return { texture: target.texture, ranges: pass.lookup?.ranges };
+
+			};
 			const result = evaluateDataflow( this.plan, ( node, inputs, step ) => {
 
 				for ( const { name, socket, from } of step.bindings ) {
@@ -264,22 +306,38 @@ export class CompositorRuntime {
 
 					if ( ! layers ) {
 
-						layers = this.target( sceneTarget, w, h, true );
-						renderer.setRenderTarget( layers );
-						renderer.clear( true, true, false );
-						try { drawScene(); }
-						catch ( error ) { sceneDrawFailed = true; throw error; }
+						let color;
+						if ( this.captureColor || this.captureDepth ) {
+
+							color = this.target( sceneTarget, w, h, true );
+							renderer.setRenderTarget( color );
+							renderer.clear( true, true, false );
+							try { drawScene(); }
+							catch ( error ) { sceneDrawFailed = true; throw error; }
+
+						}
+						layers = {
+							image: color?.texture,
+							depth: this.captureDepth ? {
+								texture: color.depthTexture, near: camera.near,
+								far: Number.isFinite( camera.far ) ? camera.far : 1e6,
+								orthographic: camera.isOrthographicCamera === true,
+								reversed: renderer.reversedDepthBuffer ?? renderer.capabilities?.reversedDepthBuffer
+							} : undefined,
+							uv: this.captureUV ? captureSurface( uvTarget, 'uv' ).texture : undefined,
+							index: this.captureIndex ? captureSurface( indexTarget, 'index' ) : undefined
+						};
 
 					}
-					return {
-						image: layers.texture,
-						depth: this.captureDepth ? {
-							texture: layers.depthTexture, near: camera.near,
-							far: Number.isFinite( camera.far ) ? camera.far : 1e6,
-							orthographic: camera.isOrthographicCamera === true,
-							reversed: renderer.reversedDepthBuffer ?? renderer.capabilities.reversedDepthBuffer
-						} : undefined
-					};
+					return layers;
+
+				}
+				if ( operation === 'mapUV' ) inputs.other = inputs.uv;
+				if ( operation === 'uvImage' ) inputs.image = inputs.uv;
+				if ( operation === 'objectMask' ) {
+
+					inputs.image = inputs.index.texture;
+					inputs.idRange = inputs.index.ranges?.get( inputs.object );
 
 				}
 				if ( operation === 'uvWarp' ) {
@@ -355,6 +413,7 @@ export class CompositorRuntime {
 
 		for ( const target of this.targets.values() ) target.dispose();
 		this.targets.clear();
+		this.surfacePass.dispose();
 
 	}
 

@@ -1,5 +1,5 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=blender-fisheye';
+import { createCompositorUniforms, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=surface-compositing';
 import { brownSampleTSL, lensDirectionTSL } from './LensProjection.js?v=blender-fisheye';
 
 const implementations = new WeakMap();
@@ -14,6 +14,17 @@ export function webGPUCubeTarget( renderer, size, options ) {
 
 	const Target = implementations.get( renderer )?.CubeRenderTarget;
 	return Target && new Target( size, options );
+
+}
+
+export function webGPUSurfaceMaterial( renderer, kind, color ) {
+
+	const { TSL, NodeMaterial } = implementations.get( renderer );
+	const material = new NodeMaterial();
+	if ( kind === 'uv' ) material.outputNode = TSL.vec4( TSL.uv(), 0, 1 );
+	else if ( kind === 'index' ) material.outputNode = TSL.vec4( TSL.uniform( color ), 1 );
+	else material.outputNode = TSL.vec4( 0 );
+	return material;
 
 }
 
@@ -135,15 +146,17 @@ export function createWebGPUCompositor( renderer ) {
 				break;
 			}
 			case 'uvWarp':
-			case 'cameraWarp': {
+			case 'cameraWarp':
+			case 'cameraDataWarp': {
 				// The calibration DataTexture stores its first row at V=0.
 				const warp = texture( inputs.warpMap ).sample( bottomUp ).toVar();
 				const at = warp.rgb.div( max( warp.a, 1e-6 ) ).toVar();
 				const source = first.sample( at.xy.flipY() ).toVar();
-				fragment = vec4( source.rgb.mul( at.z ), source.a.mul( warp.a ) );
+				fragment = vec4( operation === 'cameraDataWarp' ? source.rgb : source.rgb.mul( at.z ), source.a.mul( warp.a ) );
 				break;
 			}
-			case 'cameraPanorama': {
+			case 'cameraPanorama':
+			case 'cameraDataPanorama': {
 				const ray = lensDirectionTSL( TSL, bottomUp, params );
 				fragment = TSL.cubeTexture( inputs.cube, ray.xyz ).mul( ray.a );
 				break;
@@ -159,6 +172,24 @@ export function createWebGPUCompositor( renderer ) {
 				const at = brownSampleTSL( TSL, bottomUp, params );
 				const inside = step( vec2( 0 ), at ).mul( step( at, vec2( 1 ) ) );
 				fragment = first.sample( at.clamp( 0, 1 ).flipY() ).mul( inside.x.mul( inside.y ) );
+				break;
+			}
+			case 'mapUV': {
+				const { uvAddress, uvNearest, imageSize } = params;
+				const uvPair = b.xy.toVar();
+				const inside = step( vec2( 0 ), uvPair ).mul( step( uvPair, vec2( 1 ) ) );
+				const coverage = b.a.mul( uvAddress.greaterThan( .5 ).select( 1, inside.x.mul( inside.y ) ) );
+				const at = uvAddress.equal( 1 ).select( uvPair.fract(), uvPair.clamp( 0, 1 ) );
+				const snapped = at.mul( imageSize ).floor().add( .5 ).div( imageSize );
+				const source = first.sample( uvNearest.greaterThan( .5 ).select( snapped, at ).flipY() );
+				fragment = vec4( source.rgb, source.a.mul( coverage ) );
+				break;
+			}
+			case 'objectMask': {
+				const { idRange } = params;
+				const id = a.rgb.mul( 255 ).add( .5 ).floor().dot( vec3( 1, 256, 65536 ) );
+				const value = step( idRange.x, id ).mul( step( id, idRange.y ) ).mul( step( .5, a.a ) );
+				fragment = vec4( vec3( value ), 1 );
 				break;
 			}
 			case 'cornerPin':
@@ -206,7 +237,7 @@ export function createWebGPUCompositor( renderer ) {
 
 			}
 			updateCompositorUniforms( pass.params, inputs );
-			if ( operation === 'panorama' || operation === 'lensDistortion' || operation === 'cameraPanorama' ) updateLensUniforms( pass.params, inputs );
+			if ( [ 'panorama', 'lensDistortion', 'cameraPanorama', 'cameraDataPanorama' ].includes( operation ) ) updateLensUniforms( pass.params, inputs );
 			quad.material = pass.material;
 			quad.render( renderer );
 

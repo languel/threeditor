@@ -1,36 +1,43 @@
 import * as THREE from 'three';
-import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=blender-fisheye';
-import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=blender-fisheye';
+import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=surface-compositing';
+import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=surface-compositing';
 import { cameraAtAspect, cameraImageProjection } from './CameraLens.js?v=optical-pointer';
 
 const panorama = Symbol( 'Camera panorama' );
 const calibration = Symbol( 'Camera UV calibration' );
+const dataPanorama = Symbol( 'Camera surface panorama' );
+const dataCalibration = Symbol( 'Camera surface calibration' );
 
 export class CameraLensRenderer {
 
 	constructor() {
 
 		this.pass = new CompositorRuntime();
+		this.cubes = new Map();
 
 	}
 
-	panoramaTarget( renderer, camera, size ) {
+	panoramaTarget( renderer, camera, size, data ) {
 
-		if ( this.target?.width !== size ) {
+		let record = this.cubes.get( data );
+		if ( record?.target.width !== size ) {
 
-			this.target?.dispose();
+			record?.target.dispose();
+			this.cubes.delete( data );
 			const options = { type: renderer.isWebGLRenderer && ! renderer.extensions.has( 'EXT_color_buffer_float' ) ?
 				THREE.UnsignedByteType : THREE.HalfFloatType, generateMipmaps: false };
-			this.target = renderer.isWebGLRenderer ? new THREE.WebGLCubeRenderTarget( size, options ) : webGPUCubeTarget( renderer, size, options );
-			if ( ! this.target ) return null;
-			this.cube = new THREE.CubeCamera( camera.near, camera.far, this.target );
+			if ( data ) options.minFilter = options.magFilter = THREE.NearestFilter;
+			const target = renderer.isWebGLRenderer ? new THREE.WebGLCubeRenderTarget( size, options ) : webGPUCubeTarget( renderer, size, options );
+			if ( ! target ) return null;
+			record = { target, cube: new THREE.CubeCamera( camera.near, camera.far, target ) };
+			this.cubes.set( data, record );
 
 		}
-		return this.target;
+		return record;
 
 	}
 
-	render( renderer, camera, width, height, draw, scene ) {
+	render( renderer, camera, width, height, draw, scene, data = false ) {
 
 		const projection = cameraImageProjection( camera, scene, width / height );
 		if ( ! projection || renderer.xr.isPresenting ) return draw( camera );
@@ -54,8 +61,9 @@ export class CameraLensRenderer {
 		const sourceHeight = Math.max( height, width / sourceAspect );
 		const sourceWidth = sourceHeight * sourceAspect;
 		const inputScale = Math.min( ratio, limit / Math.max( sourceWidth, sourceHeight ), Math.sqrt( 16e6 / ( sourceWidth * sourceHeight ) ) );
-		const input = warp && this.pass.target( calibration,
-			Math.max( 1, Math.round( sourceWidth * inputScale ) ), Math.max( 1, Math.round( sourceHeight * inputScale ) ), ! lens );
+		const warpKey = data ? dataCalibration : calibration;
+		const input = warp && this.pass.target( warpKey,
+			Math.max( 1, Math.round( sourceWidth * inputScale ) ), Math.max( 1, Math.round( sourceHeight * inputScale ) ), ! lens, data );
 
 		try {
 
@@ -65,12 +73,13 @@ export class CameraLensRenderer {
 			if ( destination?.depthTexture ) draw( camera );
 			if ( lens ) {
 
-				const target = this.panoramaTarget( renderer, camera, cubeSize );
-				if ( ! target ) return destination?.depthTexture ? undefined : draw( camera );
-				this.renderCube( renderer, camera, draw );
+				const record = this.panoramaTarget( renderer, camera, cubeSize, data );
+				if ( ! record ) return destination?.depthTexture ? undefined : draw( camera );
+				this.renderCube( renderer, camera, draw, record );
 				renderer.setRenderTarget( input || destination, input ? 0 : face, input ? 0 : mip );
 				renderer.autoClear = false;
-				this.pass.draw( renderer, panorama, 'cameraPanorama', { ...lens, aspect: sourceAspect, cube: target.texture } );
+				this.pass.draw( renderer, data ? dataPanorama : panorama, data ? 'cameraDataPanorama' : 'cameraPanorama',
+					{ ...lens, aspect: sourceAspect, cube: record.target.texture } );
 
 			} else {
 
@@ -84,7 +93,7 @@ export class CameraLensRenderer {
 				renderer.setRenderTarget( destination, face, mip );
 				renderer.autoClear = false;
 				const warpMap = this.pass.warps.get( warp, width * inputScale, height * inputScale );
-				this.pass.draw( renderer, calibration, 'cameraWarp', { image: input.texture, warpMap } );
+				this.pass.draw( renderer, warpKey, data ? 'cameraDataWarp' : 'cameraWarp', { image: input.texture, warpMap } );
 
 			}
 
@@ -98,9 +107,7 @@ export class CameraLensRenderer {
 
 	}
 
-	renderCube( renderer, camera, draw ) {
-
-		const { cube, target } = this;
+	renderCube( renderer, camera, draw, { cube, target } ) {
 		camera.getWorldPosition( cube.position );
 		camera.getWorldQuaternion( cube.quaternion );
 		cube.layers.mask = camera.layers.mask;
@@ -129,8 +136,9 @@ export class CameraLensRenderer {
 
 	dispose() {
 
-		this.target?.dispose();
-		this.target = this.cube = this.sourceCamera = null;
+		for ( const { target } of this.cubes.values() ) target.dispose();
+		this.cubes.clear();
+		this.sourceCamera = null;
 		this.pass.dispose();
 
 	}

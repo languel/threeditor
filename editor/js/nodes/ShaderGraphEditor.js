@@ -3,7 +3,7 @@ import { SetMaterialValueCommand } from '../commands/SetMaterialValueCommand.js'
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from './ShaderNodes.js?v=planar-compositor';
 import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=planar-compositor';
 

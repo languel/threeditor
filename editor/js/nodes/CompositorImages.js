@@ -1,5 +1,5 @@
 import { DataTexture, LinearFilter, SRGBColorSpace, TextureLoader } from 'three';
-import { compositorAssetURL } from './CompositorNodes.js?v=blender-fisheye';
+import { compositorAssetURL } from './CompositorNodes.js?v=surface-compositing';
 
 export class CompositorImages {
 

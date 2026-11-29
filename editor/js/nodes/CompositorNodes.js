@@ -11,6 +11,8 @@ const output = 'compositor.output';
 export const COMPOSITOR_VIEWER = 'compositor.viewer';
 const image = { image: { type: 'image', label: 'Image' } };
 const depth = { depth: { type: 'depth', label: 'Depth' } };
+const surfaceUV = { uv: { type: 'surface-uv', label: 'UV' } };
+const objectIndex = { index: { type: 'object-index', label: 'Object Index' } };
 const number = ( label, value, min, max ) => ( { type: 'number', label, default: value, min, max } );
 const effect = ( label, category, inputs ) => ( { label, category, inputs, outputs: image } );
 const choice = ( label, options ) => ( { type: 'string', label, options, default: options[ 0 ] } );
@@ -66,7 +68,7 @@ export const compositorAssetURL = path => 'assets/' + path.split( '/' ).map( enc
 export const COMPOSITOR_DOMAIN = {
 	id: 'compositor', label: 'Compositor', sink: output, validateLinks: dataflowOrder,
 	nodes: new Map( [
-		[ renderLayers, { label: 'Render Layers', category: 'Input', outputs: { ...image, ...depth } } ],
+		[ renderLayers, { label: 'Render Layers', category: 'Input', outputs: { ...image, ...depth, ...surfaceUV, ...objectIndex } } ],
 		[ 'compositor.time', { label: 'Scene Time', category: 'Input', outputs: {
 			seconds: { type: 'number', label: 'Seconds' }, frame: { type: 'number', label: 'Frame' }
 		} } ],
@@ -88,6 +90,10 @@ export const COMPOSITOR_DOMAIN = {
 			angle: number( 'Angle (°)', 0, -3600, 3600 ), scale: number( 'Scale', 1, .001, 8 ) } ) ],
 		[ 'compositor.panorama', effect( 'Panorama Reprojection', 'Distort', { ...image, ...panoramaInputs } ) ],
 		[ 'compositor.blenderFisheye', effect( 'Blender Fisheye', 'Distort', { ...image, ...blenderFisheyeInputs } ) ],
+		[ 'compositor.mapUV', effect( 'Map UV', 'Distort', {
+			...image, ...surfaceUV, address: choice( 'Address', [ 'Clip', 'Repeat', 'Extend' ] ),
+			filter: choice( 'Filter', [ 'Linear', 'Nearest' ] )
+		} ) ],
 		[ 'compositor.uvWarp', effect( 'UV Calibration Warp', 'Distort', {
 			...image, warp: { type: 'string', label: 'Calibration', default: '', uvWarp: true }
 		} ) ],
@@ -110,6 +116,10 @@ export const COMPOSITOR_DOMAIN = {
 		[ 'compositor.vignette', effect( 'Vignette', 'Filter', { ...image, factor: number( 'Strength', 0.5, 0, 1 ) } ) ],
 		[ 'compositor.luminance', effect( 'RGB to BW', 'Converter', image ) ],
 		[ 'compositor.alpha', effect( 'Alpha to BW', 'Converter', image ) ],
+		[ 'compositor.uvImage', effect( 'UV to Image', 'Converter', surfaceUV ) ],
+		[ 'compositor.objectMask', effect( 'Object Mask', 'Mask', {
+			...objectIndex, object: { type: 'object', label: 'Object', default: '', compositorObject: true }
+		} ) ],
 		[ 'compositor.depthRange', effect( 'Depth Range', 'Converter', { ...depth, ...depthRange,
 			invert: { type: 'boolean', label: 'Invert', default: false } } ) ],
 		[ 'compositor.depthFog', effect( 'Depth Fog', 'Filter', { ...image, ...depth, ...depthRange,

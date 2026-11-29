@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector2, Vector3, Vector4 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=blender-fisheye';
+import { compositorBlendModes } from './CompositorNodes.js?v=surface-compositing';
 import { LENS_PROJECTIONS } from './LensProjection.js?v=blender-fisheye';
 
 export function createLensUniforms( wrap = value => ( { value } ) ) {
@@ -56,6 +56,8 @@ export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 		hasMask: wrap( 0 ), replaceAlpha: wrap( 0 ), blend: wrap( 0 ),
 		cameraNear: wrap( .1 ), cameraFar: wrap( 1000 ), reversed: wrap( 0 ), orthographic: wrap( 0 ),
 		depthStart: wrap( 0 ), depthEnd: wrap( 1 ), invert: wrap( 0 ),
+		imageSize: wrap( new Vector2( 1, 1 ) ), idRange: wrap( new Vector2( 1, 0 ) ),
+		uvAddress: wrap( 0 ), uvNearest: wrap( 0 ),
 		pinU: wrap( new Vector3( 1, 0, 0 ) ), pinV: wrap( new Vector3( 0, 1, 0 ) ),
 		pinW: wrap( new Vector3( 0, 0, 1 ) ), pinValid: wrap( 0 ),
 		...createLensUniforms( wrap )
@@ -90,6 +92,10 @@ export function updateCompositorUniforms( uniforms, inputs ) {
 	uniforms.depthStart.value = inputs.start ?? 0;
 	uniforms.depthEnd.value = Math.max( uniforms.depthStart.value + Math.max( .001, uniforms.depthStart.value * 1e-6 ), inputs.end ?? 1 );
 	uniforms.invert.value = inputs.invert ? 1 : 0;
+	uniforms.imageSize.value.set( inputs.image?.image?.width || 1, inputs.image?.image?.height || 1 );
+	uniforms.idRange.value.fromArray( inputs.idRange ?? [ 1, 0 ] );
+	uniforms.uvAddress.value = inputs.address === 'Repeat' ? 1 : inputs.address === 'Extend' ? 2 : 0;
+	uniforms.uvNearest.value = inputs.filter === 'Nearest' ? 1 : 0;
 	uniforms.pinValid.value = inputs.pin ? 1 : 0;
 	if ( inputs.pin ) {
 

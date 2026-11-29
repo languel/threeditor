@@ -11,13 +11,13 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=optical-area';
+import { APP } from './libs/app.js?v=surface-compositing';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=blender-fisheye';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=blender-fisheye';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=optical-pointer';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=surface-compositing';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=surface-compositing';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=surface-compositing';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=surface-compositing';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 
@@ -411,8 +411,9 @@ class RenderImageDialog {
 					const draw = () => withGeometry( () => withViewportShading( scene, shadingTypeSelect.getValue(), () =>
 						withShaderGraphs( renderer, scene, () => {
 
-							const raster = () => shadingTypeSelect.getValue() === 'preview' && ! opticalCamera ?
-								cameraLens.render( renderer, camera, renderRect.width, renderRect.height, actual => renderer.render( scene, actual ), scene ) :
+							const raster = pass => shadingTypeSelect.getValue() === 'preview' && ! opticalCamera ?
+								cameraLens.render( renderer, camera, renderRect.width, renderRect.height,
+									pass || ( actual => renderer.render( scene, actual ) ), scene, Boolean( pass ) ) :
 								renderer.render( scene, camera );
 							const frame = { camera, scene, time: renderTime, fps: scene.userData.timeline?.fps };
 							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster, frame ) ) raster();

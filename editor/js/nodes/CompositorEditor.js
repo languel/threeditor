@@ -1,8 +1,8 @@
 import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=ray-calibration';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=blender-fisheye';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=surface-compositing';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
 import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { moviePlaneOptions } from '../animation/MoviePlanes.js?v=planar-overlays';
@@ -80,6 +80,18 @@ export function openCompositor( editor ) {
 		onError: message => { status.textContent = message; status.classList.add( 'is-error' ); },
 		inputOptions( spec, path ) {
 
+			if ( spec.compositorObject ) {
+
+				const objects = [ [ '', 'Choose object…' ] ];
+				editor.scene.traverse( object => {
+
+					if ( object !== editor.scene && ! object.userData.runtimeOnly ) objects.push( [ object.uuid, object.name || object.type ] );
+
+				} );
+				if ( path && ! objects.some( ( [ id ] ) => id === path ) ) objects.push( [ path, 'Missing object' ] );
+				return objects;
+
+			}
 			if ( spec.uvWarp ) return uvWarpOptions( editor.scene, path );
 			if ( spec.movieTrack ) return movieTrackOptions( editor.scene, path );
 			if ( spec.moviePlane ) return moviePlaneOptions( editor.scene.userData.movieSequence, path );
@@ -142,9 +154,10 @@ export function openCompositor( editor ) {
 	newGraph.onclick = () => setCompositorGraph( editor, createCompositorGraph(), true, 'Create compositor' );
 	toggle.onclick = () => setCompositorGraph( editor, current, editor.scene.userData.compositorEnabled === false, 'Toggle compositor' );
 	remove.onclick = () => setCompositorGraph( editor, null, false, 'Remove compositor' );
-	const changed = object => { if ( object === editor.scene ) sync(); };
+	const changed = ( object, key ) => { if ( object === editor.scene || key === 'name' ) sync(); };
 	editor.signals.objectChanged.add( changed );
 	editor.signals.assetsChanged.add( sync );
+	editor.signals.sceneGraphChanged.add( sync );
 	editor.signals.compositorPreviewChanged.add( sync );
 	sync();
 	editor.editWorkspace.mount( 'compositor', null, panel, () => {
@@ -152,6 +165,7 @@ export function openCompositor( editor ) {
 		view.dispose();
 		editor.signals.objectChanged.remove( changed );
 		editor.signals.assetsChanged.remove( sync );
+		editor.signals.sceneGraphChanged.remove( sync );
 		editor.signals.compositorPreviewChanged.remove( sync );
 		setCompositorPreview( editor );
 

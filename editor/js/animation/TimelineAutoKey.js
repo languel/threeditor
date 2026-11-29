@@ -1,4 +1,4 @@
-import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=optical-pointer';
+import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=surface-compositing';
 import { availableTargets, readValue } from './TimelineBindings.js?v=stretch-to';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { targetId } from './TimelineData.js?v=animation-editors';

@@ -40,13 +40,13 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=optical-pointer';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=surface-compositing';
 import { resolveUVWarp } from './modeling/UVWarp.js?v=optical-pointer';
 import { activeCameraLens } from './modeling/CameraLens.js?v=optical-pointer';
 import { ModelViewport } from './modeling/ModelViewport.js?v=optical-pointer';
-import { PostProcessingHost } from './PostProcessing.js?v=optical-pointer';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=blender-fisheye';
+import { PostProcessingHost } from './PostProcessing.js?v=surface-compositing';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=surface-compositing';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=surface-compositing';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
@@ -1485,11 +1485,14 @@ function Viewport( editor ) {
 		visibility( scene, () => host.render( renderer, scene, () => withViewportShading( scene, shading, () => {
 
 			const painting = editorView ? editor.viewTools.weightPaint : null;
-			const draw = () => withShaderGraphs( renderer, scene, () => post ?
-				cameraLens.render( renderer, view, width, height, actual => renderer.render( scene, actual ), scene ) : renderer.render( scene, view ) );
-			const raster = () => model.withPreview( () => withArmatureDeformation( THREE, scene,
-				() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
-				armature.editing ? armature.rig : null ) );
+			const raster = pass => {
+				const draw = () => withShaderGraphs( renderer, scene, () => post ?
+					cameraLens.render( renderer, view, width, height, pass || ( actual => renderer.render( scene, actual ) ), scene, Boolean( pass ) ) :
+					renderer.render( scene, view ) );
+				return model.withPreview( () => withArmatureDeformation( THREE, scene,
+					() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
+					armature.editing ? armature.rig : null ) );
+			};
 			const compositorFrame = { scene, viewer: editor.compositorViewer, time: editor.timeline?.time, fps: scene.userData.timeline?.fps };
 			if ( post && pane ) {
 

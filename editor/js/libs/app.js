@@ -5,8 +5,8 @@ import { fitView, hasLightView, lightViewCamera, solvedCameraAspect } from '../m
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js?v=movie-camera';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=optical-pointer';
-import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=blender-fisheye';
+import { PostProcessingHost } from '../PostProcessing.js?v=surface-compositing';
+import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=surface-compositing';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
@@ -21,8 +21,8 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-ph
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=optical-area';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=blender-fisheye';
-import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=optical-pointer';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=surface-compositing';
+import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=surface-compositing';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.
@@ -490,7 +490,7 @@ const APP = {
 				} else {
 
 					const render = ( { width, height } ) => postHost.render( renderer, scene, camera, width, height,
-						() => cameraLens.render( renderer, camera, width, height, actual => renderer.render( scene, actual ), scene ),
+						pass => cameraLens.render( renderer, camera, width, height, pass || ( actual => renderer.render( scene, actual ) ), scene, Boolean( pass ) ),
 						undefined, { time, fps: timelineData( scene ).fps } );
 					if ( solvedCameraAspect( camera ) ) renderFittedView( THREE, renderer, scene, camera, this.width, this.height, render );
 					else render( this );
