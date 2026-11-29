@@ -1,4 +1,5 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
+import { refineCameraPose } from './CameraSolveMath.js?v=structure-solve';
 import { unitToQuad } from './PlanarMapping.js?v=planar-overlays';
 
 const VIEW_CONVENTION = new Vector3( 1, -1, -1 );
@@ -43,87 +44,6 @@ function residuals( { rotation, translation }, points, corners, fx, fy, aspect )
 
 }
 
-function displaced( pose, delta ) {
-
-	const axis = new Vector3().fromArray( delta );
-	const angle = axis.length();
-	const rotation = pose.rotation.clone();
-	if ( angle ) rotation.premultiply( new Quaternion().setFromAxisAngle( axis.divideScalar( angle ), angle ) ).normalize();
-	const translation = pose.translation.clone().add( new Vector3().fromArray( delta, 3 ) );
-	return { rotation, translation };
-
-}
-
-function solveLinear( rows ) {
-
-	for ( let i = 0; i < 6; i ++ ) {
-
-		let pivot = i;
-		for ( let j = i + 1; j < 6; j ++ ) if ( Math.abs( rows[ j ][ i ] ) > Math.abs( rows[ pivot ][ i ] ) ) pivot = j;
-		[ rows[ i ], rows[ pivot ] ] = [ rows[ pivot ], rows[ i ] ];
-		const scale = rows[ i ][ i ];
-		if ( ! Number.isFinite( scale ) || Math.abs( scale ) < 1e-14 ) return;
-		for ( let j = i; j <= 6; j ++ ) rows[ i ][ j ] /= scale;
-		for ( let j = 0; j < 6; j ++ ) {
-
-			if ( j === i ) continue;
-			const weight = rows[ j ][ i ];
-			for ( let k = i; k <= 6; k ++ ) rows[ j ][ k ] -= weight * rows[ i ][ k ];
-
-		}
-
-	}
-	return rows.map( row => row[ 6 ] );
-
-}
-
-const dot = ( a, b ) => a.reduce( ( sum, value, index ) => sum + value * b[ index ], 0 );
-
-function refinePose( pose, evaluate ) {
-
-	let error = evaluate( pose );
-	if ( ! error ) return;
-	let loss = dot( error, error ), damping = .001;
-	for ( let i = 0; i < 10 && loss > 1e-16; i ++ ) {
-
-		const jacobian = [];
-		for ( let axis = 0; axis < 6; axis ++ ) {
-
-			const step = Array( 6 ).fill( 0 );
-			step[ axis ] = 1e-5;
-			const moved = evaluate( displaced( pose, step ) );
-			if ( ! moved ) return { pose, loss };
-			jacobian.push( moved.map( ( value, index ) => ( value - error[ index ] ) / step[ axis ] ) );
-
-		}
-		const normal = jacobian.map( ( column, axis ) => [
-
-			...jacobian.map( ( other, index ) => {
-
-				const value = dot( column, other );
-				return axis === index ? value + damping * Math.max( value, 1e-9 ) : value;
-
-			} ), -dot( column, error )
-
-		] );
-		const step = solveLinear( normal );
-		if ( ! step?.every( Number.isFinite ) ) break;
-		const next = displaced( pose, step ), residual = evaluate( next );
-		const candidate = residual && dot( residual, residual );
-		if ( residual && candidate < loss ) {
-
-			pose = next;
-			error = residual;
-			loss = candidate;
-			damping = Math.max( 1e-8, damping * .25 );
-
-		} else damping *= 8;
-
-	}
-	return { pose, loss };
-
-}
-
 export function solvePlanarCameraPose( corners, { width, height, aspect, fov } ) {
 
 	if ( ! [ width, height, aspect, fov ].every( Number.isFinite ) || width <= 0 || height <= 0 ||
@@ -137,7 +57,7 @@ export function solvePlanarCameraPose( corners, { width, height, aspect, fov } )
 	if ( ! initial ) return;
 	const points = [ [ -.5, .5 ], [ .5, .5 ], [ .5, -.5 ], [ -.5, -.5 ] ]
 		.map( ( [ x, y ] ) => new Vector3( x * width, y * height, 0 ) );
-	const result = refinePose( initial, pose => residuals( pose, points, corners, fx, fy, aspect ) );
+	const result = refineCameraPose( initial, pose => residuals( pose, points, corners, fx, fy, aspect ) );
 	if ( ! result ) return;
 	const { rotation, translation } = result.pose;
 	// Computer-vision cameras look along +Z with Y down. Three.js cameras look along -Z with Y up.

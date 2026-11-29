@@ -1,9 +1,9 @@
 import { MathUtils } from 'three';
-import { mediaSourceTime } from './MovieSequence.js?v=planar-overlays';
-import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=movie-track-nodes';
-import { trackMovieFeature } from './MovieTrackingJob.js?v=planar-overlays';
-import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=movie-camera';
-import { createMovieCamera } from './MovieCameraTools.js?v=movie-camera';
+import { mediaSourceTime } from './MovieSequence.js?v=structure-solve';
+import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=structure-solve';
+import { trackMovieFeature } from './MovieTrackingJob.js?v=structure-solve';
+import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=structure-solve';
+import { createMovieCamera, createStructureMovieCamera } from './MovieCameraTools.js?v=structure-solve';
 
 const colors = [ '#ffb969', '#76dcff', '#9dde8a', '#f4a9de', '#fff381' ];
 
@@ -109,6 +109,12 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		tracking.tracks.find( track => track.id === trackID ).stabilize = use.checked;
 
 	} );
+	const solveTrack = check( 'Use Track for 3D Solve' );
+	solveTrack.onchange = () => update( 'Choose 3D camera solve track', tracking => {
+
+		tracking.tracks.find( track => track.id === trackID ).solve = solveTrack.checked;
+
+	} );
 	const advanced = document.createElement( 'details' );
 	const summary = document.createElement( 'summary' );
 	summary.textContent = 'Tracking Settings';
@@ -147,6 +153,48 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 
 		}
 	} );
+	const structure = document.createElement( 'details' );
+	const structureTitle = document.createElement( 'summary' );
+	structureTitle.textContent = '3D Camera Solve';
+	const structureControls = document.createElement( 'div' );
+	structureControls.className = 'node-graph-toolbar';
+	structure.append( structureTitle, structureControls );
+	const verticalFov = number( 'Vertical FOV (°)', 5, 170, 'any', 50, structureControls );
+	const baseline = number( 'Seed Distance', .0001, 1e6, 'any', 1, structureControls );
+	const maxError = number( 'Max Error (%)', .01, 25, 'any', 1, structureControls );
+	const landmarks = label( 'Add Landmarks', document.createElement( 'input' ), structureControls );
+	const outputCamera = label( 'Use for Output', document.createElement( 'input' ), structureControls );
+	landmarks.type = outputCamera.type = 'checkbox';
+	landmarks.checked = true;
+	const structureOptions = document.createElement( 'details' );
+	const optionsTitle = document.createElement( 'summary' );
+	optionsTitle.textContent = 'Seed Frames and Lens';
+	const options = document.createElement( 'div' );
+	options.className = 'node-graph-toolbar';
+	structureOptions.append( optionsTitle, options );
+	const seedA = number( 'Seed A (s)', 0, 1e6, 'any', '', options );
+	const seedB = number( 'Seed B (s)', 0, 1e6, 'any', '', options );
+	seedA.placeholder = seedB.placeholder = 'Auto';
+	const markA = button( options, 'Set A Here', () => { seedA.value = sceneTime( sourceTime() ).toFixed( 6 ); } );
+	const markB = button( options, 'Set B Here', () => { seedB.value = sceneTime( sourceTime() ).toFixed( 6 ); } );
+	const lensFields = [
+		[ 'shiftX', 'Center X Shift', -.5, .5 ], [ 'shiftY', 'Center Y Shift', -.5, .5 ],
+		[ 'k1', 'K1', -4, 4 ], [ 'k2', 'K2', -4, 4 ], [ 'k3', 'K3', -4, 4 ], [ 'p1', 'P1', -1, 1 ], [ 'p2', 'P2', -1, 1 ]
+	].map( ( [ key, title, min, max ] ) => [ key, number( title, min, max, 'any', 0, options ) ] );
+	const runStructure = button( structureControls, 'Reconstruct Camera', () => {
+
+		if ( ! strip || ! frame?.ready || job ) return;
+		solveCamera( {
+			strip: strip.id, aspect: frame.width / frame.height, fov: verticalFov.valueAsNumber, baseline: baseline.valueAsNumber,
+			tolerance: maxError.valueAsNumber / 100, guide: landmarks.checked, useForOutput: outputCamera.checked,
+			keyframeA: seedA.value ? seedA.valueAsNumber : undefined, keyframeB: seedB.value ? seedB.valueAsNumber : undefined,
+			...Object.fromEntries( lensFields.map( ( [ key, input ] ) => [ key, input.valueAsNumber ] ) )
+		}, createStructureMovieCamera );
+
+	} );
+	const viewStructure = button( structureControls, 'View Solved Camera', viewCamera );
+	structure.append( structureOptions );
+	controls.append( structure );
 	controls.append( notice );
 	for ( const [ input, property, read ] of [
 		[ enable, 'enabled', () => enable.checked ], [ mode, 'mode', () => mode.value ],
@@ -165,21 +213,23 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 
 	}
 
-	async function solveCamera( request ) {
+	async function solveCamera( request, create = createMovieCamera ) {
 
 		if ( job ) return;
 		const controller = job = new AbortController();
 		changed();
 		try {
 
-			solvedCamera = await createMovieCamera( editor, request, ( { solved, count, frame } ) => {
+			solvedCamera = await create( editor, request, ( { phase, solved, count, frame } ) => {
 
-				notice.textContent = 'Solving frame ' + frame + ' / ' + count + ' · ' + solved + ' accepted';
+				const label = phase === 'seed' ? 'Checking keyframe pair ' : phase === 'refine' ? 'Refining frame ' : 'Solving frame ';
+				notice.textContent = label + frame + ' / ' + count + ( phase === 'seed' ? '' : ' · ' + solved + ' accepted' );
 
 			}, controller.signal );
 			notice.textContent = 'Camera created · ' + solvedCamera.accepted + ' frames · ' +
 				( solvedCamera.error * 100 ).toFixed( 2 ) + '% RMS error' +
 				( solvedCamera.estimatedLens ? ' · ' + solvedCamera.fov.toFixed( 1 ) + '° vertical FOV' : '' ) +
+				( solvedCamera.landmarkCount ? ' · ' + solvedCamera.landmarkCount + ' landmarks' : '' ) +
 				( solvedCamera.rejected ? ' · ' + solvedCamera.rejected + ' rejected' : '' );
 
 		} catch ( error ) {
@@ -329,6 +379,9 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		previousFrame.disabled = ! strip || playback.time <= strip.start + 1e-6 || !! job;
 		nextFrame.disabled = ! strip || playback.time >= strip.start + strip.duration - 1e-6 || !! job;
 		planes.setFrame( frame );
+		runStructure.disabled = ! frame?.ready || !! job || ( strip?.tracking?.tracks.filter( track => track.solve !== false && track.points.length >= 2 ).length ?? 0 ) < 8;
+		markA.disabled = markB.disabled = ! frame?.ready || !! job;
+		viewStructure.disabled = !! job || ! solvedCamera || ! editor.cameras[ solvedCamera.camera ];
 
 	}
 
@@ -420,6 +473,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		tracks.value = track?.id ?? '';
 		name.value = track?.name ?? '';
 		use.checked = track?.stabilize ?? false;
+		solveTrack.checked = !! track && track.solve !== false;
 		enable.checked = settings.enabled;
 		mode.value = settings.mode;
 		influence.value = settings.influence;
@@ -433,7 +487,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		for ( const input of controls.querySelectorAll( 'button, select, input' ) ) input.disabled = !! job;
 		cancel.hidden = ! job;
 		cancel.disabled = ! job;
-		remove.disabled = name.disabled = use.disabled = clearBefore.disabled = clearAfter.disabled = ! track || !! job;
+		remove.disabled = name.disabled = use.disabled = solveTrack.disabled = clearBefore.disabled = clearAfter.disabled = ! track || !! job;
 		planes.sync( strip, !! job );
 		syncFrame();
 		draw();
@@ -456,6 +510,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 				trackID = next?.tracking?.tracks[ 0 ]?.id;
 				placement = null;
 				notice.textContent = '';
+				seedA.value = seedB.value = '';
 
 			} else strip = next;
 			if ( strip?.kind !== 'video' ) active = false;

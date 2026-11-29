@@ -15,7 +15,7 @@ import { Sidebar } from './Sidebar.js?v=panorama-camera';
 import { Menubar } from './Menubar.js?v=stmap-images';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=armature-curves';
-import { AgentAPI } from './AgentAPI.js?v=stmap-images';
+import { AgentAPI } from './AgentAPI.js?v=structure-solve';
 import { Resizer } from './Resizer.js?v=dock-split-menu';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';

@@ -5,7 +5,7 @@ import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
 import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
-import { moviePlaneOptions } from '../animation/MoviePlanes.js?v=planar-overlays';
+import { moviePlaneOptions } from '../animation/MoviePlanes.js?v=structure-solve';
 
 export function setCompositorGraph( editor, graph, enabled = true, label = 'Edit compositor' ) {
 

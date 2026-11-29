@@ -1,4 +1,4 @@
-import { mediaSourceTime, sampleMovieTrack } from '../animation/MovieTrackingData.js?v=movie-track-nodes';
+import { mediaSourceTime, sampleMovieTrack } from '../animation/MovieTrackingData.js?v=structure-solve';
 
 export const movieTrackReference = ( strip, track ) => JSON.stringify( [ strip, track ] );
 

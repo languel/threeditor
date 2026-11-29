@@ -1,14 +1,16 @@
 import {
-	AnimationClip, BufferGeometry, LineBasicMaterial, LineLoop, MathUtils, PerspectiveCamera,
+	AnimationClip, BufferGeometry, Group, LineBasicMaterial, LineLoop, MathUtils, PerspectiveCamera,
 	QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack
 } from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { movieSequence } from './MovieSequence.js?v=planar-overlays';
-import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=planar-overlays';
-import { mediaSourceTime } from './MovieTrackingData.js?v=movie-track-nodes';
-import { estimatePlanarCameraFOV, solvePlanarCameraPose } from './PlanarCameraSolve.js?v=movie-camera';
+import { movieSequence } from './MovieSequence.js?v=structure-solve';
+import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=structure-solve';
+import { mediaSourceTime } from './MovieTrackingData.js?v=structure-solve';
+import { estimatePlanarCameraFOV, solvePlanarCameraPose } from './PlanarCameraSolve.js?v=structure-solve';
+import { solveMovieStructure } from './MovieStructureSolve.js?v=structure-solve';
+import { createEmpty } from '../modeling/ReferenceObjects.js';
 import { timelineData } from './TimelineData.js?v=animation-editors';
 
 const MAX_SAMPLES = 3600;
@@ -180,5 +182,75 @@ export async function createMovieCamera( editor, request, onProgress, signal ) {
 	editor.execute( new MultiCmdsCommand( editor, commands ), 'Solve movie camera' );
 	return { camera: camera.uuid, guide: guide?.uuid ?? null, clips: clips.map( ( { id, start, duration } ) => ( { id, start, duration } ) ),
 		...camera.userData.movieCameraSolve };
+
+}
+
+export async function createStructureMovieCamera( editor, request, onProgress, signal ) {
+
+	const scene = editor.scene, sceneId = scene.uuid;
+	const sequence = movieSequence( scene );
+	const strip = sequence.strips.find( item => item.id === request.strip && item.kind === 'video' );
+	if ( ! strip ) throw new Error( 'Choose a tracked video strip.' );
+	if ( editor.timeline?.recording ) throw new Error( 'Stop timeline recording before creating a solved camera.' );
+	const result = await solveMovieStructure( strip, request, sequence.fps, onProgress, signal );
+	if ( editor.scene !== scene || scene.uuid !== sceneId || movieSequence( scene ) !== sequence || editor.timeline?.recording ) {
+
+		throw new Error( 'The project or movie sequence changed during the camera solve.' );
+
+	}
+	const { spans, landmarks, ...report } = result;
+	const { fov, aspect, baseline, fps, distortion } = report;
+	const extent = Math.max( baseline, ...landmarks.map( point => point.position.length() ) );
+	const travel = spans.reduce( ( distance, span ) => Math.max( distance, ...span.map( frame => frame.position.length() ) ), 0 );
+	const camera = new PerspectiveCamera( fov, aspect, baseline * .0005, Math.max( baseline * 100, ( extent + travel ) * 4 ) );
+	camera.name = request.name?.trim() || strip.name + ' Camera';
+	camera.position.copy( spans[ 0 ][ 0 ].position );
+	camera.quaternion.copy( spans[ 0 ][ 0 ].quaternion );
+	if ( distortion.shiftX || distortion.shiftY ) {
+
+		camera.setViewOffset( aspect, 1, - distortion.shiftX * aspect, distortion.shiftY, aspect, 1 );
+
+	}
+	const clips = spans.map( ( span, index ) => cameraTrack( camera, span, fps,
+		spans.length > 1 ? camera.name + ' · ' + ( index + 1 ) : camera.name ) );
+	const group = new Group();
+	group.name = strip.name + ' Reconstruction';
+	group.add( camera );
+	let guides;
+	const locations = [];
+	if ( request.guide !== false ) {
+
+		guides = new Group();
+		guides.name = 'Tracked Landmarks';
+		guides.userData.annotation = true;
+		group.add( guides );
+		for ( const point of landmarks ) {
+
+			const locator = createEmpty( 'axes' );
+			locator.name = point.name;
+			locator.userData.emptyDisplay.size = baseline * .04;
+			locator.userData.movieFeature = { strip: strip.id, track: point.id, samples: point.samples, error: point.error };
+			locator.position.copy( point.position );
+			guides.add( locator );
+			locations.push( { uuid: locator.uuid, track: point.id, position: point.position.toArray(), samples: point.samples, error: point.error } );
+
+		}
+
+	}
+	camera.userData.movieCameraSolve = { method: 'structure', strip: strip.id, ...report };
+	group.userData.movieReconstruction = { camera: camera.uuid, guide: guides?.uuid ?? null, strip: strip.id };
+	const doc = structuredClone( timelineData( scene ) );
+	doc.clips.push( ...clips );
+	const data = { ...scene.userData, timeline: doc };
+	if ( request.useForOutput ) data.mainCamera = camera.uuid;
+	const timing = new SetValueCommand( editor, scene, 'userData', data );
+	timing.updatable = false;
+	editor.execute( new MultiCmdsCommand( editor, [ new AddObjectCommand( editor, group ), timing ] ), 'Solve 3D movie camera' );
+	editor.select( camera );
+	return {
+		camera: camera.uuid, group: group.uuid, guide: guides?.uuid ?? null,
+		clips: clips.map( ( { id, start, duration } ) => ( { id, start, duration } ) ),
+		landmarks: locations, landmarkCount: landmarks.length, ...camera.userData.movieCameraSolve
+	};
 
 }

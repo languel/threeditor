@@ -1,4 +1,4 @@
-import { mediaSourceTime, sampleMovieTrack } from './MovieTrackingData.js?v=movie-track-nodes';
+import { mediaSourceTime, sampleMovieTrack } from './MovieTrackingData.js?v=structure-solve';
 import { invertProjectiveMap, projectPoint, unitToQuad, validProjectiveQuad } from './PlanarMapping.js?v=planar-overlays';
 
 export const MAX_MOVIE_PLANES = 24;

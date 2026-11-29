@@ -24,9 +24,9 @@ export function validateMovieTracking( tracking ) {
 	const ids = new Set();
 	for ( const track of tracks ) {
 
-		const { id, name, points, stabilize } = track ?? {};
+		const { id, name, points, stabilize, solve } = track ?? {};
 		if ( typeof id !== 'string' || ! id || ids.has( id ) || typeof name !== 'string' || ! name.trim() || name.length > 80 ||
-			typeof stabilize !== 'boolean' || ! Array.isArray( points ) || points.length > MAX_TRACK_SAMPLES ) {
+			typeof stabilize !== 'boolean' || ( solve !== undefined && typeof solve !== 'boolean' ) || ! Array.isArray( points ) || points.length > MAX_TRACK_SAMPLES ) {
 
 			throw new Error( 'Invalid movie feature track.' );
 
@@ -52,7 +52,7 @@ export function validateMovieTracking( tracking ) {
 
 const closeTime = ( a, b ) => Math.abs( a - b ) < 1e-5;
 
-export function sampleMovieTrack( track, at ) {
+export function sampleMovieTrack( track, at, maxGap = Infinity ) {
 
 	const points = track?.points;
 	if ( ! points?.length || ! Number.isFinite( at ) || at < points[ 0 ].time - 1e-5 || at > points.at( -1 ).time + 1e-5 ) return;
@@ -67,6 +67,7 @@ export function sampleMovieTrack( track, at ) {
 	const a = points[ lo ], b = points[ hi ];
 	if ( closeTime( at, a.time ) ) return a;
 	if ( closeTime( at, b.time ) ) return b;
+	if ( b.time - a.time > maxGap ) return;
 	const t = ( at - a.time ) / ( b.time - a.time );
 	return {
 		time: at, x: a.x + ( b.x - a.x ) * t, y: a.y + ( b.y - a.y ) * t,

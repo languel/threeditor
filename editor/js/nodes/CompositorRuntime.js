@@ -7,7 +7,7 @@ import { CompositorImages } from './CompositorImages.js?v=stmap-images';
 import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=stmap-images';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
-import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
+import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=structure-solve';
 import { invertProjectiveMap, projectiveUVGLSL, unitToQuad } from '../animation/PlanarMapping.js?v=planar-overlays';
 import { resolveUVWarp } from '../modeling/UVWarp.js?v=optical-pointer';
 import { UVWarpTextures } from '../modeling/UVWarpTextures.js?v=uv-calibration';

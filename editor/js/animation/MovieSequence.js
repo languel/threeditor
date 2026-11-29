@@ -1,6 +1,6 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { mediaSourceTime, validateMovieTracking } from './MovieTrackingData.js?v=movie-track-nodes';
-import { moviePlaneReference, parseMoviePlaneReference, resolveMoviePlane, validateMoviePlanes } from './MoviePlanes.js?v=planar-overlays';
+import { mediaSourceTime, validateMovieTracking } from './MovieTrackingData.js?v=structure-solve';
+import { moviePlaneReference, parseMoviePlaneReference, resolveMoviePlane, validateMoviePlanes } from './MoviePlanes.js?v=structure-solve';
 
 export { mediaSourceTime };
 

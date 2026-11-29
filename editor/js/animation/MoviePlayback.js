@@ -1,6 +1,6 @@
-import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=planar-overlays';
-import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=movie-track-nodes';
-import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=planar-overlays';
+import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=structure-solve';
+import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=structure-solve';
+import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=structure-solve';
 import { invertProjectiveMap, unitToQuad } from './PlanarMapping.js?v=planar-overlays';
 import { MoviePlaneRenderer } from './MoviePlaneRenderer.js?v=planar-overlays';
 

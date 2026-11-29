@@ -1,5 +1,5 @@
 import { MathUtils } from 'three';
-import { createMoviePlane, MAX_MOVIE_PLANES, moviePlaneReference, PLANE_CORNERS, sampleMoviePlane } from './MoviePlanes.js?v=planar-overlays';
+import { createMoviePlane, MAX_MOVIE_PLANES, moviePlaneReference, PLANE_CORNERS, sampleMoviePlane } from './MoviePlanes.js?v=structure-solve';
 
 export function createMoviePlanesEditor( controls, { update, redraw, place, report, solve, viewCamera } ) {
 

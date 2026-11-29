@@ -40,12 +40,12 @@ import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEdit
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
-import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=planar-overlays';
-import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=movie-track-nodes';
-import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-overlays';
+import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=structure-solve';
+import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=structure-solve';
+import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=structure-solve';
 import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
-import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-overlays';
-import { createMovieCamera } from './animation/MovieCameraTools.js?v=movie-camera';
+import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=structure-solve';
+import { createMovieCamera, createStructureMovieCamera } from './animation/MovieCameraTools.js?v=structure-solve';
 import { cameraLensFields, cameraLensSettings } from './modeling/CameraLens.js?v=optical-pointer';
 import { setCameraLens } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { LENS_PROJECTIONS } from './nodes/LensProjection.js?v=blender-fisheye';
@@ -253,6 +253,20 @@ function AgentAPI( editor ) {
   start: { type: 'number', minimum: 0 }, end: { type: 'number', minimum: 0 },
   guide: { type: 'boolean' }, useForOutput: { type: 'boolean' }, name: str
  }, [ 'plane', 'width', 'height', 'aspect' ], request => createMovieCamera( editor, request ) );
+ add( 'movie_reconstruct_camera', 'Reconstruct an animated perspective camera and 3D landmarks from feature tracks at different depths on a video strip. Seed times and solve times are sequence seconds. Saves one undo step.', {
+  strip: str, tracks: { type: 'array', minItems: 8, maxItems: 24, uniqueItems: true, items: str },
+  aspect: float( 'Source image width divided by height.' ), fov: float( 'Calibrated vertical field of view in degrees.' ),
+  baseline: float( 'Distance between the two seed cameras in scene units. Defaults to 1.' ),
+  keyframeA: float( 'First explicit seed time. Omit both seed times for automatic selection.' ),
+  keyframeB: float( 'Second explicit seed time, later than keyframe A.' ),
+  start: float( 'Optional solve start.' ), end: float( 'Optional solve end.' ), fps: float( 'Solve frame rate.' ),
+  tolerance: float( 'Inlier threshold as a fraction of image height. Defaults to 0.01.' ),
+  minimumConfidence: float( 'Minimum confidence for automatic track samples.' ),
+  shiftX: float( 'Optical center X shift as a fraction of image width.' ), shiftY: float( 'Optical center upward shift as a fraction of image height.' ),
+  k1: float( 'Brown–Conrady radial K1.' ), k2: float( 'Brown–Conrady radial K2.' ), k3: float( 'Brown–Conrady radial K3.' ),
+  p1: float( 'Brown–Conrady tangential P1.' ), p2: float( 'Brown–Conrady tangential P2.' ),
+  guide: { type: 'boolean' }, useForOutput: { type: 'boolean' }, name: str
+ }, [ 'strip', 'aspect', 'fov' ], request => createStructureMovieCamera( editor, request ) );
  add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
   ...timelineData( editor.scene ), playhead: editor.timeline.time
  } ), true );

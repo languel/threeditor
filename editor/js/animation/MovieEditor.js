@@ -2,9 +2,9 @@ import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import { bindGraphHistory } from '../nodes/GraphWorkspace.js';
 import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
-import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=planar-overlays';
-import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=movie-camera';
-import { moviePlaneOptions, resolveMoviePlane } from './MoviePlanes.js?v=planar-overlays';
+import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=structure-solve';
+import { moviePlaneOptions, resolveMoviePlane } from './MoviePlanes.js?v=structure-solve';
 
 export function openMovieEditor( editor ) {
 
