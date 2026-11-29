@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=uv-calibration';
 import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=uv-calibration';
 import { activeCameraLens } from './CameraLens.js?v=panorama-camera';
-import { resolveUVWarp } from './UVWarp.js?v=uv-calibration';
+import { resolveUVWarp } from './UVWarp.js?v=warp-aspect';
 
 const panorama = Symbol( 'Camera panorama' );
 const calibration = Symbol( 'Camera UV calibration' );
@@ -52,9 +52,13 @@ export class CameraLensRenderer {
 		const ratio = renderer.getPixelRatio();
 		const longest = Math.max( width, height );
 		const cubeSize = Math.max( 64, Math.min( cubeLimit, 1536, Math.round( longest * ratio / 2 ) ) );
-		const inputScale = Math.min( ratio, limit / longest, Math.sqrt( 16e6 / ( width * height ) ) );
+		const outputAspect = width / height;
+		const sourceAspect = warp?.sourceAspect || outputAspect;
+		const sourceHeight = Math.max( height, width / sourceAspect );
+		const sourceWidth = sourceHeight * sourceAspect;
+		const inputScale = Math.min( ratio, limit / Math.max( sourceWidth, sourceHeight ), Math.sqrt( 16e6 / ( sourceWidth * sourceHeight ) ) );
 		const input = warp && this.pass.target( calibration,
-			Math.max( 1, Math.round( width * inputScale ) ), Math.max( 1, Math.round( height * inputScale ) ), ! lens );
+			Math.max( 1, Math.round( sourceWidth * inputScale ) ), Math.max( 1, Math.round( sourceHeight * inputScale ) ), ! lens );
 
 		try {
 
@@ -69,19 +73,19 @@ export class CameraLensRenderer {
 				this.renderCube( renderer, camera, draw );
 				renderer.setRenderTarget( input || destination, input ? 0 : face, input ? 0 : mip );
 				renderer.autoClear = false;
-				this.pass.draw( renderer, panorama, 'cameraPanorama', { ...lens, aspect: width / height, cube: target.texture } );
+				this.pass.draw( renderer, panorama, 'cameraPanorama', { ...lens, aspect: sourceAspect, cube: target.texture } );
 
 			} else {
 
 				renderer.setRenderTarget( input );
-				draw( camera );
+				draw( sourceAspect === outputAspect ? camera : this.sourceView( camera, sourceAspect ) );
 
 			}
 			if ( input ) {
 
 				renderer.setRenderTarget( destination, face, mip );
 				renderer.autoClear = false;
-				const warpMap = this.pass.warps.get( warp, input.width, input.height );
+				const warpMap = this.pass.warps.get( warp, width * inputScale, height * inputScale );
 				this.pass.draw( renderer, calibration, 'cameraWarp', { image: input.texture, warpMap } );
 
 			}
@@ -93,6 +97,27 @@ export class CameraLensRenderer {
 			renderer.setRenderTarget( destination, face, mip );
 
 		}
+
+	}
+
+	sourceView( camera, aspect ) {
+
+		if ( this.sourceCamera?.type !== camera.type ) this.sourceCamera = camera.clone( false );
+		const view = this.sourceCamera.copy( camera, false );
+		camera.matrixWorld.decompose( view.position, view.quaternion, view.scale );
+		if ( view.isPerspectiveCamera ) view.aspect = aspect;
+		else {
+
+			const center = ( camera.left + camera.right ) * .5;
+			const halfWidth = ( camera.top - camera.bottom ) * aspect * .5;
+			view.left = center - halfWidth;
+			view.right = center + halfWidth;
+
+		}
+		view.updateMatrix();
+		view.updateMatrixWorld( true );
+		view.updateProjectionMatrix();
+		return view;
 
 	}
 
@@ -128,7 +153,7 @@ export class CameraLensRenderer {
 	dispose() {
 
 		this.target?.dispose();
-		this.target = this.cube = null;
+		this.target = this.cube = this.sourceCamera = null;
 		this.pass.dispose();
 
 	}

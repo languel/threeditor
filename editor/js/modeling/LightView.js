@@ -1,4 +1,4 @@
-import { projectorOptics, isProjector } from '../assets/Projector.js?v=uv-calibration';
+import { projectorOptics, isProjector } from '../assets/Projector.js?v=warp-aspect';
 
 export function solvedCameraAspect( camera ) {
 

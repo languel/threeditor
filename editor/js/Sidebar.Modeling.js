@@ -1,6 +1,6 @@
 import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=texture-projection';
 import { UIPanel } from './libs/ui.js';
-import { isProjector } from './assets/Projector.js?v=uv-calibration';
+import { isProjector } from './assets/Projector.js?v=warp-aspect';
 import { canEditLightMask } from './modeling/LightMask.js?v=mask-editor';
 import { openMaskEditor } from './modeling/MaskEditor.js?v=expressive-pencil';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';

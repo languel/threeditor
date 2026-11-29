@@ -1,4 +1,4 @@
-import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=uv-calibration';
+import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=warp-aspect';
 import * as THREE from 'three';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
@@ -12,7 +12,7 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=uv-calibration';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=warp-aspect';
 import { exportEditorHtml } from './EditorHtml.js?v=panorama-camera';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
@@ -34,7 +34,7 @@ import { addNode, connectNodes } from './nodes/NodeGraph.js?v=planar-compositor'
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from './nodes/CompositorNodes.js?v=uv-calibration';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=uv-calibration';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=warp-aspect';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
@@ -132,17 +132,18 @@ function AgentAPI( editor ) {
    [ key, { type: 'number', description: label, minimum, maximum } ] ) )
  }, [ 'uuid' ], ( { uuid, ...lens } ) => setCameraLens( editor, object( uuid ), lens ) );
  add( 'uv_warp_list', 'List the UV calibration meshes saved in the scene.', {}, [],
-  () => Object.entries( editor.scene.userData.uvWarps ?? {} ).map( ( [ id, { name, width, height, wrap } ] ) =>
-   ( { id, name, width, height, wrap } ) ), true );
+  () => Object.entries( editor.scene.userData.uvWarps ?? {} ).map( ( [ id, { name, width, height, wrap, sourceAspect, outputAspect } ] ) =>
+   ( { id, name, width, height, wrap, sourceAspect: sourceAspect ?? 0, outputAspect: outputAspect ?? 0 } ) ), true );
  add( 'uv_warp_put', 'Import a shared UV calibration mesh. Supply Bourke ASCII text and its intended output aspect, or a custom grid of bottom-up [output U, output V, source U, source V, gain] tuples. Supports undo.', {
-  name: str, bourke: str, aspect: { type: 'number', exclusiveMinimum: 0 },
+  name: str, bourke: str, aspect: { type: 'number', exclusiveMinimum: 0 }, sourceAspect: { type: 'number', minimum: 0, maximum: 16 },
   warp: { type: 'object', properties: {
    name: str, width: { type: 'integer', minimum: 2 }, height: { type: 'integer', minimum: 2 }, wrap: { type: 'boolean' },
+   sourceAspect: { type: 'number', minimum: 0, maximum: 16 }, outputAspect: { type: 'number', minimum: 0 },
    vertices: { type: 'array', items: { type: 'array', minItems: 5, maxItems: 5, items: { type: 'number' } } }
   }, required: [ 'width', 'height', 'vertices' ] }
  }, [], request => {
-  const { id, name, width, height, wrap } = putUVWarp( editor, request );
-  return { id, name, width, height, wrap };
+  const { id, name, width, height, wrap, sourceAspect, outputAspect } = putUVWarp( editor, request );
+  return { id, name, width, height, wrap, sourceAspect, outputAspect };
  } );
  add( 'uv_warp_assign', 'Assign a saved UV calibration to a camera or projector. Omit the warp ID to clear it. Supports undo.', {
   uuid: str, warp: str

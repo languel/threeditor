@@ -6,9 +6,9 @@ import { UIOutliner, UITexture } from './libs/ui.three.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { changeParent, canParentSelection } from './ObjectParenting.js?v=bone-attachments';
-import { isProjector } from './assets/Projector.js?v=uv-calibration';
+import { isProjector } from './assets/Projector.js?v=warp-aspect';
 import { ASSET_MIME } from './assets/AssetLibrary.js';
-import { DEFAULT_POSTPROCESSING } from './PostProcessing.js?v=uv-calibration';
+import { DEFAULT_POSTPROCESSING } from './PostProcessing.js?v=warp-aspect';
 import { icon } from './Glyphs.js';
 
 const outlinerGlyphs = {

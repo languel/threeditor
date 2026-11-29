@@ -2,7 +2,7 @@
 // Turns the editor scene into readable, commented JavaScript in the style of the lessons.
 import { scriptSourceForExecution, serializeScript } from './ScriptParams.js';
 import { hasRestriction } from './ObjectRestrictions.js';
-import { isProjector, projectorOptics } from './assets/Projector.js?v=uv-calibration';
+import { isProjector, projectorOptics } from './assets/Projector.js?v=warp-aspect';
 import { fitView, syncProjectorView } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { cameraControllerSettings } from './CameraControllerScript.js';

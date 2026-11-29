@@ -1,4 +1,4 @@
-import { createUVWarpControls } from './modeling/UVWarpControls.js?v=uv-calibration';
+import { createUVWarpControls } from './modeling/UVWarpControls.js?v=warp-aspect';
 import { rigidBodySettings } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
@@ -10,7 +10,7 @@ import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UITextArea, UIText, UINumber } from './libs/ui.js';
 import { UIBoolean } from './libs/ui.three.js';
-import { isProjector } from './assets/Projector.js?v=uv-calibration';
+import { isProjector } from './assets/Projector.js?v=warp-aspect';
 import { isPencilStroke } from './modeling/PencilSelection.js';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
 import { chooseImageReference } from './assets/ReferenceAssets.js';

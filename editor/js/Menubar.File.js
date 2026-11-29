@@ -478,14 +478,14 @@ function MenubarFile( editor ) {
 		publishOption( 'Source project (.zip)', async function () {
 
 			const { code, blobs } = await editor.codePanel.getPublishInputs();
-			const { exportThreeArchive } = await import( './Publish.js?v=uv-calibration' );
+			const { exportThreeArchive } = await import( './Publish.js?v=warp-aspect' );
 			editor.utils.save( await exportThreeArchive( code, blobs ), 'three-scene.zip' );
 
 		} );
 
 		publishOption( 'Playable scene (.zip)', async function () {
 
-			const { exportPlayableScene } = await import( './Publish.js?v=uv-calibration' );
+			const { exportPlayableScene } = await import( './Publish.js?v=warp-aspect' );
 			const { zip, filename } = await exportPlayableScene( editor );
 			editor.utils.save( zip, filename );
 
@@ -493,7 +493,7 @@ function MenubarFile( editor ) {
 
 		publishOption( 'Playable HTML (esbuild)', async function () {
 
-			const { exportPlayableHtml } = await import( './Publish.js?v=uv-calibration' );
+			const { exportPlayableHtml } = await import( './Publish.js?v=warp-aspect' );
 			editor.utils.save( await exportPlayableHtml( editor ), 'three-scene-playable.html' );
 
 		} );

@@ -1,4 +1,4 @@
-import { rasterizeUVWarp, resolveUVWarp } from '../modeling/UVWarp.js?v=uv-calibration';
+import { rasterizeUVWarp, resolveUVWarp } from '../modeling/UVWarp.js?v=warp-aspect';
 import { drawUVCalibration } from '../modeling/ProjectorUVWarp.js?v=uv-calibration';
 import { drawTargetAperture, warpProjection } from '../modeling/ProjectorMapping.js';
 import { applyProjectionMask } from '../modeling/ProjectionMask.js?v=mask-editor';
@@ -142,7 +142,8 @@ function projectorRuntime( THREE, root, player ) {
 		const mediaWidth = video ? media.videoWidth : canvasSource ? media.width : media?.naturalWidth;
 		const mediaHeight = video ? media.videoHeight : canvasSource ? media.height : media?.naturalHeight;
 		const sourceAspect = mediaWidth && mediaHeight ? mediaWidth / mediaHeight : 16 / 9;
-		const aspect = settings.aspect || sourceAspect;
+		const warp = activeCalibration();
+		const aspect = settings.aspect || warp?.outputAspect || sourceAspect;
 		if ( root.projectorFrame?.aspect !== aspect || root.projectorFrame.throwRatio !== settings.throwRatio || root.projectorFrame.range !== light.distance ) {
 
 			root.projectorFrame = { ...projectorOptics( settings.throwRatio, aspect ), aspect, throwRatio: settings.throwRatio, range: light.distance };
@@ -158,9 +159,14 @@ function projectorRuntime( THREE, root, player ) {
 
 		if ( ! settings.grid && mediaWidth && ( ! video || media.readyState >= 2 ) ) {
 
-			const scale = Math.min( w / mediaWidth, h / mediaHeight );
-			const dw = mediaWidth * scale, dh = mediaHeight * scale;
-			ctx.drawImage( media, ( canvas.width - dw ) / 2, ( canvas.height - dh ) / 2, dw, dh );
+			if ( warp ) ctx.drawImage( media, x, y, w, h );
+			else {
+
+				const scale = Math.min( w / mediaWidth, h / mediaHeight );
+				const dw = mediaWidth * scale, dh = mediaHeight * scale;
+				ctx.drawImage( media, ( canvas.width - dw ) / 2, ( canvas.height - dh ) / 2, dw, dh );
+
+			}
 
 		} else if ( settings.grid || ! media ) {
 
@@ -182,7 +188,6 @@ function projectorRuntime( THREE, root, player ) {
 
 		}
 		if ( root.userData.projectorWarp ) warpProjection( ctx, warpScratch ||= mappingCanvas(), root.userData.projectorWarp, x, y, w, h );
-		const warp = activeCalibration();
 		if ( warp ) drawUVCalibration( ctx, calibration, warp, x, y, w, h );
 		else if ( calibration.warp ) {
 
@@ -411,7 +416,7 @@ export function upgradeProjectorScript( script ) {
 
 	}
 
-	if ( ! script.source.includes( 'function drawUVCalibration(' ) ) {
+	if ( ! script.source.includes( 'if ( warp ) ctx.drawImage( media, x, y, w, h );' ) ) {
 
 		const start = script.source.indexOf( runtime );
 		const end = script.source.indexOf( '\nlet projector', start );
@@ -419,8 +424,8 @@ export function upgradeProjectorScript( script ) {
 
 			// Replace the generated runtime while keeping the script's media,
 			// parameter declarations, and setup hooks.
-			script.source = script.source.slice( 0, start ) + uvCalibrationSource() + '\n' +
-				projectorRuntime.toString() + script.source.slice( end );
+			const calibration = script.source.includes( 'function drawUVCalibration(' ) ? '' : uvCalibrationSource() + '\n';
+			script.source = script.source.slice( 0, start ) + calibration + projectorRuntime.toString() + script.source.slice( end );
 
 		}
 

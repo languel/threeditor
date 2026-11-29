@@ -1,4 +1,4 @@
-import { resolveUVWarp } from './modeling/UVWarp.js?v=uv-calibration';
+import { resolveUVWarp } from './modeling/UVWarp.js?v=warp-aspect';
 import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=uv-calibration';
 import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=uv-calibration';
 import { activeCameraLens } from './modeling/CameraLens.js?v=panorama-camera';

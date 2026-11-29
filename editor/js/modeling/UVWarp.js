@@ -1,8 +1,9 @@
 const maxVertices = 65536;
+const maxFileSize = 8 * 1024 * 1024;
 
 export function validateUVWarp( warp ) {
 
-	const { name, width, height, wrap = false, vertices } = warp ?? {};
+	const { name, width, height, wrap = false, sourceAspect = 0, outputAspect = 0, vertices } = warp ?? {};
 	if ( ! Number.isInteger( width ) || ! Number.isInteger( height ) || width < 2 || height < 2 ||
 		width * height > maxVertices || ( wrap && width < 3 ) || typeof wrap !== 'boolean' ||
 		! Array.isArray( vertices ) || vertices.length !== width * height ) {
@@ -10,6 +11,12 @@ export function validateUVWarp( warp ) {
 		throw new Error( 'A calibration needs a grid with at least two rows and columns and up to 65,536 vertices.' );
 
 	}
+	if ( ! Number.isFinite( sourceAspect ) || ( sourceAspect !== 0 && ( sourceAspect < 1 / 16 || sourceAspect > 16 ) ) ) {
+
+		throw new Error( 'Camera source aspect must be 0 (follow output), or between 1:16 and 16:1.' );
+
+	}
+	if ( ! Number.isFinite( outputAspect ) || outputAspect < 0 ) throw new Error( 'Output aspect must be 0 (follow source) or positive.' );
 	const grid = vertices.map( vertex => {
 
 		if ( ! Array.isArray( vertex ) || vertex.length !== 5 ||
@@ -21,29 +28,54 @@ export function validateUVWarp( warp ) {
 		return [ ...vertex ];
 
 	} );
-	return { name: typeof name === 'string' && name.trim() ? name.trim().slice( 0, 128 ) : 'UV Calibration', width, height, wrap, vertices: grid };
+	return { name: typeof name === 'string' && name.trim() ? name.trim().slice( 0, 128 ) : 'UV Calibration', width, height, wrap, sourceAspect, outputAspect, vertices: grid };
 
 }
 
-export function parseBourkeUVWarp( text, aspect, name ) {
+function bourkeGrid( type, width, height, count, vertexAt, aspect, name, sourceAspect ) {
 
-	if ( typeof text !== 'string' || text.length > 8 * 1024 * 1024 ) throw new Error( 'The ASCII warp mesh must be under 8 MB.' );
 	if ( ! Number.isFinite( aspect ) || aspect <= 0 ) throw new Error( 'Enter the positive output aspect ratio used to make the warp mesh.' );
-	const values = text.replaceAll( /#[^\r\n]*/g, '' ).trim().split( /\s+/ );
-	const [ type, width, height ] = values.slice( 0, 3 ).map( Number );
 	if ( ( type !== 1 && type !== 2 ) || ! Number.isInteger( width ) || ! Number.isInteger( height ) ||
-		width < 2 || height < 2 || width * height > maxVertices || values.length !== 3 + 5 * width * height ) {
+		width < 2 || height < 2 || width * height > maxVertices || count !== width * height ) {
 
-		throw new Error( 'Invalid Bourke ASCII warp mesh. Expected a type of 1 or 2, dimensions, and five values per vertex.' );
+		throw new Error( 'Invalid Bourke warp mesh. Expected a type of 1 or 2, dimensions, and five values per vertex.' );
 
 	}
-	const vertices = Array.from( { length: width * height }, ( _, index ) => {
+	const vertices = Array.from( { length: count }, ( _, index ) => {
 
-		const [ x, y, u, v, gain ] = values.slice( 3 + index * 5, 8 + index * 5 ).map( Number );
+		const [ x, y, u, v, gain ] = vertexAt( index );
 		return [ .5 + .5 * x / aspect, .5 + .5 * y, u, v, gain ];
 
 	} );
-	return validateUVWarp( { name, width, height, wrap: type === 1, vertices } );
+	return validateUVWarp( { name, width, height, wrap: type === 1, sourceAspect, outputAspect: aspect, vertices } );
+
+}
+
+export function parseBourkeUVWarp( source, aspect, name, sourceAspect ) {
+
+	if ( typeof source === 'string' ) {
+
+		if ( source.length > maxFileSize ) throw new Error( 'The warp mesh must be under 8 MB.' );
+		const values = source.replaceAll( /#[^\r\n]*/g, '' ).trim().split( /\s+/ );
+		const [ type, width, height ] = values.slice( 0, 3 ).map( Number );
+		return bourkeGrid( type, width, height, ( values.length - 3 ) / 5,
+			index => values.slice( 3 + index * 5, 8 + index * 5 ).map( Number ), aspect, name, sourceAspect );
+
+	}
+	if ( source.byteLength > maxFileSize ) throw new Error( 'The warp mesh must be under 8 MB.' );
+	const view = new DataView( source );
+	if ( view.byteLength >= 6 && ( view.getUint8( 0 ) === 0 || view.getUint8( 1 ) === 0 ) ) {
+
+		// The 16-bit mesh type identifies which byte order the file uses.
+		const little = view.getUint16( 0, true ) <= 2;
+		const type = view.getUint16( 0, little );
+		const width = view.getUint16( 2, little ), height = view.getUint16( 4, little );
+		return bourkeGrid( type, width, height, ( view.byteLength - 6 ) / 20,
+			index => Array.from( { length: 5 }, ( _, component ) => view.getFloat32( 6 + index * 20 + component * 4, little ) ),
+			aspect, name, sourceAspect );
+
+	}
+	return parseBourkeUVWarp( new TextDecoder().decode( source ), aspect, name, sourceAspect );
 
 }
 

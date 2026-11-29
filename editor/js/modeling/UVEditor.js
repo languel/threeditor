@@ -7,7 +7,7 @@ import { lightViewCamera } from './LightView.js?v=movie-camera';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { isProjector, upgradeProjectorScript } from '../assets/Projector.js?v=uv-calibration';
+import { isProjector, upgradeProjectorScript } from '../assets/Projector.js?v=warp-aspect';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
