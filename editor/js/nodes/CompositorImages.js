@@ -1,5 +1,5 @@
 import { DataTexture, LinearFilter, SRGBColorSpace, TextureLoader } from 'three';
-import { compositorAssetURL } from './CompositorNodes.js?v=lens-compositor';
+import { compositorAssetURL } from './CompositorNodes.js?v=uv-calibration';
 
 export class CompositorImages {
 

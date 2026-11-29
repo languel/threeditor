@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector2, Vector3, Vector4 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=lens-compositor';
+import { compositorBlendModes } from './CompositorNodes.js?v=uv-calibration';
 import { LENS_PROJECTIONS } from './LensProjection.js?v=lens-compositor';
 
 export function createLensUniforms( wrap = value => ( { value } ) ) {

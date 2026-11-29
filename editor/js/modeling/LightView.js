@@ -1,4 +1,4 @@
-import { projectorOptics, isProjector } from '../assets/Projector.js';
+import { projectorOptics, isProjector } from '../assets/Projector.js?v=uv-calibration';
 
 export function solvedCameraAspect( camera ) {
 

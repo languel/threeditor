@@ -33,7 +33,7 @@ export function createWebGPUCompositor( renderer ) {
 		material.name = 'Compositor · ' + operation;
 		material.depthTest = material.depthWrite = false;
 		material.blending = NoBlending;
-		material.toneMapped = operation === 'output' || operation === 'cameraPanorama';
+		material.toneMapped = [ 'output', 'cameraPanorama', 'cameraWarp' ].includes( operation );
 
 		const params = createCompositorUniforms( uniform );
 		const coord = uv();
@@ -134,6 +134,15 @@ export function createWebGPUCompositor( renderer ) {
 				fragment = vec4( vec3( smoothstep( max( softness, 1e-6 ).oneMinus(), 1, radius ).oneMinus() ), 1 );
 				break;
 			}
+			case 'uvWarp':
+			case 'cameraWarp': {
+				// The calibration DataTexture stores its first row at V=0.
+				const warp = texture( inputs.warpMap ).sample( bottomUp ).toVar();
+				const at = warp.rgb.div( max( warp.a, 1e-6 ) ).toVar();
+				const source = first.sample( at.xy.flipY() ).toVar();
+				fragment = vec4( source.rgb.mul( at.z ), source.a.mul( warp.a ) );
+				break;
+			}
 			case 'cameraPanorama': {
 				const ray = lensDirectionTSL( TSL, bottomUp, params );
 				fragment = TSL.cubeTexture( inputs.cube, ray.xyz ).mul( ray.a );
@@ -181,7 +190,7 @@ export function createWebGPUCompositor( renderer ) {
 		}
 
 		material.fragmentNode = fragment;
-		return { material, params, image: inputs.image, other: inputs.other, depth: inputs.depth?.texture, cube: inputs.cube };
+		return { material, params, image: inputs.image, other: inputs.other, depth: inputs.depth?.texture, cube: inputs.cube, warpMap: inputs.warpMap };
 
 	}
 
@@ -189,7 +198,7 @@ export function createWebGPUCompositor( renderer ) {
 		draw( key, operation, inputs ) {
 
 			let pass = passes.get( key );
-			if ( ! pass || pass.image !== inputs.image || pass.other !== inputs.other || pass.depth !== inputs.depth?.texture || pass.cube !== inputs.cube ) {
+			if ( ! pass || pass.image !== inputs.image || pass.other !== inputs.other || pass.depth !== inputs.depth?.texture || pass.cube !== inputs.cube || pass.warpMap !== inputs.warpMap ) {
 
 				pass?.material.dispose();
 				pass = createPass( operation, inputs );

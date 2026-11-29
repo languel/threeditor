@@ -1,3 +1,5 @@
+import { rasterizeUVWarp, resolveUVWarp } from '../modeling/UVWarp.js?v=uv-calibration';
+import { drawUVCalibration } from '../modeling/ProjectorUVWarp.js?v=uv-calibration';
 import { drawTargetAperture, warpProjection } from '../modeling/ProjectorMapping.js';
 import { applyProjectionMask } from '../modeling/ProjectionMask.js?v=mask-editor';
 
@@ -114,6 +116,15 @@ function projectorRuntime( THREE, root, player ) {
 
 	let settings, media;
 	let warpScratch, apertureScratch;
+	const calibration = {};
+	let lastCalibration;
+	function activeCalibration() {
+
+		let scene = root;
+		while ( scene.parent ) scene = scene.parent;
+		return resolveUVWarp( scene, root.userData.uvWarp );
+
+	}
 	function mappingCanvas() {
 
 		const scratch = document.createElement( 'canvas' );
@@ -171,6 +182,17 @@ function projectorRuntime( THREE, root, player ) {
 
 		}
 		if ( root.userData.projectorWarp ) warpProjection( ctx, warpScratch ||= mappingCanvas(), root.userData.projectorWarp, x, y, w, h );
+		const warp = activeCalibration();
+		if ( warp ) drawUVCalibration( ctx, calibration, warp, x, y, w, h );
+		else if ( calibration.warp ) {
+
+			calibration.canvas.width = calibration.canvas.height = 1;
+			delete calibration.map;
+			delete calibration.output;
+			delete calibration.warp;
+
+		}
+		lastCalibration = warp;
 		if ( root.userData.projectorTarget ) {
 
 			let scene = root;
@@ -220,7 +242,7 @@ function projectorRuntime( THREE, root, player ) {
 		configure,
 		update() {
 
-			if ( root.userData.projectorTarget || ! settings.grid && media?.tagName === 'CANVAS' ) {
+			if ( lastCalibration !== activeCalibration() || root.userData.projectorTarget || ! settings.grid && media?.tagName === 'CANVAS' ) {
 				draw();
 			} else if ( ! settings.grid && media?.readyState >= 2 && media.currentTime !== lastTime ) {
 				lastTime = media.currentTime;
@@ -244,6 +266,12 @@ function projectorRuntime( THREE, root, player ) {
 
 		}
 	};
+
+}
+
+function uvCalibrationSource() {
+
+	return [ resolveUVWarp, rasterizeUVWarp, drawUVCalibration ].map( method => method.toString() ).join( '\n' );
 
 }
 
@@ -279,6 +307,7 @@ ${ applyProjectorEdgeBlend.toString() }
 ${ configureProjectorShadow.toString() }
 ${ drawTargetAperture.toString() }
 ${ warpProjection.toString() }
+${ uvCalibrationSource() }
 ${ projectorRuntime.toString() }
 let projector${ canvasSource ? ', feed, current' : '' };
 function init() {
@@ -337,7 +366,7 @@ export function upgradeProjectorScript( script ) {
 
 			const mask = script.source.includes( 'function applyProjectionMask(' ) ? '' : applyProjectionMask.toString() + '\n';
 			script.source = script.source.slice( 0, start ) + mask + drawTargetAperture.toString() + '\n' +
-				warpProjection.toString() + '\n' + projectorRuntime.toString() + script.source.slice( end );
+				warpProjection.toString() + '\n' + uvCalibrationSource() + '\n' + projectorRuntime.toString() + script.source.slice( end );
 			if ( ! script.source.includes( 'function update(' ) ) script.source += '\nfunction update() { projector.update(); }\n';
 			script.source = script.source.replace( 'if ( current.grid ) return;\n feed.update', 'if ( ! current.grid ) feed.update' );
 
@@ -379,6 +408,21 @@ export function upgradeProjectorScript( script ) {
 		if ( ! script.source.includes( 'function configureProjectorShadow(' ) ) script.source = script.source.replace( runtime, configureProjectorShadow.toString() + '\n' + runtime );
 		if ( ! script.source.includes( shadowSettings ) ) script.source = script.source.replace( shadowCall, shadowCall + '\n\t\t' + shadowSettings );
 		script.source = addProjectorParameterDefaults( script.source, projectorShadowParameters );
+
+	}
+
+	if ( ! script.source.includes( 'function drawUVCalibration(' ) ) {
+
+		const start = script.source.indexOf( runtime );
+		const end = script.source.indexOf( '\nlet projector', start );
+		if ( start >= 0 && end > start ) {
+
+			// Replace the generated runtime while keeping the script's media,
+			// parameter declarations, and setup hooks.
+			script.source = script.source.slice( 0, start ) + uvCalibrationSource() + '\n' +
+				projectorRuntime.toString() + script.source.slice( end );
+
+		}
 
 	}
 

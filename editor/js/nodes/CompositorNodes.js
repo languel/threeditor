@@ -79,6 +79,9 @@ export const COMPOSITOR_DOMAIN = {
 		[ 'compositor.transform', effect( 'Transform', 'Distort', { ...image, ...axes,
 			angle: number( 'Angle (°)', 0, -3600, 3600 ), scale: number( 'Scale', 1, .001, 8 ) } ) ],
 		[ 'compositor.panorama', effect( 'Panorama Reprojection', 'Distort', { ...image, ...panoramaInputs } ) ],
+		[ 'compositor.uvWarp', effect( 'UV Calibration Warp', 'Distort', {
+			...image, warp: { type: 'string', label: 'Calibration', default: '', uvWarp: true }
+		} ) ],
 		[ 'compositor.lensDistortion', effect( 'Lens Distortion', 'Distort', { ...image, ...principal,
 			mode: choice( 'Mode', [ 'Undistort', 'Distort' ] ),
 			k1: number( 'Radial K1', 0, -4, 4 ), k2: number( 'Radial K2', 0, -4, 4 ), k3: number( 'Radial K3', 0, -4, 4 ),

@@ -1,3 +1,4 @@
+import { createUVWarpControls } from './modeling/UVWarpControls.js?v=uv-calibration';
 import { rigidBodySettings } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
@@ -9,7 +10,7 @@ import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UITextArea, UIText, UINumber } from './libs/ui.js';
 import { UIBoolean } from './libs/ui.three.js';
-import { isProjector } from './assets/Projector.js';
+import { isProjector } from './assets/Projector.js?v=uv-calibration';
 import { isPencilStroke } from './modeling/PencilSelection.js';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
 import { chooseImageReference } from './assets/ReferenceAssets.js';
@@ -161,7 +162,8 @@ function SidebarObject( editor ) {
 
 	container.add( objectFovRow );
 	const cameraLens = createCameraLensControls( editor );
-	container.dom.append( cameraLens.dom );
+	const uvWarp = createUVWarpControls( editor );
+	container.dom.append( cameraLens.dom, uvWarp.dom );
 
 	const directorNavigationRow = new UIRow().add(
 		new UIText( 'Navigation' ).setClass( 'Label' ),
@@ -968,6 +970,7 @@ function SidebarObject( editor ) {
 	function updateUI( object ) {
 
 		cameraLens.update( object );
+		uvWarp.update( object );
 		updateBody( object );
 
 		const empty = object.userData.emptyDisplay;

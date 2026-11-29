@@ -11,13 +11,13 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=panorama-camera';
+import { APP } from './libs/app.js?v=uv-calibration';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=panorama-camera';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=panorama-camera';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=lens-compositor';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=panorama-camera';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=uv-calibration';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=uv-calibration';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=uv-calibration';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=uv-calibration';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 
@@ -412,7 +412,7 @@ class RenderImageDialog {
 						withShaderGraphs( renderer, scene, () => {
 
 							const raster = () => shadingTypeSelect.getValue() === 'preview' && ! opticalCamera ?
-								cameraLens.render( renderer, camera, renderRect.width, renderRect.height, actual => renderer.render( scene, actual ) ) :
+								cameraLens.render( renderer, camera, renderRect.width, renderRect.height, actual => renderer.render( scene, actual ), scene ) :
 								renderer.render( scene, camera );
 							const frame = { camera, scene, time: renderTime, fps: scene.userData.timeline?.fps };
 							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster, frame ) ) raster();

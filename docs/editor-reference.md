@@ -341,6 +341,10 @@ Use **Panorama Reprojection** with a full equirectangular image. If it comes fro
 
 Select a perspective camera and open **Object → Lens Projection** to render the scene directly through one of these projections. Material Preview, Preview, Play Scene, playable exports, and raster image output use the lens. Use **Perspective** for the ordinary camera. Panoramic output uses six views from the camera origin. Viewport picking and the rectilinear depth output still use the ordinary camera projection. WebMCP exposes `threeditor_camera_lens_get` and `threeditor_camera_lens_set`.
 
+**UV Calibration Warp** applies a saved mesh to an image. Import from the Compositor’s **UV Calibration** panel, add the node under **Distort**, and select the calibration. Coverage outside the mesh is transparent. Select **None** to pass the source through.
+
+A camera can use the same calibration in **Object → UV Calibration**. The warp runs after the camera’s lens projection and before the compositor. Assign it in the compositor instead when you need other image processing before the warp. The camera warp applies to raster preview, playback, and exports. Picking and depth still use the unwarped view. [Warp file format and projector setup](projection-mapping.md#shared-uv-calibrations)
+
 ## Paths, shapes, and meshes
 
 Selection uses an orange silhouette outline by default in WebGL and WebGPU, including for Pencil strokes and sculpted meshes. Under **Settings → General → Selection highlight**, choose **Outline + bounds** or **Bounds** when you need a bounding box. Outlines appear in the Director editing view and its split companion. Preview and Play hide the 3D cursor and selection guides.

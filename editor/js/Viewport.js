@@ -2,7 +2,7 @@ import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface
 import { createEditWorkspace } from './modeling/EditWorkspace.js?v=panorama-camera';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
-import { isProjector } from './assets/Projector.js?v=projector-shadows';
+import { isProjector } from './assets/Projector.js?v=uv-calibration';
 import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
 import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=planar-compositor';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
@@ -40,12 +40,13 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=panorama-camera';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=uv-calibration';
+import { resolveUVWarp } from './modeling/UVWarp.js?v=uv-calibration';
 import { activeCameraLens } from './modeling/CameraLens.js?v=panorama-camera';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=panorama-camera';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=lens-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=panorama-camera';
+import { PostProcessingHost } from './PostProcessing.js?v=uv-calibration';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=uv-calibration';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=uv-calibration';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
@@ -1435,7 +1436,7 @@ function Viewport( editor ) {
 
 				const effects = scene.userData.postprocessing;
 				const composite = activeCompositorGraph( scene );
-				renderedFallback = Boolean( composite || activeCameraLens( layout.frames[ 0 ].camera ) || effects?.bloom || effects?.dof || scene.fog );
+				renderedFallback = Boolean( composite || activeCameraLens( layout.frames[ 0 ].camera ) || resolveUVWarp( scene, layout.frames[ 0 ].camera.userData.uvWarp ) || effects?.bloom || effects?.dof || scene.fog );
 				scene.traverseVisible( object => {
 
 					if ( renderedFallback || ! isVisible( object ) || object.userData.annotation === true ) return;
@@ -1485,7 +1486,7 @@ function Viewport( editor ) {
 
 			const painting = editorView ? editor.viewTools.weightPaint : null;
 			const draw = () => withShaderGraphs( renderer, scene, () => post ?
-				cameraLens.render( renderer, view, width, height, actual => renderer.render( scene, actual ) ) : renderer.render( scene, view ) );
+				cameraLens.render( renderer, view, width, height, actual => renderer.render( scene, actual ), scene ) : renderer.render( scene, view ) );
 			const raster = () => model.withPreview( () => withArmatureDeformation( THREE, scene,
 				() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
 				armature.editing ? armature.rig : null ) );

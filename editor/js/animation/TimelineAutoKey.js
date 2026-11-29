@@ -1,4 +1,4 @@
-import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=panorama-camera';
+import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=uv-calibration';
 import { availableTargets, readValue } from './TimelineBindings.js?v=stretch-to';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { targetId } from './TimelineData.js?v=animation-editors';

@@ -1,12 +1,12 @@
 import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from '../animation/TimelineData.js?v=animation-editors';
-import { isProjector } from '../assets/Projector.js';
+import { isProjector } from '../assets/Projector.js?v=uv-calibration';
 import { fitView, hasLightView, lightViewCamera, solvedCameraAspect } from '../modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js?v=movie-camera';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=panorama-camera';
-import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=lens-compositor';
+import { PostProcessingHost } from '../PostProcessing.js?v=uv-calibration';
+import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=uv-calibration';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
@@ -21,8 +21,8 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-ph
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=panorama-camera';
-import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=panorama-camera';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=uv-calibration';
+import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=uv-calibration';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.
@@ -490,7 +490,7 @@ const APP = {
 				} else {
 
 					const render = ( { width, height } ) => postHost.render( renderer, scene, camera, width, height,
-						() => cameraLens.render( renderer, camera, width, height, actual => renderer.render( scene, actual ) ),
+						() => cameraLens.render( renderer, camera, width, height, actual => renderer.render( scene, actual ), scene ),
 						undefined, { time, fps: timelineData( scene ).fps } );
 					if ( solvedCameraAspect( camera ) ) renderFittedView( THREE, renderer, scene, camera, this.width, this.height, render );
 					else render( this );

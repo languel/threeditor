@@ -1,13 +1,15 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=lens-compositor';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=panorama-camera';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=uv-calibration';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=uv-calibration';
 import { CompositorImages } from './CompositorImages.js?v=lens-compositor';
 import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=lens-compositor';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
 import { invertProjectiveMap, projectiveUVGLSL, unitToQuad } from '../animation/PlanarMapping.js?v=planar-overlays';
+import { resolveUVWarp } from '../modeling/UVWarp.js?v=uv-calibration';
+import { UVWarpTextures } from '../modeling/UVWarpTextures.js?v=uv-calibration';
 import { brownLensGLSL, lensDirectionGLSL } from './LensProjection.js?v=lens-compositor';
 
 const sceneTarget = Symbol( 'Scene color' );
@@ -15,7 +17,15 @@ const blurTarget = Symbol( 'Blur scratch target' );
 const outputPass = Symbol( 'Composite output' );
 const pinCoordinates = 'bool inside; vec2 at = projectiveUV( vec2( coord.x, 1.0 - coord.y ), inside );';
 
+const warpSample = `
+	vec4 warp = texture2D( calibration, coord );
+	vec3 at = warp.rgb / max( warp.a, 1e-6 );
+	vec4 source = texture2D( first, at.xy );
+	gl_FragColor = vec4( source.rgb * at.z, source.a * warp.a );
+`;
 const formulas = {
+	uvWarp: warpSample,
+	cameraWarp: warpSample + '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>',
 	color: 'gl_FragColor = vec4( rgb, factor );',
 	grade: 'a.rgb = ( a.rgb * exp2( exposure ) - 0.18 ) * contrast + 0.18; a.rgb = max( vec3( 0.0 ), mix( vec3( luminance( a.rgb ) ), a.rgb, saturation ) ); gl_FragColor = a;',
 	invert: 'gl_FragColor = vec4( mix( a.rgb, vec3( 1.0 ) - a.rgb, factor ), a.a );',
@@ -78,12 +88,12 @@ const formulas = {
 function material( operation ) {
 
 	return new THREE.ShaderMaterial( {
-		depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: operation === 'output' || operation === 'cameraPanorama',
-		uniforms: { first: { value: null }, second: { value: null }, sceneDepth: { value: null }, lensCube: { value: null }, ...createCompositorUniforms() },
+		depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: [ 'output', 'cameraPanorama', 'cameraWarp' ].includes( operation ),
+		uniforms: { first: { value: null }, second: { value: null }, sceneDepth: { value: null }, lensCube: { value: null }, calibration: { value: null }, ...createCompositorUniforms() },
 		vertexShader: 'varying vec2 coord; void main() { coord = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
 		fragmentShader: `
 			varying vec2 coord;
-			uniform sampler2D first, second, sceneDepth;
+			uniform sampler2D first, second, sceneDepth, calibration;
 			uniform samplerCube lensCube;
 			uniform vec3 rgb;
 			uniform vec2 axis, offset, scale, rotation;
@@ -121,6 +131,7 @@ export class CompositorRuntime {
 		this.scene.add( this.quad );
 		this.materials = new Map();
 		this.targets = new Map();
+		this.warps = new UVWarpTextures();
 		this.images = new CompositorImages( assetSource, onImageReady );
 
 	}
@@ -174,6 +185,7 @@ export class CompositorRuntime {
 		uniforms.second.value = inputs.other ?? inputs.image ?? null;
 		uniforms.sceneDepth.value = inputs.depth?.texture ?? null;
 		uniforms.lensCube.value = inputs.cube ?? null;
+		uniforms.calibration.value = inputs.warpMap ?? null;
 		updateCompositorUniforms( uniforms, inputs );
 		if ( operation === 'panorama' || operation === 'lensDistortion' || operation === 'cameraPanorama' ) updateLensUniforms( uniforms, inputs );
 		renderer.render( this.scene, this.camera );
@@ -269,6 +281,14 @@ export class CompositorRuntime {
 					};
 
 				}
+				if ( operation === 'uvWarp' ) {
+
+					const warp = resolveUVWarp( scene, inputs.warp );
+					const image = inputs.image ?? this.images.texture( '' );
+					if ( ! warp ) return { image };
+					inputs = { image, warpMap: this.warps.get( warp, w, h ) };
+
+				}
 				const target = this.target( node, w, h );
 				if ( operation === 'cornerPin' || operation === 'planeTrack' ) {
 
@@ -341,6 +361,7 @@ export class CompositorRuntime {
 
 		this.disposeTargets();
 		this.images.dispose();
+		this.warps.dispose();
 		this.gpu?.dispose();
 		this.gpu = null;
 		for ( const material of this.materials.values() ) material.dispose();

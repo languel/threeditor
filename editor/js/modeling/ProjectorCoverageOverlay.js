@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { isProjector } from '../assets/Projector.js';
+import { isProjector } from '../assets/Projector.js?v=uv-calibration';
 import { drawProjectorCoverage, inspectProjectorCoverage } from './ProjectorCoverage.js?v=coverage-overlay';
 import { modelButton } from './ModelControls.js?v=coverage-overlay';
 

@@ -92,3 +92,27 @@ Use the mode selector at the upper left of the viewport to enter Object Mode, Ed
 - **Surface dabs** follow the visible surface under the brush. One stroke can cross several unlocked meshes, point clouds, or Gaussian scans, and undoes as a single action. Mesh dabs are clipped against the receiver. Scan dabs use the visible point depth to place a small view-facing mark. The marks follow the receiver’s object transform. Pen pressure changes brush width. Use **[** and **]** to change brush size.
 
 Use **Enter** to apply a mask or save a ruler or path. **Esc** cancels an active operation first; otherwise it clears the selection while keeping the current tool.
+
+### Shared UV calibrations
+
+Open **Object → UV Calibration** on a camera or projector. For a Bourke ASCII mesh (`.data` or `.txt`), enter the output aspect ratio used when the mesh was generated, then click **Import Warp**. For example, enter `1.333333` for a 4:3 mesh. The importer supports rectangular (type 2) and polar (type 1) grids. The imported mesh is assigned to the selected object and saved in the project. Choose it on any other camera or projector, or in the compositor’s **UV Calibration Warp** node. [Bourke mesh format](https://www.paulbourke.net/dataformats/meshwarp/) · [Sample spherical mirror warp meshes](https://www.paulbourke.net/dome/warpingfisheye/)
+
+On a projector, set its **Aspect ratio** to match the calibration. The imported warp follows the projector’s optional 4 × 4 warp. The result feeds the simulated light and **Masked texture** output before the receiver mask and edge fades. For a dome, use content in the source projection the mesh expects, such as a fisheye frame. Use **Open texture output** for the physical projector and switch to fullscreen on its display.
+
+To build your own map, import JSON with a name, grid width and height, and the vertices in row-major order. Each vertex contains `[outputU, outputV, sourceU, sourceV, gain]`. Both coordinate systems start at the lower left. Gain multiplies linear light. Source coordinates and gain are in the range 0–1. Values outside that range mask the vertex and its incident triangles. Output coordinates can extend outside the frame. Set `"wrap": true` to join the last and first columns of a polar grid. Here is a two-by-two horizontal flip.
+
+```json
+{
+  "name": "Horizontal Flip",
+  "width": 2,
+  "height": 2,
+  "vertices": [
+    [0, 0, 1, 0, 1],
+    [1, 0, 0, 0, 1],
+    [0, 1, 1, 1, 1],
+    [1, 1, 0, 1, 1]
+  ]
+}
+```
+
+WebMCP exposes `threeditor_uv_warp_list`, `threeditor_uv_warp_put`, and `threeditor_uv_warp_assign`.

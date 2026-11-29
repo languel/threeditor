@@ -1,7 +1,7 @@
 import { parse } from './libs/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
 import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
-import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=lens-compositor';
+import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=uv-calibration';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );
@@ -389,6 +389,9 @@ async function collectPlayableProject( editor ) {
 	await project.copy( 'modeling/LightView.js', 'editor/js/modeling/LightView.js' );
 	await project.copy( 'modeling/CameraLens.js', 'editor/js/modeling/CameraLens.js' );
 	await project.copy( 'modeling/CameraLensRenderer.js', 'editor/js/modeling/CameraLensRenderer.js' );
+	await project.copy( 'modeling/UVWarp.js', 'editor/js/modeling/UVWarp.js' );
+	await project.copy( 'modeling/UVWarpTextures.js', 'editor/js/modeling/UVWarpTextures.js' );
+	await project.copy( 'modeling/ProjectorUVWarp.js', 'editor/js/modeling/ProjectorUVWarp.js' );
 	await project.copy( 'modeling/ProjectionMask.js', 'editor/js/modeling/ProjectionMask.js' );
 	await project.copy( 'modeling/ProjectorMapping.js', 'editor/js/modeling/ProjectorMapping.js' );
 	await project.copy( 'modeling/ProjectorOutput.js', 'editor/js/modeling/ProjectorOutput.js' );

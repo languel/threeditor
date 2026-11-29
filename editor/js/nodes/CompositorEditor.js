@@ -1,5 +1,6 @@
+import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=uv-calibration';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=lens-compositor';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=uv-calibration';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
@@ -79,6 +80,7 @@ export function openCompositor( editor ) {
 		onError: message => { status.textContent = message; status.classList.add( 'is-error' ); },
 		inputOptions( spec, path ) {
 
+			if ( spec.uvWarp ) return uvWarpOptions( editor.scene, path );
 			if ( spec.movieTrack ) return movieTrackOptions( editor.scene, path );
 			if ( spec.moviePlane ) return moviePlaneOptions( editor.scene.userData.movieSequence, path );
 			if ( ! spec.projectImage ) return;
@@ -89,7 +91,8 @@ export function openCompositor( editor ) {
 
 		}
 	} );
-	panel.append( toolbar, view.dom, status );
+	const calibration = createUVWarpControls( editor, false );
+	panel.append( toolbar, calibration.dom, view.dom, status );
 	bindGraphHistory( editor, panel );
 	let current;
 
