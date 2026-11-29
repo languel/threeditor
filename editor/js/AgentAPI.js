@@ -33,8 +33,8 @@ import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './node
 import { addNode, connectNodes } from './nodes/NodeGraph.js?v=planar-compositor';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
 import { consoleEntries } from './EditorConsole.js';
-import { createCompositorGraph } from './nodes/CompositorNodes.js?v=uv-calibration';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=warp-aspect';
+import { createCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=blender-fisheye';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
@@ -44,9 +44,9 @@ import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-over
 import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
 import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-overlays';
 import { createMovieCamera } from './animation/MovieCameraTools.js?v=movie-camera';
-import { cameraLensFields, cameraLensSettings } from './modeling/CameraLens.js?v=panorama-camera';
-import { setCameraLens } from './modeling/CameraLensControls.js?v=panorama-camera';
-import { LENS_PROJECTIONS } from './nodes/LensProjection.js?v=lens-compositor';
+import { cameraLensFields, cameraLensSettings } from './modeling/CameraLens.js?v=blender-fisheye';
+import { setCameraLens } from './modeling/CameraLensControls.js?v=blender-fisheye';
+import { LENS_PROJECTIONS } from './nodes/LensProjection.js?v=blender-fisheye';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
 import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=planar-compositor';
 import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';

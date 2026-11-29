@@ -1,6 +1,6 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=lens-compositor';
-import { brownSampleTSL, lensDirectionTSL } from './LensProjection.js?v=lens-compositor';
+import { createCompositorUniforms, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=blender-fisheye';
+import { brownSampleTSL, lensDirectionTSL } from './LensProjection.js?v=blender-fisheye';
 
 const implementations = new WeakMap();
 

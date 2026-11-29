@@ -1,6 +1,6 @@
 import { Color, MathUtils, Vector2, Vector3, Vector4 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=uv-calibration';
-import { LENS_PROJECTIONS } from './LensProjection.js?v=lens-compositor';
+import { compositorBlendModes } from './CompositorNodes.js?v=blender-fisheye';
+import { LENS_PROJECTIONS } from './LensProjection.js?v=blender-fisheye';
 
 export function createLensUniforms( wrap = value => ( { value } ) ) {
 
@@ -8,6 +8,8 @@ export function createLensUniforms( wrap = value => ( { value } ) ) {
 		lensModel: wrap( 1 ), lensAspect: wrap( 1 ), lensHFov: wrap( Math.PI * 2 ), lensVFov: wrap( Math.PI ), lensFov: wrap( Math.PI ),
 		principal: wrap( new Vector2() ), lensYaw: wrap( new Vector3( 1, 0, 1 ) ), lensPitch: wrap( new Vector3( 1, 0, 1 ) ),
 		lensRoll: wrap( new Vector3( 1, 0, 1 ) ), lensPolynomial: wrap( new Vector4( 0, Math.PI / 2, 0, 0 ) ), lensK4: wrap( 0 ),
+		sensorSize: wrap( new Vector2( 36, 20.25 ) ), focalLength: wrap( 10.5 ),
+		blenderPolynomial: wrap( new Vector4( 0, -.02, 0, 0 ) ), blenderK4: wrap( 0 ),
 		radial: wrap( new Vector3() ), tangential: wrap( new Vector2() ), distort: wrap( 0 )
 	};
 
@@ -33,6 +35,10 @@ export function updateLensUniforms( uniforms, inputs ) {
 	uniforms.lensPolynomial.value.set( degToRad( inputs.lensK0 ?? 0 ), degToRad( inputs.lensK1 ?? 90 ),
 		degToRad( inputs.lensK2 ?? 0 ), degToRad( inputs.lensK3 ?? 0 ) );
 	uniforms.lensK4.value = degToRad( inputs.lensK4 ?? 0 );
+	uniforms.sensorSize.value.set( inputs.sensorWidth ?? 36, inputs.sensorHeight ?? 20.25 );
+	uniforms.focalLength.value = inputs.focalLength ?? 10.5;
+	uniforms.blenderPolynomial.value.set( inputs.blenderK0 ?? 0, inputs.blenderK1 ?? -.02, inputs.blenderK2 ?? 0, inputs.blenderK3 ?? 0 );
+	uniforms.blenderK4.value = inputs.blenderK4 ?? 0;
 	uniforms.radial.value.set( inputs.k1 ?? 0, inputs.k2 ?? 0, inputs.k3 ?? 0 );
 	uniforms.tangential.value.set( inputs.p1 ?? 0, inputs.p2 ?? 0 );
 	uniforms.distort.value = inputs.mode === 'Distort' ? 1 : 0;

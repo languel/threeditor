@@ -1,5 +1,5 @@
 import { DataTexture, LinearFilter, SRGBColorSpace, TextureLoader } from 'three';
-import { compositorAssetURL } from './CompositorNodes.js?v=uv-calibration';
+import { compositorAssetURL } from './CompositorNodes.js?v=blender-fisheye';
 
 export class CompositorImages {
 

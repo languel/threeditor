@@ -40,13 +40,13 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=warp-aspect';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=blender-fisheye';
 import { resolveUVWarp } from './modeling/UVWarp.js?v=warp-aspect';
-import { activeCameraLens } from './modeling/CameraLens.js?v=panorama-camera';
+import { activeCameraLens } from './modeling/CameraLens.js?v=blender-fisheye';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=warp-aspect';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=uv-calibration';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=uv-calibration';
+import { PostProcessingHost } from './PostProcessing.js?v=blender-fisheye';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=blender-fisheye';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 

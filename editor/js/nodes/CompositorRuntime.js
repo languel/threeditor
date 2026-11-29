@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=uv-calibration';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=uv-calibration';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=blender-fisheye';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=blender-fisheye';
 import { CompositorImages } from './CompositorImages.js?v=lens-compositor';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=lens-compositor';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=blender-fisheye';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
 import { invertProjectiveMap, projectiveUVGLSL, unitToQuad } from '../animation/PlanarMapping.js?v=planar-overlays';
 import { resolveUVWarp } from '../modeling/UVWarp.js?v=warp-aspect';
 import { UVWarpTextures } from '../modeling/UVWarpTextures.js?v=uv-calibration';
-import { brownLensGLSL, lensDirectionGLSL } from './LensProjection.js?v=lens-compositor';
+import { brownLensGLSL, lensDirectionGLSL } from './LensProjection.js?v=blender-fisheye';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
@@ -259,6 +259,7 @@ export class CompositorRuntime {
 				if ( node.type === 'compositor.time' ) return { seconds: time, frame: time * fps };
 				if ( node.type === 'compositor.movieTrack' ) return readMovieTrack( scene, inputs, time );
 				let operation = node.type.slice( 'compositor.'.length );
+				if ( operation === 'blenderFisheye' ) operation = 'panorama';
 				if ( operation === 'renderLayers' ) {
 
 					if ( ! layers ) {

@@ -1,6 +1,18 @@
+export const BLENDER_FISHEYE_PROJECTIONS = [
+	'Fisheye Equisolid (Blender)', 'Fisheye Polynomial (Blender)', 'Fisheye Equidistant (Blender)'
+];
+
+export const sensorLensFields = [
+	[ 'sensorWidth', 'Sensor Width (mm)', 36, .01, 1000 ],
+	[ 'sensorHeight', 'Sensor Height (mm)', 20.25, .01, 1000 ],
+	[ 'focalLength', 'Fisheye Focal Length (mm)', 10.5, .01, 1000 ],
+	...[ 0, -.02, 0, 0, 0 ].map( ( value, index ) => [ 'blenderK' + index, 'Blender K' + index, value, -100, 100 ] )
+];
+
 export const LENS_PROJECTIONS = [
 	'Perspective', 'Equirectangular', 'Central Cylindrical', 'Fisheye Equidistant', 'Fisheye Equisolid',
-	'Fisheye Stereographic', 'Fisheye Orthographic', 'Mirror Ball', 'Fisheye Polynomial'
+	'Fisheye Stereographic', 'Fisheye Orthographic', 'Mirror Ball', 'Fisheye Polynomial',
+	'Equiangular Cubemap Face', ...BLENDER_FISHEYE_PROJECTIONS
 ];
 
 export const lensDirectionGLSL = `
@@ -8,7 +20,9 @@ export const lensDirectionGLSL = `
 	uniform vec2 principal;
 	uniform vec3 lensYaw, lensPitch, lensRoll;
 	uniform vec4 lensPolynomial;
-	uniform float lensK4;
+	uniform float lensK4, focalLength, blenderK4;
+	uniform vec2 sensorSize;
+	uniform vec4 blenderPolynomial;
 	vec4 lensDirection( vec2 uv ) {
 		const float pi = 3.14159265359;
 		vec2 p = 2.0 * ( uv - vec2( 0.5 ) - principal );
@@ -21,11 +35,23 @@ export const lensDirectionGLSL = `
 			float latitude = lensModel < 1.5 ? p.y * lensVFov * 0.5 : atan( p.y * tan( lensVFov * 0.5 ) );
 			coverage = ( abs( longitude ) <= pi && abs( latitude ) <= pi * 0.5 ) ? 1.0 : 0.0;
 			direction = vec3( sin( longitude ) * cos( latitude ), sin( latitude ), -cos( longitude ) * cos( latitude ) );
+		} else if ( lensModel == 9.0 ) {
+			direction = normalize( vec3( tan( p * pi * 0.25 ), -1.0 ) );
+		} else if ( lensModel == 10.0 || lensModel == 11.0 ) {
+			vec2 sensor = p * 0.5 * sensorSize;
+			float r = length( sensor );
+			float r2 = r * r;
+			float angle = lensModel == 10.0 ? 2.0 * asin( min( 1.0, r / ( 2.0 * focalLength ) ) )
+				: -( dot( blenderPolynomial, vec4( 1.0, r, r2, r2*r ) ) + blenderK4 * r2*r2 );
+			float radius = 2.0 * focalLength * sin( lensFov * 0.25 );
+			coverage = lensModel == 10.0 ? step( r, radius ) : step( abs( angle ), lensFov * 0.5 );
+			vec2 axis = r > 1e-8 ? sensor / r : vec2( 0.0, 1.0 );
+			direction = vec3( axis * sin( angle ), -cos( angle ) );
 		} else {
-			p *= vec2( max( lensAspect, 1.0 ), max( 1.0 / lensAspect, 1.0 ) );
+			if ( lensModel != 12.0 ) p *= vec2( max( lensAspect, 1.0 ), max( 1.0 / lensAspect, 1.0 ) );
 			float r = length( p );
 			float q = min( r, 1.0 );
-			float halfFov = lensFov * 0.5;
+			float halfFov = lensModel == 7.0 ? pi : lensFov * 0.5;
 			float theta = q * halfFov;
 			if ( lensModel == 4.0 || lensModel == 7.0 ) theta = 2.0 * asin( q * sin( halfFov * 0.5 ) );
 			if ( lensModel == 5.0 ) theta = 2.0 * atan( q * tan( min( halfFov, pi - 0.001 ) * 0.5 ) );
@@ -85,7 +111,7 @@ export function lensDirectionTSL( tsl, coord, lens ) {
 
 	const { vec2, vec3, vec4, float, Fn, If, sin, cos, tan, asin, atan, max, min, step } = tsl;
 	const { lensModel, lensAspect, lensHFov, lensVFov, lensFov, principal, lensYaw, lensPitch, lensRoll,
-		lensPolynomial, lensK4 } = lens;
+		lensPolynomial, lensK4, sensorSize, focalLength, blenderPolynomial, blenderK4 } = lens;
 	return Fn( () => {
 
 		const pi = Math.PI;
@@ -103,12 +129,29 @@ export function lensDirectionTSL( tsl, coord, lens ) {
 			coverage.assign( step( longitude.abs(), pi ).mul( step( latitude.abs(), pi * .5 ) ) );
 			direction.assign( vec3( sin( longitude ).mul( cos( latitude ) ), sin( latitude ), cos( longitude ).mul( cos( latitude ) ).negate() ) );
 
+		} ).ElseIf( lensModel.equal( 9 ), () => {
+
+			direction.assign( vec3( tan( p.mul( pi * .25 ) ), -1 ).normalize() );
+
+		} ).ElseIf( lensModel.equal( 10 ).or( lensModel.equal( 11 ) ), () => {
+
+			const sensor = p.mul( .5 ).mul( sensorSize );
+			const r = sensor.length();
+			const r2 = r.mul( r );
+			const equisolid = lensModel.equal( 10 );
+			const angle = equisolid.select( asin( min( 1, r.div( focalLength.mul( 2 ) ) ) ).mul( 2 ),
+				blenderPolynomial.dot( vec4( 1, r, r2, r2.mul( r ) ) ).add( blenderK4.mul( r2.mul( r2 ) ) ).negate() ).toVar();
+			const radius = focalLength.mul( 2 ).mul( sin( lensFov.mul( .25 ) ) );
+			coverage.assign( equisolid.select( step( r, radius ), step( angle.abs(), lensFov.mul( .5 ) ) ) );
+			const axis = r.greaterThan( 1e-8 ).select( sensor.div( max( r, 1e-8 ) ), vec2( 0, 1 ) );
+			direction.assign( vec3( axis.mul( sin( angle ) ), cos( angle ).negate() ) );
+
 		} ).Else( () => {
 
-			const h = p.mul( vec2( max( lensAspect, 1 ), max( lensAspect.reciprocal(), 1 ) ) );
+			const h = lensModel.equal( 12 ).select( p, p.mul( vec2( max( lensAspect, 1 ), max( lensAspect.reciprocal(), 1 ) ) ) );
 			const r = h.length();
 			const q = min( r, 1 );
-			const half = lensFov.mul( .5 );
+			const half = lensModel.equal( 7 ).select( pi, lensFov.mul( .5 ) );
 			const theta = q.mul( half ).toVar();
 			If( lensModel.equal( 4 ).or( lensModel.equal( 7 ) ), () => {
 

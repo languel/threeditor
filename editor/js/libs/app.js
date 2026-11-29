@@ -5,8 +5,8 @@ import { fitView, hasLightView, lightViewCamera, solvedCameraAspect } from '../m
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js?v=movie-camera';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=warp-aspect';
-import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=uv-calibration';
+import { PostProcessingHost } from '../PostProcessing.js?v=blender-fisheye';
+import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=blender-fisheye';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
@@ -21,8 +21,8 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-ph
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=uv-calibration';
-import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=warp-aspect';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=blender-fisheye';
+import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=blender-fisheye';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.

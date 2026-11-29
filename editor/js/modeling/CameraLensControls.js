@@ -1,7 +1,7 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { LENS_PROJECTIONS } from '../nodes/LensProjection.js?v=lens-compositor';
-import { cameraLensFields, cameraLensSettings } from './CameraLens.js?v=panorama-camera';
+import { LENS_PROJECTIONS } from '../nodes/LensProjection.js?v=blender-fisheye';
+import { cameraLensFields, cameraLensSettings } from './CameraLens.js?v=blender-fisheye';
 
 export function setCameraLens( editor, camera, changes ) {
 
@@ -75,12 +75,20 @@ export function createCameraLensControls( editor ) {
 		catch { lens = cameraLensSettings(); }
 		projection.value = lens.projection;
 		const locked = hasRestriction( camera, 'locked' ) || hasRestriction( camera, 'disabled' );
-		const spherical = lens.projection === 'Equirectangular' || lens.projection === 'Central Cylindrical';
+		const model = lens.projection;
+		const spherical = model === 'Equirectangular' || model === 'Central Cylindrical';
+		const equisolid = model === 'Fisheye Equisolid (Blender)';
+		const polynomial = model === 'Fisheye Polynomial (Blender)';
+		const visibility = {
+			hFov: spherical, vFov: spherical, lensFov: model.startsWith( 'Fisheye' ),
+			sensorWidth: equisolid || polynomial, sensorHeight: equisolid || polynomial, focalLength: equisolid
+		};
 		projection.disabled = locked;
 		for ( const { key, row, input } of fields ) {
 
-			row.hidden = lens.projection === 'Perspective' || ( key.startsWith( 'lensK' ) && lens.projection !== 'Fisheye Polynomial' ) ||
-				( key === 'hFov' || key === 'vFov' ? ! spherical : key === 'lensFov' && spherical );
+			const visible = visibility[ key ] ?? ( key.startsWith( 'blenderK' ) ? polynomial :
+				! key.startsWith( 'lensK' ) || model === 'Fisheye Polynomial' );
+			row.hidden = model === 'Perspective' || ! visible;
 			input.disabled = locked;
 			input.value = lens[ key ];
 

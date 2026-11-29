@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=uv-calibration';
-import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=uv-calibration';
-import { activeCameraLens } from './CameraLens.js?v=panorama-camera';
+import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=blender-fisheye';
+import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=blender-fisheye';
+import { activeCameraLens } from './CameraLens.js?v=blender-fisheye';
 import { resolveUVWarp } from './UVWarp.js?v=warp-aspect';
 
 const panorama = Symbol( 'Camera panorama' );

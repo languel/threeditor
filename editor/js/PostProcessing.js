@@ -1,7 +1,7 @@
 import { resolveUVWarp } from './modeling/UVWarp.js?v=warp-aspect';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=uv-calibration';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=uv-calibration';
-import { activeCameraLens } from './modeling/CameraLens.js?v=panorama-camera';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=blender-fisheye';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
+import { activeCameraLens } from './modeling/CameraLens.js?v=blender-fisheye';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {

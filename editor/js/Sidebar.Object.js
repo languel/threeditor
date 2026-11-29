@@ -4,7 +4,7 @@ import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import { openProjectorOutput } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { hasLightView } from './modeling/LightView.js?v=movie-camera';
-import { createCameraLensControls } from './modeling/CameraLensControls.js?v=panorama-camera';
+import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import * as THREE from 'three';
 

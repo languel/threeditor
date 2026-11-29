@@ -1,6 +1,6 @@
 import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=warp-aspect';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=uv-calibration';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=blender-fisheye';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';

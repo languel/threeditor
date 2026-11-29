@@ -4,7 +4,7 @@ import { VALUE_NODES } from './ValueNodes.js';
 import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { parseMoviePlaneReference, PLANE_CORNERS } from '../animation/MoviePlanes.js?v=planar-overlays';
 import { UNIT_QUAD } from '../animation/PlanarMapping.js?v=planar-overlays';
-import { LENS_PROJECTIONS } from './LensProjection.js?v=lens-compositor';
+import { BLENDER_FISHEYE_PROJECTIONS, LENS_PROJECTIONS, sensorLensFields } from './LensProjection.js?v=blender-fisheye';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';
@@ -27,13 +27,21 @@ const axes = {
 	y: number( 'Y', 0, -4, 4 )
 };
 const principal = { shiftX: number( 'Center X Shift', 0, -.5, .5 ), shiftY: number( 'Center Y Shift', 0, -.5, .5 ) };
-export const panoramaInputs = {
-	projection: { ...choice( 'Projection', LENS_PROJECTIONS ), default: 'Equirectangular' },
-	hFov: number( 'Horizontal FOV (°)', 360, 1, 360 ), vFov: number( 'Vertical FOV (°)', 180, 1, 180 ),
-	lensFov: number( 'Fisheye FOV (°)', 180, 1, 360 ),
+const lensOrientation = {
 	yaw: number( 'Yaw (°)', 0, -360, 360 ), pitch: number( 'Pitch (°)', 0, -360, 360 ), roll: number( 'Roll (°)', 0, -360, 360 ),
-	...principal,
+	...principal
+};
+const fisheyeFov = number( 'Fisheye FOV (°)', 180, 1, 360 );
+export const panoramaInputs = {
+	projection: { ...choice( 'Projection', LENS_PROJECTIONS.filter( item => ! BLENDER_FISHEYE_PROJECTIONS.includes( item ) ) ), default: 'Equirectangular' },
+	hFov: number( 'Horizontal FOV (°)', 360, 1, 360 ), vFov: number( 'Vertical FOV (°)', 180, 1, 180 ),
+	lensFov: fisheyeFov, ...lensOrientation,
 	...Object.fromEntries( [ 0, 90, 0, 0, 0 ].map( ( value, index ) => [ 'lensK' + index, number( 'Polynomial K' + index, value, -720, 720 ) ] ) )
+};
+const blenderFisheyeInputs = {
+	projection: choice( 'Projection', BLENDER_FISHEYE_PROJECTIONS ),
+	lensFov: fisheyeFov, ...lensOrientation,
+	...Object.fromEntries( sensorLensFields.map( ( [ key, label, value, min, max ] ) => [ key, number( label, value, min, max ) ] ) )
 };
 const depthRange = {
 	start: number( 'Start Distance', 0, 0, 1e6 ),
@@ -79,6 +87,7 @@ export const COMPOSITOR_DOMAIN = {
 		[ 'compositor.transform', effect( 'Transform', 'Distort', { ...image, ...axes,
 			angle: number( 'Angle (°)', 0, -3600, 3600 ), scale: number( 'Scale', 1, .001, 8 ) } ) ],
 		[ 'compositor.panorama', effect( 'Panorama Reprojection', 'Distort', { ...image, ...panoramaInputs } ) ],
+		[ 'compositor.blenderFisheye', effect( 'Blender Fisheye', 'Distort', { ...image, ...blenderFisheyeInputs } ) ],
 		[ 'compositor.uvWarp', effect( 'UV Calibration Warp', 'Distort', {
 			...image, warp: { type: 'string', label: 'Calibration', default: '', uvWarp: true }
 		} ) ],
