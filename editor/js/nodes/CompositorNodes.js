@@ -76,6 +76,15 @@ export const COMPOSITOR_DOMAIN = {
 		} } ],
 		[ 'compositor.movieLandmark', { label: 'Movie Landmark', category: 'Input', inputs: movieLandmarkInputs, outputs: movieLandmarkOutputs } ],
 		[ 'compositor.movieTrack', { label: 'Movie Track', category: 'Input', inputs: movieTrackInputs, outputs: movieTrackOutputs } ],
+		[ 'compositor.movieClip', { label: 'Movie Clip', category: 'Input', inputs: {
+			clip: { type: 'string', label: 'Movie Strip', default: '', movieClip: true },
+			time: { type: 'number', label: 'Sequence Time (s)', optional: true },
+			fit: choice( 'Fit', [ 'Contain', 'Cover', 'Stretch' ] ),
+			stabilize: { type: 'boolean', label: 'Use Strip Stabilization', default: false }
+		}, outputs: {
+			...image, alpha: { type: 'image', label: 'Alpha' },
+			sourceTime: { type: 'number', label: 'Source Time (s)' }, active: { type: 'boolean', label: 'In Range' }
+		} } ],
 		[ 'compositor.loadImage', effect( 'Image', 'Input', {
 			path: { type: 'string', label: 'Image File', default: '', maxLength: 1024, projectImage: true, validate: validAssetPath },
 			fit: choice( 'Fit', [ 'Contain', 'Cover', 'Stretch' ] )
@@ -194,5 +203,20 @@ export function compositorImagePaths( plan, type ) {
 	return new Set( ( plan?.steps ?? [] ).flatMap( ( { node, bindings } ) =>
 		sources.includes( node.type ) ? bindings.filter( binding => binding.name === 'path' && ! binding.from && binding.value )
 			.map( binding => binding.value ) : [] ) );
+
+}
+
+export function compositorClipPaths( plan, sequence ) {
+
+	const byId = new Map( ( sequence?.strips ?? [] ).filter( strip => strip.kind !== 'audio' ).map( strip => [ strip.id, strip.path ] ) );
+	const paths = new Set();
+	for ( const { node, bindings } of plan?.steps ?? [] ) {
+
+		if ( node.type !== 'compositor.movieClip' ) continue;
+		const path = byId.get( bindings.find( binding => binding.name === 'clip' )?.value );
+		if ( path ) paths.add( path );
+
+	}
+	return paths;
 
 }

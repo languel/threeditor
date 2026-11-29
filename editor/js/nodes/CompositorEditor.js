@@ -1,6 +1,6 @@
 import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=ray-calibration';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from './CompositorNodes.js?v=movie-landmarks';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorClipPaths, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from './CompositorNodes.js?v=movie-landmarks';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
@@ -81,6 +81,18 @@ export function openCompositor( editor ) {
 		onError: message => { status.textContent = message; status.classList.add( 'is-error' ); },
 		inputOptions( spec, path ) {
 
+			if ( spec.movieClip ) {
+
+				const options = [ [ '', 'Choose strip…' ] ];
+				for ( const strip of editor.scene.userData.movieSequence?.strips ?? [] ) {
+
+					if ( strip.kind !== 'audio' ) options.push( [ strip.id, strip.name ] );
+
+				}
+				if ( path && ! options.some( ( [ id ] ) => id === path ) ) options.push( [ path, 'Missing strip' ] );
+				return options;
+
+			}
 			if ( spec.compositorObject ) {
 
 				const objects = [ [ '', 'Choose object…' ] ];
@@ -135,9 +147,10 @@ export function openCompositor( editor ) {
 
 			const plan = graph && planCompositor( graph, editor.compositorViewer );
 			view.setGraph( graph ?? null, true, reset );
-			const missing = [ ...compositorImagePaths( plan ) ].filter( path => ! editor.sourceFiles.has( path ) );
+			const paths = new Set( [ ...compositorImagePaths( plan ), ...compositorClipPaths( plan, editor.scene.userData.movieSequence ) ] );
+			const missing = [ ...paths ].filter( path => ! editor.sourceFiles.has( path ) );
 			status.classList.toggle( 'is-error', missing.length > 0 );
-			status.textContent = plan?.missing ?? ( missing.length ? 'Missing image files: ' + missing.join( ', ' ) :
+			status.textContent = plan?.missing ?? ( missing.length ? 'Missing compositor files: ' + missing.join( ', ' ) :
 				graph ? 'Use Material Preview to see the composite.' : 'Create a graph to process the scene render.' );
 
 		} catch ( error ) {

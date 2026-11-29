@@ -1,5 +1,5 @@
 import { MathUtils } from 'three';
-import { movieMetadata, loadMovieMedia } from './MoviePlayback.js?v=planar-overlays';
+import { movieMetadata, loadMovieMedia, seekMovieFrame } from './MovieMedia.js?v=movie-compositing';
 import { movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, mergeMovieTrackRun, sampleMovieTrack } from './MovieTrackingData.js?v=structure-solve';
 import { matchMovieFeature, movieFeaturePattern } from './MovieFeatureMatching.js?v=structure-solve';
@@ -11,41 +11,6 @@ export function trackingSettings( settings = {} ) {
 		! Number.isInteger( frames ) || frames < 1 || frames > 1200 || ! Number.isFinite( threshold ) || threshold < 0 || threshold > 1 ||
 		! [ 'previous', 'anchor' ].includes( match ) ) throw new Error( 'Invalid movie feature tracking settings.' );
 	return { radius: Math.floor( pattern / 2 ), search, threshold, match, frames };
-
-}
-
-function seekFrame( video, time, signal ) {
-
-	signal?.throwIfAborted();
-	return new Promise( ( resolve, reject ) => {
-
-		const timeout = setTimeout( () => finish( new Error( 'The video frame could not be decoded in time.' ) ), 10000 );
-		const failed = () => finish( new Error( 'The video frame could not be decoded.' ) );
-		const stopped = () => finish( signal.reason );
-		function finish( error ) {
-
-			clearTimeout( timeout );
-			video.removeEventListener( 'seeked', ready );
-			video.removeEventListener( 'loadeddata', ready );
-			video.removeEventListener( 'error', failed );
-			signal?.removeEventListener( 'abort', stopped );
-			if ( error ) reject( error );
-			else resolve();
-
-		}
-		function ready() {
-
-			if ( ! video.seeking && video.readyState >= 2 && Math.abs( video.currentTime - time ) < .008 ) finish();
-
-		}
-		video.addEventListener( 'seeked', ready );
-		video.addEventListener( 'loadeddata', ready );
-		video.addEventListener( 'error', failed );
-		signal?.addEventListener( 'abort', stopped, { once: true } );
-		if ( Math.abs( video.currentTime - time ) >= .0005 ) video.currentTime = time;
-		ready();
-
-	} );
 
 }
 
@@ -104,7 +69,7 @@ export async function trackMovieFeature( editor, request, onProgress, signal ) {
 		const min = strip.offset, max = Math.min( strip.offset + strip.duration * strip.rate, video.duration - .001 );
 		if ( ! Number.isFinite( max ) || max < min || time < min - 1e-5 || time > max + .001 ) throw new Error( 'The playhead is outside the source footage.' );
 		const at = Math.max( min, Math.min( time, max ) );
-		await seekFrame( video, at, signal );
+		await seekMovieFrame( video, at, signal );
 		const capture = frameSampler( video );
 		let frame = capture();
 		let px = x * frame.width - .5, py = y * frame.height - .5;
@@ -117,7 +82,7 @@ export async function trackMovieFeature( editor, request, onProgress, signal ) {
 		for ( let step = 1; step <= steps; step ++ ) {
 
 			const next = at + direction * step / fps;
-			await seekFrame( video, next, signal );
+			await seekMovieFrame( video, next, signal );
 			frame = capture();
 			const match = matchMovieFeature( frame, pattern, px, py, settings.search );
 			if ( ! match || match.confidence < settings.threshold ) {

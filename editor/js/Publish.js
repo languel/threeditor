@@ -1,7 +1,7 @@
 import { parse } from './libs/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
 import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
-import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=movie-landmarks';
+import { activeCompositorGraph, compositorAssetURL, compositorClipPaths, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=movie-landmarks';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );
@@ -355,9 +355,10 @@ async function collectPlayableProject( editor ) {
 	if ( composite ) {
 
 		const plan = planCompositor( composite );
-		for ( const path of compositorImagePaths( plan ) ) {
+		const paths = new Set( [ ...compositorImagePaths( plan ), ...compositorClipPaths( plan, app.scene.object.userData.movieSequence ) ] );
+		for ( const path of paths ) {
 
-			await project.asset( compositorAssetURL( path ), 'app.json', 'Compositor image or UV map' );
+			await project.asset( compositorAssetURL( path ), 'app.json', 'Compositor media' );
 
 		}
 
@@ -434,7 +435,7 @@ async function collectPlayableProject( editor ) {
 		'ArmatureCurves', 'ArmatureDeformNode', 'SceneGeometryNodes',
 		'NodeGraph', 'NodeGroups', 'NodeComponents', 'ValueNodes', 'MathExpression',
 		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput',
-		'CompositorNodes', 'CompositorRuntime', 'CompositorWebGPU', 'CompositorImages', 'CompositorSurfacePass', 'CompositorUniforms', 'MovieTrackNodes', 'LensProjection'
+		'CompositorNodes', 'CompositorClips', 'CompositorRuntime', 'CompositorWebGPU', 'CompositorImages', 'CompositorSurfacePass', 'CompositorUniforms', 'MovieTrackNodes', 'LensProjection'
 	] ) {
 
 		await project.copy( 'nodes/' + module + '.js', 'editor/js/nodes/' + module + '.js' );
@@ -447,7 +448,7 @@ async function collectPlayableProject( editor ) {
 	}
 	await project.copy( 'ObjectRestrictions.js', 'editor/js/ObjectRestrictions.js' );
 	await project.copy( 'ObjectParentTransform.js', 'editor/js/ObjectParentTransform.js' );
-	for ( const module of [ 'TimelineData', 'TimelineBindings', 'TimelineRuntime', 'MovieTrackingData', 'MoviePlanes', 'PlanarMapping' ] ) {
+	for ( const module of [ 'TimelineData', 'TimelineBindings', 'TimelineRuntime', 'MovieMedia', 'MovieTrackingData', 'MoviePlanes', 'PlanarMapping' ] ) {
 
 		await project.copy( 'animation/' + module + '.js', 'editor/js/animation/' + module + '.js' );
 

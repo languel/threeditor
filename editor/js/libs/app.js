@@ -491,7 +491,7 @@ const APP = {
 
 					const render = ( { width, height } ) => postHost.render( renderer, scene, camera, width, height,
 						pass => cameraLens.render( renderer, camera, width, height, pass || ( actual => renderer.render( scene, actual ) ), scene, Boolean( pass ) ),
-						undefined, { time, fps: timelineData( scene ).fps } );
+						undefined, { time, fps: timelineData( scene ).fps, playing } );
 					if ( solvedCameraAspect( camera ) ) renderFittedView( THREE, renderer, scene, camera, this.width, this.height, render );
 					else render( this );
 
@@ -530,6 +530,7 @@ const APP = {
 
 			if ( ! playing ) return;
 			playing = false;
+			postHost.compositor.clips.pause();
 			document.removeEventListener( 'keydown', onKeyDown );
 			document.removeEventListener( 'keyup', onKeyUp );
 			document.removeEventListener( 'pointerdown', onPointerDown );
@@ -563,7 +564,7 @@ const APP = {
 		};
 
 		let lastRender = 0;
-		this.render = function ( time ) {
+		const updateRenderTime = time => {
 
 			rigPhysics?.initialize();
 			rigPhysics?.rewindIfNeeded( time );
@@ -576,6 +577,20 @@ const APP = {
 			streams.tick( scene );
 			rigPhysics?.advanceTo( time );
 
+		};
+
+		this.render = function ( time ) {
+
+			updateRenderTime( time );
+			renderFrame( time );
+
+		};
+
+		this.renderPrepared = async function ( time, signal ) {
+
+			updateRenderTime( time );
+			if ( ! opticalSource ) await postHost.compositor.prepareFrame( activeCompositorGraph( scene ), scene, time, timelineData( scene ).fps, signal );
+			signal?.throwIfAborted();
 			renderFrame( time );
 
 		};

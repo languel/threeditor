@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=movie-landmarks';
+import { COMPOSITOR_DOMAIN, compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=movie-landmarks';
 import { createWebGPUCompositor } from './CompositorWebGPU.js?v=stmap-images';
 import { CompositorSurfacePass } from './CompositorSurfacePass.js?v=stmap-images';
+import { CompositorClips, movieClipAt } from './CompositorClips.js?v=movie-compositing';
 import { CompositorImages } from './CompositorImages.js?v=stmap-images';
 import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=stmap-images';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
@@ -29,6 +30,16 @@ const warpSample = `
 const cameraCubeSample = 'vec4 ray = lensDirection( coord ); gl_FragColor = textureCube( lensCube, ray.xyz ) * ray.a;';
 const displayColor = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>';
 const usesLens = operation => [ 'panorama', 'cameraPanorama', 'cameraDataPanorama' ].includes( operation );
+
+const transformSample = `
+		vec2 at = coord - 0.5 - offset;
+		at.x *= aspect;
+		at = vec2( dot( at, rotation ), dot( at, vec2( -rotation.y, rotation.x ) ) );
+		at.x /= aspect;
+		at = at / scale + 0.5;
+		gl_FragColor = all( greaterThanEqual( at, vec2( 0.0 ) ) ) && all( lessThanEqual( at, vec2( 1.0 ) ) )
+			? texture2D( first, at ) : vec4( 0.0 );
+	`;
 
 const formulas = {
 	uvWarp: warpSample,
@@ -74,15 +85,8 @@ const formulas = {
 		float delta = distance( chroma( a.rgb ), chroma( rgb ) );
 		gl_FragColor = vec4( a.rgb, a.a * smoothstep( factor, factor + max( softness, 1e-6 ), delta ) );
 	`,
-	transform: `
-		vec2 at = coord - 0.5 - offset;
-		at.x *= aspect;
-		at = vec2( dot( at, rotation ), dot( at, vec2( -rotation.y, rotation.x ) ) );
-		at.x /= aspect;
-		at = at / scale + 0.5;
-		gl_FragColor = all( greaterThanEqual( at, vec2( 0.0 ) ) ) && all( lessThanEqual( at, vec2( 1.0 ) ) )
-			? texture2D( first, at ) : vec4( 0.0 );
-	`,
+	transform: transformSample,
+	movieFrame: transformSample + 'gl_FragColor.a *= factor;',
 	ellipse: `
 		float radius = length( 2.0 * ( coord - 0.5 - offset ) / scale );
 		gl_FragColor = vec4( vec3( 1.0 - smoothstep( 1.0 - max( softness, 1e-6 ), 1.0, radius ) ), 1.0 );
@@ -150,6 +154,29 @@ function material( operation ) {
 
 }
 
+function numericInputs( inputs, step ) {
+
+	for ( const { name, socket, from } of step.bindings ) {
+
+		if ( ! from || socket.type !== 'number' ) continue;
+		const value = inputs[ name ];
+		inputs[ name ] = Number.isFinite( value ) ?
+			THREE.MathUtils.clamp( value, socket.min ?? - Infinity, socket.max ?? Infinity ) : socket.default ?? 0;
+
+	}
+
+}
+
+function valueNode( type, inputs, scene, time, fps ) {
+
+	const evaluate = VALUE_OPERATIONS.get( type );
+	if ( evaluate ) return evaluate( inputs );
+	if ( type === 'compositor.time' ) return { seconds: time, frame: time * fps };
+	if ( type === 'compositor.movieLandmark' ) return readMovieLandmark( scene, inputs );
+	if ( type === 'compositor.movieTrack' ) return readMovieTrack( scene, inputs, time );
+
+}
+
 export class CompositorRuntime {
 
 	constructor( assetSource, onImageReady ) {
@@ -164,6 +191,7 @@ export class CompositorRuntime {
 		this.warps = new UVWarpTextures();
 		this.surfacePass = new CompositorSurfacePass();
 		this.images = new CompositorImages( assetSource, onImageReady );
+		this.clips = new CompositorClips( path => this.images.source( path ), onImageReady );
 
 	}
 
@@ -171,14 +199,55 @@ export class CompositorRuntime {
 
 		if ( ! graph ) return;
 		let plan;
-		try { plan = planCompositor( graph ); }
+		try { plan = this.planFor( graph ); }
 		catch { return; }
 		await this.images.prepare( compositorImagePaths( plan, 'compositor.loadImage' ), compositorImagePaths( plan, 'compositor.loadUVMap' ) );
 
 	}
 
+	planFor( graph, viewer ) {
+
+		if ( this.plannedGraph !== graph || this.plannedViewer !== viewer ) {
+
+			this.cachedPlan = graph && planCompositor( graph, viewer );
+			this.plannedGraph = graph;
+			this.plannedViewer = viewer;
+
+		}
+		return this.cachedPlan;
+
+	}
+
+	async prepareFrame( graph, scene, time, fps = 30, signal ) {
+
+		if ( ! graph ) return;
+		let plan;
+		try { plan = this.planFor( graph ); }
+		catch { return; }
+		if ( plan?.missing || ! plan?.steps.some( step => step.node.type === 'compositor.movieClip' ) ) return;
+		const jobs = [];
+		evaluateDataflow( plan, ( node, inputs, step ) => {
+
+			numericInputs( inputs, step );
+			const value = valueNode( node.type, inputs, scene, time, fps );
+			if ( value ) return value;
+			if ( node.type === 'compositor.movieClip' ) {
+
+				const state = movieClipAt( scene, inputs, time );
+				jobs.push( { id: node.id, state } );
+				return { image: null, alpha: null, sourceTime: state.sourceTime, active: state.active };
+
+			}
+			return Object.fromEntries( Object.keys( COMPOSITOR_DOMAIN.nodes.get( node.type ).outputs || {} ).map( name => [ name, null ] ) );
+
+		}, () => {} );
+		await Promise.all( jobs.map( ( { id, state } ) => this.clips.prepare( id, state, signal ) ) );
+
+	}
+
 	setAssetSource( assetSource ) {
 
+		this.clips.dispose();
 		this.images.setSource( assetSource );
 
 	}
@@ -225,7 +294,7 @@ export class CompositorRuntime {
 
 	}
 
-	render( renderer, graph, width, height, drawScene, { camera, scene, viewer, time = 0, fps = 30 } = {} ) {
+	render( renderer, graph, width, height, drawScene, { camera, scene, viewer, time = 0, fps = 30, playing = false } = {} ) {
 
 		if ( this.renderer !== renderer || this.graph !== graph || this.viewer !== viewer ) {
 
@@ -235,7 +304,7 @@ export class CompositorRuntime {
 			this.renderer = renderer;
 			this.graph = graph;
 			this.viewer = viewer;
-			try { this.plan = graph && planCompositor( graph, viewer ); }
+			try { this.plan = this.planFor( graph, viewer ); }
 			catch { this.plan = null; }
 			this.images.keep( compositorImagePaths( this.plan, 'compositor.loadImage' ), compositorImagePaths( this.plan, 'compositor.loadUVMap' ) );
 			const uses = type => this.plan?.steps?.some( step => step.bindings.some( binding => binding.socket.type === type && binding.from ) );
@@ -246,11 +315,20 @@ export class CompositorRuntime {
 			this.captureUV = this.plan?.steps?.some( step => step.bindings.some( binding =>
 				binding.from?.socket === 'uv' && renderSources.has( binding.from.node ) ) );
 			this.captureIndex = uses( 'object-index' );
+			const clipIds = new Set( ( this.plan?.steps ?? [] ).filter( step => step.node.type === 'compositor.movieClip' ).map( step => step.node.id ) );
+			this.clips.keep( clipIds );
+			this.clipMasks = new Set( ( this.plan?.steps ?? [] ).flatMap( step =>
+				step.bindings.filter( binding => binding.from?.socket === 'alpha' && clipIds.has( binding.from.node ) ).map( binding => binding.from.node ) ) );
 			this.planeMasks = new Set( ( this.plan?.steps ?? [] ).flatMap( step =>
 				step.bindings.filter( binding => binding.from?.socket === 'mask' ).map( binding => binding.from.node ) ) );
 
 		}
-		if ( ( ! renderer.isWebGLRenderer && ! this.gpu ) || ! this.plan || this.plan.missing || renderer.xr.isPresenting ) return false;
+		if ( ( ! renderer.isWebGLRenderer && ! this.gpu ) || ! this.plan || this.plan.missing || renderer.xr.isPresenting ) {
+
+			this.clips.pause();
+			return false;
+
+		}
 		if ( ( this.captureDepth && ! camera ) || ( ( this.captureUV || this.captureIndex ) && ( ! camera || ! scene ) ) ) return false;
 		const destination = renderer.getRenderTarget();
 		const face = renderer.getActiveCubeFace();
@@ -260,7 +338,7 @@ export class CompositorRuntime {
 		const scissorTest = renderer.getScissorTest();
 		const autoClear = renderer.autoClear;
 		const ratio = renderer.getPixelRatio();
-		const budget = 12_000_000 / ( this.plan.steps.length + this.planeMasks.size + Number( !! this.captureUV ) + Number( !! this.captureIndex ) + 1 );
+		const budget = 12_000_000 / ( this.plan.steps.length + this.planeMasks.size + this.clipMasks.size + Number( !! this.captureUV ) + Number( !! this.captureIndex ) + 1 );
 		const limit = renderer.capabilities?.maxTextureSize ?? renderer.backend?.device?.limits.maxTextureDimension2D ?? 2048;
 		const scale = Math.min( ratio, Math.sqrt( budget / ( width * height ) ), limit / Math.max( width, height ) );
 		const w = Math.max( 1, Math.round( width * scale ) );
@@ -295,19 +373,9 @@ export class CompositorRuntime {
 			};
 			const result = evaluateDataflow( this.plan, ( node, inputs, step ) => {
 
-				for ( const { name, socket, from } of step.bindings ) {
-
-					if ( ! from || socket.type !== 'number' ) continue;
-					const value = inputs[ name ];
-					inputs[ name ] = Number.isFinite( value ) ?
-						THREE.MathUtils.clamp( value, socket.min ?? - Infinity, socket.max ?? Infinity ) : socket.default ?? 0;
-
-				}
-				const evaluate = VALUE_OPERATIONS.get( node.type );
-				if ( evaluate ) return evaluate( inputs );
-				if ( node.type === 'compositor.time' ) return { seconds: time, frame: time * fps };
-				if ( node.type === 'compositor.movieLandmark' ) return readMovieLandmark( scene, inputs );
-				if ( node.type === 'compositor.movieTrack' ) return readMovieTrack( scene, inputs, time );
+				numericInputs( inputs, step );
+				const value = valueNode( node.type, inputs, scene, time, fps );
+				if ( value ) return value;
 				if ( node.type === 'compositor.loadUVMap' ) return { uv: this.images.uvMap( inputs.path, inputs.origin, inputs.alpha ) };
 				let operation = node.type.slice( 'compositor.'.length );
 				if ( operation === 'blenderFisheye' ) operation = 'panorama';
@@ -339,6 +407,30 @@ export class CompositorRuntime {
 
 					}
 					return layers;
+
+				}
+				if ( operation === 'movieClip' ) {
+
+					const state = movieClipAt( scene, inputs, time );
+					const texture = this.clips.frame( node.id, state, inputs.stabilize, playing && inputs.time === undefined, limit );
+					const target = texture && this.target( node, w, h );
+					const image = target?.texture ?? this.images.emptyTexture();
+					if ( target ) {
+
+						renderer.setRenderTarget( target );
+						this.draw( renderer, node, 'movieFrame', { ...fitCompositorImage( texture, inputs.fit, width / height ), alpha: state.opacity } );
+
+					}
+					let alpha;
+					if ( this.clipMasks.has( node.id ) ) {
+
+						const mask = this.target( step, w, h );
+						renderer.setRenderTarget( mask );
+						this.draw( renderer, step, 'alpha', { image } );
+						alpha = mask.texture;
+
+					}
+					return { image, alpha, sourceTime: state.sourceTime, active: state.active };
 
 				}
 				if ( operation === 'mapUV' ) inputs.other = inputs.uv.texture;
@@ -429,6 +521,7 @@ export class CompositorRuntime {
 	dispose() {
 
 		this.disposeTargets();
+		this.clips.dispose();
 		this.images.dispose();
 		this.warps.dispose();
 		this.gpu?.dispose();
@@ -436,7 +529,7 @@ export class CompositorRuntime {
 		for ( const material of this.materials.values() ) material.dispose();
 		this.materials.clear();
 		this.quad.geometry.dispose();
-		this.plan = this.renderer = this.graph = this.viewer = null;
+		this.plan = this.cachedPlan = this.plannedGraph = this.plannedViewer = this.renderer = this.graph = this.viewer = null;
 
 	}
 

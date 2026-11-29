@@ -5,6 +5,7 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=timeline-auto
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=stretch-to';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from './animation/TimelineBindings.js?v=stretch-to';
+import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { clipSceneTime, clipSourceTime, editTimelineClip, putKey, targetId, timelineData, timelineEnd } from './animation/TimelineData.js?v=animation-editors';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js';
@@ -428,7 +429,7 @@ function Animation( editor ) {
 
 	function playbackEnd() {
 
-		return timelineEnd( data() ) || ( data().drivers?.length ? 10 : 0 );
+		return Math.max( timelineEnd( data() ), movieEnd( movieSequence( editor.scene ) ) ) || ( data().drivers?.length ? 10 : 0 );
 
 	}
 
@@ -625,6 +626,7 @@ function Animation( editor ) {
 		if ( ! end ) return;
 		playing = ! playing;
 		if ( playing ) signals.timelinePlaybackStarted.dispatch();
+		else signals.timelineFrameChanged.dispatch();
 		if ( playing && time >= end ) time = 0;
 		previewing = true;
 		refreshTransport();
@@ -742,7 +744,7 @@ function Animation( editor ) {
 
 	function visibleEnd() {
 
-		return Math.max( 10, Math.ceil( timelineEnd( data() ) ), Math.ceil( time ) );
+		return Math.max( 10, Math.ceil( playbackEnd() ), Math.ceil( time ) );
 
 	}
 
@@ -1074,6 +1076,7 @@ function Animation( editor ) {
 		compact: () => stageHeight( compactHeight ),
 		refreshKeyControls: () => refreshTimelineKeyControls( editor.timeline ),
 		get recording() { return Boolean( recording ); },
+		get playing() { return playing; },
 		get time() { return time; },
 		get view() { return mode; },
 		seek, setView, editClip, setDriver,
@@ -1081,7 +1084,7 @@ function Animation( editor ) {
 		addImported: ( object, clip ) => modify( 'Add imported animation clip', doc => newClip( doc,
 			{ object: object.uuid, name: clip.name || 'Imported animation', duration: clip.duration, uuid: clip.uuid } ) )
 	};
-	editor.animationCommands = { animationPlay: togglePlayback, animationPause: () => { if ( recording ) finishRecord(); playing = false; refreshTransport(); }, animationStop: stop };
+	editor.animationCommands = { animationPlay: togglePlayback, animationPause: () => { if ( recording ) finishRecord(); playing = false; signals.timelineFrameChanged.dispatch(); refreshTransport(); }, animationStop: stop };
 	watchTimelineFields( document );
 	refresh();
 	return container;

@@ -1,5 +1,7 @@
-import { DataTexture, FloatType, LinearFilter, NoColorSpace, RGBAFormat, SRGBColorSpace, Texture, TextureLoader } from 'three';
+import { DataTexture, DefaultLoadingManager, FloatType, LinearFilter, NoColorSpace, RGBAFormat, SRGBColorSpace, Texture, TextureLoader } from 'three';
 import { compositorAssetURL } from './CompositorNodes.js?v=movie-landmarks';
+
+const defaultAssetSource = path => DefaultLoadingManager.resolveURL( compositorAssetURL( path ) );
 
 async function loadUVMap( url, path, signal ) {
 
@@ -50,7 +52,7 @@ export class CompositorImages {
 
 	constructor( source, onReady ) {
 
-		this.source = source ?? compositorAssetURL;
+		this.source = source ?? defaultAssetSource;
 		this.onReady = onReady;
 		this.entries = new Map();
 		this.uvMaps = new Map();
@@ -61,7 +63,7 @@ export class CompositorImages {
 	setSource( source ) {
 
 		this.keep( new Set() );
-		this.source = source ?? compositorAssetURL;
+		this.source = source ?? defaultAssetSource;
 
 	}
 

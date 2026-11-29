@@ -1,51 +1,8 @@
 import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=structure-solve';
-import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=structure-solve';
+import { drawMovieFrame, loadMovieMedia, sampleStripStabilization } from './MovieMedia.js?v=movie-compositing';
 import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=structure-solve';
 import { invertProjectiveMap, unitToQuad } from './PlanarMapping.js?v=planar-overlays';
 import { MoviePlaneRenderer } from './MoviePlaneRenderer.js?v=planar-overlays';
-
-export function loadMovieMedia( kind, url ) {
-
-	const element = kind === 'image' ? new Image() : document.createElement( kind );
-	if ( kind !== 'image' ) {
-
-		element.preload = 'auto';
-		element.playsInline = true;
-
-	}
-	element.src = url;
-	return element;
-
-}
-
-export function movieMetadata( element, kind, signal ) {
-
-	signal?.throwIfAborted();
-	const ready = () => kind === 'image' ? element.complete && element.naturalWidth > 0 : element.readyState >= 1;
-	if ( ready() ) return Promise.resolve();
-	return new Promise( ( resolve, reject ) => {
-
-		const event = kind === 'image' ? 'load' : 'loadedmetadata';
-		const timeout = setTimeout( failed, 15000 );
-		const aborted = () => { finish(); reject( signal.reason ); };
-		function finish() {
-
-			clearTimeout( timeout );
-			element.removeEventListener( event, loaded );
-			element.removeEventListener( 'error', failed );
-			signal?.removeEventListener( 'abort', aborted );
-
-		}
-		function loaded() { finish(); resolve(); }
-		function failed() { finish(); reject( new Error( 'The browser could not read this media file.' ) ); }
-		element.addEventListener( event, loaded, { once: true } );
-		element.addEventListener( 'error', failed, { once: true } );
-		signal?.addEventListener( 'abort', aborted, { once: true } );
-		if ( element.error ) failed();
-
-	} );
-
-}
 
 export class MoviePlayback {
 
@@ -215,51 +172,13 @@ export class MoviePlayback {
 		const { media } = record;
 		const { ctx, canvas } = this;
 		const x = ( canvas.width - width ) / 2, y = ( canvas.height - height ) / 2;
-		const { motion, zoom } = this.stabilization( strip, record, width / height );
-		if ( ! motion && zoom === 1 ) {
-
-			ctx.drawImage( media, x, y, width, height );
-			return;
-
-		}
-		ctx.save();
-		try {
-
-			ctx.beginPath();
-			ctx.rect( x, y, width, height );
-			ctx.clip();
-			ctx.translate( canvas.width / 2, canvas.height / 2 );
-			ctx.scale( zoom, zoom );
-			if ( motion ) {
-
-				ctx.translate( motion.x * height, motion.y * height );
-				ctx.rotate( motion.angle );
-				ctx.scale( motion.scale, motion.scale );
-
-			}
-			ctx.drawImage( media, -width / 2, -height / 2, width, height );
-
-		} finally {
-
-			ctx.restore();
-
-		}
+		drawMovieFrame( ctx, media, x, y, width, height, this.stabilization( strip, record, width / height ) );
 
 	}
 
 	stabilization( strip, record, aspect ) {
 
-		if ( ! strip.tracking?.stabilization?.enabled || ! strip.tracking.stabilization.influence ) return { zoom: 1 };
-		const { media } = record;
-		if ( record.stabilizedStrip !== strip || record.stabilizationAspect !== aspect ) {
-
-			const end = Math.min( media.duration, mediaSourceTime( strip, strip.start + strip.duration ) );
-			record.stabilizedStrip = strip;
-			record.stabilizationAspect = aspect;
-			record.stabilizationZoom = movieStabilizationZoom( strip.tracking, strip.offset, end, aspect );
-
-		}
-		return { motion: movieStabilization( strip.tracking, media.currentTime, aspect ), zoom: record.stabilizationZoom };
+		return sampleStripStabilization( strip, record, aspect );
 
 	}
 

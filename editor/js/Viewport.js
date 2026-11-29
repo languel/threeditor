@@ -1493,7 +1493,10 @@ function Viewport( editor ) {
 					() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
 					armature.editing ? armature.rig : null ) );
 			};
-			const compositorFrame = { scene, viewer: editor.compositorViewer, time: editor.timeline?.time, fps: scene.userData.timeline?.fps };
+			const compositorFrame = {
+				scene, viewer: editor.compositorViewer, time: editor.timeline?.time, fps: scene.userData.timeline?.fps,
+				playing: editor.timeline?.playing
+			};
 			if ( post && pane ) {
 
 				const graph = activeCompositorGraph( scene );
@@ -1576,6 +1579,12 @@ function Viewport( editor ) {
 			new THREE.Vector4( navRect.x, height - navRect.y - navRect.height, navRect.width, navRect.height ) : null;
 
 		const mode = editor.viewportShading;
+		if ( ! usesSceneEffects( mode ) || renderer.xr.isPresenting ) {
+
+			postHost.compositor.clips.pause();
+			sourceCompositor?.clips.pause();
+
+		}
 		const selectionStyle = editor.config.getKey( 'settings/selectionHighlight' ) || 'outline';
 		const selected = selector.selection.filter( object => object !== scene && object !== camera && isVisible( object ) );
 		const outlineSupported = supportsSelectionOutline( renderer );
@@ -1670,7 +1679,12 @@ function Viewport( editor ) {
 				for ( const frame of frames ) {
 
 					const { rect, camera: view, key } = frame;
-					if ( ! rect.width || ! rect.height || layout.isViewportPane?.( key ) === false ) continue;
+					if ( ! rect.width || ! rect.height || layout.isViewportPane?.( key ) === false ) {
+
+						( key === 'source' ? sourceCompositor : postHost.compositor )?.clips.pause();
+						continue;
+
+					}
 
 					const y = renderer.isWebGPURenderer ? rect.y : height - rect.y - rect.height;
 					renderer.setViewport( rect.x, y, rect.width, rect.height );

@@ -1,7 +1,8 @@
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import { bindGraphHistory } from '../nodes/GraphWorkspace.js';
-import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
+import { loadMovieMedia, movieMetadata } from './MovieMedia.js?v=movie-compositing';
+import { MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
 import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
 import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=movie-landmarks';
 import { moviePlaneOptions, resolveMoviePlane } from './MoviePlanes.js?v=structure-solve';

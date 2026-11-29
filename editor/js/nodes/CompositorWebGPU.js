@@ -140,12 +140,15 @@ export function createWebGPUCompositor( renderer ) {
 				fragment = vec4( a.rgb, a.a.mul( smoothstep( factor, factor.add( max( softness, 1e-6 ) ), delta ) ) );
 				break;
 			}
-			case 'transform': {
+			case 'transform':
+			case 'movieFrame': {
 				const relative = bottomUp.sub( 0.5 ).sub( offset ).mul( vec2( aspect, 1 ) );
 				const rotated = vec2( relative.dot( rotation ), relative.dot( vec2( rotation.y.negate(), rotation.x ) ) );
 				const at = rotated.div( vec2( aspect, 1 ) ).div( scale ).add( 0.5 );
 				const inside = step( vec2( 0 ), at ).mul( step( at, vec2( 1 ) ) );
-				fragment = first.sample( at.flipY() ).mul( inside.x.mul( inside.y ) );
+				const sample = first.sample( at.flipY() ).toVar();
+				const coverage = inside.x.mul( inside.y );
+				fragment = operation === 'movieFrame' ? vec4( sample.rgb.mul( coverage ), sample.a.mul( factor ).mul( coverage ) ) : sample.mul( coverage );
 				break;
 			}
 			case 'ellipse': {
@@ -233,7 +236,7 @@ export function createWebGPUCompositor( renderer ) {
 		}
 
 		material.fragmentNode = fragment;
-		return { material, params, image: inputs.image, other: inputs.other, depth: inputs.depth?.texture, cube: inputs.cube, warpMap: inputs.warpMap };
+		return { operation, material, params, image: inputs.image, other: inputs.other, depth: inputs.depth?.texture, cube: inputs.cube, warpMap: inputs.warpMap };
 
 	}
 
@@ -241,7 +244,7 @@ export function createWebGPUCompositor( renderer ) {
 		draw( key, operation, inputs ) {
 
 			let pass = passes.get( key );
-			if ( ! pass || pass.image !== inputs.image || pass.other !== inputs.other || pass.depth !== inputs.depth?.texture || pass.cube !== inputs.cube || pass.warpMap !== inputs.warpMap ) {
+			if ( ! pass || pass.operation !== operation || pass.image !== inputs.image || pass.other !== inputs.other || pass.depth !== inputs.depth?.texture || pass.cube !== inputs.cube || pass.warpMap !== inputs.warpMap ) {
 
 				pass?.material.dispose();
 				pass = createPass( operation, inputs );
