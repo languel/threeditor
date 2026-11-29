@@ -1,4 +1,5 @@
-import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=warp-aspect';
+import { resolveUVWarp } from './modeling/UVWarp.js?v=warp-aspect';
+import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=warp-editor';
 import * as THREE from 'three';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
@@ -34,7 +35,7 @@ import { addNode, connectNodes } from './nodes/NodeGraph.js?v=planar-compositor'
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=blender-fisheye';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=warp-editor';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
@@ -134,8 +135,13 @@ function AgentAPI( editor ) {
  add( 'uv_warp_list', 'List the UV calibration meshes saved in the scene.', {}, [],
   () => Object.entries( editor.scene.userData.uvWarps ?? {} ).map( ( [ id, { name, width, height, wrap, sourceAspect, outputAspect } ] ) =>
    ( { id, name, width, height, wrap, sourceAspect: sourceAspect ?? 0, outputAspect: outputAspect ?? 0 } ) ), true );
- add( 'uv_warp_put', 'Import a shared UV calibration mesh. Supply Bourke ASCII text and its intended output aspect, or a custom grid of bottom-up [output U, output V, source U, source V, gain] tuples. Supports undo.', {
-  name: str, bourke: str, aspect: { type: 'number', exclusiveMinimum: 0 }, sourceAspect: { type: 'number', minimum: 0, maximum: 16 },
+ add( 'uv_warp_get', 'Read a saved calibration mesh, including its vertex grid.', { id: str }, [ 'id' ], ( { id } ) => {
+  const warp = resolveUVWarp( editor.scene, id );
+  if ( ! warp ) throw new Error( 'Calibration not found in the scene.' );
+  return { id, ...warp };
+ }, true );
+ add( 'uv_warp_put', 'Create a shared UV calibration mesh or replace the mesh at an existing ID. Supply Bourke ASCII text and its intended output aspect, or a custom grid of bottom-up [output U, output V, source U, source V, gain] tuples. Supports undo.', {
+  id: str, name: str, bourke: str, aspect: { type: 'number', exclusiveMinimum: 0 }, sourceAspect: { type: 'number', minimum: 0, maximum: 16 },
   warp: { type: 'object', properties: {
    name: str, width: { type: 'integer', minimum: 2 }, height: { type: 'integer', minimum: 2 }, wrap: { type: 'boolean' },
    sourceAspect: { type: 'number', minimum: 0, maximum: 16 }, outputAspect: { type: 'number', minimum: 0 },

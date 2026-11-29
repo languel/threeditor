@@ -1505,6 +1505,14 @@ body.translucent-panels #workspace-viewport #viewport .navigation-notice { left:
 .project-save-dialog input { padding: 7px; border: 1px solid color-mix(in srgb, var(--theme-text), transparent 65%); background: var(--theme-surface); color: var(--theme-text); }
 .project-save-dialog p { font-size: 12px; line-height: 1.5; }
 .project-save-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.uv-warp-editor { width: 620px; max-height: calc(100dvh - 48px); overflow: auto; }
+.uv-warp-editor form { display: grid; gap: 12px; }
+.uv-warp-editor h2 { margin: 0; }
+.uv-warp-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.uv-warp-fields input { width: 100%; min-width: 0; box-sizing: border-box; }
+.uv-warp-diagrams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.uv-warp-diagrams figure { margin: 0; text-align: center; }
+.uv-warp-diagrams canvas { display: block; width: 100%; height: auto; background: #151a20; touch-action: none; cursor: crosshair; }
 .outliner-restrictions { float: right; position: sticky; right: 0; display: inline-flex; gap: 1px; margin-left: 8px; z-index: 1; }
 .outliner-restriction { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 2px; border: 0; background: var(--theme-surface); color: var(--theme-text); cursor: pointer; }
 .outliner-restriction[aria-pressed="false"] { opacity: .45; }

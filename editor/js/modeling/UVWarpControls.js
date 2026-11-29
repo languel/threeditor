@@ -3,6 +3,7 @@ import { isProjector } from '../assets/Projector.js?v=warp-aspect';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
+import { openUVWarpEditor } from './UVWarpEditor.js?v=warp-editor';
 import { parseBourkeUVWarp, resolveUVWarp, validateUVWarp } from './UVWarp.js?v=warp-aspect';
 
 export function uvWarpOptions( scene, value ) {
@@ -42,18 +43,19 @@ export function assignUVWarp( editor, object, id ) {
 
 }
 
-export function putUVWarp( editor, { name, bourke, aspect, sourceAspect, warp }, object ) {
+export function putUVWarp( editor, { id, name, bourke, aspect, sourceAspect, warp }, object, label ) {
 
 	const calibration = bourke !== undefined ? parseBourkeUVWarp( bourke, aspect, name, sourceAspect ) :
 		validateUVWarp( { ...warp, name: name ?? warp?.name } );
-	const id = MathUtils.generateUUID();
 	const scene = editor.scene;
+	if ( id !== undefined && ! resolveUVWarp( scene, id ) ) throw new Error( 'Calibration not found in the scene.' );
+	const key = id ?? MathUtils.generateUUID();
 	const command = new SetValueCommand( editor, scene, 'userData', {
-		...scene.userData, uvWarps: { ...scene.userData.uvWarps, [ id ]: calibration }
+		...scene.userData, uvWarps: { ...scene.userData.uvWarps, [ key ]: calibration }
 	} );
 	command.updatable = false;
-	editor.execute( object ? new MultiCmdsCommand( editor, [ command, assignment( editor, object, id ) ] ) : command, 'Import UV calibration' );
-	return { id, ...calibration };
+	editor.execute( object ? new MultiCmdsCommand( editor, [ command, assignment( editor, object, key ) ] ) : command, label ?? ( id ? 'Edit UV calibration' : 'Import UV calibration' ) );
+	return { id: key, ...calibration };
 
 }
 
@@ -84,31 +86,44 @@ export function createUVWarpControls( editor, attach = true ) {
 	browse.type = 'button';
 	browse.className = 'Button';
 	browse.textContent = 'Import Warp…';
+	const create = browse.cloneNode();
+	create.textContent = 'New Warp…';
+	const edit = browse.cloneNode();
+	edit.textContent = 'Edit Warp…';
+	const download = browse.cloneNode();
+	download.textContent = 'Export Warp';
 	const file = document.createElement( 'input' );
 	file.type = 'file';
 	file.accept = '.data,.txt,.bin,.json';
 	file.hidden = true;
 	const status = document.createElement( 'output' );
 	status.setAttribute( 'role', 'status' );
-	dom.append( summary );
-	if ( attach ) dom.append( select );
-	dom.append( aspectRow, sourceRow, browse, file, status );
+	dom.append( summary, select, create, edit, download, aspectRow, sourceRow, browse, file, status );
 	let target;
 
 	function update( object ) {
 
 		target = object;
 		dom.hidden = attach && ! supported( target );
-		if ( dom.hidden || ! attach ) return;
-		const value = target.userData.uvWarp ?? '';
+		if ( dom.hidden ) return;
+		const value = attach ? target.userData.uvWarp ?? '' : select.value;
 		select.replaceChildren( ...uvWarpOptions( editor.scene, value ).map( ( [ id, name ] ) => new Option( name, id ) ) );
 		select.value = value;
-		select.disabled = browse.disabled = aspect.disabled = sourceAspect.disabled = hasRestriction( target, 'locked' ) || hasRestriction( target, 'disabled' );
+		const locked = attach && ( hasRestriction( target, 'locked' ) || hasRestriction( target, 'disabled' ) );
+		select.disabled = create.disabled = browse.disabled = aspect.disabled = sourceAspect.disabled = locked;
+		download.disabled = ! resolveUVWarp( editor.scene, select.value );
+		edit.disabled = locked || download.disabled;
 
 	}
 
 	select.onchange = () => {
 
+		if ( ! attach ) {
+
+			edit.disabled = download.disabled = ! resolveUVWarp( editor.scene, select.value );
+			return;
+
+		}
 		try {
 
 			assignUVWarp( editor, target, select.value );
@@ -122,21 +137,57 @@ export function createUVWarpControls( editor, attach = true ) {
 		}
 
 	};
+	function open( id ) {
+
+		const selected = target, sceneId = editor.scene.uuid;
+		const before = resolveUVWarp( editor.scene, id );
+		openUVWarpEditor( before, warp => {
+
+			if ( editor.scene.uuid !== sceneId || ( selected && editor.objectByUuid( selected.uuid ) !== selected ) ||
+				resolveUVWarp( editor.scene, id ) !== before ) throw new Error( 'The scene or calibration changed. Reopen the editor.' );
+			const result = putUVWarp( editor, { id, warp }, attach && ! id ? selected : undefined, id ? 'Edit UV calibration' : 'Create UV calibration' );
+			update( target );
+			if ( ! attach ) {
+
+				select.value = result.id;
+				edit.disabled = download.disabled = false;
+
+			}
+
+		} );
+
+	}
+	create.onclick = () => open();
+	edit.onclick = () => open( select.value );
+	download.onclick = () => {
+
+		const warp = resolveUVWarp( editor.scene, select.value );
+		if ( warp ) editor.utils.saveString( JSON.stringify( warp, null, 2 ), warp.name + '.json' );
+
+	};
 	browse.onclick = () => file.click();
 	file.onchange = async () => {
 
 		const source = file.files[ 0 ];
 		file.value = '';
 		if ( ! source ) return;
-		const selected = target, scene = editor.scene, ratio = aspect.valueAsNumber, sourceRatio = sourceAspect.valueAsNumber;
+		const selected = target, sceneId = editor.scene.uuid;
+		const ratio = aspect.valueAsNumber, sourceRatio = sourceAspect.valueAsNumber;
 		try {
 
 			if ( source.size > 8 * 1024 * 1024 ) throw new Error( 'The calibration file must be under 8 MB.' );
 			const spec = source.name.toLowerCase().endsWith( '.json' ) ?
 				{ warp: JSON.parse( await source.text() ) } : { bourke: await source.arrayBuffer(), aspect: ratio, sourceAspect: sourceRatio };
-			if ( editor.scene !== scene || ( selected && ! scene.getObjectByProperty( 'uuid', selected.uuid ) ) ) return;
+			if ( editor.scene.uuid !== sceneId || ( selected && editor.objectByUuid( selected.uuid ) !== selected ) ) return;
 			const name = source.name.replace( /\.[^.]+$/, '' );
 			const imported = putUVWarp( editor, { ...spec, name: spec.warp?.name || name }, attach ? selected : undefined );
+			update( target );
+			if ( ! attach ) {
+
+				select.value = imported.id;
+				edit.disabled = download.disabled = false;
+
+			}
 			status.textContent = 'Imported ' + imported.name;
 
 		} catch ( error ) {
@@ -146,6 +197,7 @@ export function createUVWarpControls( editor, attach = true ) {
 		}
 
 	};
+	update();
 	return { dom, update };
 
 }

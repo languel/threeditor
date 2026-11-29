@@ -101,6 +101,8 @@ A projector set to automatic aspect uses the calibration’s output aspect. The 
 
 When importing a Bourke mesh for a scene camera, set **Camera source aspect** to the aspect ratio the mesh expects. Use `1` for a square fisheye feeding a wider output. Use `0` to render the lens at the output’s aspect. Set the render resolution to the intended output aspect.
 
+Click **New Warp** to start with a 4 × 4 identity grid. **Edit Warp** opens the same editor for any saved calibration, including imported meshes. Drag matching handles in **Source UV** and **Output Warp**, or select a vertex and enter exact coordinates and gain. The output diagram shows a warped calibration pattern. **Apply Calibration** updates every camera, projector, and compositor node that uses the map in a single undo step. **Export Warp** saves the map as JSON for another scene.
+
 To build your own map, import JSON with a name, grid width and height, and the vertices in row-major order. Each vertex contains `[outputU, outputV, sourceU, sourceV, gain]`. Both coordinate systems start at the lower left. Gain multiplies linear light. Source coordinates and gain are in the range 0–1. Values outside that range mask the vertex and its incident triangles. Output coordinates can extend outside the frame. Use optional `sourceAspect` for the camera lens image and `outputAspect` for the projector in automatic aspect mode. Both default to `0`. Set `"wrap": true` to join the last and first columns of a polar grid. Here is a two-by-two horizontal flip.
 
 ```json
@@ -117,4 +119,4 @@ To build your own map, import JSON with a name, grid width and height, and the v
 }
 ```
 
-WebMCP exposes `threeditor_uv_warp_list`, `threeditor_uv_warp_put`, and `threeditor_uv_warp_assign`.
+WebMCP exposes `threeditor_uv_warp_list`, `threeditor_uv_warp_get`, `threeditor_uv_warp_put`, and `threeditor_uv_warp_assign`.
