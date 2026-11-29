@@ -1,4 +1,4 @@
-import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js?v=compositor-depth';
+import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from './GeometryNodes.js?v=movie-track-nodes';
 
 export function supportsNodeComponents( scene, object ) {
 

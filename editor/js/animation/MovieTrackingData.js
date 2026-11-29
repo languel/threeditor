@@ -1,6 +1,7 @@
 export const MAX_MOVIE_TRACKS = 24;
 export const MAX_TRACK_SAMPLES = 12000;
 export const STABILIZATION_MODES = [ 'Position', 'Position & Rotation', 'Position, Rotation & Scale' ];
+export const mediaSourceTime = ( strip, time ) => strip.offset + ( time - strip.start ) * strip.rate;
 
 export const defaultStabilization = reference => ( {
 	enabled: false, reference, mode: 'Position', influence: 1, autoZoom: true, zoomLimit: 2

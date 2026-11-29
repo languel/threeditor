@@ -1,4 +1,4 @@
-import { LOGIC_DOMAIN } from '../nodes/LogicNodes.js?v=compositor-depth';
+import { LOGIC_DOMAIN } from '../nodes/LogicNodes.js?v=movie-track-nodes';
 import { expandNodeGroups } from '../nodes/NodeGroups.js?v=compositor-depth';
 import { MidiDevice, SerialDevice, bindDeviceOutputs } from './DeviceStreams.js';
 import { MediaStreams } from './MediaStreams.js';

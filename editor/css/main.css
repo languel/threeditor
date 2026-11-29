@@ -3151,6 +3151,8 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 .movie-tracking-controls input[type="number"] { width: 54px; }
 .movie-tracking-controls input:not([type]) { width: 110px; }
 .movie-tracking-controls output { flex-basis: 100%; min-height: 1.1em; }
+.movie-tracking-controls details[open] { flex-basis: 100%; }
+.movie-tracking-controls summary { cursor: pointer; }
 .movie-editor input[type="range"] { flex: 1; min-width: 90px; }
 .movie-tracks { flex: 0 1 28%; min-height: 60px; overflow: auto; }
 .movie-track { display: grid; grid-template-columns: 30px 1fr; min-height: 27px; }

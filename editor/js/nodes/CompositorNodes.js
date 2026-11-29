@@ -1,6 +1,7 @@
 import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planDataflow } from './NodeGraph.js';
 import { expandNodeGroups } from './NodeGroups.js?v=compositor-depth';
 import { VALUE_NODES } from './ValueNodes.js';
+import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';
@@ -43,6 +44,7 @@ export const COMPOSITOR_DOMAIN = {
 		[ 'compositor.time', { label: 'Scene Time', category: 'Input', outputs: {
 			seconds: { type: 'number', label: 'Seconds' }, frame: { type: 'number', label: 'Frame' }
 		} } ],
+		[ 'compositor.movieTrack', { label: 'Movie Track', category: 'Input', inputs: movieTrackInputs, outputs: movieTrackOutputs } ],
 		[ 'compositor.loadImage', effect( 'Image', 'Input', {
 			path: { type: 'string', label: 'Image File', default: '', maxLength: 1024, projectImage: true, validate: validAssetPath },
 			fit: choice( 'Fit', [ 'Contain', 'Cover', 'Stretch' ] )

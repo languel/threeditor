@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=compositor-viewers';
-import { exportEditorHtml } from './EditorHtml.js?v=movie-tracking';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=movie-track-nodes';
+import { exportEditorHtml } from './EditorHtml.js?v=movie-track-nodes';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -28,21 +28,22 @@ import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
 import { boneAttachment } from './rigging/BoneAttachments.js?v=stretch-to';
 import { sampleArmatureCurves } from './nodes/ArmatureCurves.js?v=armature-deform';
-import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=compositor-depth';
+import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=movie-track-nodes';
 import { addNode, connectNodes } from './nodes/NodeGraph.js';
-import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=compositor-depth';
+import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=movie-track-nodes';
 import { consoleEntries } from './EditorConsole.js';
-import { createCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-viewers';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=compositor-viewers';
+import { createCompositorGraph } from './nodes/CompositorNodes.js?v=movie-track-nodes';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=movie-track-nodes';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
-import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=movie-tracking';
-import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=movie-tracking';
-import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=movie-tracking';
+import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=movie-track-nodes';
+import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=movie-track-nodes';
+import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=movie-track-nodes';
+import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
-import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=compositor-depth';
-import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=compositor-depth';
+import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=movie-track-nodes';
+import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=movie-track-nodes';
 import { hasRestriction } from './ObjectRestrictions.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
@@ -130,7 +131,10 @@ function AgentAPI( editor ) {
    threshold: { type: 'number', minimum: 0, maximum: 1 }, match: { type: 'string', enum: [ 'previous', 'anchor' ] },
    frames: { type: 'integer', minimum: 1, maximum: 1200 }
   } }
- }, [ 'strip', 'time' ], request => trackMovieFeature( editor, request ) );
+ }, [ 'strip', 'time' ], async request => {
+  const result = await trackMovieFeature( editor, request );
+  return { ...result, feature: result.track ? movieTrackReference( result.strip, result.track ) : null };
+ } );
  add( 'movie_sample_track', 'Sample a saved movie track at a source time in seconds.', {
   strip: str, track: str, time: { type: 'number', minimum: 0 }
  }, [ 'strip', 'track', 'time' ], ( { strip, track, time } ) => {

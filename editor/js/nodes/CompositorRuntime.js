@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js';
-import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=compositor-viewers';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=compositor-viewers';
-import { CompositorImages } from './CompositorImages.js?v=compositor-viewers';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-viewers';
+import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=movie-track-nodes';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=movie-track-nodes';
+import { CompositorImages } from './CompositorImages.js?v=movie-track-nodes';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=movie-track-nodes';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
+import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
@@ -161,7 +162,7 @@ export class CompositorRuntime {
 
 	}
 
-	render( renderer, graph, width, height, drawScene, { camera, viewer, time = 0, fps = 30 } = {} ) {
+	render( renderer, graph, width, height, drawScene, { camera, scene, viewer, time = 0, fps = 30 } = {} ) {
 
 		if ( this.renderer !== renderer || this.graph !== graph || this.viewer !== viewer ) {
 
@@ -224,6 +225,7 @@ export class CompositorRuntime {
 				const evaluate = VALUE_OPERATIONS.get( node.type );
 				if ( evaluate ) return evaluate( inputs );
 				if ( node.type === 'compositor.time' ) return { seconds: time, frame: time * fps };
+				if ( node.type === 'compositor.movieTrack' ) return readMovieTrack( scene, inputs, time );
 				let operation = node.type.slice( 'compositor.'.length );
 				if ( operation === 'renderLayers' ) {
 

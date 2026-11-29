@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
-import { movieMetadata, loadMovieMedia } from './MoviePlayback.js?v=movie-tracking';
-import { movieSequence, setMovieSequence } from './MovieSequence.js?v=movie-tracking';
-import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, mergeMovieTrackRun, sampleMovieTrack } from './MovieTrackingData.js?v=movie-tracking';
+import { movieMetadata, loadMovieMedia } from './MoviePlayback.js?v=movie-track-nodes';
+import { movieSequence, setMovieSequence } from './MovieSequence.js?v=movie-track-nodes';
+import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, mergeMovieTrackRun, sampleMovieTrack } from './MovieTrackingData.js?v=movie-track-nodes';
 import { matchMovieFeature, movieFeaturePattern } from './MovieFeatureMatching.js';
 
 export function trackingSettings( settings = {} ) {
@@ -100,7 +100,7 @@ export async function trackMovieFeature( editor, request, onProgress, signal ) {
 
 	try {
 
-		await movieMetadata( video, 'video' );
+		await movieMetadata( video, 'video', signal );
 		const min = strip.offset, max = Math.min( strip.offset + strip.duration * strip.rate, video.duration - .001 );
 		if ( ! Number.isFinite( max ) || max < min || time < min - 1e-5 || time > max + .001 ) throw new Error( 'The playhead is outside the source footage.' );
 		const at = Math.max( min, Math.min( time, max ) );

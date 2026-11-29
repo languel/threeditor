@@ -1,4 +1,4 @@
-import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=compositor-depth';
+import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=movie-track-nodes';
 
 // Stack workflow and deformation formulas adapted from ThreeGrease modifiers.
 // Sources stay separate from evaluated buffers so ordinary Three.js rendering,

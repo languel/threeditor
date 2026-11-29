@@ -1,5 +1,5 @@
-import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=movie-tracking';
-import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=movie-tracking';
+import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=movie-track-nodes';
+import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=movie-track-nodes';
 
 export function loadMovieMedia( kind, url ) {
 
@@ -15,25 +15,29 @@ export function loadMovieMedia( kind, url ) {
 
 }
 
-export function movieMetadata( element, kind ) {
+export function movieMetadata( element, kind, signal ) {
 
+	signal?.throwIfAborted();
 	const ready = () => kind === 'image' ? element.complete && element.naturalWidth > 0 : element.readyState >= 1;
 	if ( ready() ) return Promise.resolve();
 	return new Promise( ( resolve, reject ) => {
 
 		const event = kind === 'image' ? 'load' : 'loadedmetadata';
 		const timeout = setTimeout( failed, 15000 );
+		const aborted = () => { finish(); reject( signal.reason ); };
 		function finish() {
 
 			clearTimeout( timeout );
 			element.removeEventListener( event, loaded );
 			element.removeEventListener( 'error', failed );
+			signal?.removeEventListener( 'abort', aborted );
 
 		}
 		function loaded() { finish(); resolve(); }
 		function failed() { finish(); reject( new Error( 'The browser could not read this media file.' ) ); }
 		element.addEventListener( event, loaded, { once: true } );
 		element.addEventListener( 'error', failed, { once: true } );
+		signal?.addEventListener( 'abort', aborted, { once: true } );
 		if ( element.error ) failed();
 
 	} );

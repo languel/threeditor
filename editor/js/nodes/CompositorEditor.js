@@ -1,8 +1,9 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=compositor-viewers';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=movie-track-nodes';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
+import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
 
 export function setCompositorGraph( editor, graph, enabled = true, label = 'Edit compositor' ) {
 
@@ -77,6 +78,7 @@ export function openCompositor( editor ) {
 		onError: message => { status.textContent = message; status.classList.add( 'is-error' ); },
 		inputOptions( spec, path ) {
 
+			if ( spec.movieTrack ) return movieTrackOptions( editor.scene, path );
 			if ( ! spec.projectImage ) return;
 			const options = [ [ '', 'Choose image…' ] ];
 			for ( const [ key, { file } ] of editor.sourceFiles ) if ( isImageAsset( file ) ) options.push( [ key, key ] );

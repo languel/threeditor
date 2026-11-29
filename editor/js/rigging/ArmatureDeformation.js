@@ -2,7 +2,7 @@ import { armatureBones, isArmature } from './Armature.js?v=armature-apply';
 import { withArmaturePose } from './ArmaturePose.js?v=stretch-to';
 import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { withSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=compositor-depth';
+import { withSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=movie-track-nodes';
 import { createArmatureSkin, poseArmatureSkin } from './ArmatureSkin.js?v=editor-baseline';
 
 const records = new WeakMap();

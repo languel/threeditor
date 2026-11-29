@@ -1,7 +1,7 @@
 import { parse } from './libs/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
 import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
-import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=compositor-viewers';
+import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=movie-track-nodes';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );
@@ -421,7 +421,7 @@ async function collectPlayableProject( editor ) {
 		'ArmatureCurves', 'ArmatureDeformNode', 'SceneGeometryNodes',
 		'NodeGraph', 'NodeGroups', 'NodeComponents', 'ValueNodes', 'MathExpression',
 		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput',
-		'CompositorNodes', 'CompositorRuntime', 'CompositorWebGPU', 'CompositorImages', 'CompositorUniforms'
+		'CompositorNodes', 'CompositorRuntime', 'CompositorWebGPU', 'CompositorImages', 'CompositorUniforms', 'MovieTrackNodes'
 	] ) {
 
 		await project.copy( 'nodes/' + module + '.js', 'editor/js/nodes/' + module + '.js' );
@@ -434,7 +434,7 @@ async function collectPlayableProject( editor ) {
 	}
 	await project.copy( 'ObjectRestrictions.js', 'editor/js/ObjectRestrictions.js' );
 	await project.copy( 'ObjectParentTransform.js', 'editor/js/ObjectParentTransform.js' );
-	for ( const module of [ 'TimelineData', 'TimelineBindings', 'TimelineRuntime' ] ) {
+	for ( const module of [ 'TimelineData', 'TimelineBindings', 'TimelineRuntime', 'MovieTrackingData' ] ) {
 
 		await project.copy( 'animation/' + module + '.js', 'editor/js/animation/' + module + '.js' );
 

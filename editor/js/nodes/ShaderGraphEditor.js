@@ -5,7 +5,7 @@ import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
 import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from './ShaderNodes.js?v=compositor-depth';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=compositor-depth';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=movie-track-nodes';
 
 export function openShaderGraph( editor ) {
 

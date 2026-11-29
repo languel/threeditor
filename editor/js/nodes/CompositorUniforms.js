@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector2 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=compositor-viewers';
+import { compositorBlendModes } from './CompositorNodes.js?v=movie-track-nodes';
 
 export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 

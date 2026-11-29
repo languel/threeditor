@@ -1,7 +1,7 @@
-import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=compositor-depth';
+import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=movie-track-nodes';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { GEOMETRY_MODIFIER, hasSceneGeometry, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=compositor-depth';
-import { simulatedGeometry } from './SceneGeometryNodes.js?v=compositor-depth';
+import { GEOMETRY_MODIFIER, hasSceneGeometry, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=movie-track-nodes';
+import { simulatedGeometry } from './SceneGeometryNodes.js?v=movie-track-nodes';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 
 export const SIMULATION_RATE = 60;

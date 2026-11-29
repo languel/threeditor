@@ -2,8 +2,9 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
-import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=compositor-depth';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=compositor-depth';
+import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=movie-track-nodes';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=movie-track-nodes';
+import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
 
 export function openLogicNodes( editor ) {
 
@@ -28,10 +29,11 @@ export function openLogicNodes( editor ) {
 	status.setAttribute( 'role', 'status' );
 	const view = NodeGraphEditor( LOGIC_DOMAIN, { onChange: commit, onError: report, inputOptions, decorateInput } );
 	panel.append( toolbar, view.dom, status );
-	let object, graph, editable, references = [], referenceKey, queued, disposed, invalid;
+	let object, graph, editable, references = [], referenceKey, movie, queued, disposed, invalid;
 
 	function inputOptions( spec, value ) {
 
+		if ( spec.movieTrack ) return movieTrackOptions( editor.scene, value );
 		if ( spec.type !== 'object' ) return;
 		const choices = [ [ '', spec.emptyLabel || 'Self' ], ...references ];
 		if ( spec.allowSelf ) choices.splice( 1, 0, [ editor.selected.uuid, 'Self' ] );
@@ -98,12 +100,14 @@ export function openLogicNodes( editor ) {
 
 		} );
 		const key = JSON.stringify( options );
-		const changed = reset || next !== graph || canEdit !== editable || key !== referenceKey;
+		const movieSequence = editor.scene.userData.movieSequence;
+		const changed = reset || next !== graph || canEdit !== editable || key !== referenceKey || movieSequence !== movie;
 		object = selected;
 		graph = next;
 		editable = canEdit;
 		references = options;
 		referenceKey = key;
+		movie = movieSequence;
 		title.textContent = supported ? selected.name || selected.type : 'Logic owner';
 		create.hidden = ! supported || !! graph;
 		remove.hidden = ! graph;

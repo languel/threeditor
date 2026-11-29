@@ -1,9 +1,9 @@
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import { bindGraphHistory } from '../nodes/GraphWorkspace.js';
-import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js?v=movie-tracking';
-import { cutMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=movie-tracking';
-import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=movie-tracking';
+import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js?v=movie-track-nodes';
+import { cutMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=movie-track-nodes';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=movie-track-nodes';
 
 export function openMovieEditor( editor ) {
 

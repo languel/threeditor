@@ -1,4 +1,5 @@
 import { activeGraph, addNode, createGraph, dataflowOrder, indexGraph } from './NodeGraph.js';
+import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { numberInput, VALUE_NODES } from './ValueNodes.js';
 import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=compositor-depth';
 import { bendFields, bendHandleModes } from '../rigging/BendyBones.js?v=bendy-handles';
@@ -44,6 +45,7 @@ export const LOGIC_DOMAIN = {
 	label: 'Logic Nodes',
 	validateLinks: validateLogicLinks,
 	nodes: new Map( [
+		[ 'logic.movieTrack', { label: 'Movie Track', category: 'Input', inputs: movieTrackInputs, outputs: movieTrackOutputs } ],
 		[ 'logic.start', trigger( 'On Start', 'start' ) ],
 		[ 'logic.update', trigger( 'On Update', 'update' ) ],
 		[ 'logic.keyDown', trigger( 'On Key Press', 'keydown', { key: text( 'Key Code', 'Space' ), repeat: flag( 'Allow Repeat' ) } ) ],

@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
-import { mediaSourceTime } from './MovieSequence.js?v=movie-tracking';
-import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=movie-tracking';
-import { trackMovieFeature } from './MovieTrackingJob.js?v=movie-tracking';
+import { mediaSourceTime } from './MovieSequence.js?v=movie-track-nodes';
+import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=movie-track-nodes';
+import { trackMovieFeature } from './MovieTrackingJob.js?v=movie-track-nodes';
 
 const colors = [ '#ffb969', '#76dcff', '#9dde8a', '#f4a9de', '#fff381' ];
 
@@ -31,30 +31,30 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 
 	}
 
-	function label( text, input ) {
+	function label( text, input, parent = controls ) {
 
 		const wrapper = document.createElement( 'label' );
 		wrapper.append( text, input );
-		controls.append( wrapper );
+		parent.append( wrapper );
 		return input;
 
 	}
 
-	function select( text, options ) {
+	function select( text, options, parent ) {
 
 		const input = document.createElement( 'select' );
 		input.setAttribute( 'aria-label', text );
 		for ( const [ name, value ] of options ) input.add( new Option( name, value ?? name ) );
-		return label( text, input );
+		return label( text, input, parent );
 
 	}
 
-	function number( text, min, max, step, value ) {
+	function number( text, min, max, step, value, parent ) {
 
 		const input = document.createElement( 'input' );
 		input.type = 'number';
 		[ input.min, input.max, input.step, input.value ] = [ min, max, step, value ];
-		return label( text, input );
+		return label( text, input, parent );
 
 	}
 
@@ -89,6 +89,8 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		tracking.tracks = tracking.tracks.filter( track => track.id !== trackID );
 
 	} ) );
+	const previousFrame = button( controls, 'Previous Frame', () => step( -1 ) );
+	const nextFrame = button( controls, 'Next Frame', () => step( 1 ) );
 	const name = label( 'Track Name', document.createElement( 'input' ) );
 	name.maxLength = 80;
 	name.onchange = () => update( 'Rename movie feature track', tracking => {
@@ -103,10 +105,19 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		tracking.tracks.find( track => track.id === trackID ).stabilize = use.checked;
 
 	} );
-	const pattern = number( 'Pattern', 10, 48, 1, 18 );
-	const search = number( 'Search', 8, 64, 1, 40 );
-	const threshold = number( 'Minimum Match', 0, 1, .01, .75 );
-	const match = select( 'Match', [ [ 'Previous Frame', 'previous' ], [ 'Anchor Frame', 'anchor' ] ] );
+	const advanced = document.createElement( 'details' );
+	const summary = document.createElement( 'summary' );
+	summary.textContent = 'Tracking Settings';
+	const advancedControls = document.createElement( 'div' );
+	advancedControls.className = 'node-graph-toolbar';
+	advanced.append( summary, advancedControls );
+	const pattern = number( 'Pattern', 10, 48, 1, 18, advancedControls );
+	const search = number( 'Search', 8, 64, 1, 40, advancedControls );
+	const threshold = number( 'Minimum Match', 0, 1, .01, .75, advancedControls );
+	const match = select( 'Match', [ [ 'Previous Frame', 'previous' ], [ 'Anchor Frame', 'anchor' ] ], advancedControls );
+	const frames = number( 'Run Limit', 1, 1200, 1, 300, advancedControls );
+	const clearBefore = button( advancedControls, 'Clear Earlier Samples', () => clearSamples( -1 ) );
+	const clearAfter = button( advancedControls, 'Clear Later Samples', () => clearSamples( 1 ) );
 	const back = button( controls, 'Track Backward', () => run( 'backward' ) );
 	const forward = button( controls, 'Track Forward', () => run( 'forward' ) );
 	const cancel = button( controls, 'Cancel Tracking', () => job?.abort() );
@@ -122,7 +133,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 	} ) );
 	const notice = document.createElement( 'output' );
 	notice.setAttribute( 'role', 'status' );
-	controls.append( notice );
+	controls.append( advanced, notice );
 	for ( const [ input, property, read ] of [
 		[ enable, 'enabled', () => enable.checked ], [ mode, 'mode', () => mode.value ],
 		[ influence, 'influence', () => influence.valueAsNumber ], [ zoom, 'autoZoom', () => zoom.checked ],
@@ -161,6 +172,27 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 			notice.textContent = error.message;
 
 		}
+
+	}
+
+	function step( direction ) {
+
+		if ( ! strip || job ) return;
+		const frameDuration = 1 / playback.sequence.fps;
+		const end = strip.start + strip.duration;
+		playback.seek( MathUtils.clamp( playback.time + direction * frameDuration, strip.start, end ) );
+
+	}
+
+	function clearSamples( direction ) {
+
+		const at = sourceTime();
+		update( 'Clear movie track samples', tracking => {
+
+			const track = tracking.tracks.find( item => item.id === trackID );
+			track.points = track.points.filter( point => ( point.time - at ) * direction <= 1e-5 );
+
+		} );
 
 	}
 
@@ -228,6 +260,8 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		correct.disabled = ! track || ! frame?.ready || !! job;
 		removePoint.disabled = ! track?.points.some( point => Math.abs( point.time - sourceTime() ) < 1e-5 ) || !! job;
 		anchor.disabled = ! strip?.tracking?.tracks.some( item => item.stabilize && sampleMovieTrack( item, sourceTime() ) ) || !! job;
+		previousFrame.disabled = ! strip || playback.time <= strip.start + 1e-6 || !! job;
+		nextFrame.disabled = ! strip || playback.time >= strip.start + strip.duration - 1e-6 || !! job;
 
 	}
 
@@ -278,7 +312,8 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		arm( placement );
 		const request = {
 			strip: strip.id, track: track.id, time: sourceTime(), direction,
-			settings: { pattern: pattern.valueAsNumber, search: search.valueAsNumber, threshold: threshold.valueAsNumber, match: match.value }
+			settings: { pattern: pattern.valueAsNumber, search: search.valueAsNumber, threshold: threshold.valueAsNumber,
+				match: match.value, frames: frames.valueAsNumber }
 		};
 		const controller = job = new AbortController();
 		changed();
@@ -330,7 +365,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		for ( const input of controls.querySelectorAll( 'button, select, input' ) ) input.disabled = !! job;
 		cancel.hidden = ! job;
 		cancel.disabled = ! job;
-		remove.disabled = name.disabled = use.disabled = ! track || !! job;
+		remove.disabled = name.disabled = use.disabled = clearBefore.disabled = clearAfter.disabled = ! track || !! job;
 		syncFrame();
 		draw();
 

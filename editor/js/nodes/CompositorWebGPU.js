@@ -1,5 +1,5 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-viewers';
+import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=movie-track-nodes';
 
 const implementations = new WeakMap();
 

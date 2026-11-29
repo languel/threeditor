@@ -1,7 +1,7 @@
 import { withViewportShading } from './ViewportShading.js';
 import { releaseArmatureGeometry, withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
-import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=compositor-depth';
-import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=compositor-depth';
+import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=movie-track-nodes';
+import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=movie-track-nodes';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIButton, UIInteger, UISelect, UIText } from './libs/ui.js';
@@ -11,12 +11,12 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=compositor-viewers';
+import { APP } from './libs/app.js?v=movie-track-nodes';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=compositor-depth';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-viewers';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-viewers';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-viewers';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=movie-track-nodes';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=movie-track-nodes';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=movie-track-nodes';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 
@@ -409,7 +409,7 @@ class RenderImageDialog {
 						withShaderGraphs( renderer, scene, () => {
 
 							const raster = () => renderer.render( scene, camera );
-							const frame = { camera, time: renderTime, fps: scene.userData.timeline?.fps };
+							const frame = { camera, scene, time: renderTime, fps: scene.userData.timeline?.fps };
 							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster, frame ) ) raster();
 
 						} )

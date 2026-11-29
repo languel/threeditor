@@ -1,5 +1,5 @@
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-viewers';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-viewers';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=movie-track-nodes';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=movie-track-nodes';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {
@@ -116,7 +116,7 @@ export class PostProcessingHost {
 
 		const cfg = scene?.userData?.postprocessing;
 		const graph = activeCompositorGraph( scene );
-		if ( ! scene?.overrideMaterial && this.compositor.render( renderer, graph, width, height, drawFallback, { ...compositorFrame, camera } ) ) return;
+		if ( ! scene?.overrideMaterial && this.compositor.render( renderer, graph, width, height, drawFallback, { ...compositorFrame, camera, scene } ) ) return;
 		const wantBloom = Boolean( cfg?.bloom );
 		const wantDof = Boolean( cfg?.dof );
 		if ( ( ! wantBloom && ! wantDof ) || renderer?.isWebGPURenderer || scene?.overrideMaterial ) {

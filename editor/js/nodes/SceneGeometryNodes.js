@@ -1,6 +1,6 @@
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=compositor-depth';
-import { GEOMETRY_MODIFIER, hasSceneGeometry, planGeometryGraph } from './GeometryNodes.js?v=compositor-depth';
+import { evaluateModifierStack } from '../modeling/ModifierEvaluation.js?v=movie-track-nodes';
+import { GEOMETRY_MODIFIER, hasSceneGeometry, planGeometryGraph } from './GeometryNodes.js?v=movie-track-nodes';
 
 const stacks = new WeakMap();
 const scenes = new WeakMap();

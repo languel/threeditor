@@ -8,6 +8,7 @@ import { CURVE_NODES, curveOperations, spline } from './GeometryCurves.js?v=arma
 import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=compositor-depth';
 import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-deform';
 import { deformGeometryWithRig, sampleDeformRig } from './ArmatureDeformNode.js?v=editor-baseline';
+import { movieTrackInputs, movieTrackOutputs, readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 
 export const GEOMETRY_MODIFIER = 'GEOMETRY_NODES';
 const sourceType = 'geometry.input';
@@ -19,6 +20,7 @@ const simulationType = 'geometry.simulation';
 const simulationInput = 'geometry.simulation.input';
 const simulationOutput = 'geometry.simulation.output';
 const armatureCurves = 'geometry.armatureCurves';
+const movieTrack = 'geometry.movieTrack';
 export const ARMATURE_DEFORM_NODE = 'geometry.armatureDeform';
 const geometry = { geometry: { label: 'Geometry', type: 'geometry' } };
 const size = label => numberInput( label, 1, .0001, 1e6 );
@@ -135,6 +137,9 @@ const geometryNodes = [
 			strength: fieldInput( 'Influence', 1 )
 		}
 	} ],
+	[ movieTrack, { label: 'Movie Track', category: 'Input', outputs: movieTrackOutputs,
+		inputs: { ...movieTrackInputs, time: numberInput( 'Sequence Time (s)', 0, 0, 86400 ) }
+	} ],
 	...VALUE_NODES,
 	...FIELD_NODES,
 	...CURVE_NODES
@@ -236,7 +241,7 @@ export function hasSimulation( plan ) {
 export function hasSceneGeometry( plan ) {
 
 	return !! plan.steps?.some( ( { node, body } ) =>
-		node.type === armatureCurves || node.type === ARMATURE_DEFORM_NODE || body && hasSceneGeometry( body ) );
+		node.type === armatureCurves || node.type === ARMATURE_DEFORM_NODE || node.type === movieTrack || body && hasSceneGeometry( body ) );
 
 }
 
@@ -270,8 +275,13 @@ export function remapGeometryObjects( graph, remap ) {
 
 }
 
-// A node owns new buffers and borrows its inputs. Transfer the final buffer to
-// the caller and release the other buffers even when an operation fails.
+function sampleGeometryMovieTrack( _THREE, scene, _host, inputs ) {
+
+	const value = readMovieTrack( scene, inputs, 0 );
+	return { value, signature: JSON.stringify( value ) };
+
+}
+
 function readArmatureCurves( THREE, scene, host, inputs ) {
 
 	const value = sampleArmatureCurves( THREE, scene, host, inputs );
@@ -279,6 +289,8 @@ function readArmatureCurves( THREE, scene, host, inputs ) {
 
 }
 
+// A node owns new buffers and borrows its inputs. Transfer the final buffer to
+// the caller and release the other buffers even when an operation fails.
 export function evaluateGeometryGraph( THREE, graph, source, simulation, stage = 0, context ) {
 
 	const plan = simulation?.plans.get( graph ) ?? context?.plans?.get( graph ) ?? planGeometryGraph( graph );
@@ -511,6 +523,7 @@ export function evaluateGeometryGraph( THREE, graph, source, simulation, stage =
 				return { geometry: output === geometry ? geometry : own( output ) };
 
 			}
+			if ( node.type === movieTrack ) return readScene( movieTrack, inputs, sampleGeometryMovieTrack );
 			return operations.get( node.type )( inputs );
 
 		}, ( value, socket ) => {

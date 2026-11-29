@@ -1,5 +1,7 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { validateMovieTracking } from './MovieTrackingData.js?v=movie-tracking';
+import { mediaSourceTime, validateMovieTracking } from './MovieTrackingData.js?v=movie-track-nodes';
+
+export { mediaSourceTime };
 
 const extensions = {
 	image: /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i,
@@ -20,7 +22,6 @@ export function movieSequence( scene ) {
 }
 
 export const movieEnd = sequence => Math.max( 0, ...sequence.strips.map( strip => strip.start + strip.duration ) );
-export const mediaSourceTime = ( strip, time ) => strip.offset + ( time - strip.start ) * strip.rate;
 
 export function validateMovieSequence( sequence ) {
 

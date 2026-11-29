@@ -1,21 +1,21 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=pencil-ribbon';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=compositor-viewers';
+import { Editor } from './Editor.js?v=movie-track-nodes';
 import { Keymap } from './Keymap.js?v=armature-curves';
 import { ModalTransform } from './ModalTransform.js?v=armature-curves';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=movie-tracking';
+import { Viewport } from './Viewport.js?v=movie-track-nodes';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
-import { Player } from './Player.js?v=compositor-viewers';
-import { Sidebar } from './Sidebar.js?v=compositor-viewers';
-import { Menubar } from './Menubar.js?v=movie-tracking';
+import { Player } from './Player.js?v=movie-track-nodes';
+import { Sidebar } from './Sidebar.js?v=movie-track-nodes';
+import { Menubar } from './Menubar.js?v=movie-track-nodes';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=armature-curves';
-import { AgentAPI } from './AgentAPI.js?v=movie-tracking';
+import { AgentAPI } from './AgentAPI.js?v=movie-track-nodes';
 import { Resizer } from './Resizer.js?v=dock-split-menu';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';

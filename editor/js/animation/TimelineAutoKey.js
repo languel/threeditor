@@ -1,4 +1,4 @@
-import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=compositor-viewers';
+import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=movie-track-nodes';
 import { availableTargets, readValue } from './TimelineBindings.js?v=stretch-to';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { targetId } from './TimelineData.js?v=animation-editors';

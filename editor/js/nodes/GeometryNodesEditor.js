@@ -1,10 +1,11 @@
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=compositor-depth';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=movie-track-nodes';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
-import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=compositor-depth';
+import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=movie-track-nodes';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=compositor-depth';
+import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=movie-track-nodes';
 import { armatureOf } from '../rigging/Armature.js?v=armature-apply';
 
 export function addGeometryGraph( editor, object, blank ) {
@@ -45,12 +46,13 @@ export function openGeometryNodes( editor ) {
 	const status = document.createElement( 'div' );
 	status.className = 'node-graph-status';
 	status.setAttribute( 'role', 'status' );
-	let object, modifier, component, canEdit, queued, closed, references = [], referenceKey;
+	let object, modifier, component, canEdit, queued, closed, references = [], referenceKey, movie;
 	const graphEditor = NodeGraphEditor( GEOMETRY_DOMAIN, { onChange: save, onError: error, inputOptions } );
 	panel.append( controls, graphEditor.dom, status );
 
 	function inputOptions( spec, value ) {
 
+		if ( spec.movieTrack ) return movieTrackOptions( editor.scene, value );
 		if ( spec.type !== 'object' ) return;
 		const options = [ [ '', spec.emptyLabel ?? 'Host Armature' ], ...references ];
 		if ( value && ! options.some( ( [ id ] ) => id === value ) ) options.push( [ value, 'Missing armature or bone' ] );
@@ -117,9 +119,11 @@ export function openGeometryNodes( editor ) {
 		const key = JSON.stringify( options );
 		const resetView = object !== selected || modifier?.id !== next?.id;
 		const editable = supported && ! locked;
-		const changed = resetView || next !== modifier || nextComponent !== component || canEdit !== editable || key !== referenceKey;
+		const movieSequence = editor.scene.userData.movieSequence;
+		const changed = resetView || next !== modifier || nextComponent !== component || canEdit !== editable || key !== referenceKey || movieSequence !== movie;
 		references = options;
 		referenceKey = key;
+		movie = movieSequence;
 		object = selected;
 		modifier = next;
 		component = nextComponent;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { ColorEnvironment } from 'three/addons/environments/ColorEnvironment.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { APP } from './app.js?v=compositor-viewers';
+import { APP } from './app.js?v=movie-track-nodes';
 import { mountPlayerStreams } from '../streams/PlayerStreams.js';
 
 async function playApp( json, importScriptModule ) {
