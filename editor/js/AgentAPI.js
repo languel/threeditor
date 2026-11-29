@@ -31,26 +31,27 @@ import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
 import { boneAttachment } from './rigging/BoneAttachments.js?v=stretch-to';
 import { sampleArmatureCurves } from './nodes/ArmatureCurves.js?v=armature-deform';
-import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=planar-compositor';
+import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=movie-landmarks';
 import { addNode, connectNodes } from './nodes/NodeGraph.js?v=planar-compositor';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
 import { consoleEntries } from './EditorConsole.js';
-import { createCompositorGraph } from './nodes/CompositorNodes.js?v=stmap-images';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=stmap-images';
+import { createCompositorGraph } from './nodes/CompositorNodes.js?v=movie-landmarks';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=movie-landmarks';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=structure-solve';
 import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=structure-solve';
-import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
+import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-landmarks';
 import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=structure-solve';
+import { alignMovieReconstruction, reconstructionLandmarks } from './animation/MovieReconstruction.js?v=movie-landmarks';
 import { createMovieCamera, createStructureMovieCamera } from './animation/MovieCameraTools.js?v=structure-solve';
 import { cameraLensFields, cameraLensSettings } from './modeling/CameraLens.js?v=optical-pointer';
 import { setCameraLens } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { LENS_PROJECTIONS } from './nodes/LensProjection.js?v=blender-fisheye';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
-import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=planar-compositor';
+import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=movie-landmarks';
 import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';
 import { hasRestriction } from './ObjectRestrictions.js';
 
@@ -267,6 +268,17 @@ function AgentAPI( editor ) {
   p1: float( 'Brown–Conrady tangential P1.' ), p2: float( 'Brown–Conrady tangential P2.' ),
   guide: { type: 'boolean' }, useForOutput: { type: 'boolean' }, name: str
  }, [ 'strip', 'aspect', 'fov' ], request => createStructureMovieCamera( editor, request ) );
+ add( 'movie_get_reconstruction', 'Read a reconstruction and its current 3D landmarks.', { group: str }, [ 'group' ], ( { group } ) => {
+  const host = object( group ), meta = host.userData.movieReconstruction;
+  if ( ! meta ) throw new Error( 'Choose a movie reconstruction group.' );
+  const camera = host.getObjectByProperty( 'uuid', meta.camera );
+  return { group, ...meta, solve: camera?.userData.movieCameraSolve, landmarks: reconstructionLandmarks( host ).map( point => ( {
+   uuid: point.uuid, name: point.name, ...point.userData.movieFeature, position: point.getWorldPosition( new THREE.Vector3() ).toArray()
+  } ) ) };
+ }, true );
+ add( 'movie_align_reconstruction', 'Align the camera and landmarks together using an origin, a positive X landmark, and a floor landmark toward positive Z. Optionally set the distance between origin and X. Supports undo.', {
+  group: str, origin: str, axis: str, floor: str, distance: float( 'Distance in scene units. Omit to keep the existing scale.' )
+ }, [ 'group', 'origin', 'axis', 'floor' ], ( { group, ...settings } ) => alignMovieReconstruction( editor, object( group ), settings ) );
  add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
   ...timelineData( editor.scene ), playhead: editor.timeline.time
  } ), true );

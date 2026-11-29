@@ -3,6 +3,8 @@ import { mediaSourceTime } from './MovieSequence.js?v=structure-solve';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=structure-solve';
 import { trackMovieFeature } from './MovieTrackingJob.js?v=structure-solve';
 import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=structure-solve';
+import { findMovieReconstruction, openMovieAlignment, reconstructionLandmarks } from './MovieReconstruction.js?v=movie-landmarks';
+import { timelineData } from './TimelineData.js?v=animation-editors';
 import { createMovieCamera, createStructureMovieCamera } from './MovieCameraTools.js?v=structure-solve';
 
 const colors = [ '#ffb969', '#76dcff', '#9dde8a', '#f4a9de', '#fff381' ];
@@ -192,7 +194,24 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		}, createStructureMovieCamera );
 
 	} );
-	const viewStructure = button( structureControls, 'View Solved Camera', viewCamera );
+	const currentReconstruction = () => strip && findMovieReconstruction( editor.scene, strip.id );
+	const viewStructure = button( structureControls, 'View Solved Camera', () => {
+
+		const group = currentReconstruction();
+		const camera = group && editor.cameras[ group.userData.movieReconstruction.camera ];
+		if ( ! camera ) return;
+		const clips = timelineData( editor.scene ).clips.filter( clip => clip.animation?.object === camera.uuid );
+		const start = clips.length ? Math.min( ...clips.map( clip => clip.start ) ) : camera.userData.movieCameraSolve?.seedTimes?.[ 0 ] ?? strip.start;
+		editor.timeline.seek( start );
+		editor.setViewportCamera( camera.uuid, editor.viewportSplit ? 'director' : undefined );
+
+	} );
+	const align = button( structureControls, 'Align Reconstruction…', () => {
+
+		try { openMovieAlignment( editor, currentReconstruction(), message => { notice.textContent = message; } ); }
+		catch ( error ) { notice.textContent = error.message; }
+
+	} );
 	structure.append( structureOptions );
 	controls.append( structure );
 	controls.append( notice );
@@ -381,7 +400,6 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		planes.setFrame( frame );
 		runStructure.disabled = ! frame?.ready || !! job || ( strip?.tracking?.tracks.filter( track => track.solve !== false && track.points.length >= 2 ).length ?? 0 ) < 8;
 		markA.disabled = markB.disabled = ! frame?.ready || !! job;
-		viewStructure.disabled = !! job || ! solvedCamera || ! editor.cameras[ solvedCamera.camera ];
 
 	}
 
@@ -489,6 +507,9 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		cancel.disabled = ! job;
 		remove.disabled = name.disabled = use.disabled = solveTrack.disabled = clearBefore.disabled = clearAfter.disabled = ! track || !! job;
 		planes.sync( strip, !! job );
+		const group = currentReconstruction();
+		viewStructure.disabled = !! job || ! group || ! editor.cameras[ group.userData.movieReconstruction.camera ];
+		align.disabled = !! job || reconstructionLandmarks( group ).length < 3;
 		syncFrame();
 		draw();
 

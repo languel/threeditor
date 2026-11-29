@@ -1,10 +1,10 @@
 import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=ray-calibration';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from './CompositorNodes.js?v=stmap-images';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from './CompositorNodes.js?v=movie-landmarks';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
-import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { movieLandmarkOptions, movieTrackOptions } from './MovieTrackNodes.js?v=movie-landmarks';
 import { moviePlaneOptions } from '../animation/MoviePlanes.js?v=structure-solve';
 
 export function setCompositorGraph( editor, graph, enabled = true, label = 'Edit compositor' ) {
@@ -94,6 +94,7 @@ export function openCompositor( editor ) {
 
 			}
 			if ( spec.uvWarp ) return uvWarpOptions( editor.scene, path );
+			if ( spec.movieLandmark ) return movieLandmarkOptions( editor.scene, path );
 			if ( spec.movieTrack ) return movieTrackOptions( editor.scene, path );
 			if ( spec.moviePlane ) return moviePlaneOptions( editor.scene.userData.movieSequence, path );
 			if ( ! spec.projectImage && ! spec.projectUVMap ) return;

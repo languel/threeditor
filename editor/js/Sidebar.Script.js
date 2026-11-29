@@ -11,10 +11,10 @@ import { scriptParameterControl } from './ScriptParameterControl.js?v=component-
 import { modelButton } from './modeling/ModelControls.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=planar-compositor';
-import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=planar-compositor';
+import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=movie-landmarks';
+import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=movie-landmarks';
 import { createShaderGraph } from './nodes/ShaderNodes.js?v=planar-compositor';
-import { createLogicGraph } from './nodes/LogicNodes.js?v=planar-compositor';
+import { createLogicGraph } from './nodes/LogicNodes.js?v=movie-landmarks';
 import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';
 
 const spinSource = `// @param speed = 45 (-360..360)

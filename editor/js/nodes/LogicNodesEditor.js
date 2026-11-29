@@ -2,9 +2,9 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
-import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=planar-compositor';
+import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=movie-landmarks';
 import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=planar-compositor';
-import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { movieLandmarkOptions, movieTrackOptions } from './MovieTrackNodes.js?v=movie-landmarks';
 
 export function openLogicNodes( editor ) {
 
@@ -33,6 +33,7 @@ export function openLogicNodes( editor ) {
 
 	function inputOptions( spec, value ) {
 
+		if ( spec.movieLandmark ) return movieLandmarkOptions( editor.scene, value );
 		if ( spec.movieTrack ) return movieTrackOptions( editor.scene, value );
 		if ( spec.type !== 'object' ) return;
 		const choices = [ [ '', spec.emptyLabel || 'Self' ], ...references ];

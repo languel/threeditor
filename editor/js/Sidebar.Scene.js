@@ -8,7 +8,7 @@ import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { changeParent, canParentSelection } from './ObjectParenting.js?v=bone-attachments';
 import { isProjector } from './assets/Projector.js?v=optical-pointer';
 import { ASSET_MIME } from './assets/AssetLibrary.js';
-import { DEFAULT_POSTPROCESSING } from './PostProcessing.js?v=stmap-images';
+import { DEFAULT_POSTPROCESSING } from './PostProcessing.js?v=movie-landmarks';
 import { icon } from './Glyphs.js';
 
 const outlinerGlyphs = {

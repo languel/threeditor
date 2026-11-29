@@ -1,7 +1,7 @@
 import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planDataflow } from './NodeGraph.js?v=planar-compositor';
 import { expandNodeGroups } from './NodeGroups.js?v=planar-compositor';
 import { VALUE_NODES } from './ValueNodes.js';
-import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { movieLandmarkInputs, movieLandmarkOutputs, movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-landmarks';
 import { parseMoviePlaneReference, PLANE_CORNERS } from '../animation/MoviePlanes.js?v=structure-solve';
 import { UNIT_QUAD } from '../animation/PlanarMapping.js?v=planar-overlays';
 import { BLENDER_FISHEYE_PROJECTIONS, LENS_PROJECTIONS, sensorLensFields } from './LensProjection.js?v=blender-fisheye';
@@ -74,6 +74,7 @@ export const COMPOSITOR_DOMAIN = {
 		[ 'compositor.time', { label: 'Scene Time', category: 'Input', outputs: {
 			seconds: { type: 'number', label: 'Seconds' }, frame: { type: 'number', label: 'Frame' }
 		} } ],
+		[ 'compositor.movieLandmark', { label: 'Movie Landmark', category: 'Input', inputs: movieLandmarkInputs, outputs: movieLandmarkOutputs } ],
 		[ 'compositor.movieTrack', { label: 'Movie Track', category: 'Input', inputs: movieTrackInputs, outputs: movieTrackOutputs } ],
 		[ 'compositor.loadImage', effect( 'Image', 'Input', {
 			path: { type: 'string', label: 'Image File', default: '', maxLength: 1024, projectImage: true, validate: validAssetPath },

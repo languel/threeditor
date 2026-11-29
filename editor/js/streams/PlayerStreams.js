@@ -1,4 +1,4 @@
-import { LOGIC_DOMAIN } from '../nodes/LogicNodes.js?v=planar-compositor';
+import { LOGIC_DOMAIN } from '../nodes/LogicNodes.js?v=movie-landmarks';
 import { expandNodeGroups } from '../nodes/NodeGroups.js?v=planar-compositor';
 import { MidiDevice, SerialDevice, bindDeviceOutputs } from './DeviceStreams.js';
 import { MediaStreams } from './MediaStreams.js';

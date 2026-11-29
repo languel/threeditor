@@ -6,12 +6,12 @@ import { isProjector } from '../assets/Projector.js?v=optical-pointer';
 import { modelButton } from './ModelControls.js?v=color-sampler';
 import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
 import { openUVEditor } from './UVEditor.js?v=texture-projection';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=planar-compositor';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=movie-landmarks';
 import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=planar-compositor';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=planar-compositor';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=stmap-images';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=movie-landmarks';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=movie-landmarks';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=structure-solve';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=movie-landmarks';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

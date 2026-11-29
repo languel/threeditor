@@ -1,6 +1,6 @@
 import { resolveUVWarp } from './modeling/UVWarp.js?v=optical-pointer';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=stmap-images';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=stmap-images';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=movie-landmarks';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=movie-landmarks';
 import { activeCameraLens } from './modeling/CameraLens.js?v=optical-pointer';
 
 // Optional per-scene post-processing for WebGLRenderer.

@@ -8,7 +8,7 @@ import { CURVE_NODES, curveOperations, spline } from './GeometryCurves.js?v=arma
 import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=planar-compositor';
 import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-deform';
 import { deformGeometryWithRig, sampleDeformRig } from './ArmatureDeformNode.js?v=editor-baseline';
-import { movieTrackInputs, movieTrackOutputs, readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { movieLandmarkInputs, movieLandmarkOutputs, movieTrackInputs, movieTrackOutputs, readMovieLandmark, readMovieTrack } from './MovieTrackNodes.js?v=movie-landmarks';
 
 export const GEOMETRY_MODIFIER = 'GEOMETRY_NODES';
 const sourceType = 'geometry.input';
@@ -21,6 +21,7 @@ const simulationInput = 'geometry.simulation.input';
 const simulationOutput = 'geometry.simulation.output';
 const armatureCurves = 'geometry.armatureCurves';
 const movieTrack = 'geometry.movieTrack';
+const movieLandmark = 'geometry.movieLandmark';
 export const ARMATURE_DEFORM_NODE = 'geometry.armatureDeform';
 const geometry = { geometry: { label: 'Geometry', type: 'geometry' } };
 const size = label => numberInput( label, 1, .0001, 1e6 );
@@ -137,6 +138,7 @@ const geometryNodes = [
 			strength: fieldInput( 'Influence', 1 )
 		}
 	} ],
+	[ movieLandmark, { label: 'Movie Landmark', category: 'Input', inputs: movieLandmarkInputs, outputs: movieLandmarkOutputs } ],
 	[ movieTrack, { label: 'Movie Track', category: 'Input', outputs: movieTrackOutputs,
 		inputs: { ...movieTrackInputs, time: numberInput( 'Sequence Time (s)', 0, 0, 86400 ) }
 	} ],
@@ -241,7 +243,7 @@ export function hasSimulation( plan ) {
 export function hasSceneGeometry( plan ) {
 
 	return !! plan.steps?.some( ( { node, body } ) =>
-		node.type === armatureCurves || node.type === ARMATURE_DEFORM_NODE || node.type === movieTrack || body && hasSceneGeometry( body ) );
+		node.type === armatureCurves || node.type === ARMATURE_DEFORM_NODE || node.type === movieTrack || node.type === movieLandmark || body && hasSceneGeometry( body ) );
 
 }
 
@@ -278,6 +280,13 @@ export function remapGeometryObjects( graph, remap ) {
 function sampleGeometryMovieTrack( _THREE, scene, _host, inputs ) {
 
 	const value = readMovieTrack( scene, inputs, 0 );
+	return { value, signature: JSON.stringify( value ) };
+
+}
+
+function sampleGeometryMovieLandmark( _THREE, scene, host, inputs ) {
+
+	const value = readMovieLandmark( scene, inputs, host );
 	return { value, signature: JSON.stringify( value ) };
 
 }
@@ -524,6 +533,7 @@ export function evaluateGeometryGraph( THREE, graph, source, simulation, stage =
 
 			}
 			if ( node.type === movieTrack ) return readScene( movieTrack, inputs, sampleGeometryMovieTrack );
+			if ( node.type === movieLandmark ) return readScene( movieLandmark, inputs, sampleGeometryMovieLandmark );
 			return operations.get( node.type )( inputs );
 
 		}, ( value, socket ) => {

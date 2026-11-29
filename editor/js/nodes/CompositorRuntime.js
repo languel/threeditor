@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=stmap-images';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=movie-landmarks';
 import { createWebGPUCompositor } from './CompositorWebGPU.js?v=stmap-images';
 import { CompositorSurfacePass } from './CompositorSurfacePass.js?v=stmap-images';
 import { CompositorImages } from './CompositorImages.js?v=stmap-images';
 import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=stmap-images';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
-import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { readMovieLandmark, readMovieTrack } from './MovieTrackNodes.js?v=movie-landmarks';
 import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=structure-solve';
 import { invertProjectiveMap, projectiveUVGLSL, unitToQuad } from '../animation/PlanarMapping.js?v=planar-overlays';
 import { resolveUVWarp } from '../modeling/UVWarp.js?v=optical-pointer';
@@ -306,6 +306,7 @@ export class CompositorRuntime {
 				const evaluate = VALUE_OPERATIONS.get( node.type );
 				if ( evaluate ) return evaluate( inputs );
 				if ( node.type === 'compositor.time' ) return { seconds: time, frame: time * fps };
+				if ( node.type === 'compositor.movieLandmark' ) return readMovieLandmark( scene, inputs );
 				if ( node.type === 'compositor.movieTrack' ) return readMovieTrack( scene, inputs, time );
 				if ( node.type === 'compositor.loadUVMap' ) return { uv: this.images.uvMap( inputs.path, inputs.origin, inputs.alpha ) };
 				let operation = node.type.slice( 'compositor.'.length );

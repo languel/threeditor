@@ -1,3 +1,4 @@
+import { hasRestriction } from '../ObjectRestrictions.js';
 import { mediaSourceTime, sampleMovieTrack } from '../animation/MovieTrackingData.js?v=structure-solve';
 
 export const movieTrackReference = ( strip, track ) => JSON.stringify( [ strip, track ] );
@@ -63,5 +64,48 @@ export function readMovieTrack( scene, { feature, time }, elapsed ) {
 	const x = point?.x ?? .5, y = point?.y ?? .5;
 	const offsetX = x - .5, offsetY = .5 - y;
 	return { x, y, offsetX, offsetY, offset: [ offsetX, offsetY, 0 ], confidence: point?.confidence ?? 0, found: !! point };
+
+}
+
+export const movieLandmarkInputs = {
+	landmark: { type: 'object', label: 'Landmark', default: '', movieLandmark: true }
+};
+export const movieLandmarkOutputs = {
+	position: { type: 'vec3', label: 'Position' },
+	x: number( 'X' ), y: number( 'Y' ), z: number( 'Z' ),
+	samples: number( 'Inlier Samples' ), error: number( 'RMS Error' ),
+	found: { type: 'boolean', label: 'Found' }
+};
+
+export function movieLandmarkOptions( scene, selected ) {
+
+	const options = [ [ '', 'Choose landmark…' ] ];
+	scene.traverse( object => {
+
+		if ( ! object.userData.movieFeature ) return;
+		let group = object.parent;
+		while ( group && ! group.userData.movieReconstruction ) group = group.parent;
+		options.push( [ object.uuid, group ? group.name + ' · ' + object.name : object.name ] );
+
+	} );
+	if ( selected && ! options.some( ( [ id ] ) => id === selected ) ) options.push( [ selected, 'Missing landmark' ] );
+	return options;
+
+}
+
+export function readMovieLandmark( scene, { landmark }, host ) {
+
+	const object = landmark && scene?.getObjectByProperty( 'uuid', landmark );
+	const info = object && ! hasRestriction( object, 'disabled' ) && object.userData.movieFeature;
+	let position = [ 0, 0, 0 ];
+	if ( info ) {
+
+		const value = object.getWorldPosition( object.position.clone() );
+		if ( host ) host.worldToLocal( value );
+		position = value.toArray();
+
+	}
+	const [ x, y, z ] = position;
+	return { position, x, y, z, samples: info?.samples ?? 0, error: info?.error ?? 0, found: Boolean( info ) };
 
 }

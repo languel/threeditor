@@ -10,10 +10,10 @@ import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings,
 import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { LogicInput } from './LogicInput.js?v=optical-area';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=planar-compositor';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=movie-landmarks';
 import { validateSocketValue } from './NodeGraph.js?v=planar-compositor';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
-import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { readMovieLandmark, readMovieTrack } from './MovieTrackNodes.js?v=movie-landmarks';
 
 const then = [ 'then' ];
 const empty = [];
@@ -138,6 +138,7 @@ export class LogicRuntime {
 		switch ( type ) {
 
 			case 'logic.clock': return { elapsed: this.time, delta: this.delta };
+			case 'logic.movieLandmark': return readMovieLandmark( this.scene, inputs );
 			case 'logic.movieTrack': return readMovieTrack( this.scene, inputs, this.time );
 			case 'logic.object': return { object: inputs.object };
 			case 'logic.host': return { object: instance.owner.uuid };

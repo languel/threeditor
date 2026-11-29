@@ -1,10 +1,10 @@
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=planar-compositor';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=movie-landmarks';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=planar-compositor';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { movieLandmarkOptions, movieTrackOptions } from './MovieTrackNodes.js?v=movie-landmarks';
 import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=planar-compositor';
 import { armatureOf } from '../rigging/Armature.js?v=armature-apply';
 
@@ -52,6 +52,7 @@ export function openGeometryNodes( editor ) {
 
 	function inputOptions( spec, value ) {
 
+		if ( spec.movieLandmark ) return movieLandmarkOptions( editor.scene, value );
 		if ( spec.movieTrack ) return movieTrackOptions( editor.scene, value );
 		if ( spec.type !== 'object' ) return;
 		const options = [ [ '', spec.emptyLabel ?? 'Host Armature' ], ...references ];

@@ -1,5 +1,5 @@
 import { activeGraph, addNode, createGraph, dataflowOrder, indexGraph } from './NodeGraph.js?v=planar-compositor';
-import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { movieLandmarkInputs, movieLandmarkOutputs, movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-landmarks';
 import { numberInput, VALUE_NODES } from './ValueNodes.js';
 import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=planar-compositor';
 import { bendFields, bendHandleModes } from '../rigging/BendyBones.js?v=bendy-handles';
@@ -45,6 +45,7 @@ export const LOGIC_DOMAIN = {
 	label: 'Logic Nodes',
 	validateLinks: validateLogicLinks,
 	nodes: new Map( [
+		[ 'logic.movieLandmark', { label: 'Movie Landmark', category: 'Input', inputs: movieLandmarkInputs, outputs: movieLandmarkOutputs } ],
 		[ 'logic.movieTrack', { label: 'Movie Track', category: 'Input', inputs: movieTrackInputs, outputs: movieTrackOutputs } ],
 		[ 'logic.start', trigger( 'On Start', 'start' ) ],
 		[ 'logic.update', trigger( 'On Update', 'update' ) ],

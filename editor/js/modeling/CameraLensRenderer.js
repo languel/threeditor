@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=stmap-images';
+import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=movie-landmarks';
 import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=stmap-images';
 import { cameraAtAspect, cameraImageProjection } from './CameraLens.js?v=optical-pointer';
 

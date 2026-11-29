@@ -1,5 +1,5 @@
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=stmap-images';
+import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=movie-landmarks';
 import { scriptParams, scriptParamValue } from '../ScriptParams.js';
 import { constraintSettings } from '../rigging/ArmatureConstraints.js?v=stretch-to';
 import { bendFields, updateBendSettings } from '../rigging/BendyBones.js?v=bendy-handles';

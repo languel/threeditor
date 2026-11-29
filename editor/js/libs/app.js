@@ -5,15 +5,15 @@ import { fitView, hasLightView, lightViewCamera, solvedCameraAspect } from '../m
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js?v=movie-camera';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=stmap-images';
-import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=stmap-images';
+import { PostProcessingHost } from '../PostProcessing.js?v=movie-landmarks';
+import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=movie-landmarks';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
 import { GeometrySimulation } from '../nodes/GeometrySimulation.js?v=armature-curves';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=optical-area';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=movie-landmarks';
 import { NodeComponentRuntime } from '../nodes/NodeComponents.js?v=planar-compositor';
 import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=editor-baseline';
 import { releaseSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=planar-compositor';
@@ -22,7 +22,7 @@ import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=optical-area';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=stmap-images';
-import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=stmap-images';
+import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=movie-landmarks';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.

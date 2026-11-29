@@ -1,5 +1,5 @@
 import { DataTexture, FloatType, LinearFilter, NoColorSpace, RGBAFormat, SRGBColorSpace, Texture, TextureLoader } from 'three';
-import { compositorAssetURL } from './CompositorNodes.js?v=stmap-images';
+import { compositorAssetURL } from './CompositorNodes.js?v=movie-landmarks';
 
 async function loadUVMap( url, path, signal ) {
 
