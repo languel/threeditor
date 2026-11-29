@@ -12,7 +12,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=compositor-viewers';
-import { exportEditorHtml } from './EditorHtml.js?v=compositor-viewers';
+import { exportEditorHtml } from './EditorHtml.js?v=movie-tracking';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -37,7 +37,9 @@ import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEdit
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
-import { movieSequence, setMovieSequence } from './animation/MovieSequence.js';
+import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=movie-tracking';
+import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=movie-tracking';
+import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=movie-tracking';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
 import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=compositor-depth';
 import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=compositor-depth';
@@ -118,6 +120,35 @@ function AgentAPI( editor ) {
  }, [ 'sequence' ], ( { sequence } ) => {
   setMovieSequence( editor, sequence );
   return sequence;
+ } );
+ add( 'movie_track_feature', 'Track a video feature forward or backward from a source time. Supply normalized top-left X and Y to set a seed or use an existing track at that time. Saves one undo step.', {
+  strip: str, track: str, time: { type: 'number', minimum: 0 },
+  x: { type: 'number', minimum: 0, maximum: 1 }, y: { type: 'number', minimum: 0, maximum: 1 },
+  direction: { type: 'string', enum: [ 'forward', 'backward' ] }, fps: { type: 'number', minimum: 1, maximum: 60 },
+  settings: { type: 'object', additionalProperties: false, properties: {
+   pattern: { type: 'integer', minimum: 10, maximum: 48 }, search: { type: 'integer', minimum: 8, maximum: 64 },
+   threshold: { type: 'number', minimum: 0, maximum: 1 }, match: { type: 'string', enum: [ 'previous', 'anchor' ] },
+   frames: { type: 'integer', minimum: 1, maximum: 1200 }
+  } }
+ }, [ 'strip', 'time' ], request => trackMovieFeature( editor, request ) );
+ add( 'movie_sample_track', 'Sample a saved movie track at a source time in seconds.', {
+  strip: str, track: str, time: { type: 'number', minimum: 0 }
+ }, [ 'strip', 'track', 'time' ], ( { strip, track, time } ) => {
+  const target = movieSequence( editor.scene ).strips.find( entry => entry.id === strip );
+  return sampleMovieTrack( target?.tracking?.tracks.find( item => item.id === track ), time ) ?? null;
+ }, true );
+ add( 'movie_set_stabilization', 'Edit settings for 2D stabilization of a video strip. Supports undo.', {
+  strip: str, enabled: { type: 'boolean' }, mode: { type: 'string', enum: STABILIZATION_MODES },
+  reference: { type: 'number', minimum: 0 }, influence: { type: 'number', minimum: 0, maximum: 1 },
+  autoZoom: { type: 'boolean' }, zoomLimit: { type: 'number', minimum: 1, maximum: 4 }
+ }, [ 'strip' ], ( { strip, ...settings } ) => {
+  const next = structuredClone( movieSequence( editor.scene ) );
+  const target = next.strips.find( item => item.id === strip );
+  if ( target?.kind !== 'video' ) throw new Error( 'Choose a video strip.' );
+  target.tracking ??= { tracks: [] };
+  target.tracking.stabilization = { ...defaultStabilization( target.offset ), ...target.tracking.stabilization, ...settings };
+  setMovieSequence( editor, next, 'Edit movie stabilization' );
+  return target.tracking.stabilization;
  } );
  add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
   ...timelineData( editor.scene ), playhead: editor.timeline.time

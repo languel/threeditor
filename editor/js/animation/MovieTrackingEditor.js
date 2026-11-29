@@ -1,0 +1,366 @@
+import { MathUtils } from 'three';
+import { mediaSourceTime } from './MovieSequence.js?v=movie-tracking';
+import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=movie-tracking';
+import { trackMovieFeature } from './MovieTrackingJob.js?v=movie-tracking';
+
+const colors = [ '#ffb969', '#76dcff', '#9dde8a', '#f4a9de', '#fff381' ];
+
+export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, monitor, canvas, playback, commit, changed } ) {
+
+	const controls = document.createElement( 'div' );
+	controls.className = 'movie-tracking-controls node-graph-toolbar';
+	controlsBefore.before( controls );
+	const overlay = document.createElement( 'canvas' );
+	overlay.className = 'movie-tracking-overlay';
+	overlay.setAttribute( 'aria-label', 'Feature markers' );
+	monitor.append( overlay );
+	const ctx = overlay.getContext( '2d' );
+	let strip, active = false, trackID, placement, frame, job, progress, closed = false;
+	const sourceTime = () => frame?.ready ? frame.time : Math.max( strip.offset, mediaSourceTime( strip, playback.time ) );
+	const sceneTime = time => strip.start + ( time - strip.offset ) / strip.rate;
+	const selectedTrack = () => strip?.tracking?.tracks.find( track => track.id === trackID );
+
+	function button( parent, text, action ) {
+
+		const control = document.createElement( 'button' );
+		control.type = 'button';
+		control.textContent = text;
+		control.onclick = action;
+		parent.append( control );
+		return control;
+
+	}
+
+	function label( text, input ) {
+
+		const wrapper = document.createElement( 'label' );
+		wrapper.append( text, input );
+		controls.append( wrapper );
+		return input;
+
+	}
+
+	function select( text, options ) {
+
+		const input = document.createElement( 'select' );
+		input.setAttribute( 'aria-label', text );
+		for ( const [ name, value ] of options ) input.add( new Option( name, value ?? name ) );
+		return label( text, input );
+
+	}
+
+	function number( text, min, max, step, value ) {
+
+		const input = document.createElement( 'input' );
+		input.type = 'number';
+		[ input.min, input.max, input.step, input.value ] = [ min, max, step, value ];
+		return label( text, input );
+
+	}
+
+	function check( text ) {
+
+		const input = document.createElement( 'input' );
+		input.type = 'checkbox';
+		return label( text, input );
+
+	}
+
+	const toggle = button( toolbar, 'Track Motion', () => {
+
+		if ( ! active && strip?.kind !== 'video' ) return;
+		active = ! active;
+		placement = null;
+		if ( ! active ) job?.abort();
+		changed();
+
+	} );
+	const tracks = select( 'Feature', [] );
+	const add = button( controls, 'New Marker', () => arm( 'new' ) );
+	const correct = button( controls, 'Set Marker', () => arm( 'current' ) );
+	const removePoint = button( controls, 'Delete Marker', () => update( 'Delete movie marker', tracking => {
+
+		const track = tracking.tracks.find( track => track.id === trackID );
+		track.points = track.points.filter( point => Math.abs( point.time - sourceTime() ) > 1e-5 );
+
+	} ) );
+	const remove = button( controls, 'Remove Track', () => update( 'Remove movie feature track', tracking => {
+
+		tracking.tracks = tracking.tracks.filter( track => track.id !== trackID );
+
+	} ) );
+	const name = label( 'Track Name', document.createElement( 'input' ) );
+	name.maxLength = 80;
+	name.onchange = () => update( 'Rename movie feature track', tracking => {
+
+		const track = tracking.tracks.find( track => track.id === trackID );
+		if ( name.value.trim() ) track.name = name.value.trim();
+
+	} );
+	const use = check( 'Use Track for Stabilization' );
+	use.onchange = () => update( 'Choose stabilization track', tracking => {
+
+		tracking.tracks.find( track => track.id === trackID ).stabilize = use.checked;
+
+	} );
+	const pattern = number( 'Pattern', 10, 48, 1, 18 );
+	const search = number( 'Search', 8, 64, 1, 40 );
+	const threshold = number( 'Minimum Match', 0, 1, .01, .75 );
+	const match = select( 'Match', [ [ 'Previous Frame', 'previous' ], [ 'Anchor Frame', 'anchor' ] ] );
+	const back = button( controls, 'Track Backward', () => run( 'backward' ) );
+	const forward = button( controls, 'Track Forward', () => run( 'forward' ) );
+	const cancel = button( controls, 'Cancel Tracking', () => job?.abort() );
+	const enable = check( 'Stabilize' );
+	const mode = select( 'Mode', STABILIZATION_MODES.map( name => [ name ] ) );
+	const influence = number( 'Influence', 0, 1, .01, 1 );
+	const zoom = check( 'Auto Zoom' );
+	const limit = number( 'Zoom Limit', 1, 4, .01, 2 );
+	const anchor = button( controls, 'Set Anchor Here', () => update( 'Set stabilization anchor', tracking => {
+
+		tracking.stabilization.reference = sourceTime();
+
+	} ) );
+	const notice = document.createElement( 'output' );
+	notice.setAttribute( 'role', 'status' );
+	controls.append( notice );
+	for ( const [ input, property, read ] of [
+		[ enable, 'enabled', () => enable.checked ], [ mode, 'mode', () => mode.value ],
+		[ influence, 'influence', () => influence.valueAsNumber ], [ zoom, 'autoZoom', () => zoom.checked ],
+		[ limit, 'zoomLimit', () => limit.valueAsNumber ]
+	] ) {
+
+		input.onchange = () => update( 'Edit movie stabilization', tracking => {
+
+			const value = read();
+			if ( typeof value === 'number' && ! Number.isFinite( value ) ) return;
+			tracking.stabilization[ property ] = typeof value === 'number' ?
+				MathUtils.clamp( value, Number( input.min ), Number( input.max ) ) : value;
+
+		} );
+
+	}
+
+	function update( description, edit ) {
+
+		if ( ! strip || job ) return;
+		const id = strip.id;
+		try {
+
+			commit( description, doc => {
+
+				const target = doc.strips.find( item => item.id === id );
+				target.tracking ??= { tracks: [], stabilization: defaultStabilization( sourceTime() ) };
+				target.tracking.stabilization ??= defaultStabilization( sourceTime() );
+				edit( target.tracking );
+
+			} );
+			notice.textContent = '';
+
+		} catch ( error ) {
+
+			notice.textContent = error.message;
+
+		}
+
+	}
+
+	function arm( target ) {
+
+		placement = placement === target ? null : target;
+		add.setAttribute( 'aria-pressed', String( placement === 'new' ) );
+		correct.setAttribute( 'aria-pressed', String( placement === 'current' ) );
+		overlay.toggleAttribute( 'data-place-marker', !! placement );
+		notice.textContent = placement ? 'Click a distinct feature in the source image.' : '';
+
+	}
+
+	function draw( image = frame ) {
+
+		frame = image;
+		if ( ! active || ! image ) {
+
+			ctx.clearRect( 0, 0, overlay.width, overlay.height );
+			return;
+
+		}
+		if ( overlay.width !== canvas.width ) overlay.width = canvas.width;
+		if ( overlay.height !== canvas.height ) overlay.height = canvas.height;
+		ctx.clearRect( 0, 0, overlay.width, overlay.height );
+		if ( ! image.ready ) return;
+		const scale = Math.max( .01, Math.min( overlay.clientWidth / overlay.width, overlay.clientHeight / overlay.height ) );
+		const at = image.time;
+		const xy = point => [ image.x + point.x * image.width, image.y + point.y * image.height ];
+		for ( const [ index, track ] of ( strip?.tracking?.tracks ?? [] ).entries() ) {
+
+			const current = track.id === trackID;
+			const point = current && progress && Math.abs( progress.time - at ) < .05 ? progress : sampleMovieTrack( track, at );
+			if ( ! point ) continue;
+			const [ x, y ] = xy( point );
+			ctx.strokeStyle = colors[ index % colors.length ];
+			ctx.lineWidth = ( current ? 2 : 1 ) / scale;
+			const radius = ( current ? 7 : 5 ) / scale;
+			if ( current ) {
+
+				const recent = track.points.filter( point => point.time >= at - .5 && point.time <= at );
+				ctx.globalAlpha = .55;
+				ctx.beginPath();
+				for ( const previous of recent ) ctx.lineTo( ...xy( previous ) );
+				ctx.lineTo( x, y );
+				ctx.stroke();
+				ctx.globalAlpha = 1;
+
+			}
+			ctx.strokeRect( x - radius, y - radius, radius * 2, radius * 2 );
+			ctx.fillStyle = ctx.strokeStyle;
+			ctx.font = 11 / scale + 'px system-ui';
+			ctx.fillText( track.name, x + radius + 3 / scale, y - radius );
+
+		}
+
+	}
+
+	function syncFrame() {
+
+		const track = selectedTrack();
+		const point = track && frame?.ready ? sampleMovieTrack( track, frame.time ) : undefined;
+		back.disabled = forward.disabled = ! point || !! job;
+		add.disabled = ! frame?.ready || !! job || ( strip?.tracking?.tracks.length ?? 0 ) >= MAX_MOVIE_TRACKS;
+		correct.disabled = ! track || ! frame?.ready || !! job;
+		removePoint.disabled = ! track?.points.some( point => Math.abs( point.time - sourceTime() ) < 1e-5 ) || !! job;
+		anchor.disabled = ! strip?.tracking?.tracks.some( item => item.stabilize && sampleMovieTrack( item, sourceTime() ) ) || !! job;
+
+	}
+
+	overlay.onpointerdown = event => {
+
+		if ( ! frame?.ready || ! active || job || event.button !== 0 ) return;
+		const rect = overlay.getBoundingClientRect();
+		const scale = Math.min( rect.width / overlay.width, rect.height / overlay.height );
+		const x = ( event.clientX - rect.left - ( rect.width - overlay.width * scale ) / 2 ) / scale;
+		const y = ( event.clientY - rect.top - ( rect.height - overlay.height * scale ) / 2 ) / scale;
+		const u = ( x - frame.x ) / frame.width, v = ( y - frame.y ) / frame.height;
+		if ( u < 0 || u > 1 || v < 0 || v > 1 ) return;
+		if ( ! placement ) {
+
+			const hit = strip.tracking?.tracks.find( track => {
+
+				const point = sampleMovieTrack( track, frame.time );
+				return point && Math.hypot( ( point.x - u ) * frame.width, ( point.y - v ) * frame.height ) * scale < 10;
+
+			} );
+			if ( hit ) { trackID = hit.id; sync(); }
+			return;
+
+		}
+		const mode = placement;
+		const time = sourceTime();
+		arm( mode );
+		update( mode === 'new' ? 'Add movie feature track' : 'Correct movie marker', tracking => {
+
+			let track = tracking.tracks.find( track => track.id === trackID );
+			if ( mode === 'new' ) {
+
+				track = { id: MathUtils.generateUUID(), name: 'Track ' + ( tracking.tracks.length + 1 ), stabilize: true, points: [] };
+				tracking.tracks.push( track );
+				trackID = track.id;
+
+			}
+			insertMovieTrackPoint( track, { time, x: u, y: v, confidence: 1, manual: true } );
+
+		} );
+
+	};
+
+	async function run( direction ) {
+
+		const track = selectedTrack();
+		if ( ! strip || ! track || ! frame?.ready || job ) return;
+		arm( placement );
+		const request = {
+			strip: strip.id, track: track.id, time: sourceTime(), direction,
+			settings: { pattern: pattern.valueAsNumber, search: search.valueAsNumber, threshold: threshold.valueAsNumber, match: match.value }
+		};
+		const controller = job = new AbortController();
+		changed();
+		try {
+
+			const result = await trackMovieFeature( editor, request, ( { step, steps, point } ) => {
+
+				progress = point;
+				notice.textContent = 'Tracking ' + step + ' / ' + steps + ' · ' + Math.round( point.confidence * 100 ) + '% match';
+				if ( active && step % 4 === 0 ) playback.seek( sceneTime( point.time ) );
+
+			}, controller.signal );
+			if ( active ) playback.seek( sceneTime( result.time ) );
+			notice.textContent = result.frames + ' frames tracked · ' + result.reason;
+
+		} catch ( error ) {
+
+			notice.textContent = error.name === 'AbortError' ? 'Tracking cancelled.' : error.message;
+
+		} finally {
+
+			job = progress = null;
+			if ( ! closed ) changed();
+
+		}
+
+	}
+
+	function sync() {
+
+		const tracking = strip?.tracking;
+		const settings = tracking?.stabilization ?? defaultStabilization( strip?.offset ?? 0 );
+		tracks.replaceChildren( new Option( 'Choose a track…', '' ),
+			...( tracking?.tracks ?? [] ).map( track => new Option( track.name, track.id ) ) );
+		const track = selectedTrack();
+		tracks.value = track?.id ?? '';
+		name.value = track?.name ?? '';
+		use.checked = track?.stabilize ?? false;
+		enable.checked = settings.enabled;
+		mode.value = settings.mode;
+		influence.value = settings.influence;
+		zoom.checked = settings.autoZoom;
+		limit.value = settings.zoomLimit;
+		anchor.title = 'Anchor at ' + settings.reference.toFixed( 2 ) + ' seconds in the source';
+		controls.hidden = overlay.hidden = ! active;
+		toggle.disabled = ! active && strip?.kind !== 'video';
+		toggle.setAttribute( 'aria-pressed', String( active ) );
+		toggle.textContent = active ? 'Back to Sequence' : 'Track Motion';
+		for ( const input of controls.querySelectorAll( 'button, select, input' ) ) input.disabled = !! job;
+		cancel.hidden = ! job;
+		cancel.disabled = ! job;
+		remove.disabled = name.disabled = use.disabled = ! track || !! job;
+		syncFrame();
+		draw();
+
+	}
+
+	tracks.onchange = () => { trackID = tracks.value; sync(); };
+	playback.onTrackingFrame = image => { frame = image; draw(); syncFrame(); };
+	return {
+		button: toggle,
+		get active() { return active; },
+		get running() { return !! job; },
+		setStrip( next ) {
+
+			if ( strip?.id !== next?.id ) {
+
+				job?.abort();
+				strip = next;
+				frame = null;
+				trackID = next?.tracking?.tracks[ 0 ]?.id;
+				placement = null;
+				notice.textContent = '';
+
+			} else strip = next;
+			if ( strip?.kind !== 'video' ) active = false;
+			if ( ! selectedTrack() ) trackID = strip?.tracking?.tracks[ 0 ]?.id;
+			playback.setTrackingPreview( active ? strip.id : undefined );
+			sync();
+
+		},
+		dispose() { closed = true; job?.abort(); playback.onTrackingFrame = null; }
+	};
+
+}

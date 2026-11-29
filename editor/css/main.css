@@ -3145,6 +3145,12 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 	background: #000;
 }
 .movie-monitor canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.movie-tracking-overlay { touch-action: none; }
+.movie-tracking-overlay[data-place-marker] { cursor: crosshair; }
+.movie-tracking-controls label { display: inline-flex; align-items: center; gap: 4px; }
+.movie-tracking-controls input[type="number"] { width: 54px; }
+.movie-tracking-controls input:not([type]) { width: 110px; }
+.movie-tracking-controls output { flex-basis: 100%; min-height: 1.1em; }
 .movie-editor input[type="range"] { flex: 1; min-width: 90px; }
 .movie-tracks { flex: 0 1 28%; min-height: 60px; overflow: auto; }
 .movie-track { display: grid; grid-template-columns: 30px 1fr; min-height: 27px; }

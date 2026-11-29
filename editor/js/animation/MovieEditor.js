@@ -1,8 +1,9 @@
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import { bindGraphHistory } from '../nodes/GraphWorkspace.js';
-import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js';
-import { cutMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js';
+import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js?v=movie-tracking';
+import { cutMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=movie-tracking';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=movie-tracking';
 
 export function openMovieEditor( editor ) {
 
@@ -100,6 +101,8 @@ export function openMovieEditor( editor ) {
 	status.className = 'node-graph-status';
 	status.setAttribute( 'role', 'status' );
 	const playback = new MoviePlayback( canvas, syncTransport, report );
+	const tracking = createMovieTrackingEditor( { editor, toolbar, controlsBefore: tracks, monitor, canvas, playback, commit,
+		changed: () => refresh() } );
 	let selected, data, closed, busy, capture, importing, operations = [];
 
 	function report( message ) {
@@ -119,7 +122,7 @@ export function openMovieEditor( editor ) {
 
 	async function add( media, path ) {
 
-		if ( ! media || importing || busy ) return;
+		if ( ! media || importing || busy || tracking.active ) return;
 		const kind = movieMediaKind( media );
 		if ( ! kind ) return report( 'Choose a supported video, image, or audio file.' );
 		if ( movieSequence( editor.scene ).strips.length >= 200 ) return report( 'The sequence can contain up to 200 strips.' );
@@ -129,7 +132,7 @@ export function openMovieEditor( editor ) {
 		try {
 
 			await movieMetadata( probe, kind );
-			if ( closed ) return;
+			if ( closed || tracking.active ) return;
 			const length = kind === 'image' ? 3 : probe.duration;
 			if ( ! Number.isFinite( length ) || length <= 0 ) throw new Error( 'This file needs a finite duration.' );
 			const key = path || storeSourceFiles( editor, { [ media.name.replaceAll( /[\\/]/g, '_' ) ]: media } ).get( media );
@@ -188,7 +191,7 @@ export function openMovieEditor( editor ) {
 
 	async function toggle() {
 
-		if ( busy ) return;
+		if ( busy || tracking.active ) return;
 		if ( playback.playing ) {
 
 			playback.pause();
@@ -296,12 +299,23 @@ export function openMovieEditor( editor ) {
 		const strip = data.strips.find( item => item.id === selected );
 		strips.replaceChildren( new Option( 'Select a strip…', '' ), ...data.strips.map( item => new Option( item.name, item.id ) ) );
 		strips.value = strip?.id ?? '';
-		scrub.max = Math.max( 5, movieEnd( data ) );
+		tracking.setStrip( strip );
+		const inspecting = tracking.active;
+		scrub.min = inspecting ? strip.start : 0;
+		scrub.max = inspecting ? strip.start + strip.duration : Math.max( 5, movieEnd( data ) );
+		scrub.disabled = strips.disabled = tracking.running;
 		if ( previous !== data ) playback.pause();
 		if ( updateMedia || previous !== data ) playback.setSequence( data, editor.sourceFiles );
 		else syncTransport();
-		play.disabled = data.strips.length === 0;
-		exportButton.disabled = data.strips.length === 0;
+		if ( inspecting && ( playback.time < strip.start || playback.time >= strip.start + strip.duration ) ) playback.seek( strip.start );
+		play.disabled = exportButton.disabled = inspecting || data.strips.length === 0;
+		addFile.disabled = assets.disabled = inspecting;
+		if ( inspecting ) addAsset.disabled = true;
+		tracks.hidden = inspector.hidden = inspecting;
+		const missing = data.strips.filter( strip => ! editor.sourceFiles.has( strip.path ) );
+		status.classList.toggle( 'is-error', missing.length > 0 );
+		status.textContent = missing.length ? 'Missing media: ' + missing.map( strip => strip.name ).join( ', ' ) : '';
+		if ( inspecting ) return;
 		drawTracks();
 		inspector.replaceChildren();
 		operations = [];
@@ -364,9 +378,6 @@ export function openMovieEditor( editor ) {
 			} ) );
 
 		}
-		const missing = data.strips.filter( strip => ! editor.sourceFiles.has( strip.path ) );
-		status.classList.toggle( 'is-error', missing.length > 0 );
-		status.textContent = missing.length ? 'Missing media: ' + missing.map( strip => strip.name ).join( ', ' ) : '';
 		syncOperations();
 
 	}
@@ -374,13 +385,14 @@ export function openMovieEditor( editor ) {
 	async function exportMovie() {
 
 		if ( busy ) { capture?.finish( false ); return; }
+		if ( tracking.active ) return;
 		if ( importing ) return report( 'Wait for the media to finish importing.' );
 		if ( ! globalThis.MediaRecorder || ! canvas.captureStream ) return report( 'Movie export is unavailable in this browser.' );
 		if ( data.strips.some( strip => ! editor.sourceFiles.has( strip.path ) ) ) return report( 'Restore missing source media before exporting.' );
 		busy = true;
 		playback.pause();
 		exportButton.textContent = 'Cancel Export';
-		for ( const control of [ addFile, addAsset, assets, play, scrub, strips, ...inspector.querySelectorAll( 'input, button' ), ...tracks.querySelectorAll( 'button' ) ] ) control.disabled = true;
+		for ( const control of [ addFile, addAsset, assets, play, scrub, strips, tracking.button, ...inspector.querySelectorAll( 'input, button' ), ...tracks.querySelectorAll( 'button' ) ] ) control.disabled = true;
 		status.classList.remove( 'is-error' );
 		status.textContent = 'Recording the sequence in real time.';
 		const previous = playback.time;
@@ -453,6 +465,7 @@ export function openMovieEditor( editor ) {
 
 		closed = true;
 		capture?.finish( false );
+		tracking.dispose();
 		playback.dispose();
 		editor.signals.objectChanged.remove( sceneChanged );
 		editor.signals.assetsChanged.remove( assetsChanged );

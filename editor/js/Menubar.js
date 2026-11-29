@@ -3,7 +3,7 @@ import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=nested-add';
 import { MenubarEdit } from './Menubar.Edit.js?v=unified-sync';
-import { MenubarFile } from './Menubar.File.js?v=compositor-viewers';
+import { MenubarFile } from './Menubar.File.js?v=movie-tracking';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=compositor-viewers';
 import { MenubarHelp } from './Menubar.Help.js';

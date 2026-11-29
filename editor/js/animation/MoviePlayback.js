@@ -1,4 +1,5 @@
-import { mediaSourceTime, movieEnd } from './MovieSequence.js';
+import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=movie-tracking';
+import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=movie-tracking';
 
 export function loadMovieMedia( kind, url ) {
 
@@ -129,6 +130,12 @@ export class MoviePlayback {
 		ctx.globalAlpha = 1;
 		ctx.fillStyle = '#000000';
 		ctx.fillRect( 0, 0, canvas.width, canvas.height );
+		if ( this.previewStrip ) {
+
+			this.drawTrackingFrame();
+			return;
+
+		}
 		for ( const strip of this.strips ) {
 
 			const record = this.records.get( strip.id );
@@ -183,10 +190,88 @@ export class MoviePlayback {
 			const scale = Math.min( canvas.width / width, canvas.height / height );
 			const w = width * scale, h = height * scale;
 			ctx.globalAlpha = strip.opacity * weight;
-			ctx.drawImage( media, ( canvas.width - w ) / 2, ( canvas.height - h ) / 2, w, h );
+			this.drawStrip( strip, record, w, h );
 
 		}
 		ctx.globalAlpha = 1;
+
+	}
+
+	drawStrip( strip, record, width, height ) {
+
+		const { media } = record;
+		const { ctx, canvas } = this;
+		const x = ( canvas.width - width ) / 2, y = ( canvas.height - height ) / 2;
+		if ( ! strip.tracking?.stabilization?.enabled || ! strip.tracking.stabilization.influence ) {
+
+			ctx.drawImage( media, x, y, width, height );
+			return;
+
+		}
+		const aspect = width / height;
+		if ( record.stabilizedStrip !== strip || record.stabilizationAspect !== aspect ) {
+
+			const end = Math.min( media.duration, mediaSourceTime( strip, strip.start + strip.duration ) );
+			record.stabilizedStrip = strip;
+			record.stabilizationAspect = aspect;
+			record.stabilizationZoom = movieStabilizationZoom( strip.tracking, strip.offset, end, aspect );
+
+		}
+		const motion = movieStabilization( strip.tracking, media.currentTime, aspect );
+		const zoom = record.stabilizationZoom;
+		ctx.save();
+		try {
+
+			ctx.beginPath();
+			ctx.rect( x, y, width, height );
+			ctx.clip();
+			ctx.translate( canvas.width / 2, canvas.height / 2 );
+			ctx.scale( zoom, zoom );
+			if ( motion ) {
+
+				ctx.translate( motion.x * height, motion.y * height );
+				ctx.rotate( motion.angle );
+				ctx.scale( motion.scale, motion.scale );
+
+			}
+			ctx.drawImage( media, -width / 2, -height / 2, width, height );
+
+		} finally {
+
+			ctx.restore();
+
+		}
+
+	}
+
+	setTrackingPreview( strip ) {
+
+		if ( strip === this.previewStrip ) return;
+		this.pause();
+		this.previewStrip = strip;
+		this.draw();
+
+	}
+
+	drawTrackingFrame() {
+
+		const strip = this.strips.find( item => item.id === this.previewStrip );
+		const media = this.records.get( this.previewStrip )?.media;
+		if ( ! strip || ! media || ! media.videoWidth || ! Number.isFinite( media.duration ) ) {
+
+			this.onTrackingFrame?.();
+			return;
+
+		}
+		const at = Math.max( strip.offset, mediaSourceTime( strip, this.time ) );
+		this.seekMedia( strip, media, at, .001 );
+		const { ctx, canvas } = this;
+		const scale = Math.min( canvas.width / media.videoWidth, canvas.height / media.videoHeight );
+		const width = media.videoWidth * scale, height = media.videoHeight * scale;
+		const x = ( canvas.width - width ) / 2, y = ( canvas.height - height ) / 2;
+		if ( media.readyState >= 2 ) ctx.drawImage( media, x, y, width, height );
+		const ready = media.readyState >= 2 && ! media.seeking && at <= media.duration;
+		this.onTrackingFrame?.( { x, y, width, height, time: media.currentTime, ready } );
 
 	}
 

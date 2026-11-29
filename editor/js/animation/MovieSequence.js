@@ -1,4 +1,5 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
+import { validateMovieTracking } from './MovieTrackingData.js?v=movie-tracking';
 
 const extensions = {
 	image: /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i,
@@ -41,6 +42,12 @@ export function validateMovieSequence( sequence ) {
 			! Number.isInteger( channel ) || channel < 1 || channel > 32 || opacity < 0 || opacity > 1 ||
 			volume < 0 || volume > 1 || fadeIn < 0 || fadeOut < 0 ) throw new Error( 'A media strip has invalid timing or settings.' );
 		ids.add( id );
+		if ( strip.tracking !== undefined ) {
+
+			if ( kind !== 'video' ) throw new Error( 'Feature tracking requires a video strip.' );
+			validateMovieTracking( strip.tracking );
+
+		}
 
 	}
 	return sequence;
@@ -59,7 +66,7 @@ export function setMovieSequence( editor, sequence, label = 'Edit movie sequence
 export function cutMovieStrip( strip, edit, time, id ) {
 
 	const start = strip.start, end = start + strip.duration;
-	if ( edit === 'duplicate' ) return { ...strip, id, start: time, name: strip.name + ' Copy' };
+	if ( edit === 'duplicate' ) return { ...structuredClone( strip ), id, start: time, name: strip.name + ' Copy' };
 	if ( time < start + 1e-6 || time > end - 1e-6 ) throw new Error( 'Place the playhead inside the strip.' );
 	if ( edit === 'trimEnd' ) {
 
@@ -68,7 +75,7 @@ export function cutMovieStrip( strip, edit, time, id ) {
 
 	}
 	const offset = mediaSourceTime( strip, time );
-	const later = edit === 'split' ? { ...strip, id, name: strip.name + ' B' } : strip;
+	const later = edit === 'split' ? { ...structuredClone( strip ), id, name: strip.name + ' B' } : strip;
 	later.start = time;
 	later.duration = end - time;
 	later.offset = offset;

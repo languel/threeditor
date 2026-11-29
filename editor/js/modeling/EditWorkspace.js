@@ -11,7 +11,7 @@ import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=compositor-dept
 import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=compositor-depth';
 import { openCompositor } from '../nodes/CompositorEditor.js?v=compositor-viewers';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=movie-tracking';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 
