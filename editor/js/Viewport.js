@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=lens-compositor';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=panorama-camera';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
@@ -40,10 +40,12 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=panorama-camera';
+import { activeCameraLens } from './modeling/CameraLens.js?v=panorama-camera';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=lens-compositor';
+import { PostProcessingHost } from './PostProcessing.js?v=panorama-camera';
 import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=lens-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=lens-compositor';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=panorama-camera';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
@@ -127,6 +129,7 @@ function Viewport( editor ) {
 	let secondarySplats = null;
 	const compositorSource = path => editor.sourceFiles.get( path )?.file;
 	const postHost = new PostProcessingHost( compositorSource, () => queueSplatRender() );
+	const cameraLens = new CameraLensRenderer();
 	let sourceCompositor;
 	let splatRenderQueued = false;
 	const queueSplatRender = () => {
@@ -785,6 +788,7 @@ function Viewport( editor ) {
 
 			renderer.setAnimationLoop( null );
 			postHost.dispose();
+			cameraLens.dispose();
 			sourceCompositor?.dispose();
 			sourceCompositor = null;
 			environmentTarget?.dispose();
@@ -1431,7 +1435,7 @@ function Viewport( editor ) {
 
 				const effects = scene.userData.postprocessing;
 				const composite = activeCompositorGraph( scene );
-				renderedFallback = Boolean( composite || effects?.bloom || effects?.dof || scene.fog );
+				renderedFallback = Boolean( composite || activeCameraLens( layout.frames[ 0 ].camera ) || effects?.bloom || effects?.dof || scene.fog );
 				scene.traverseVisible( object => {
 
 					if ( renderedFallback || ! isVisible( object ) || object.userData.annotation === true ) return;
@@ -1480,7 +1484,8 @@ function Viewport( editor ) {
 		visibility( scene, () => host.render( renderer, scene, () => withViewportShading( scene, shading, () => {
 
 			const painting = editorView ? editor.viewTools.weightPaint : null;
-			const draw = () => withShaderGraphs( renderer, scene, () => renderer.render( scene, view ) );
+			const draw = () => withShaderGraphs( renderer, scene, () => post ?
+				cameraLens.render( renderer, view, width, height, actual => renderer.render( scene, actual ) ) : renderer.render( scene, view ) );
 			const raster = () => model.withPreview( () => withArmatureDeformation( THREE, scene,
 				() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
 				armature.editing ? armature.rig : null ) );

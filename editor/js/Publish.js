@@ -387,6 +387,8 @@ async function collectPlayableProject( editor ) {
 	await project.copy( 'assets/SplatHost.js', 'editor/js/assets/SplatHost.js' );
 	await project.copy( 'assets/Projector.js', 'editor/js/assets/Projector.js' );
 	await project.copy( 'modeling/LightView.js', 'editor/js/modeling/LightView.js' );
+	await project.copy( 'modeling/CameraLens.js', 'editor/js/modeling/CameraLens.js' );
+	await project.copy( 'modeling/CameraLensRenderer.js', 'editor/js/modeling/CameraLensRenderer.js' );
 	await project.copy( 'modeling/ProjectionMask.js', 'editor/js/modeling/ProjectionMask.js' );
 	await project.copy( 'modeling/ProjectorMapping.js', 'editor/js/modeling/ProjectorMapping.js' );
 	await project.copy( 'modeling/ProjectorOutput.js', 'editor/js/modeling/ProjectorOutput.js' );

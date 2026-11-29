@@ -1,5 +1,6 @@
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=lens-compositor';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=panorama-camera';
 import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=lens-compositor';
+import { activeCameraLens } from './modeling/CameraLens.js?v=panorama-camera';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {
@@ -119,7 +120,7 @@ export class PostProcessingHost {
 		if ( ! scene?.overrideMaterial && this.compositor.render( renderer, graph, width, height, drawFallback, { ...compositorFrame, camera, scene } ) ) return;
 		const wantBloom = Boolean( cfg?.bloom );
 		const wantDof = Boolean( cfg?.dof );
-		if ( ( ! wantBloom && ! wantDof ) || renderer?.isWebGPURenderer || scene?.overrideMaterial ) {
+		if ( ( ! wantBloom && ! wantDof ) || renderer?.isWebGPURenderer || scene?.overrideMaterial || activeCameraLens( camera ) ) {
 
 			if ( this.composer ) this.disposeComposer();
 			drawFallback();

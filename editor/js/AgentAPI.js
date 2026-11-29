@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=lens-compositor';
-import { exportEditorHtml } from './EditorHtml.js?v=lens-compositor';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=panorama-camera';
+import { exportEditorHtml } from './EditorHtml.js?v=panorama-camera';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -43,6 +43,9 @@ import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-over
 import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
 import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-overlays';
 import { createMovieCamera } from './animation/MovieCameraTools.js?v=movie-camera';
+import { cameraLensFields, cameraLensSettings } from './modeling/CameraLens.js?v=panorama-camera';
+import { setCameraLens } from './modeling/CameraLensControls.js?v=panorama-camera';
+import { LENS_PROJECTIONS } from './nodes/LensProjection.js?v=lens-compositor';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
 import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=planar-compositor';
 import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';
@@ -116,6 +119,17 @@ function AgentAPI( editor ) {
   editor.execute( command, 'Edit logic graph' );
   return next;
  } );
+ add( 'camera_lens_get', 'Read the panoramic lens configuration of a perspective camera.', { uuid: str }, [ 'uuid' ],
+  ( { uuid } ) => {
+   const camera = object( uuid );
+   if ( ! camera.isPerspectiveCamera ) throw new Error( 'Choose a perspective camera.' );
+   return cameraLensSettings( camera.userData.cameraLens );
+  }, true );
+ add( 'camera_lens_set', 'Edit a scene camera lens projection and calibration. Supports undo.', {
+  uuid: str, projection: { type: 'string', enum: LENS_PROJECTIONS },
+  ...Object.fromEntries( cameraLensFields.map( ( [ key, label, , minimum, maximum ] ) =>
+   [ key, { type: 'number', description: label, minimum, maximum } ] ) )
+ }, [ 'uuid' ], ( { uuid, ...lens } ) => setCameraLens( editor, object( uuid ), lens ) );
  add( 'movie_get', 'Read the movie sequence with its output format, project media paths, and strips.', {}, [],
   () => movieSequence( editor.scene ), true );
  add( 'movie_set', 'Replace the editable movie sequence using project media paths. Supports undo.', {

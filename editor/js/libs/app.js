@@ -5,7 +5,7 @@ import { fitView, hasLightView, lightViewCamera, solvedCameraAspect } from '../m
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js?v=movie-camera';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=lens-compositor';
+import { PostProcessingHost } from '../PostProcessing.js?v=panorama-camera';
 import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=lens-compositor';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
@@ -21,7 +21,8 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-ph
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=lens-compositor';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=panorama-camera';
+import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=panorama-camera';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.
@@ -88,6 +89,7 @@ const APP = {
 		let events = {};
 		let splatHost;
 		const postHost = new PostProcessingHost();
+		const cameraLens = new CameraLensRenderer();
 		const scriptParameters = new Map();
 		const pressedKeys = new Set();
 		const pressedButtons = new Set();
@@ -119,6 +121,7 @@ const APP = {
 				controller?.dispose();
 				controller = undefined;
 				postHost.dispose();
+				cameraLens.dispose();
 				renderer.dispose();
 				this.canvas?.remove();
 				this.canvas = null;
@@ -130,11 +133,11 @@ const APP = {
 				? project.renderer === 'WebGPURenderer'
 				: __THREEEDITOR_RENDERER__ === 'WebGPURenderer' ) {
 
-				const { NodeMaterial, QuadMesh, TSL, WebGPURenderer } = await import( 'three/webgpu' );
+				const { CubeRenderTarget, NodeMaterial, QuadMesh, TSL, WebGPURenderer } = await import( 'three/webgpu' );
 				renderer = new WebGPURenderer( { antialias: true, reversedDepthBuffer: true } );
 				await renderer.init();
 				installShaderGraphs( renderer, TSL );
-				installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh );
+				installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh, CubeRenderTarget );
 
 			} else {
 
@@ -486,7 +489,8 @@ const APP = {
 
 				} else {
 
-					const render = ( { width, height } ) => postHost.render( renderer, scene, camera, width, height, draw,
+					const render = ( { width, height } ) => postHost.render( renderer, scene, camera, width, height,
+						() => cameraLens.render( renderer, camera, width, height, actual => renderer.render( scene, actual ) ),
 						undefined, { time, fps: timelineData( scene ).fps } );
 					if ( solvedCameraAspect( camera ) ) renderFittedView( THREE, renderer, scene, camera, this.width, this.height, render );
 					else render( this );
@@ -591,6 +595,7 @@ const APP = {
 			logic = null;
 			lastRender = 0;
 			postHost.dispose();
+			cameraLens.dispose();
 			splatHost?.dispose();
 			splatHost = null;
 			controller?.dispose();

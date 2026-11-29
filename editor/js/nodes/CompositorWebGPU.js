@@ -4,9 +4,16 @@ import { brownSampleTSL, lensDirectionTSL } from './LensProjection.js?v=lens-com
 
 const implementations = new WeakMap();
 
-export function installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh ) {
+export function installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh, CubeRenderTarget ) {
 
-	implementations.set( renderer, { TSL, NodeMaterial, QuadMesh } );
+	implementations.set( renderer, { TSL, NodeMaterial, QuadMesh, CubeRenderTarget } );
+
+}
+
+export function webGPUCubeTarget( renderer, size, options ) {
+
+	const Target = implementations.get( renderer )?.CubeRenderTarget;
+	return Target && new Target( size, options );
 
 }
 
@@ -26,7 +33,7 @@ export function createWebGPUCompositor( renderer ) {
 		material.name = 'Compositor · ' + operation;
 		material.depthTest = material.depthWrite = false;
 		material.blending = NoBlending;
-		material.toneMapped = operation === 'output';
+		material.toneMapped = operation === 'output' || operation === 'cameraPanorama';
 
 		const params = createCompositorUniforms( uniform );
 		const coord = uv();
@@ -127,6 +134,11 @@ export function createWebGPUCompositor( renderer ) {
 				fragment = vec4( vec3( smoothstep( max( softness, 1e-6 ).oneMinus(), 1, radius ).oneMinus() ), 1 );
 				break;
 			}
+			case 'cameraPanorama': {
+				const ray = lensDirectionTSL( TSL, bottomUp, params );
+				fragment = TSL.cubeTexture( inputs.cube, ray.xyz ).mul( ray.a );
+				break;
+			}
 			case 'panorama': {
 				const ray = lensDirectionTSL( TSL, bottomUp, params );
 				const x = TSL.atan( ray.x, ray.z.negate() ).div( Math.PI * 2 ).add( .5 ).fract();
@@ -169,7 +181,7 @@ export function createWebGPUCompositor( renderer ) {
 		}
 
 		material.fragmentNode = fragment;
-		return { material, params, image: inputs.image, other: inputs.other, depth: inputs.depth?.texture };
+		return { material, params, image: inputs.image, other: inputs.other, depth: inputs.depth?.texture, cube: inputs.cube };
 
 	}
 
@@ -177,7 +189,7 @@ export function createWebGPUCompositor( renderer ) {
 		draw( key, operation, inputs ) {
 
 			let pass = passes.get( key );
-			if ( ! pass || pass.image !== inputs.image || pass.other !== inputs.other || pass.depth !== inputs.depth?.texture ) {
+			if ( ! pass || pass.image !== inputs.image || pass.other !== inputs.other || pass.depth !== inputs.depth?.texture || pass.cube !== inputs.cube ) {
 
 				pass?.material.dispose();
 				pass = createPass( operation, inputs );
@@ -185,7 +197,7 @@ export function createWebGPUCompositor( renderer ) {
 
 			}
 			updateCompositorUniforms( pass.params, inputs );
-			if ( operation === 'panorama' || operation === 'lensDistortion' ) updateLensUniforms( pass.params, inputs );
+			if ( operation === 'panorama' || operation === 'lensDistortion' || operation === 'cameraPanorama' ) updateLensUniforms( pass.params, inputs );
 			quad.material = pass.material;
 			quad.render( renderer );
 

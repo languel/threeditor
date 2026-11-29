@@ -1,7 +1,7 @@
 import { UISpan } from './libs/ui.js';
 
 import { SidebarProjectApp } from './Sidebar.Project.App.js';
-import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=lens-compositor';
+import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=panorama-camera';
 import { SidebarProjectResources } from './Sidebar.Project.Resources.js';
 
 function SidebarProject( editor ) {

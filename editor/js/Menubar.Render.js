@@ -11,12 +11,13 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=lens-compositor';
+import { APP } from './libs/app.js?v=panorama-camera';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=lens-compositor';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=lens-compositor';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=panorama-camera';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=panorama-camera';
 import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=lens-compositor';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=panorama-camera';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 
@@ -332,11 +333,11 @@ class RenderImageDialog {
 
 				try {
 
-					const { NodeMaterial, QuadMesh, TSL, WebGPURenderer } = await import( 'three/webgpu' );
+					const { CubeRenderTarget, NodeMaterial, QuadMesh, TSL, WebGPURenderer } = await import( 'three/webgpu' );
 					renderer = new WebGPURenderer( { antialias: true, reversedDepthBuffer: true } );
 					await renderer.init();
 					installShaderGraphs( renderer, TSL );
-					installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh );
+					installCompositorWebGPU( renderer, TSL, NodeMaterial, QuadMesh, CubeRenderTarget );
 
 				} catch ( error ) {
 
@@ -404,12 +405,15 @@ class RenderImageDialog {
 				case 'wireframe':
 
 					const compositor = new CompositorRuntime( path => editor.sourceFiles.get( path )?.file );
+					const cameraLens = new CameraLensRenderer();
 					const graph = shadingTypeSelect.getValue() === 'preview' && ! opticalCamera ? activeCompositorGraph( scene ) : null;
 					await compositor.prepareImages( graph );
 					const draw = () => withGeometry( () => withViewportShading( scene, shadingTypeSelect.getValue(), () =>
 						withShaderGraphs( renderer, scene, () => {
 
-							const raster = () => renderer.render( scene, camera );
+							const raster = () => shadingTypeSelect.getValue() === 'preview' && ! opticalCamera ?
+								cameraLens.render( renderer, camera, renderRect.width, renderRect.height, actual => renderer.render( scene, actual ) ) :
+								renderer.render( scene, camera );
 							const frame = { camera, scene, time: renderTime, fps: scene.userData.timeline?.fps };
 							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster, frame ) ) raster();
 
@@ -418,6 +422,7 @@ class RenderImageDialog {
 					if ( opticalCamera ) renderFittedView( THREE, renderer, scene, camera, outputWidth, outputHeight, draw );
 					else draw();
 					compositor.dispose();
+					cameraLens.dispose();
 					environmentTarget?.dispose();
 					renderer.dispose();
 

@@ -3,6 +3,7 @@ import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import { openProjectorOutput } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { hasLightView } from './modeling/LightView.js?v=movie-camera';
+import { createCameraLensControls } from './modeling/CameraLensControls.js?v=panorama-camera';
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import * as THREE from 'three';
 
@@ -159,6 +160,8 @@ function SidebarObject( editor ) {
 	objectFovRow.add( objectFov );
 
 	container.add( objectFovRow );
+	const cameraLens = createCameraLensControls( editor );
+	container.dom.append( cameraLens.dom );
 
 	const directorNavigationRow = new UIRow().add(
 		new UIText( 'Navigation' ).setClass( 'Label' ),
@@ -964,6 +967,7 @@ function SidebarObject( editor ) {
 
 	function updateUI( object ) {
 
+		cameraLens.update( object );
 		updateBody( object );
 
 		const empty = object.userData.emptyDisplay;

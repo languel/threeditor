@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
 import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=lens-compositor';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=lens-compositor';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=panorama-camera';
 import { CompositorImages } from './CompositorImages.js?v=lens-compositor';
 import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=lens-compositor';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
@@ -56,6 +56,7 @@ const formulas = {
 	`,
 	cornerPin: pinCoordinates + 'gl_FragColor = inside ? texture2D( first, vec2( at.x, 1.0 - at.y ) ) : vec4( 0.0 );',
 	cornerPinMask: pinCoordinates + 'gl_FragColor = vec4( vec3( inside ? 1.0 : 0.0 ), 1.0 );',
+	cameraPanorama: 'vec4 ray = lensDirection( coord ); gl_FragColor = textureCube( lensCube, ray.xyz ) * ray.a;\n#include <tonemapping_fragment>\n#include <colorspace_fragment>',
 	panorama: 'vec4 ray = lensDirection( coord ); gl_FragColor = texture2D( first, panoramaUV( ray.xyz ) ) * ray.a;',
 	lensDistortion: `
 		vec2 at = brownSample( coord );
@@ -77,18 +78,19 @@ const formulas = {
 function material( operation ) {
 
 	return new THREE.ShaderMaterial( {
-		depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: operation === 'output',
-		uniforms: { first: { value: null }, second: { value: null }, sceneDepth: { value: null }, ...createCompositorUniforms() },
+		depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: operation === 'output' || operation === 'cameraPanorama',
+		uniforms: { first: { value: null }, second: { value: null }, sceneDepth: { value: null }, lensCube: { value: null }, ...createCompositorUniforms() },
 		vertexShader: 'varying vec2 coord; void main() { coord = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }',
 		fragmentShader: `
 			varying vec2 coord;
 			uniform sampler2D first, second, sceneDepth;
+			uniform samplerCube lensCube;
 			uniform vec3 rgb;
 			uniform vec2 axis, offset, scale, rotation;
 			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
 			uniform float cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd, invert;
 			${ projectiveUVGLSL }
-			${ operation === 'panorama' ? lensDirectionGLSL : operation === 'lensDistortion' ? brownLensGLSL : '' }
+			${ ( operation === 'panorama' || operation === 'cameraPanorama' ) ? lensDirectionGLSL : operation === 'lensDistortion' ? brownLensGLSL : '' }
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
 			float rangeDepth() {
@@ -171,8 +173,9 @@ export class CompositorRuntime {
 		uniforms.first.value = inputs.image ?? null;
 		uniforms.second.value = inputs.other ?? inputs.image ?? null;
 		uniforms.sceneDepth.value = inputs.depth?.texture ?? null;
+		uniforms.lensCube.value = inputs.cube ?? null;
 		updateCompositorUniforms( uniforms, inputs );
-		if ( operation === 'panorama' || operation === 'lensDistortion' ) updateLensUniforms( uniforms, inputs );
+		if ( operation === 'panorama' || operation === 'lensDistortion' || operation === 'cameraPanorama' ) updateLensUniforms( uniforms, inputs );
 		renderer.render( this.scene, this.camera );
 
 	}
