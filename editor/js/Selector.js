@@ -1,5 +1,5 @@
 import { cameraImageProjection } from './modeling/CameraLens.js?v=optical-pointer';
-import { CameraImageRay } from './modeling/CameraImageRay.js?v=optical-pointer';
+import { CameraImageRay } from './modeling/CameraImageRay.js?v=optical-area';
 import { usesSceneEffects } from './ViewportShading.js?v=pencil-ribbon';
 import { hitPencilStroke, isPencilStroke } from './modeling/PencilSelection.js';
 import { worldMeasurePoints } from './modeling/Measurements.js';
@@ -181,20 +181,26 @@ class Selector {
 
 	}
 
-	getPosedPointerIntersects( point, camera, frame = this.editor.viewLayout?.frames.find( frame => frame.camera === camera ) ) {
+	viewportImageProjection( camera, rect ) {
 
 		const editor = this.editor;
-		const rect = frame?.rect || editor.renderer.domElement.getBoundingClientRect();
 		if ( ( camera.isPerspectiveCamera || camera.isOrthographicCamera ) && rect.width && rect.height &&
 			usesSceneEffects( editor.viewportShading ) && ! editor.renderer.xr.isPresenting && ! editor.viewTools?.armature?.mode ) {
 
-			const projection = cameraImageProjection( camera, editor.scene, rect.width / rect.height );
-			if ( projection ) {
+			return cameraImageProjection( camera, editor.scene, rect.width / rect.height );
 
-				return this.imageRay.set( this.imageRaycaster, point, camera, projection ) ?
-					withEnabledObjects( editor.scene, () => this.getIntersects( this.imageRaycaster, false ) ) : [];
+		}
 
-			}
+	}
+
+	getPosedPointerIntersects( point, camera, frame = this.editor.viewLayout?.frames.find( frame => frame.camera === camera ) ) {
+
+		const rect = frame?.rect || this.editor.renderer.domElement.getBoundingClientRect();
+		const projection = this.viewportImageProjection( camera, rect );
+		if ( projection ) {
+
+			return this.imageRay.set( this.imageRaycaster, point, camera, projection ) ?
+				withEnabledObjects( this.editor.scene, () => this.getIntersects( this.imageRaycaster, false ) ) : [];
 
 		}
 		mouse.set( ( point.x * 2 ) - 1, - ( point.y * 2 ) + 1 );

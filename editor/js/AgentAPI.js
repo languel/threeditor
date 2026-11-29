@@ -14,7 +14,7 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=optical-pointer';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=optical-area';
 import { exportEditorHtml } from './EditorHtml.js?v=panorama-camera';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';

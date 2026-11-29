@@ -1,6 +1,7 @@
 import { forEachUVWarpTriangle } from './UVWarp.js?v=optical-pointer';
 
-const cache = new WeakMap();
+const outputCache = new WeakMap();
+const sourceCache = new WeakMap();
 const binsPerAxis = 16;
 
 function bin( value ) {
@@ -9,20 +10,30 @@ function bin( value ) {
 
 }
 
-function prepare( warp ) {
+function prepare( warp, offset, cache ) {
 
 	const bins = Array.from( { length: binsPerAxis ** 2 }, () => [] );
+	const broad = [];
+	let order = 0;
 	forEachUVWarpTriangle( warp, ( a, b, c ) => {
 
-		const abX = b[ 0 ] - a[ 0 ], abY = b[ 1 ] - a[ 1 ];
-		const acX = c[ 0 ] - a[ 0 ], acY = c[ 1 ] - a[ 1 ];
+		const ax = a[ offset ], ay = a[ offset + 1 ];
+		const bx = b[ offset ], by = b[ offset + 1 ];
+		const cx = c[ offset ], cy = c[ offset + 1 ];
+		const abX = bx - ax, abY = by - ay, acX = cx - ax, acY = cy - ay;
 		const cross = abX * acY - abY * acX;
 		if ( Math.abs( cross ) < Number.EPSILON ) return;
-		const minX = Math.min( a[ 0 ], b[ 0 ], c[ 0 ] ), maxX = Math.max( a[ 0 ], b[ 0 ], c[ 0 ] );
-		const minY = Math.min( a[ 1 ], b[ 1 ], c[ 1 ] ), maxY = Math.max( a[ 1 ], b[ 1 ], c[ 1 ] );
+		const minX = Math.min( ax, bx, cx ), maxX = Math.max( ax, bx, cx );
+		const minY = Math.min( ay, by, cy ), maxY = Math.max( ay, by, cy );
 		if ( maxX < 0 || minX > 1 || maxY < 0 || minY > 1 ) return;
-		const triangle = { a, b, c, abX, abY, acX, acY, cross, minX, maxX, minY, maxY };
+		const triangle = { a, b, c, ax, ay, abX, abY, acX, acY, cross, minX, maxX, minY, maxY, order: order ++ };
 		const left = bin( minX ), right = bin( maxX ), bottom = bin( minY ), top = bin( maxY );
+		if ( ( right - left + 1 ) * ( top - bottom + 1 ) > binsPerAxis ) {
+
+			broad.push( triangle );
+			return;
+
+		}
 		for ( let y = bottom; y <= top; y ++ ) {
 
 			for ( let x = left; x <= right; x ++ ) bins[ y * binsPerAxis + x ].push( triangle );
@@ -30,27 +41,56 @@ function prepare( warp ) {
 		}
 
 	} );
-	cache.set( warp, bins );
-	return bins;
+	const index = { bins, broad };
+	cache.set( warp, index );
+	return index;
+
+}
+
+function find( index, u, v, target, accept ) {
+
+	const { bins, broad } = index;
+	const local = bins[ bin( v ) * binsPerAxis + bin( u ) ];
+	let i = local.length - 1, j = broad.length - 1;
+	while ( i >= 0 || j >= 0 ) {
+
+		const item = ( local[ i ]?.order ?? -1 ) > ( broad[ j ]?.order ?? -1 ) ? local[ i -- ] : broad[ j -- ];
+		const { a, b, c, ax, ay, abX, abY, acX, acY, cross, minX, maxX, minY, maxY } = item;
+		if ( u < minX || u > maxX || v < minY || v > maxY ) continue;
+		const dx = u - ax, dy = v - ay;
+		const wb = ( dx * acY - dy * acX ) / cross;
+		const wc = ( abX * dy - abY * dx ) / cross;
+		const wa = 1 - wb - wc;
+		if ( Math.min( wa, wb, wc ) < -1e-7 ) continue;
+		const x = wa * a[ target ] + wb * b[ target ] + wc * c[ target ];
+		const y = wa * a[ target + 1 ] + wb * b[ target + 1 ] + wc * c[ target + 1 ];
+		const value = accept( x, y );
+		if ( value ) return value;
+
+	}
 
 }
 
 // Use the same triangles and overlap order as the render pass.
 export function sampleUVWarp( warp, u, v, output ) {
 
-	const bins = cache.get( warp ) ?? prepare( warp );
-	const stack = bins[ bin( v ) * binsPerAxis + bin( u ) ];
-	for ( let i = stack.length - 1; i >= 0; i -- ) {
+	const index = outputCache.get( warp ) ?? prepare( warp, 0, outputCache );
+	return find( index, u, v, 2, ( x, y ) => output.set( x, y ).clampScalar( 0, 1 ) );
 
-		const { a, b, c, abX, abY, acX, acY, cross, minX, maxX, minY, maxY } = stack[ i ];
-		if ( u < minX || u > maxX || v < minY || v > maxY ) continue;
-		const dx = u - a[ 0 ], dy = v - a[ 1 ];
-		const wb = ( dx * acY - dy * acX ) / cross;
-		const wc = ( abX * dy - abY * dx ) / cross;
-		const wa = 1 - wb - wc;
-		if ( Math.min( wa, wb, wc ) < -1e-7 ) continue;
-		return output.set( wa * a[ 2 ] + wb * b[ 2 ] + wc * c[ 2 ], wa * a[ 3 ] + wb * b[ 3 ] + wc * c[ 3 ] ).clampScalar( 0, 1 );
+}
 
-	}
+// A source point can occur more than once when the output mesh folds or repeats.
+export function testUVWarpOutput( warp, u, v, accept ) {
+
+	const index = sourceCache.get( warp ) ?? prepare( warp, 2, sourceCache );
+	const outputIndex = outputCache.get( warp ) ?? prepare( warp, 0, outputCache );
+	return find( index, u, v, 0, ( x, y ) => {
+
+		if ( x < 0 || x > 1 || y < 0 || y > 1 || ! accept( x, y ) ) return false;
+		// Folded cells covered by a later triangle are hidden in the output.
+		const source = find( outputIndex, x, y, 2, ( fromU, fromV ) => ( { u: fromU, v: fromV } ) );
+		return source && Math.abs( source.u - u ) <= 1e-7 && Math.abs( source.v - v ) <= 1e-7;
+
+	} ) === true;
 
 }

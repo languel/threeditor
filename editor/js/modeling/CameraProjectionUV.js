@@ -34,15 +34,15 @@ function polynomialRadius( coefficients, theta, limit ) {
 
 }
 
-export function cameraProjectionUV( camera, aspect ) {
+export function cameraProjectionUV( camera, aspect, preserveFrustum = false ) {
 
 	camera.updateWorldMatrix( true, false );
 	const point = new Vector3();
 	const lens = activeCameraLens( camera );
 	if ( ! lens ) {
 
-		const view = camera.clone( false );
-		setCameraFrameAspect( view, aspect );
+		const view = preserveFrustum ? camera : camera.clone( false );
+		if ( ! preserveFrustum ) setCameraFrameAspect( view, aspect );
 		return ( world, uv ) => {
 
 			point.copy( world ).applyMatrix4( camera.matrixWorldInverse );

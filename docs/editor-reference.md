@@ -345,7 +345,7 @@ Choose a fisheye marked **(Blender)** in **Lens Projection**, or use the **Blend
 
 **UV Calibration Warp** applies a saved mesh to an image. Import from the Compositor’s **UV Calibration** panel, add the node under **Distort**, and select the calibration. Coverage outside the mesh is transparent. Select **None** to pass the source through.
 
-A camera can use the same calibration in **Object → UV Calibration**. The warp runs after the camera’s lens projection and before the compositor. Assign it in the compositor instead when you need other image processing before the warp. The camera warp applies to raster preview, playback, and exports. Scene clicks and Logic Nodes pointer hits follow the camera’s UV calibration. Area selection, editing guides, and compositor depth use the unwarped view. Compositor nodes can rearrange or replace the rendered image independently of scene picking. [Warp file format and projector setup](projection-mapping.md#shared-uv-calibrations)
+A camera can use the same calibration in **Object → UV Calibration**. The warp runs after the camera’s lens projection and before the compositor. Assign it in the compositor instead when you need other image processing before the warp. The camera warp applies to raster preview, playback, and exports. Scene clicks and Logic Nodes pointer hits follow the camera’s UV calibration. Box, lasso, and circle object selection use the warped positions of object origins. Editing guides, element selection, and compositor depth use the unwarped view. Compositor nodes can rearrange or replace the rendered image independently of scene picking. [Warp file format and projector setup](projection-mapping.md#shared-uv-calibrations)
 
 ## Paths, shapes, and meshes
 

@@ -1,18 +1,18 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=pencil-ribbon';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=optical-pointer';
+import { Editor } from './Editor.js?v=optical-area';
 import { Keymap } from './Keymap.js?v=armature-curves';
 import { ModalTransform } from './ModalTransform.js?v=armature-curves';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=optical-pointer';
+import { Viewport } from './Viewport.js?v=optical-area';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
-import { Player } from './Player.js?v=optical-pointer';
+import { Player } from './Player.js?v=optical-area';
 import { Sidebar } from './Sidebar.js?v=panorama-camera';
-import { Menubar } from './Menubar.js?v=optical-pointer';
+import { Menubar } from './Menubar.js?v=optical-area';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=armature-curves';
 import { AgentAPI } from './AgentAPI.js?v=ray-calibration';

@@ -1,6 +1,6 @@
 import { MathUtils, Quaternion, Vector2, Vector3 } from 'three';
 import { cameraAtAspect } from './CameraLens.js?v=optical-pointer';
-import { sampleUVWarp } from './UVWarpSampler.js?v=optical-pointer';
+import { sampleUVWarp } from './UVWarpSampler.js?v=optical-area';
 
 const { degToRad } = MathUtils;
 const pi = Math.PI;

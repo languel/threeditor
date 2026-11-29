@@ -11,7 +11,7 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=optical-pointer';
+import { APP } from './libs/app.js?v=optical-area';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=blender-fisheye';

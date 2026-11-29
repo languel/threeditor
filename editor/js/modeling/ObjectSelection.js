@@ -1,4 +1,7 @@
-import { Vector3 } from 'three';
+import * as THREE from 'three';
+import { cameraProjectionUV } from './CameraProjectionUV.js?v=optical-area';
+import { testUVWarpOutput } from './UVWarpSampler.js?v=optical-area';
+import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
 import { combineSelection, selectionRegionContains } from './MeshSelection.js?v=object-selection';
 
@@ -107,12 +110,27 @@ export class ObjectSelection {
 
 		} else {
 
-			const point = new Vector3();
-			hits = this.candidates( drag.frame ).filter( object => {
+			const point = new THREE.Vector3();
+			const candidates = this.candidates( drag.frame );
+			const inside = ( u, v ) => selectionRegionContains( drag, [ u * width, ( 1 - v ) * height ], this.radius );
+			const optics = this.editor.selector.viewportImageProjection( camera, drag.frame.rect );
+			hits = optics ? withArmaturePose( THREE, this.editor.scene, () => {
+
+				const project = cameraProjectionUV( camera, optics.sourceAspect, optics.sourceAspect === optics.aspect );
+				const uv = new THREE.Vector2();
+				return candidates.filter( object => {
+
+					for ( let parent = object; parent; parent = parent.parent ) if ( parent.userData.annotation === true ) return false;
+					if ( ! project( object.getWorldPosition( point ), uv ) ) return false;
+					return optics.warp ? testUVWarpOutput( optics.warp, uv.x, uv.y, inside ) : inside( uv.x, uv.y );
+
+				} );
+
+			} ) : candidates.filter( object => {
 
 				object.getWorldPosition( point ).project( camera );
 				if ( point.z < - 1 || point.z > 1 || Math.abs( point.x ) > 1 || Math.abs( point.y ) > 1 ) return false;
-				return selectionRegionContains( drag, [ ( point.x + 1 ) * width / 2, ( 1 - point.y ) * height / 2 ], this.radius );
+				return inside( ( point.x + 1 ) * .5, ( point.y + 1 ) * .5 );
 
 			} );
 

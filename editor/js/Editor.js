@@ -21,7 +21,7 @@ import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=planar-composi
 import { History as _History } from './History.js?v=armature-symmetrize';
 import { Strings } from './Strings.js';
 import { Storage as _Storage } from './Storage.js';
-import { Selector } from './Selector.js?v=optical-pointer';
+import { Selector } from './Selector.js?v=optical-area';
 import { serializeScript } from './ScriptParams.js';
 
 var _DEFAULT_CAMERA = new THREE.PerspectiveCamera( 50, 1, 0.001, 1e10 );

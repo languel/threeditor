@@ -9,7 +9,7 @@ import { boneDeformSettings, boneRestWithDeform, sampleBoneEnvelope } from '../r
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone, updateBendHandle, updateBendSettings } from '../rigging/BendyBones.js?v=bendy-handles';
 import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { LogicInput } from './LogicInput.js?v=optical-pointer';
+import { LogicInput } from './LogicInput.js?v=optical-area';
 import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=planar-compositor';
 import { validateSocketValue } from './NodeGraph.js?v=planar-compositor';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
