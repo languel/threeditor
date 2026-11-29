@@ -1,5 +1,5 @@
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-depth';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-depth';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-viewers';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-viewers';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {
@@ -112,11 +112,11 @@ export class PostProcessingHost {
 
 	}
 
-	render( renderer, scene, camera, width, height, drawFallback, onReady ) {
+	render( renderer, scene, camera, width, height, drawFallback, onReady, compositorFrame ) {
 
 		const cfg = scene?.userData?.postprocessing;
 		const graph = activeCompositorGraph( scene );
-		if ( ! scene?.overrideMaterial && this.compositor.render( renderer, graph, width, height, drawFallback, camera ) ) return;
+		if ( ! scene?.overrideMaterial && this.compositor.render( renderer, graph, width, height, drawFallback, { ...compositorFrame, camera } ) ) return;
 		const wantBloom = Boolean( cfg?.bloom );
 		const wantDof = Boolean( cfg?.dof );
 		if ( ( ! wantBloom && ! wantDof ) || renderer?.isWebGPURenderer || scene?.overrideMaterial ) {

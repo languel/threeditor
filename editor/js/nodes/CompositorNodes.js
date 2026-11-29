@@ -1,8 +1,10 @@
 import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planDataflow } from './NodeGraph.js';
 import { expandNodeGroups } from './NodeGroups.js?v=compositor-depth';
+import { VALUE_NODES } from './ValueNodes.js';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';
+export const COMPOSITOR_VIEWER = 'compositor.viewer';
 const image = { image: { type: 'image', label: 'Image' } };
 const depth = { depth: { type: 'depth', label: 'Depth' } };
 const number = ( label, value, min, max ) => ( { type: 'number', label, default: value, min, max } );
@@ -38,6 +40,9 @@ export const COMPOSITOR_DOMAIN = {
 	id: 'compositor', label: 'Compositor', sink: output, validateLinks: dataflowOrder,
 	nodes: new Map( [
 		[ renderLayers, { label: 'Render Layers', category: 'Input', outputs: { ...image, ...depth } } ],
+		[ 'compositor.time', { label: 'Scene Time', category: 'Input', outputs: {
+			seconds: { type: 'number', label: 'Seconds' }, frame: { type: 'number', label: 'Frame' }
+		} } ],
 		[ 'compositor.loadImage', effect( 'Image', 'Input', {
 			path: { type: 'string', label: 'Image File', default: '', maxLength: 1024, projectImage: true, validate: validAssetPath },
 			fit: choice( 'Fit', [ 'Contain', 'Cover', 'Stretch' ] )
@@ -73,7 +78,11 @@ export const COMPOSITOR_DOMAIN = {
 			factor: number( 'Factor', 0.5, 0, 1 ) } ) ],
 		[ 'compositor.over', effect( 'Alpha Over', 'Mix', { ...image, other: { type: 'image', label: 'Foreground' },
 			factor: number( 'Opacity', 1, 0, 1 ) } ) ],
-		[ output, { label: 'Composite', fixed: true, inputs: image } ]
+		[ COMPOSITOR_VIEWER, { label: 'Viewer', category: 'Output', inputs: {
+			...image, name: { type: 'string', label: 'Name', default: 'Viewer', maxLength: 64 }
+		} } ],
+		[ output, { label: 'Composite', fixed: true, inputs: image } ],
+		...VALUE_NODES
 	] )
 };
 
@@ -90,14 +99,15 @@ export function createCompositorGraph() {
 
 }
 
-export function planCompositor( graph ) {
+export function planCompositor( graph, viewer ) {
 
 	graph = expandNodeGroups( graph, COMPOSITOR_DOMAIN );
 	const { nodes } = indexGraph( graph, COMPOSITOR_DOMAIN );
 	if ( nodes.size > 128 ) throw new Error( 'A compositor graph can contain up to 128 nodes.' );
 	const outputs = [ ...nodes.values() ].filter( node => node.type === output );
 	if ( outputs.length !== 1 ) throw new Error( 'A compositor graph needs one Composite output.' );
-	return planDataflow( graph, COMPOSITOR_DOMAIN, outputs[ 0 ].id );
+	if ( viewer && nodes.get( viewer )?.type !== COMPOSITOR_VIEWER ) throw new Error( 'The compositor Viewer was not found.' );
+	return planDataflow( graph, COMPOSITOR_DOMAIN, viewer || outputs[ 0 ].id );
 
 }
 

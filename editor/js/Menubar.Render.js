@@ -11,12 +11,14 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=compositor-depth';
+import { APP } from './libs/app.js?v=compositor-viewers';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=compositor-depth';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-depth';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-depth';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-depth';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-viewers';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=compositor-viewers';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-viewers';
+import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
+import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 
 function MenubarRender( editor ) {
 
@@ -253,6 +255,7 @@ class RenderImageDialog {
 
 			//
 
+			const renderTime = editor.timeline?.time ?? 0;
 			const json = editor.toJSON();
 			const project = json.project;
 
@@ -264,15 +267,23 @@ class RenderImageDialog {
 			const nodeComponents = new NodeComponentRuntime( THREE );
 			nodeComponents.syncTree( scene );
 			const withGeometry = draw => withEnabledObjects( scene, () => withArmatureDeformation( THREE, scene, draw ) );
-			output.addEventListener( 'beforeunload', () => {
+			const sceneCamera = scene.getObjectByProperty( 'uuid', json.mainCamera || json.viewportCamera || json.camera.object.uuid );
+			const camera = opticalCamera?.clone() || ( sceneCamera?.isCamera ? sceneCamera : await loader.parseAsync( json.camera ) );
+			const timeline = new TimelineRuntime( {
+				scene, scripts: json.scripts || {},
+				object: uuid => camera.uuid === uuid ? camera : scene.getObjectByProperty( 'uuid', uuid ),
+				getParam: () => undefined,
+				setParam: () => {}
+			} );
+			timeline.apply( timelineData( scene ), renderTime );
+			const releaseScene = () => {
 
+				timeline.clear();
 				scene.traverse( releaseArmatureGeometry );
 				releaseSceneGeometry( scene );
 				nodeComponents.removeTree( scene );
 
-			}, { once: true } );
-			const sceneCamera = scene.getObjectByProperty( 'uuid', json.mainCamera || json.viewportCamera || json.camera.object.uuid );
-			const camera = opticalCamera?.clone() || ( sceneCamera?.isCamera ? sceneCamera : await loader.parseAsync( json.camera ) );
+			};
 
 			const aspect = outputWidth / outputHeight;
 
@@ -309,6 +320,8 @@ class RenderImageDialog {
 
 				} catch ( error ) {
 
+					renderer?.dispose();
+					releaseScene();
 					alert( 'Realistic rendering needs WebGPU: ' + error.message );
 					return;
 
@@ -327,6 +340,7 @@ class RenderImageDialog {
 				} catch ( error ) {
 
 					renderer?.dispose();
+					releaseScene();
 					alert( 'Could not start the WebGPU renderer: ' + error.message );
 					return;
 
@@ -355,6 +369,7 @@ class RenderImageDialog {
 			} catch ( error ) {
 
 				renderer.dispose();
+				releaseScene();
 				alert( 'Could not prepare the render environment: ' + error.message );
 				return;
 
@@ -367,10 +382,12 @@ class RenderImageDialog {
 
 				environmentTarget?.dispose();
 				renderer.dispose();
+				releaseScene();
 				return;
 
 			}
 
+			output.addEventListener( 'beforeunload', releaseScene, { once: true } );
 			const canvas = renderer.domElement;
 			const ratio = window.devicePixelRatio;
 			canvas.style.cssText = `position:absolute;left:${renderRect.x / ratio}px;top:${renderRect.y / ratio}px;width:${renderRect.width / ratio}px;height:${renderRect.height / ratio}px`;
@@ -392,7 +409,8 @@ class RenderImageDialog {
 						withShaderGraphs( renderer, scene, () => {
 
 							const raster = () => renderer.render( scene, camera );
-							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster, camera ) ) raster();
+							const frame = { camera, time: renderTime, fps: scene.userData.timeline?.fps };
+							if ( scene.overrideMaterial || ! compositor.render( renderer, graph, renderRect.width, renderRect.height, raster, frame ) ) raster();
 
 						} )
 					) );

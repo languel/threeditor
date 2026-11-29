@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector2 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=compositor-depth';
+import { compositorBlendModes } from './CompositorNodes.js?v=compositor-viewers';
 
 export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 
@@ -41,7 +41,7 @@ export function updateCompositorUniforms( uniforms, inputs ) {
 	uniforms.reversed.value = inputs.depth?.reversed ? 1 : 0;
 	uniforms.orthographic.value = inputs.depth?.orthographic ? 1 : 0;
 	uniforms.depthStart.value = inputs.start ?? 0;
-	uniforms.depthEnd.value = Math.max( uniforms.depthStart.value + .001, inputs.end ?? 1 );
+	uniforms.depthEnd.value = Math.max( uniforms.depthStart.value + Math.max( .001, uniforms.depthStart.value * 1e-6 ), inputs.end ?? 1 );
 	uniforms.invert.value = inputs.invert ? 1 : 0;
 
 }

@@ -1,5 +1,5 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-depth';
+import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-viewers';
 
 const implementations = new WeakMap();
 

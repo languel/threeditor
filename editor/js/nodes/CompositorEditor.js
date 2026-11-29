@@ -1,5 +1,5 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { COMPOSITOR_DOMAIN, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=compositor-depth';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=compositor-viewers';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
@@ -21,7 +21,25 @@ export function setCompositorGraph( editor, graph, enabled = true, label = 'Edit
 	}
 	const command = new SetValueCommand( editor, editor.scene, 'userData', data );
 	command.updatable = false;
+	if ( ! enabled || ! graph?.nodes.some( node => node.id === editor.compositorViewer && node.type === COMPOSITOR_VIEWER ) ) {
+
+		setCompositorPreview( editor );
+
+	}
 	editor.execute( command, label );
+
+}
+
+export function setCompositorPreview( editor, viewer ) {
+
+	if ( viewer && ! activeCompositorGraph( editor.scene )?.nodes?.some( node => node.type === COMPOSITOR_VIEWER && node.id === viewer ) ) {
+
+		throw new Error( 'Choose a Viewer in the enabled compositor graph.' );
+
+	}
+	if ( editor.compositorViewer === viewer ) return;
+	editor.compositorViewer = viewer;
+	editor.signals.compositorPreviewChanged.dispatch();
 
 }
 
@@ -35,6 +53,8 @@ export function openCompositor( editor ) {
 	const toggle = document.createElement( 'button' );
 	const remove = document.createElement( 'button' );
 	const importImage = document.createElement( 'button' );
+	const output = document.createElement( 'select' );
+	output.setAttribute( 'aria-label', 'Compositor viewport output' );
 	const file = document.createElement( 'input' );
 	file.type = 'file';
 	file.accept = 'image/*';
@@ -48,7 +68,7 @@ export function openCompositor( editor ) {
 	newGraph.textContent = 'New Compositor';
 	remove.textContent = 'Remove Graph';
 	importImage.textContent = 'Import Image…';
-	toolbar.append( newGraph, importImage, toggle, remove, file );
+	toolbar.append( newGraph, importImage, toggle, output, remove, file );
 	const status = document.createElement( 'div' );
 	status.className = 'node-graph-status';
 	status.setAttribute( 'role', 'status' );
@@ -76,11 +96,17 @@ export function openCompositor( editor ) {
 		current = graph;
 		newGraph.hidden = !! graph;
 		view.dom.hidden = toggle.hidden = remove.hidden = ! graph;
+		const viewers = graph?.nodes?.filter?.( node => node.type === COMPOSITOR_VIEWER ) ?? [];
+		output.replaceChildren( new Option( 'Composite', '' ), ...viewers.map( node => new Option( node.values?.name || 'Viewer', node.id ) ) );
+		output.hidden = ! viewers.length;
+		output.disabled = enabled === false;
+		if ( editor.compositorViewer && ( enabled === false || ! viewers.some( node => node.id === editor.compositorViewer ) ) ) setCompositorPreview( editor );
+		output.value = editor.compositorViewer ?? '';
 		toggle.textContent = enabled === false ? 'Enable' : 'Disable';
 		status.classList.remove( 'is-error' );
 		try {
 
-			const plan = graph && planCompositor( graph );
+			const plan = graph && planCompositor( graph, editor.compositorViewer );
 			view.setGraph( graph ?? null, true, reset );
 			const missing = [ ...compositorImagePaths( plan ) ].filter( path => ! editor.sourceFiles.has( path ) );
 			status.classList.toggle( 'is-error', missing.length > 0 );
@@ -96,6 +122,7 @@ export function openCompositor( editor ) {
 		}
 
 	}
+	output.onchange = () => setCompositorPreview( editor, output.value || undefined );
 	importImage.onclick = () => file.click();
 	file.onchange = () => {
 
@@ -110,12 +137,15 @@ export function openCompositor( editor ) {
 	const changed = object => { if ( object === editor.scene ) sync(); };
 	editor.signals.objectChanged.add( changed );
 	editor.signals.assetsChanged.add( sync );
+	editor.signals.compositorPreviewChanged.add( sync );
 	sync();
 	editor.editWorkspace.mount( 'compositor', null, panel, () => {
 
 		view.dispose();
 		editor.signals.objectChanged.remove( changed );
 		editor.signals.assetsChanged.remove( sync );
+		editor.signals.compositorPreviewChanged.remove( sync );
+		setCompositorPreview( editor );
 
 	} );
 

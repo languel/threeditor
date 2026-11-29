@@ -1,7 +1,7 @@
 import { UISpan } from './libs/ui.js';
 
 import { SidebarProjectApp } from './Sidebar.Project.App.js';
-import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=compositor-depth';
+import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=compositor-viewers';
 import { SidebarProjectResources } from './Sidebar.Project.Resources.js';
 
 function SidebarProject( editor ) {

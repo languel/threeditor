@@ -333,6 +333,8 @@ Use **Set Alpha** with an **Ellipse Mask** or another image to control transpare
 
 **Render Layers** also provides a **Depth** socket for raster renders. Connect it to **Depth Range** to convert the camera distance to an image between two distances, or use it with the scene image in **Depth Fog**. Each viewport pane uses its own camera for depth.
 
+Connect an intermediate image to a named **Viewer** and choose it in the compositor toolbar to inspect that branch in the viewport. Play Scene and exports use **Composite**. Connect **Scene Time** to math or **Math Expression** nodes to animate opacity, color grading, transform, or other numeric inputs. The editor uses the Timeline playhead. Playback and video rendering use the time of each rendered frame. WebMCP can select a Viewer with `threeditor_compositor_preview`.
+
 ## Paths, shapes, and meshes
 
 Selection uses an orange silhouette outline by default in WebGL and WebGPU, including for Pencil strokes and sculpted meshes. Under **Settings → General → Selection highlight**, choose **Outline + bounds** or **Bounds** when you need a bounding box. Outlines appear in the Director editing view and its split companion. Preview and Play hide the 3D cursor and selection guides.

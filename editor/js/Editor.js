@@ -67,6 +67,7 @@ function Editor( portable = false ) {
 		snapChanged: new Signal(),
 		timelineFrameChanged: new Signal(),
 		timelinePlaybackStarted: new Signal(),
+		compositorPreviewChanged: new Signal(),
 		transformSettingsChanged: new Signal(),
 		spaceChanged: new Signal(),
 		rendererCreated: new Signal(),
@@ -926,6 +927,7 @@ Editor.prototype = {
 
 	clear: function () {
 
+		this.compositorViewer = undefined;
 		releaseSceneGeometry( this.scene );
 		this.userProjectPath = '';
 		this.cursor.set( 0, 0, 0 );
@@ -986,6 +988,7 @@ Editor.prototype = {
 
 	fromJSON: async function ( json ) {
 
+		this.compositorViewer = undefined;
 		const loader = new THREE.ObjectLoader();
 		const scene = await loader.parseAsync( json.scene );
 		const savedCamera = await loader.parseAsync( json.camera );

@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { evaluateDataflow } from './NodeGraph.js';
-import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=compositor-depth';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=compositor-depth';
-import { CompositorImages } from './CompositorImages.js?v=compositor-depth';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-depth';
+import { evaluateDataflow, validateSocketValue } from './NodeGraph.js';
+import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=compositor-viewers';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=compositor-viewers';
+import { CompositorImages } from './CompositorImages.js?v=compositor-viewers';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=compositor-viewers';
+import { VALUE_OPERATIONS } from './ValueNodes.js';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
@@ -160,16 +161,17 @@ export class CompositorRuntime {
 
 	}
 
-	render( renderer, graph, width, height, drawScene, camera ) {
+	render( renderer, graph, width, height, drawScene, { camera, viewer, time = 0, fps = 30 } = {} ) {
 
-		if ( this.renderer !== renderer || this.graph !== graph ) {
+		if ( this.renderer !== renderer || this.graph !== graph || this.viewer !== viewer ) {
 
 			this.disposeTargets();
 			this.gpu?.dispose();
 			this.gpu = renderer.isWebGPURenderer && graph ? createWebGPUCompositor( renderer ) : null;
 			this.renderer = renderer;
 			this.graph = graph;
-			try { this.plan = graph && planCompositor( graph ); }
+			this.viewer = viewer;
+			try { this.plan = graph && planCompositor( graph, viewer ); }
 			catch { this.plan = null; }
 			this.images.keep( compositorImagePaths( this.plan ) );
 			this.captureDepth = this.plan?.steps?.some( step => step.bindings.some( binding => binding.socket.type === 'depth' && binding.from ) );
@@ -211,6 +213,17 @@ export class CompositorRuntime {
 			let layers;
 			const result = evaluateDataflow( this.plan, ( node, inputs, step ) => {
 
+				for ( const { name, socket, from } of step.bindings ) {
+
+					if ( ! from || socket.type !== 'number' ) continue;
+					const value = inputs[ name ];
+					inputs[ name ] = Number.isFinite( value ) ?
+						THREE.MathUtils.clamp( value, socket.min ?? - Infinity, socket.max ?? Infinity ) : socket.default ?? 0;
+
+				}
+				const evaluate = VALUE_OPERATIONS.get( node.type );
+				if ( evaluate ) return evaluate( inputs );
+				if ( node.type === 'compositor.time' ) return { seconds: time, frame: time * fps };
 				let operation = node.type.slice( 'compositor.'.length );
 				if ( operation === 'renderLayers' ) {
 
@@ -255,7 +268,7 @@ export class CompositorRuntime {
 				this.draw( renderer, node, operation, inputs );
 				return { image: target.texture };
 
-			} );
+			}, ( value, socket ) => { if ( socket.type !== 'number' ) validateSocketValue( value, socket ); } );
 			restore();
 			renderer.autoClear = false;
 			this.draw( renderer, outputPass, 'output', result );
@@ -292,7 +305,7 @@ export class CompositorRuntime {
 		for ( const material of this.materials.values() ) material.dispose();
 		this.materials.clear();
 		this.quad.geometry.dispose();
-		this.plan = this.renderer = this.graph = null;
+		this.plan = this.renderer = this.graph = this.viewer = null;
 
 	}
 

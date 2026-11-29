@@ -5,8 +5,8 @@ import { fitView, hasLightView, lightViewCamera } from '../modeling/LightView.js
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=compositor-depth';
-import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=compositor-depth';
+import { PostProcessingHost } from '../PostProcessing.js?v=compositor-viewers';
+import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=compositor-viewers';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
@@ -21,7 +21,7 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-ph
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=compositor-depth';
-import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=compositor-depth';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=compositor-viewers';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.
@@ -461,13 +461,13 @@ const APP = {
 			streams.tick( scene );
 			rigPhysics?.advanceTo( elapsed, 8 );
 			controller?.update( ( time - prevTime ) / 1000 );
-			renderFrame();
+			renderFrame( elapsed );
 
 			prevTime = time;
 
 		};
 
-		const renderFrame = () => {
+		const renderFrame = time => {
 
 			if ( ! this.width || ! this.height ) return;
 			if ( projectorContext ) {
@@ -486,7 +486,7 @@ const APP = {
 
 				} else {
 
-					postHost.render( renderer, scene, camera, this.width, this.height, draw );
+					postHost.render( renderer, scene, camera, this.width, this.height, draw, undefined, { time, fps: timelineData( scene ).fps } );
 
 				}
 
@@ -569,7 +569,7 @@ const APP = {
 			streams.tick( scene );
 			rigPhysics?.advanceTo( time );
 
-			renderFrame();
+			renderFrame( time );
 
 		};
 

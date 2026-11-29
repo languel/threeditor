@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=compositor-depth';
-import { exportEditorHtml } from './EditorHtml.js?v=compositor-depth';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=compositor-viewers';
+import { exportEditorHtml } from './EditorHtml.js?v=compositor-viewers';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -32,8 +32,8 @@ import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './node
 import { addNode, connectNodes } from './nodes/NodeGraph.js';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=compositor-depth';
 import { consoleEntries } from './EditorConsole.js';
-import { createCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-depth';
-import { setCompositorGraph } from './nodes/CompositorEditor.js?v=compositor-depth';
+import { createCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-viewers';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=compositor-viewers';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
@@ -135,8 +135,15 @@ function AgentAPI( editor ) {
  } );
  add( 'compositor_get', 'Read the scene compositor graph and whether its output is enabled.', {}, [], () => ( {
   graph: editor.scene.userData.compositorGraph ?? null,
-  enabled: !! editor.scene.userData.compositorGraph && editor.scene.userData.compositorEnabled !== false
+  enabled: !! editor.scene.userData.compositorGraph && editor.scene.userData.compositorEnabled !== false,
+  viewer: editor.compositorViewer ?? null
  } ), true );
+ add( 'compositor_preview', 'Preview a Viewer node by ID in the editor viewport. Omit the viewer to return to the Composite output.', {
+  viewer: str
+ }, [], ( { viewer } ) => {
+  setCompositorPreview( editor, viewer || undefined );
+  return { viewer: editor.compositorViewer ?? null };
+ } );
  add( 'compositor_set', 'Set or enable the scene compositor, create its default graph if absent, or remove it with undo.', {
   graph: { type: 'object' }, enabled: { type: 'boolean' }, remove: { type: 'boolean' }
  }, [], ( { graph, enabled, remove } ) => {

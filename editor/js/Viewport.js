@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=compositor-depth';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=compositor-viewers';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
@@ -40,9 +40,9 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=compositor-depth';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-depth';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-depth';
+import { PostProcessingHost } from './PostProcessing.js?v=compositor-viewers';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=compositor-viewers';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=compositor-viewers';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=compositor-depth';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
@@ -118,6 +118,7 @@ function Viewport( editor ) {
 	editor.modeling = new ModelViewport( editor, container.dom, render );
 	signals.viewportVisibilityChanged.add( () => { initPT(); updateHelperVisibility(); syncTransformTarget(); render(); } );
 	signals.timelineFrameChanged.add( () => { initPT(); render(); } );
+	signals.compositorPreviewChanged.add( () => { initPT(); render(); } );
 	editor.viewTools = new ViewportTools( editor, container.dom, layout, render );
 	editor.editWorkspace = createEditWorkspace( editor );
 	editor.viewportSidebar = new ViewportSidebar( editor, container.dom, header, layout, render );
@@ -1480,13 +1481,14 @@ function Viewport( editor ) {
 			const raster = () => model.withPreview( () => withArmatureDeformation( THREE, scene,
 				() => painting ? painting.withPreview( draw ) : draw(), model.editMode ? model.object : painting?.object,
 				armature.editing ? armature.rig : null ) );
+			const compositorFrame = { viewer: editor.compositorViewer, time: editor.timeline?.time, fps: scene.userData.timeline?.fps };
 			if ( post && pane ) {
 
 				const graph = activeCompositorGraph( scene );
 				const compositor = pane === 'source' ? sourceCompositor ||= new CompositorRuntime( compositorSource, queueSplatRender ) : postHost.compositor;
-				if ( scene.overrideMaterial || ! compositor.render( renderer, graph, width, height, raster, view ) ) raster();
+				if ( scene.overrideMaterial || ! compositor.render( renderer, graph, width, height, raster, { ...compositorFrame, camera: view } ) ) raster();
 
-			} else if ( post ) postHost.render( renderer, scene, view, width, height, raster, queueSplatRender );
+			} else if ( post ) postHost.render( renderer, scene, view, width, height, raster, queueSplatRender, compositorFrame );
 			else raster();
 
 		} ), queueSplatRender ), editorView && editor.viewportOverlays && ! cleanShading( editor.viewportShading ) );
