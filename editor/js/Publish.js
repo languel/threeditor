@@ -1,7 +1,7 @@
 import { parse } from './libs/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
 import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
-import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=surface-compositing';
+import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=stmap-images';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );
@@ -352,9 +352,14 @@ async function collectPlayableProject( editor ) {
 	}
 
 	const composite = activeCompositorGraph( app.scene.object );
-	if ( composite ) for ( const path of compositorImagePaths( planCompositor( composite ) ) ) {
+	if ( composite ) {
 
-		await project.asset( compositorAssetURL( path ), 'app.json', 'Compositor Image node' );
+		const plan = planCompositor( composite );
+		for ( const path of compositorImagePaths( plan ) ) {
+
+			await project.asset( compositorAssetURL( path ), 'app.json', 'Compositor image or UV map' );
+
+		}
 
 	}
 
@@ -375,6 +380,7 @@ async function collectPlayableProject( editor ) {
 	await project.moduleFile( 'three/addons/environments/ColorEnvironment.js', 'index.html' );
 	await project.moduleFile( 'three/addons/environments/RoomEnvironment.js', 'index.html' );
 	await project.moduleFile( 'three/addons/geometries/TextGeometry.js', 'index.html' );
+	await project.moduleFile( 'three/addons/loaders/EXRLoader.js', 'nodes/CompositorImages.js' );
 	await project.moduleFile( 'three/addons/controls/CameraController.js', 'js/app.js' );
 	await project.copy( 'js/app.js', 'editor/js/libs/app.js' );
 	await project.copy( 'PostProcessing.js', 'editor/js/PostProcessing.js' );

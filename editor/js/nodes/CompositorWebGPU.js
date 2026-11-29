@@ -1,5 +1,5 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=surface-compositing';
+import { createCompositorUniforms, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=stmap-images';
 import { brownSampleTSL, lensDirectionTSL } from './LensProjection.js?v=blender-fisheye';
 
 const implementations = new WeakMap();
@@ -53,6 +53,14 @@ export function createWebGPUCompositor( renderer ) {
 		const second = inputs.other ? texture( inputs.other ) : first;
 		const a = first?.sample( coord );
 		const b = second?.sample( coord );
+		const readUV = from => {
+
+			const map = from.sample( params.uvRaw.greaterThan( .5 ).select( bottomUp, coord ) );
+			const v = mix( map.g, map.g.oneMinus(), params.uvFlipV );
+			const valid = step( max( map.r.abs(), v.abs() ), 1e20 );
+			return vec4( map.r, v, 0, mix( map.a, 1, params.uvIgnoreAlpha ).mul( valid ) );
+
+		};
 		const luma = color => color.dot( vec3( 0.2126, 0.7152, 0.0722 ) );
 		const { rgb, factor, exposure, contrast, saturation, axis, offset, scale, rotation,
 			aspect, softness, black, white, gamma, replaceAlpha, blend } = params;
@@ -176,15 +184,19 @@ export function createWebGPUCompositor( renderer ) {
 			}
 			case 'mapUV': {
 				const { uvAddress, uvNearest, imageSize } = params;
-				const uvPair = b.xy.toVar();
+				const map = readUV( second ).toVar();
+				const uvPair = map.xy;
 				const inside = step( vec2( 0 ), uvPair ).mul( step( uvPair, vec2( 1 ) ) );
-				const coverage = b.a.mul( uvAddress.greaterThan( .5 ).select( 1, inside.x.mul( inside.y ) ) );
+				const coverage = map.a.mul( uvAddress.greaterThan( .5 ).select( 1, inside.x.mul( inside.y ) ) );
 				const at = uvAddress.equal( 1 ).select( uvPair.fract(), uvPair.clamp( 0, 1 ) );
 				const snapped = at.mul( imageSize ).floor().add( .5 ).div( imageSize );
 				const source = first.sample( uvNearest.greaterThan( .5 ).select( snapped, at ).flipY() );
 				fragment = vec4( source.rgb, source.a.mul( coverage ) );
 				break;
 			}
+			case 'uvImage':
+				fragment = readUV( first );
+				break;
 			case 'objectMask': {
 				const { idRange } = params;
 				const id = a.rgb.mul( 255 ).add( .5 ).floor().dot( vec3( 1, 256, 65536 ) );

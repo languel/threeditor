@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=surface-compositing';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=surface-compositing';
-import { CompositorSurfacePass } from './CompositorSurfacePass.js?v=surface-compositing';
-import { CompositorImages } from './CompositorImages.js?v=lens-compositor';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=surface-compositing';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=stmap-images';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=stmap-images';
+import { CompositorSurfacePass } from './CompositorSurfacePass.js?v=stmap-images';
+import { CompositorImages } from './CompositorImages.js?v=stmap-images';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=stmap-images';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
@@ -35,14 +35,15 @@ const formulas = {
 	cameraWarp: warpSample + displayColor,
 	cameraDataWarp: warpSample.replace( 'source.rgb * at.z', 'source.rgb' ),
 	mapUV: `
-		vec2 valid = step( vec2( 0.0 ), b.xy ) * step( b.xy, vec2( 1.0 ) );
-		float coverage = b.a * ( uvAddress > 0.5 ? 1.0 : valid.x * valid.y );
-		vec2 at = uvAddress > 0.5 && uvAddress < 1.5 ? fract( b.xy ) : clamp( b.xy, 0.0, 1.0 );
+		vec4 mapping = readUV( b );
+		vec2 valid = step( vec2( 0.0 ), mapping.xy ) * step( mapping.xy, vec2( 1.0 ) );
+		float coverage = mapping.a * ( uvAddress > 0.5 ? 1.0 : valid.x * valid.y );
+		vec2 at = uvAddress > 0.5 && uvAddress < 1.5 ? fract( mapping.xy ) : clamp( mapping.xy, 0.0, 1.0 );
 		if ( uvNearest > 0.5 ) at = ( floor( at * imageSize ) + 0.5 ) / imageSize;
 		vec4 source = texture2D( first, at );
 		gl_FragColor = vec4( source.rgb, source.a * coverage );
 	`,
-	uvImage: 'gl_FragColor = a;',
+	uvImage: 'vec4 mapping = readUV( a ); gl_FragColor = vec4( mapping.xy, 0.0, mapping.a );',
 	objectMask: `
 		float id = dot( floor( a.rgb * 255.0 + 0.5 ), vec3( 1.0, 256.0, 65536.0 ) );
 		float maskValue = step( idRange.x, id ) * step( id, idRange.y ) * step( 0.5, a.a );
@@ -120,11 +121,16 @@ function material( operation ) {
 			uniform samplerCube lensCube;
 			uniform vec3 rgb;
 			uniform vec2 axis, offset, scale, rotation, imageSize, idRange;
-			uniform float uvAddress, uvNearest;
+			uniform float uvAddress, uvNearest, uvFlipV, uvIgnoreAlpha;
 			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
 			uniform float cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd, invert;
 			${ projectiveUVGLSL }
 			${ usesLens( operation ) ? lensDirectionGLSL : operation === 'lensDistortion' ? brownLensGLSL : '' }
+			vec4 readUV( vec4 val ) {
+				val.y = mix( val.y, 1.0 - val.y, uvFlipV );
+				val.a = mix( val.a, 1.0, uvIgnoreAlpha ) * step( max( abs( val.x ), abs( val.y ) ), 1e20 );
+				return val;
+			}
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
 			float rangeDepth() {
@@ -167,7 +173,7 @@ export class CompositorRuntime {
 		let plan;
 		try { plan = planCompositor( graph ); }
 		catch { return; }
-		await this.images.prepare( compositorImagePaths( plan ) );
+		await this.images.prepare( compositorImagePaths( plan, 'compositor.loadImage' ), compositorImagePaths( plan, 'compositor.loadUVMap' ) );
 
 	}
 
@@ -231,13 +237,14 @@ export class CompositorRuntime {
 			this.viewer = viewer;
 			try { this.plan = graph && planCompositor( graph, viewer ); }
 			catch { this.plan = null; }
-			this.images.keep( compositorImagePaths( this.plan ) );
+			this.images.keep( compositorImagePaths( this.plan, 'compositor.loadImage' ), compositorImagePaths( this.plan, 'compositor.loadUVMap' ) );
 			const uses = type => this.plan?.steps?.some( step => step.bindings.some( binding => binding.socket.type === type && binding.from ) );
 			const renderSources = new Set( ( this.plan?.steps ?? [] ).filter( step => step.node.type === 'compositor.renderLayers' ).map( step => step.node.id ) );
 			this.captureColor = this.plan?.steps?.some( step => step.bindings.some( binding =>
 				binding.from?.socket === 'image' && renderSources.has( binding.from.node ) ) );
 			this.captureDepth = uses( 'depth' );
-			this.captureUV = uses( 'surface-uv' );
+			this.captureUV = this.plan?.steps?.some( step => step.bindings.some( binding =>
+				binding.from?.socket === 'uv' && renderSources.has( binding.from.node ) ) );
 			this.captureIndex = uses( 'object-index' );
 			this.planeMasks = new Set( ( this.plan?.steps ?? [] ).flatMap( step =>
 				step.bindings.filter( binding => binding.from?.socket === 'mask' ).map( binding => binding.from.node ) ) );
@@ -300,6 +307,7 @@ export class CompositorRuntime {
 				if ( evaluate ) return evaluate( inputs );
 				if ( node.type === 'compositor.time' ) return { seconds: time, frame: time * fps };
 				if ( node.type === 'compositor.movieTrack' ) return readMovieTrack( scene, inputs, time );
+				if ( node.type === 'compositor.loadUVMap' ) return { uv: this.images.uvMap( inputs.path, inputs.origin, inputs.alpha ) };
 				let operation = node.type.slice( 'compositor.'.length );
 				if ( operation === 'blenderFisheye' ) operation = 'panorama';
 				if ( operation === 'renderLayers' ) {
@@ -324,7 +332,7 @@ export class CompositorRuntime {
 								orthographic: camera.isOrthographicCamera === true,
 								reversed: renderer.reversedDepthBuffer ?? renderer.capabilities?.reversedDepthBuffer
 							} : undefined,
-							uv: this.captureUV ? captureSurface( uvTarget, 'uv' ).texture : undefined,
+							uv: this.captureUV ? captureSurface( uvTarget, 'uv' ) : undefined,
 							index: this.captureIndex ? captureSurface( indexTarget, 'index' ) : undefined
 						};
 
@@ -332,8 +340,8 @@ export class CompositorRuntime {
 					return layers;
 
 				}
-				if ( operation === 'mapUV' ) inputs.other = inputs.uv;
-				if ( operation === 'uvImage' ) inputs.image = inputs.uv;
+				if ( operation === 'mapUV' ) inputs.other = inputs.uv.texture;
+				if ( operation === 'uvImage' ) inputs.image = inputs.uv.texture;
 				if ( operation === 'objectMask' ) {
 
 					inputs.image = inputs.index.texture;

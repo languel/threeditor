@@ -40,13 +40,13 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=surface-compositing';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=stmap-images';
 import { resolveUVWarp } from './modeling/UVWarp.js?v=optical-pointer';
 import { activeCameraLens } from './modeling/CameraLens.js?v=optical-pointer';
 import { ModelViewport } from './modeling/ModelViewport.js?v=optical-pointer';
-import { PostProcessingHost } from './PostProcessing.js?v=surface-compositing';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=surface-compositing';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=surface-compositing';
+import { PostProcessingHost } from './PostProcessing.js?v=stmap-images';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=stmap-images';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=stmap-images';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 

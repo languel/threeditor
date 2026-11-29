@@ -1,5 +1,5 @@
 import { Color, MeshBasicMaterial, NoBlending } from 'three';
-import { webGPUSurfaceMaterial } from './CompositorWebGPU.js?v=surface-compositing';
+import { webGPUSurfaceMaterial } from './CompositorWebGPU.js?v=stmap-images';
 
 function meshRanges( scene ) {
 

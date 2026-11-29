@@ -1,6 +1,6 @@
 import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=ray-calibration';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=surface-compositing';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from './CompositorNodes.js?v=stmap-images';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
@@ -60,7 +60,7 @@ export function openCompositor( editor ) {
 	output.setAttribute( 'aria-label', 'Compositor viewport output' );
 	const file = document.createElement( 'input' );
 	file.type = 'file';
-	file.accept = 'image/*';
+	file.accept = 'image/*,.exr';
 	file.hidden = true;
 	for ( const button of [ newGraph, toggle, remove, importImage ] ) {
 
@@ -71,6 +71,7 @@ export function openCompositor( editor ) {
 	newGraph.textContent = 'New Compositor';
 	remove.textContent = 'Remove Graph';
 	importImage.textContent = 'Import Image…';
+	importImage.title = 'Import a color image or UV map';
 	toolbar.append( newGraph, importImage, toggle, output, remove, file );
 	const status = document.createElement( 'div' );
 	status.className = 'node-graph-status';
@@ -95,9 +96,14 @@ export function openCompositor( editor ) {
 			if ( spec.uvWarp ) return uvWarpOptions( editor.scene, path );
 			if ( spec.movieTrack ) return movieTrackOptions( editor.scene, path );
 			if ( spec.moviePlane ) return moviePlaneOptions( editor.scene.userData.movieSequence, path );
-			if ( ! spec.projectImage ) return;
-			const options = [ [ '', 'Choose image…' ] ];
-			for ( const [ key, { file } ] of editor.sourceFiles ) if ( isImageAsset( file ) ) options.push( [ key, key ] );
+			if ( ! spec.projectImage && ! spec.projectUVMap ) return;
+			const options = [ [ '', spec.projectUVMap ? 'Choose UV map…' : 'Choose image…' ] ];
+			for ( const [ key, { file } ] of editor.sourceFiles ) {
+
+				const supported = spec.projectUVMap ? isCompositorUVMap( key ) : ! /\.exr$/i.test( key ) && isImageAsset( file );
+				if ( supported ) options.push( [ key, key ] );
+
+			}
 			if ( path && ! options.some( ( [ key ] ) => key === path ) ) options.push( [ path, 'Missing · ' + path ] );
 			return options;
 
@@ -148,7 +154,7 @@ export function openCompositor( editor ) {
 
 		const image = file.files[ 0 ];
 		file.value = '';
-		if ( image && isImageAsset( image ) ) storeSourceFiles( editor, { [ image.name.replaceAll( /[\\/]/g, '_' ) ]: image } );
+		if ( image && ( isImageAsset( image ) || isCompositorUVMap( image.name ) ) ) storeSourceFiles( editor, { [ image.name.replaceAll( /[\\/]/g, '_' ) ]: image } );
 
 	};
 	newGraph.onclick = () => setCompositorGraph( editor, createCompositorGraph(), true, 'Create compositor' );

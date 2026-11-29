@@ -63,6 +63,8 @@ function validAssetPath( path ) {
 
 }
 
+export const isCompositorUVMap = path => /\.(exr|png)$/i.test( path );
+
 export const compositorAssetURL = path => 'assets/' + path.split( '/' ).map( encodeURIComponent ).join( '/' );
 
 export const COMPOSITOR_DOMAIN = {
@@ -77,6 +79,16 @@ export const COMPOSITOR_DOMAIN = {
 			path: { type: 'string', label: 'Image File', default: '', maxLength: 1024, projectImage: true, validate: validAssetPath },
 			fit: choice( 'Fit', [ 'Contain', 'Cover', 'Stretch' ] )
 		} ) ],
+		[ 'compositor.loadUVMap', { label: 'UV Map Image (STMap)', category: 'Input', inputs: {
+			path: { type: 'string', label: 'Map File', default: '', maxLength: 1024, projectUVMap: true, validate( path ) {
+
+				validAssetPath( path );
+				if ( path && ! isCompositorUVMap( path ) ) throw new Error( 'Choose an OpenEXR or PNG UV map.' );
+
+			} },
+			origin: choice( 'Source Origin', [ 'Bottom Left', 'Top Left' ] ),
+			alpha: choice( 'Map Alpha', [ 'Ignore', 'Use Alpha' ] )
+		}, outputs: surfaceUV } ],
 		[ 'compositor.color', effect( 'RGB', 'Input', { color: color( 'Color', '#ffffff' ),
 			alpha: number( 'Alpha', 1, 0, 1 ) } ) ],
 		[ 'compositor.grade', effect( 'Color Grade', 'Color', { ...image,
@@ -175,10 +187,11 @@ export function activeCompositorGraph( scene ) {
 
 }
 
-export function compositorImagePaths( plan ) {
+export function compositorImagePaths( plan, type ) {
 
+	const sources = type ? [ type ] : [ 'compositor.loadImage', 'compositor.loadUVMap' ];
 	return new Set( ( plan?.steps ?? [] ).flatMap( ( { node, bindings } ) =>
-		node.type === 'compositor.loadImage' ? bindings.filter( binding => binding.name === 'path' && ! binding.from && binding.value )
+		sources.includes( node.type ) ? bindings.filter( binding => binding.name === 'path' && ! binding.from && binding.value )
 			.map( binding => binding.value ) : [] ) );
 
 }

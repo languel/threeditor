@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector2, Vector3, Vector4 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=surface-compositing';
+import { compositorBlendModes } from './CompositorNodes.js?v=stmap-images';
 import { LENS_PROJECTIONS } from './LensProjection.js?v=blender-fisheye';
 
 export function createLensUniforms( wrap = value => ( { value } ) ) {
@@ -57,7 +57,7 @@ export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 		cameraNear: wrap( .1 ), cameraFar: wrap( 1000 ), reversed: wrap( 0 ), orthographic: wrap( 0 ),
 		depthStart: wrap( 0 ), depthEnd: wrap( 1 ), invert: wrap( 0 ),
 		imageSize: wrap( new Vector2( 1, 1 ) ), idRange: wrap( new Vector2( 1, 0 ) ),
-		uvAddress: wrap( 0 ), uvNearest: wrap( 0 ),
+		uvAddress: wrap( 0 ), uvNearest: wrap( 0 ), uvFlipV: wrap( 0 ), uvIgnoreAlpha: wrap( 0 ), uvRaw: wrap( 0 ),
 		pinU: wrap( new Vector3( 1, 0, 0 ) ), pinV: wrap( new Vector3( 0, 1, 0 ) ),
 		pinW: wrap( new Vector3( 0, 0, 1 ) ), pinValid: wrap( 0 ),
 		...createLensUniforms( wrap )
@@ -96,6 +96,9 @@ export function updateCompositorUniforms( uniforms, inputs ) {
 	uniforms.idRange.value.fromArray( inputs.idRange ?? [ 1, 0 ] );
 	uniforms.uvAddress.value = inputs.address === 'Repeat' ? 1 : inputs.address === 'Extend' ? 2 : 0;
 	uniforms.uvNearest.value = inputs.filter === 'Nearest' ? 1 : 0;
+	uniforms.uvFlipV.value = inputs.uv?.flipV ? 1 : 0;
+	uniforms.uvIgnoreAlpha.value = inputs.uv?.ignoreAlpha ? 1 : 0;
+	uniforms.uvRaw.value = inputs.uv?.raw ? 1 : 0;
 	uniforms.pinValid.value = inputs.pin ? 1 : 0;
 	if ( inputs.pin ) {
 

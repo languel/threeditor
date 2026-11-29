@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=surface-compositing';
-import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=surface-compositing';
+import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=stmap-images';
+import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=stmap-images';
 import { cameraAtAspect, cameraImageProjection } from './CameraLens.js?v=optical-pointer';
 
 const panorama = Symbol( 'Camera panorama' );

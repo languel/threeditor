@@ -11,13 +11,13 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=surface-compositing';
+import { APP } from './libs/app.js?v=stmap-images';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=surface-compositing';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=surface-compositing';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=surface-compositing';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=surface-compositing';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=stmap-images';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=stmap-images';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=stmap-images';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=stmap-images';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 
