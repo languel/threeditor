@@ -1,5 +1,6 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-overlays';
+import { createCompositorUniforms, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=lens-compositor';
+import { brownSampleTSL, lensDirectionTSL } from './LensProjection.js?v=lens-compositor';
 
 const implementations = new WeakMap();
 
@@ -126,6 +127,19 @@ export function createWebGPUCompositor( renderer ) {
 				fragment = vec4( vec3( smoothstep( max( softness, 1e-6 ).oneMinus(), 1, radius ).oneMinus() ), 1 );
 				break;
 			}
+			case 'panorama': {
+				const ray = lensDirectionTSL( TSL, bottomUp, params );
+				const x = TSL.atan( ray.x, ray.z.negate() ).div( Math.PI * 2 ).add( .5 ).fract();
+				const y = TSL.asin( ray.y.clamp( -1, 1 ) ).div( Math.PI ).add( .5 );
+				fragment = first.sample( vec2( x, y ).flipY() ).mul( ray.a );
+				break;
+			}
+			case 'lensDistortion': {
+				const at = brownSampleTSL( TSL, bottomUp, params );
+				const inside = step( vec2( 0 ), at ).mul( step( at, vec2( 1 ) ) );
+				fragment = first.sample( at.clamp( 0, 1 ).flipY() ).mul( inside.x.mul( inside.y ) );
+				break;
+			}
 			case 'cornerPin':
 			case 'cornerPinMask': {
 				const { pinU, pinV, pinW, pinValid } = params;
@@ -171,6 +185,7 @@ export function createWebGPUCompositor( renderer ) {
 
 			}
 			updateCompositorUniforms( pass.params, inputs );
+			if ( operation === 'panorama' || operation === 'lensDistortion' ) updateLensUniforms( pass.params, inputs );
 			quad.material = pass.material;
 			quad.render( renderer );
 

@@ -1,5 +1,5 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=planar-overlays';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=lens-compositor';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';

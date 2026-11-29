@@ -4,6 +4,7 @@ import { VALUE_NODES } from './ValueNodes.js';
 import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { parseMoviePlaneReference, PLANE_CORNERS } from '../animation/MoviePlanes.js?v=planar-overlays';
 import { UNIT_QUAD } from '../animation/PlanarMapping.js?v=planar-overlays';
+import { LENS_PROJECTIONS } from './LensProjection.js?v=lens-compositor';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';
@@ -24,6 +25,15 @@ const pinned = { ...image, mask: { type: 'image', label: 'Plane Mask' } };
 const axes = {
 	x: number( 'X', 0, -4, 4 ),
 	y: number( 'Y', 0, -4, 4 )
+};
+const principal = { shiftX: number( 'Center X Shift', 0, -.5, .5 ), shiftY: number( 'Center Y Shift', 0, -.5, .5 ) };
+export const panoramaInputs = {
+	projection: { ...choice( 'Projection', LENS_PROJECTIONS ), default: 'Equirectangular' },
+	hFov: number( 'Horizontal FOV (°)', 360, 1, 360 ), vFov: number( 'Vertical FOV (°)', 180, 1, 180 ),
+	lensFov: number( 'Fisheye FOV (°)', 180, 1, 360 ),
+	yaw: number( 'Yaw (°)', 0, -360, 360 ), pitch: number( 'Pitch (°)', 0, -360, 360 ), roll: number( 'Roll (°)', 0, -360, 360 ),
+	...principal,
+	...Object.fromEntries( [ 0, 90, 0, 0, 0 ].map( ( value, index ) => [ 'lensK' + index, number( 'Polynomial K' + index, value, -720, 720 ) ] ) )
 };
 const depthRange = {
 	start: number( 'Start Distance', 0, 0, 1e6 ),
@@ -68,6 +78,12 @@ export const COMPOSITOR_DOMAIN = {
 			gamma: number( 'Gamma', 1, .01, 10 ) } ) ],
 		[ 'compositor.transform', effect( 'Transform', 'Distort', { ...image, ...axes,
 			angle: number( 'Angle (°)', 0, -3600, 3600 ), scale: number( 'Scale', 1, .001, 8 ) } ) ],
+		[ 'compositor.panorama', effect( 'Panorama Reprojection', 'Distort', { ...image, ...panoramaInputs } ) ],
+		[ 'compositor.lensDistortion', effect( 'Lens Distortion', 'Distort', { ...image, ...principal,
+			mode: choice( 'Mode', [ 'Undistort', 'Distort' ] ),
+			k1: number( 'Radial K1', 0, -4, 4 ), k2: number( 'Radial K2', 0, -4, 4 ), k3: number( 'Radial K3', 0, -4, 4 ),
+			p1: number( 'Tangential P1', 0, -1, 1 ), p2: number( 'Tangential P2', 0, -1, 1 )
+		} ) ],
 		[ 'compositor.cornerPin', { label: 'Corner Pin', category: 'Distort', outputs: pinned, inputs: { ...planeImage, ...pinSockets } } ],
 		[ 'compositor.planeTrack', { label: 'Plane Track Deform', category: 'Distort', outputs: pinned, inputs: {
 			...planeImage,

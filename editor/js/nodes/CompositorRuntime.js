@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=planar-overlays';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=planar-overlays';
-import { CompositorImages } from './CompositorImages.js?v=planar-overlays';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-overlays';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=lens-compositor';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=lens-compositor';
+import { CompositorImages } from './CompositorImages.js?v=lens-compositor';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms, updateLensUniforms } from './CompositorUniforms.js?v=lens-compositor';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
 import { invertProjectiveMap, projectiveUVGLSL, unitToQuad } from '../animation/PlanarMapping.js?v=planar-overlays';
+import { brownLensGLSL, lensDirectionGLSL } from './LensProjection.js?v=lens-compositor';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
@@ -55,6 +56,12 @@ const formulas = {
 	`,
 	cornerPin: pinCoordinates + 'gl_FragColor = inside ? texture2D( first, vec2( at.x, 1.0 - at.y ) ) : vec4( 0.0 );',
 	cornerPinMask: pinCoordinates + 'gl_FragColor = vec4( vec3( inside ? 1.0 : 0.0 ), 1.0 );',
+	panorama: 'vec4 ray = lensDirection( coord ); gl_FragColor = texture2D( first, panoramaUV( ray.xyz ) ) * ray.a;',
+	lensDistortion: `
+		vec2 at = brownSample( coord );
+		bool inside = all( greaterThanEqual( at, vec2( 0.0 ) ) ) && all( lessThanEqual( at, vec2( 1.0 ) ) );
+		gl_FragColor = inside ? texture2D( first, at ) : vec4( 0.0 );
+	`,
 	blur: `
 		vec4 sum = vec4( 0.0 );
 		for ( int i = -4; i <= 4; i ++ ) {
@@ -81,6 +88,7 @@ function material( operation ) {
 			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
 			uniform float cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd, invert;
 			${ projectiveUVGLSL }
+			${ operation === 'panorama' ? lensDirectionGLSL : operation === 'lensDistortion' ? brownLensGLSL : '' }
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
 			float rangeDepth() {
@@ -164,6 +172,7 @@ export class CompositorRuntime {
 		uniforms.second.value = inputs.other ?? inputs.image ?? null;
 		uniforms.sceneDepth.value = inputs.depth?.texture ?? null;
 		updateCompositorUniforms( uniforms, inputs );
+		if ( operation === 'panorama' || operation === 'lensDistortion' ) updateLensUniforms( uniforms, inputs );
 		renderer.render( this.scene, this.camera );
 
 	}
@@ -283,7 +292,7 @@ export class CompositorRuntime {
 					inputs = fitCompositorImage( image, inputs.fit, width / height );
 					operation = 'transform';
 
-				} else if ( operation === 'transform' ) inputs.aspect = width / height;
+				} else if ( [ 'transform', 'panorama', 'lensDistortion' ].includes( operation ) ) inputs.aspect = width / height;
 
 				if ( operation === 'blur' ) {
 

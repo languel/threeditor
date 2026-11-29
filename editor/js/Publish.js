@@ -1,7 +1,7 @@
 import { parse } from './libs/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
 import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
-import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=planar-overlays';
+import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=lens-compositor';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );
@@ -421,7 +421,7 @@ async function collectPlayableProject( editor ) {
 		'ArmatureCurves', 'ArmatureDeformNode', 'SceneGeometryNodes',
 		'NodeGraph', 'NodeGroups', 'NodeComponents', 'ValueNodes', 'MathExpression',
 		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput',
-		'CompositorNodes', 'CompositorRuntime', 'CompositorWebGPU', 'CompositorImages', 'CompositorUniforms', 'MovieTrackNodes'
+		'CompositorNodes', 'CompositorRuntime', 'CompositorWebGPU', 'CompositorImages', 'CompositorUniforms', 'MovieTrackNodes', 'LensProjection'
 	] ) {
 
 		await project.copy( 'nodes/' + module + '.js', 'editor/js/nodes/' + module + '.js' );

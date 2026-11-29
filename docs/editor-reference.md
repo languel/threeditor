@@ -335,6 +335,10 @@ Use **Set Alpha** with an **Ellipse Mask** or another image to control transpare
 
 Connect an intermediate image to a named **Viewer** and choose it in the compositor toolbar to inspect that branch in the viewport. Play Scene and exports use **Composite**. Connect **Scene Time** to math or **Math Expression** nodes to animate opacity, color grading, transform, or other numeric inputs. The editor uses the Timeline playhead. Playback and video rendering use the time of each rendered frame. WebMCP can select a Viewer with `threeditor_compositor_preview`.
 
+**Lens Distortion** applies or removes radial and tangential distortion on an image. Use the center shifts for the optical axis and enter Brown–Conrady coefficients in coordinates normalized to half the image height. The **Undistort** mode samples distorted input through the calibration map. **Distort** inverts that map and leaves pixels transparent where an inverse cannot be found.
+
+Use **Panorama Reprojection** with a full equirectangular image. Choose perspective, equirectangular, central cylindrical, equidistant, equisolid, stereographic or orthographic fisheye, mirror ball, or a polynomial fisheye. Use yaw, pitch, and roll to aim the view and the FOV controls to set coverage. Polynomial coefficients give the ray angle in degrees as a function of normalized radius, where 1 is the edge of the fisheye circle. [Blender panoramic cameras](https://docs.blender.org/manual/en/latest/render/cycles/object_settings/cameras.html) · [Bourke’s fisheye mappings](https://paulbourke.net/dome/2fish/)
+
 ## Paths, shapes, and meshes
 
 Selection uses an orange silhouette outline by default in WebGL and WebGPU, including for Pencil strokes and sculpted meshes. Under **Settings → General → Selection highlight**, choose **Outline + bounds** or **Bounds** when you need a bounding box. Outlines appear in the Director editing view and its split companion. Preview and Play hide the 3D cursor and selection guides.

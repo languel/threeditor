@@ -11,12 +11,12 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=movie-camera';
+import { APP } from './libs/app.js?v=lens-compositor';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-overlays';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=planar-overlays';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-overlays';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=lens-compositor';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=lens-compositor';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=lens-compositor';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 

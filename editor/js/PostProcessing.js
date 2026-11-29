@@ -1,5 +1,5 @@
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-overlays';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-overlays';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=lens-compositor';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=lens-compositor';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {

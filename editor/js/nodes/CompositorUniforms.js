@@ -1,5 +1,43 @@
-import { Color, MathUtils, Vector2, Vector3 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=planar-overlays';
+import { Color, MathUtils, Vector2, Vector3, Vector4 } from 'three';
+import { compositorBlendModes } from './CompositorNodes.js?v=lens-compositor';
+import { LENS_PROJECTIONS } from './LensProjection.js?v=lens-compositor';
+
+export function createLensUniforms( wrap = value => ( { value } ) ) {
+
+	return {
+		lensModel: wrap( 1 ), lensAspect: wrap( 1 ), lensHFov: wrap( Math.PI * 2 ), lensVFov: wrap( Math.PI ), lensFov: wrap( Math.PI ),
+		principal: wrap( new Vector2() ), lensYaw: wrap( new Vector3( 1, 0, 1 ) ), lensPitch: wrap( new Vector3( 1, 0, 1 ) ),
+		lensRoll: wrap( new Vector3( 1, 0, 1 ) ), lensPolynomial: wrap( new Vector4( 0, Math.PI / 2, 0, 0 ) ), lensK4: wrap( 0 ),
+		radial: wrap( new Vector3() ), tangential: wrap( new Vector2() ), distort: wrap( 0 )
+	};
+
+}
+
+export function updateLensUniforms( uniforms, inputs ) {
+
+	const { degToRad } = MathUtils;
+	const model = Math.max( 0, LENS_PROJECTIONS.indexOf( inputs.projection ?? 'Equirectangular' ) );
+	uniforms.lensModel.value = model;
+	uniforms.lensAspect.value = inputs.aspect ?? 1;
+	uniforms.lensHFov.value = degToRad( inputs.hFov ?? 360 );
+	uniforms.lensVFov.value = degToRad( Math.min( model === 1 ? 180 : 179, inputs.vFov ?? 180 ) );
+	uniforms.lensFov.value = degToRad( inputs.lensFov ?? 180 );
+	uniforms.principal.value.set( inputs.shiftX ?? 0, inputs.shiftY ?? 0 );
+	for ( const [ socket, angle ] of [ [ 'lensYaw', inputs.yaw ], [ 'lensPitch', inputs.pitch ], [ 'lensRoll', inputs.roll ] ] ) {
+
+		const radians = degToRad( angle ?? 0 );
+		const cosine = Math.cos( radians );
+		uniforms[ socket ].value.set( cosine, Math.sin( radians ), cosine );
+
+	}
+	uniforms.lensPolynomial.value.set( degToRad( inputs.lensK0 ?? 0 ), degToRad( inputs.lensK1 ?? 90 ),
+		degToRad( inputs.lensK2 ?? 0 ), degToRad( inputs.lensK3 ?? 0 ) );
+	uniforms.lensK4.value = degToRad( inputs.lensK4 ?? 0 );
+	uniforms.radial.value.set( inputs.k1 ?? 0, inputs.k2 ?? 0, inputs.k3 ?? 0 );
+	uniforms.tangential.value.set( inputs.p1 ?? 0, inputs.p2 ?? 0 );
+	uniforms.distort.value = inputs.mode === 'Distort' ? 1 : 0;
+
+}
 
 export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 
@@ -13,7 +51,8 @@ export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 		cameraNear: wrap( .1 ), cameraFar: wrap( 1000 ), reversed: wrap( 0 ), orthographic: wrap( 0 ),
 		depthStart: wrap( 0 ), depthEnd: wrap( 1 ), invert: wrap( 0 ),
 		pinU: wrap( new Vector3( 1, 0, 0 ) ), pinV: wrap( new Vector3( 0, 1, 0 ) ),
-		pinW: wrap( new Vector3( 0, 0, 1 ) ), pinValid: wrap( 0 )
+		pinW: wrap( new Vector3( 0, 0, 1 ) ), pinValid: wrap( 0 ),
+		...createLensUniforms( wrap )
 	};
 
 }
