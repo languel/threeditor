@@ -1,5 +1,6 @@
+import { bakeProjectorCalibration } from './modeling/ProjectorCalibration.js?v=ray-calibration';
 import { resolveUVWarp } from './modeling/UVWarp.js?v=warp-aspect';
-import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=warp-editor';
+import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=ray-calibration';
 import * as THREE from 'three';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
@@ -35,7 +36,7 @@ import { addNode, connectNodes } from './nodes/NodeGraph.js?v=planar-compositor'
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=warp-editor';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=ray-calibration';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
@@ -156,6 +157,18 @@ function AgentAPI( editor ) {
  }, [ 'uuid' ], ( { uuid, warp } ) => {
   assignUVWarp( editor, object( uuid ), warp );
   return { uuid, warp: warp || null };
+ } );
+ add( 'uv_warp_bake', 'Trace projector pixels to a receiver mesh, optionally reflecting from a mirror mesh, and map the hits into a source camera. Saves and assigns a reusable calibration with undo.', {
+  projector: str, camera: str, receiver: str, mirror: str,
+  width: { type: 'integer', minimum: 2, maximum: 256 }, height: { type: 'integer', minimum: 2, maximum: 256 },
+  sourceAspect: { type: 'number', minimum: 0, maximum: 16 }, outputAspect: { type: 'number', minimum: 0, maximum: 16 }
+ }, [ 'projector', 'camera', 'receiver' ], async ( { projector, camera, receiver, mirror, ...settings } ) => {
+  const target = object( projector );
+  const { samples, warp } = await bakeProjectorCalibration( editor, {
+   ...settings, projector: target, camera: object( camera ), receiver: object( receiver ), mirror: mirror ? object( mirror ) : undefined
+  } );
+  const { id, name, width, height, sourceAspect, outputAspect } = putUVWarp( editor, { warp }, target, 'Bake projector calibration' );
+  return { id, name, width, height, sourceAspect, outputAspect, samples };
  } );
  add( 'movie_get', 'Read the movie sequence with its output format, project media paths, and strips.', {}, [],
   () => movieSequence( editor.scene ), true );

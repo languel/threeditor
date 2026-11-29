@@ -1,8 +1,10 @@
 import { MathUtils } from 'three';
-import { isProjector } from '../assets/Projector.js?v=warp-aspect';
+import { isProjector, upgradeProjectorScript } from '../assets/Projector.js?v=warp-aspect';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
+import { openProjectorCalibration } from './ProjectorCalibration.js?v=ray-calibration';
 import { openUVWarpEditor } from './UVWarpEditor.js?v=warp-editor';
 import { parseBourkeUVWarp, resolveUVWarp, validateUVWarp } from './UVWarp.js?v=warp-aspect';
 
@@ -32,14 +34,26 @@ function assignment( editor, object, id ) {
 	else delete data.uvWarp;
 	const command = new SetValueCommand( editor, object, 'userData', data );
 	command.updatable = false;
-	return command;
+	const commands = [ command ];
+	if ( id && isProjector( object ) ) {
+
+		const script = editor.scripts[ object.uuid ]?.find( item => item.assetBehavior === 'projector' );
+		if ( ! script ) throw new Error( 'Attach a projector behavior first.' );
+		const upgraded = { ...script };
+		upgradeProjectorScript( upgraded );
+		if ( ! upgraded.source?.includes( 'function drawUVCalibration(' ) ) throw new Error( 'This projector behavior does not support UV calibration.' );
+		if ( upgraded.source !== script.source ) commands.unshift( new SetScriptValueCommand( editor, object, script, 'source', upgraded.source ) );
+
+	}
+	return commands;
 
 }
 
 export function assignUVWarp( editor, object, id ) {
 
 	if ( id && ! resolveUVWarp( editor.scene, id ) ) throw new Error( 'Calibration not found in the scene.' );
-	editor.execute( assignment( editor, object, id ), 'Set UV calibration' );
+	const commands = assignment( editor, object, id );
+	editor.execute( commands.length === 1 ? commands[ 0 ] : new MultiCmdsCommand( editor, commands ), 'Set UV calibration' );
 
 }
 
@@ -54,7 +68,7 @@ export function putUVWarp( editor, { id, name, bourke, aspect, sourceAspect, war
 		...scene.userData, uvWarps: { ...scene.userData.uvWarps, [ key ]: calibration }
 	} );
 	command.updatable = false;
-	editor.execute( object ? new MultiCmdsCommand( editor, [ command, assignment( editor, object, key ) ] ) : command, label ?? ( id ? 'Edit UV calibration' : 'Import UV calibration' ) );
+	editor.execute( object ? new MultiCmdsCommand( editor, [ command, ...assignment( editor, object, key ) ] ) : command, label ?? ( id ? 'Edit UV calibration' : 'Import UV calibration' ) );
 	return { id: key, ...calibration };
 
 }
@@ -92,13 +106,15 @@ export function createUVWarpControls( editor, attach = true ) {
 	edit.textContent = 'Edit Warp…';
 	const download = browse.cloneNode();
 	download.textContent = 'Export Warp';
+	const bake = browse.cloneNode();
+	bake.textContent = 'Bake Projector Warp…';
 	const file = document.createElement( 'input' );
 	file.type = 'file';
 	file.accept = '.data,.txt,.bin,.json';
 	file.hidden = true;
 	const status = document.createElement( 'output' );
 	status.setAttribute( 'role', 'status' );
-	dom.append( summary, select, create, edit, download, aspectRow, sourceRow, browse, file, status );
+	dom.append( summary, select, create, edit, download, bake, aspectRow, sourceRow, browse, file, status );
 	let target;
 
 	function update( object ) {
@@ -113,6 +129,8 @@ export function createUVWarpControls( editor, attach = true ) {
 		select.disabled = create.disabled = browse.disabled = aspect.disabled = sourceAspect.disabled = locked;
 		download.disabled = ! resolveUVWarp( editor.scene, select.value );
 		edit.disabled = locked || download.disabled;
+		bake.hidden = ! isProjector( target );
+		bake.disabled = locked;
 
 	}
 
@@ -163,6 +181,17 @@ export function createUVWarpControls( editor, attach = true ) {
 
 		const warp = resolveUVWarp( editor.scene, select.value );
 		if ( warp ) editor.utils.saveString( JSON.stringify( warp, null, 2 ), warp.name + '.json' );
+
+	};
+	bake.onclick = () => {
+
+		const projector = target;
+		openProjectorCalibration( editor, projector, ( { samples, warp } ) => {
+
+			putUVWarp( editor, { warp }, projector, 'Bake projector calibration' );
+			status.textContent = 'Baked ' + samples + ' calibration vertices';
+
+		} );
 
 	};
 	browse.onclick = () => file.click();

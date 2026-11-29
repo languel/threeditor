@@ -120,3 +120,11 @@ To build your own map, import JSON with a name, grid width and height, and the v
 ```
 
 WebMCP exposes `threeditor_uv_warp_list`, `threeditor_uv_warp_get`, `threeditor_uv_warp_put`, and `threeditor_uv_warp_assign`.
+
+### Bake a warp from the scene
+
+Set up a projector, a static receiver mesh, and a source camera where you want the viewer’s perspective to come from. On the projector, open **Object → UV Calibration → Bake Projector Warp** and choose the camera and receiver. The bake maps rays from the projector to hit positions on the receiver and samples the source camera at those positions. It supports perspective, orthographic, and the panoramic camera lenses. Render the source at the bake’s camera aspect with **UV Calibration** set to **None**, then use that image or video as the projector media.
+
+For a folded optical path, add a mirror mesh and select it in the bake dialog. The bake reflects each ray once using the mirror’s surface normal before looking for the receiver. For a Bourke-style dome, use a spherical mirror and dome receiver, and set the source camera to a square fisheye. The result saves as an editable calibration and is assigned to the projector. Use **Masked texture** or **Open texture output** to view the calibrated physical feed. Clear any previous 4 × 4 warp, and use the mirror as the auto-mask target if you want the silhouette mask along the first leg. [Bourke’s spherical mirror method](https://www.paulbourke.net/dome/warpingfisheye/)
+
+The bake samples the authored triangles of the selected meshes. It masks rays that miss and leaves a narrow gap where a cylindrical or equirectangular input crosses the panorama seam. The simulated spotlight still follows straight rays, so inspect folded optics in the baked output. WebMCP exposes `threeditor_uv_warp_bake`.
