@@ -1,5 +1,5 @@
 import { bakeProjectorCalibration } from './modeling/ProjectorCalibration.js?v=ray-calibration';
-import { resolveUVWarp } from './modeling/UVWarp.js?v=warp-aspect';
+import { resolveUVWarp } from './modeling/UVWarp.js?v=optical-pointer';
 import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=ray-calibration';
 import * as THREE from 'three';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
@@ -14,7 +14,7 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=warp-aspect';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=optical-pointer';
 import { exportEditorHtml } from './EditorHtml.js?v=panorama-camera';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
@@ -46,7 +46,7 @@ import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-over
 import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
 import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-overlays';
 import { createMovieCamera } from './animation/MovieCameraTools.js?v=movie-camera';
-import { cameraLensFields, cameraLensSettings } from './modeling/CameraLens.js?v=blender-fisheye';
+import { cameraLensFields, cameraLensSettings } from './modeling/CameraLens.js?v=optical-pointer';
 import { setCameraLens } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { LENS_PROJECTIONS } from './nodes/LensProjection.js?v=blender-fisheye';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';

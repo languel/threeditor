@@ -101,7 +101,7 @@ export class ObjectSelection {
 		if ( drag.tool !== 'circle' && ! travel ) {
 
 			const [ x, y ] = drag.start;
-			const hit = this.editor.selector.getPointerIntersects( { x: x / width, y: y / height }, camera )[ 0 ];
+			const hit = this.editor.selector.getPointerIntersects( { x: x / width, y: y / height }, camera, drag.frame )[ 0 ];
 			const object = hit && ( hit.object.userData.object || hit.object );
 			hits = object ? [ object ] : [];
 

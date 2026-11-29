@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 import { UIPanel } from './libs/ui.js';
 
-import { projectorScript } from './assets/Projector.js?v=warp-aspect';
+import { projectorScript } from './assets/Projector.js?v=optical-pointer';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { SetGeometryCommand } from './commands/SetGeometryCommand.js';

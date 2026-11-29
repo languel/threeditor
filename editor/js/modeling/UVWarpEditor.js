@@ -1,4 +1,4 @@
-import { rasterizeUVWarp } from './UVWarp.js?v=warp-aspect';
+import { rasterizeUVWarp } from './UVWarp.js?v=optical-pointer';
 
 const defaultSize = 4;
 const previewSize = 160;

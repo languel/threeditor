@@ -1,6 +1,6 @@
 import { hasLightView, lightViewCamera } from './modeling/LightView.js?v=movie-camera';
 import { StreamRouter } from './streams/StreamRouter.js?v=drivers';
-import { isProjector, upgradeProjectorScript } from './assets/Projector.js?v=warp-aspect';
+import { isProjector, upgradeProjectorScript } from './assets/Projector.js?v=optical-pointer';
 import { createCameraHelper, createProjectorHelper } from './modeling/OpticsHelpers.js';
 import { upgradeMediaScript } from './assets/MediaObjects.js';
 import { hasRestriction, withoutRuntimeChildren } from './ObjectRestrictions.js';
@@ -21,7 +21,7 @@ import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=planar-composi
 import { History as _History } from './History.js?v=armature-symmetrize';
 import { Strings } from './Strings.js';
 import { Storage as _Storage } from './Storage.js';
-import { Selector } from './Selector.js?v=armature-curves';
+import { Selector } from './Selector.js?v=optical-pointer';
 import { serializeScript } from './ScriptParams.js';
 
 var _DEFAULT_CAMERA = new THREE.PerspectiveCamera( 50, 1, 0.001, 1e10 );

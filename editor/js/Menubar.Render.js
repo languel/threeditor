@@ -11,13 +11,13 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=blender-fisheye';
+import { APP } from './libs/app.js?v=optical-pointer';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=blender-fisheye';
 import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=blender-fisheye';
 import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=blender-fisheye';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=optical-pointer';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 

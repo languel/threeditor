@@ -1,3 +1,5 @@
+import { cameraImageProjection } from '../modeling/CameraLens.js?v=optical-pointer';
+import { CameraImageRay } from '../modeling/CameraImageRay.js?v=optical-pointer';
 import { isVisible } from '../ObjectRestrictions.js';
 import { withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=editor-baseline';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
@@ -36,7 +38,7 @@ export class LogicInput {
 		this.THREE = THREE;
 		this.scene = scene;
 		this.raycaster = new THREE.Raycaster();
-		this.ndc = new THREE.Vector2();
+		this.cameraRay = new CameraImageRay();
 		this.direction = new THREE.Vector3();
 		this.normal = new THREE.Vector3();
 		this.world = new THREE.Matrix4();
@@ -164,14 +166,11 @@ export class LogicInput {
 
 	posedPointerHit( pointer, camera ) {
 
-		camera.updateWorldMatrix( true, false );
-		const raycaster = this.raycaster;
-		raycaster.setFromCamera( this.ndc.set( pointer.x * 2 - 1, 1 - pointer.y * 2 ), camera );
-		const forward = camera.getWorldDirection( this.direction );
-		const relativeDepth = raycaster.ray.direction.dot( forward );
-		raycaster.near = camera.near / relativeDepth;
-		raycaster.far = camera.far / relativeDepth;
-		raycaster.layers.mask = camera.layers.mask;
+		const aspect = pointer.aspect ?? this.pointer?.aspect ?? ( camera.isPerspectiveCamera ?
+			camera.aspect : ( camera.right - camera.left ) / ( camera.top - camera.bottom ) );
+		const projection = ( pointer.optics ?? this.pointer?.optics ) === false ? undefined :
+			cameraImageProjection( camera, this.scene, aspect );
+		if ( ! this.cameraRay.set( this.raycaster, pointer, camera, projection ) ) return miss;
 		return this.closest( this.scene );
 
 	}

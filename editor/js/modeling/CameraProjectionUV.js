@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
-import { activeCameraLens } from './CameraLens.js?v=blender-fisheye';
+import { activeCameraLens, setCameraFrameAspect } from './CameraLens.js?v=optical-pointer';
 
 const { clamp, degToRad } = MathUtils;
 const pi = Math.PI;
@@ -42,16 +42,7 @@ export function cameraProjectionUV( camera, aspect ) {
 	if ( ! lens ) {
 
 		const view = camera.clone( false );
-		if ( view.isPerspectiveCamera ) view.aspect = aspect;
-		else {
-
-			const center = ( view.left + view.right ) * .5;
-			const half = ( view.top - view.bottom ) * aspect * .5;
-			view.left = center - half;
-			view.right = center + half;
-
-		}
-		view.updateProjectionMatrix();
+		setCameraFrameAspect( view, aspect );
 		return ( world, uv ) => {
 
 			point.copy( world ).applyMatrix4( camera.matrixWorldInverse );

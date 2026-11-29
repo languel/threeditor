@@ -1,3 +1,4 @@
+import { resolveUVWarp } from './UVWarp.js?v=optical-pointer';
 import { LENS_PROJECTIONS, sensorLensFields } from '../nodes/LensProjection.js?v=blender-fisheye';
 
 export const cameraLensFields = [
@@ -30,5 +31,40 @@ export function activeCameraLens( camera ) {
 
 	const lens = camera?.isPerspectiveCamera && camera.userData.cameraLens;
 	return lens && lens.projection !== 'Perspective' && LENS_PROJECTIONS.includes( lens.projection ) ? lens : null;
+
+}
+
+export function cameraImageProjection( camera, scene, aspect ) {
+
+	const lens = activeCameraLens( camera );
+	const warp = resolveUVWarp( scene, camera?.userData.uvWarp );
+	if ( lens || warp ) return { lens, warp, aspect, sourceAspect: warp?.sourceAspect || aspect };
+
+}
+
+export function setCameraFrameAspect( camera, aspect ) {
+
+	if ( camera.isPerspectiveCamera ) camera.aspect = aspect;
+	else {
+
+		const center = ( camera.left + camera.right ) * .5;
+		const halfWidth = ( camera.top - camera.bottom ) * aspect * .5;
+		camera.left = center - halfWidth;
+		camera.right = center + halfWidth;
+
+	}
+	camera.updateProjectionMatrix();
+
+}
+
+export function cameraAtAspect( camera, aspect, scratch ) {
+
+	camera.updateWorldMatrix( true, false );
+	const view = scratch?.type === camera.type ? scratch.copy( camera, false ) : camera.clone( false );
+	camera.matrixWorld.decompose( view.position, view.quaternion, view.scale );
+	view.updateMatrix();
+	view.updateMatrixWorld( true );
+	setCameraFrameAspect( view, aspect );
+	return view;
 
 }

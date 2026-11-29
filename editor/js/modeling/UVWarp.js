@@ -86,16 +86,45 @@ export function resolveUVWarp( scene, id ) {
 
 }
 
-// Keep this function self-contained so projector scripts can use the same mesh.
+export function forEachUVWarpTriangle( warp, visit, width = 1, height = 1 ) {
+
+	const vertices = warp.vertices.map( ( [ x, y, u, v, gain ] ) =>
+		u >= 0 && u <= 1 && v >= 0 && v <= 1 && gain >= 0 && gain <= 1 ? [ x * width, y * height, u, v, gain ] : null );
+	const triangle = ( a, b, c ) => { if ( a && b && c ) visit( a, b, c ); };
+	const columns = warp.wrap ? warp.width : warp.width - 1;
+	for ( let row = 0; row < warp.height - 1; row ++ ) {
+
+		for ( let column = 0; column < columns; column ++ ) {
+
+			const left = row * warp.width + column;
+			const right = row * warp.width + ( column + 1 ) % warp.width;
+			const a = vertices[ left ], b = vertices[ right ];
+			const c = vertices[ left + warp.width ], d = vertices[ right + warp.width ];
+			// Pick the diagonal that preserves a triangle when one corner is masked.
+			if ( a && d ) {
+
+				triangle( a, b, d );
+				triangle( a, d, c );
+
+			} else {
+
+				triangle( a, b, c );
+				triangle( b, d, c );
+
+			}
+
+		}
+
+	}
+
+}
+
 export function rasterizeUVWarp( warp, width, height ) {
 
 	const output = new Float32Array( width * height * 4 );
-	const vertices = warp.vertices.map( ( [ x, y, u, v, gain ] ) =>
-		u >= 0 && u <= 1 && v >= 0 && v <= 1 && gain >= 0 && gain <= 1 ? [ x * width, y * height, u, v, gain ] : null );
 
 	function triangle( a, b, c ) {
 
-		if ( ! a || ! b || ! c ) return;
 		const abX = b[ 0 ] - a[ 0 ], abY = b[ 1 ] - a[ 1 ];
 		const acX = c[ 0 ] - a[ 0 ], acY = c[ 1 ] - a[ 1 ];
 		const cross = abX * acY - abY * acX;
@@ -126,31 +155,7 @@ export function rasterizeUVWarp( warp, width, height ) {
 
 	}
 
-	const columns = warp.wrap ? warp.width : warp.width - 1;
-	for ( let row = 0; row < warp.height - 1; row ++ ) {
-
-		for ( let column = 0; column < columns; column ++ ) {
-
-			const left = row * warp.width + column;
-			const right = row * warp.width + ( column + 1 ) % warp.width;
-			const a = vertices[ left ], b = vertices[ right ];
-			const c = vertices[ left + warp.width ], d = vertices[ right + warp.width ];
-			// Pick the diagonal that preserves a triangle when one corner is masked.
-			if ( a && d ) {
-
-				triangle( a, b, d );
-				triangle( a, d, c );
-
-			} else {
-
-				triangle( a, b, c );
-				triangle( b, d, c );
-
-			}
-
-		}
-
-	}
+	forEachUVWarpTriangle( warp, triangle, width, height );
 	return output;
 
 }

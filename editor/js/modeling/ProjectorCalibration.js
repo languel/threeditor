@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { isProjector, projectorOptics } from '../assets/Projector.js?v=warp-aspect';
+import { isProjector, projectorOptics } from '../assets/Projector.js?v=optical-pointer';
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { activeCameraLens } from './CameraLens.js?v=blender-fisheye';
-import { cameraProjectionUV } from './CameraProjectionUV.js?v=ray-calibration';
-import { resolveUVWarp } from './UVWarp.js?v=warp-aspect';
+import { activeCameraLens } from './CameraLens.js?v=optical-pointer';
+import { cameraProjectionUV } from './CameraProjectionUV.js?v=optical-pointer';
+import { resolveUVWarp } from './UVWarp.js?v=optical-pointer';
 import { lightViewCamera, solvedCameraAspect } from './LightView.js?v=movie-camera';
 
 function surface( object ) {

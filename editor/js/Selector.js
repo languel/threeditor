@@ -1,7 +1,10 @@
+import { cameraImageProjection } from './modeling/CameraLens.js?v=optical-pointer';
+import { CameraImageRay } from './modeling/CameraImageRay.js?v=optical-pointer';
+import { usesSceneEffects } from './ViewportShading.js?v=pencil-ribbon';
 import { hitPencilStroke, isPencilStroke } from './modeling/PencilSelection.js';
 import { worldMeasurePoints } from './modeling/Measurements.js';
 import * as THREE from 'three';
-import { hasRestriction, isVisible } from './ObjectRestrictions.js';
+import { hasRestriction, isVisible, withEnabledObjects } from './ObjectRestrictions.js';
 import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
 
@@ -24,6 +27,8 @@ class Selector {
 		this.signals = signals;
 
 		this.selection = [];
+		this.imageRay = new CameraImageRay();
+		this.imageRaycaster = new THREE.Raycaster();
 
 		// an intermediate group used as pivot when transforming multiple objects
 
@@ -134,7 +139,7 @@ class Selector {
 
 	}
 
-	getIntersects( raycaster ) {
+	getIntersects( raycaster, includeGuides = true ) {
 
 		const objects = [];
 
@@ -144,11 +149,15 @@ class Selector {
 
 		} );
 
-		this.editor.sceneHelpers.traverseVisible( function ( child ) {
+		if ( includeGuides ) {
 
-			if ( child.name === 'picker' || child.userData.object !== undefined ) objects.push( child );
+			this.editor.sceneHelpers.traverseVisible( function ( child ) {
 
-		} );
+				if ( child.name === 'picker' || child.userData.object !== undefined ) objects.push( child );
+
+			} );
+
+		}
 
 		const model = this.editor.modeling;
 		const hits = withArmatureDeformation( THREE, this.editor.scene, () => {
@@ -166,21 +175,33 @@ class Selector {
 
 	}
 
-	getPointerIntersects( point, camera ) {
+	getPointerIntersects( point, camera, frame ) {
 
-		return withArmaturePose( THREE, this.editor.scene, () => this.getPosedPointerIntersects( point, camera ) );
+		return withArmaturePose( THREE, this.editor.scene, () => this.getPosedPointerIntersects( point, camera, frame ) );
 
 	}
 
-	getPosedPointerIntersects( point, camera ) {
+	getPosedPointerIntersects( point, camera, frame = this.editor.viewLayout?.frames.find( frame => frame.camera === camera ) ) {
 
+		const editor = this.editor;
+		const rect = frame?.rect || editor.renderer.domElement.getBoundingClientRect();
+		if ( ( camera.isPerspectiveCamera || camera.isOrthographicCamera ) && rect.width && rect.height &&
+			usesSceneEffects( editor.viewportShading ) && ! editor.renderer.xr.isPresenting && ! editor.viewTools?.armature?.mode ) {
+
+			const projection = cameraImageProjection( camera, editor.scene, rect.width / rect.height );
+			if ( projection ) {
+
+				return this.imageRay.set( this.imageRaycaster, point, camera, projection ) ?
+					withEnabledObjects( editor.scene, () => this.getIntersects( this.imageRaycaster, false ) ) : [];
+
+			}
+
+		}
 		mouse.set( ( point.x * 2 ) - 1, - ( point.y * 2 ) + 1 );
 
 		raycaster.setFromCamera( mouse, camera );
 
 		const hits = this.getIntersects( raycaster );
-		const frame = this.editor.viewLayout?.frames.find( frame => frame.camera === camera );
-		const rect = frame?.rect || this.editor.renderer.domElement.getBoundingClientRect();
 		const cursor = new THREE.Vector2( point.x * rect.width, point.y * rect.height );
 		const exact = new Set( hits.map( hit => hit.object ) );
 		const pencilHits = [];

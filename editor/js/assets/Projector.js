@@ -1,4 +1,4 @@
-import { rasterizeUVWarp, resolveUVWarp } from '../modeling/UVWarp.js?v=warp-aspect';
+import { forEachUVWarpTriangle, rasterizeUVWarp, resolveUVWarp } from '../modeling/UVWarp.js?v=optical-pointer';
 import { drawUVCalibration } from '../modeling/ProjectorUVWarp.js?v=uv-calibration';
 import { drawTargetAperture, warpProjection } from '../modeling/ProjectorMapping.js';
 import { applyProjectionMask } from '../modeling/ProjectionMask.js?v=mask-editor';
@@ -276,7 +276,7 @@ function projectorRuntime( THREE, root, player ) {
 
 function uvCalibrationSource() {
 
-	return [ resolveUVWarp, rasterizeUVWarp, drawUVCalibration ].map( method => method.toString() ).join( '\n' );
+	return [ resolveUVWarp, forEachUVWarpTriangle, rasterizeUVWarp, drawUVCalibration ].map( method => method.toString() ).join( '\n' );
 
 }
 

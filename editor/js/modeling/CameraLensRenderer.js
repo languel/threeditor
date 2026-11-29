@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { CompositorRuntime } from '../nodes/CompositorRuntime.js?v=blender-fisheye';
 import { createWebGPUCompositor, webGPUCubeTarget } from '../nodes/CompositorWebGPU.js?v=blender-fisheye';
-import { activeCameraLens } from './CameraLens.js?v=blender-fisheye';
-import { resolveUVWarp } from './UVWarp.js?v=warp-aspect';
+import { cameraAtAspect, cameraImageProjection } from './CameraLens.js?v=optical-pointer';
 
 const panorama = Symbol( 'Camera panorama' );
 const calibration = Symbol( 'Camera UV calibration' );
@@ -33,9 +32,9 @@ export class CameraLensRenderer {
 
 	render( renderer, camera, width, height, draw, scene ) {
 
-		const lens = activeCameraLens( camera );
-		const warp = resolveUVWarp( scene, camera.userData.uvWarp );
-		if ( ( ! lens && ! warp ) || renderer.xr.isPresenting ) return draw( camera );
+		const projection = cameraImageProjection( camera, scene, width / height );
+		if ( ! projection || renderer.xr.isPresenting ) return draw( camera );
+		const { lens, warp, aspect: outputAspect, sourceAspect } = projection;
 		if ( this.pass.renderer !== renderer ) {
 
 			this.dispose();
@@ -52,8 +51,6 @@ export class CameraLensRenderer {
 		const ratio = renderer.getPixelRatio();
 		const longest = Math.max( width, height );
 		const cubeSize = Math.max( 64, Math.min( cubeLimit, 1536, Math.round( longest * ratio / 2 ) ) );
-		const outputAspect = width / height;
-		const sourceAspect = warp?.sourceAspect || outputAspect;
 		const sourceHeight = Math.max( height, width / sourceAspect );
 		const sourceWidth = sourceHeight * sourceAspect;
 		const inputScale = Math.min( ratio, limit / Math.max( sourceWidth, sourceHeight ), Math.sqrt( 16e6 / ( sourceWidth * sourceHeight ) ) );
@@ -78,7 +75,8 @@ export class CameraLensRenderer {
 			} else {
 
 				renderer.setRenderTarget( input );
-				draw( sourceAspect === outputAspect ? camera : this.sourceView( camera, sourceAspect ) );
+				if ( sourceAspect !== outputAspect ) this.sourceCamera = cameraAtAspect( camera, sourceAspect, this.sourceCamera );
+				draw( sourceAspect === outputAspect ? camera : this.sourceCamera );
 
 			}
 			if ( input ) {
@@ -97,27 +95,6 @@ export class CameraLensRenderer {
 			renderer.setRenderTarget( destination, face, mip );
 
 		}
-
-	}
-
-	sourceView( camera, aspect ) {
-
-		if ( this.sourceCamera?.type !== camera.type ) this.sourceCamera = camera.clone( false );
-		const view = this.sourceCamera.copy( camera, false );
-		camera.matrixWorld.decompose( view.position, view.quaternion, view.scale );
-		if ( view.isPerspectiveCamera ) view.aspect = aspect;
-		else {
-
-			const center = ( camera.left + camera.right ) * .5;
-			const halfWidth = ( camera.top - camera.bottom ) * aspect * .5;
-			view.left = center - halfWidth;
-			view.right = center + halfWidth;
-
-		}
-		view.updateMatrix();
-		view.updateMatrixWorld( true );
-		view.updateProjectionMatrix();
-		return view;
 
 	}
 

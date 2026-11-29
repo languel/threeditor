@@ -1,11 +1,11 @@
 import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=texture-projection';
 import { UIPanel } from './libs/ui.js';
-import { isProjector } from './assets/Projector.js?v=warp-aspect';
+import { isProjector } from './assets/Projector.js?v=optical-pointer';
 import { canEditLightMask } from './modeling/LightMask.js?v=mask-editor';
 import { openMaskEditor } from './modeling/MaskEditor.js?v=expressive-pencil';
 import { hasRestriction, isVisible } from './ObjectRestrictions.js';
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=texture-projection';
-import { editableMesh } from './modeling/ModelViewport.js?v=armature-curves';
+import { editableMesh } from './modeling/ModelViewport.js?v=optical-pointer';
 import { modelButton, modelField } from './modeling/ModelControls.js?v=tool-layout';
 
 function element( tag, text, parent ) {

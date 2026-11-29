@@ -1,7 +1,7 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { LENS_PROJECTIONS } from '../nodes/LensProjection.js?v=blender-fisheye';
-import { cameraLensFields, cameraLensSettings } from './CameraLens.js?v=blender-fisheye';
+import { cameraLensFields, cameraLensSettings } from './CameraLens.js?v=optical-pointer';
 
 export function setCameraLens( editor, camera, changes ) {
 

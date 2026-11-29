@@ -1,5 +1,5 @@
 import { DataTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat } from 'three';
-import { rasterizeUVWarp } from './UVWarp.js?v=warp-aspect';
+import { rasterizeUVWarp } from './UVWarp.js?v=optical-pointer';
 
 export class UVWarpTextures {
 

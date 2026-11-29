@@ -1,11 +1,11 @@
 import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from '../animation/TimelineData.js?v=animation-editors';
-import { isProjector } from '../assets/Projector.js?v=warp-aspect';
+import { isProjector } from '../assets/Projector.js?v=optical-pointer';
 import { fitView, hasLightView, lightViewCamera, solvedCameraAspect } from '../modeling/LightView.js?v=movie-camera';
 import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js?v=movie-camera';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
-import { PostProcessingHost } from '../PostProcessing.js?v=blender-fisheye';
+import { PostProcessingHost } from '../PostProcessing.js?v=optical-pointer';
 import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=blender-fisheye';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
@@ -13,16 +13,16 @@ import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
 import { GeometrySimulation } from '../nodes/GeometrySimulation.js?v=armature-curves';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=planar-compositor';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=optical-pointer';
 import { NodeComponentRuntime } from '../nodes/NodeComponents.js?v=planar-compositor';
 import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=editor-baseline';
 import { releaseSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=planar-compositor';
 import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-physics';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
-import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
+import { readGamepads } from '../nodes/LogicInput.js?v=optical-pointer';
 import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=blender-fisheye';
-import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=blender-fisheye';
+import { CameraLensRenderer } from '../modeling/CameraLensRenderer.js?v=optical-pointer';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.
@@ -664,7 +664,7 @@ const APP = {
 			}
 			const u = ( event.clientX - x ) / width;
 			const v = ( event.clientY - y ) / height;
-			if ( u >= 0 && u <= 1 && v >= 0 && v <= 1 ) return { x: u, y: v };
+			if ( u >= 0 && u <= 1 && v >= 0 && v <= 1 ) return { x: u, y: v, aspect: width / height, optics: ! renderer.xr.isPresenting };
 
 		}
 

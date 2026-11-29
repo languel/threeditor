@@ -8,7 +8,7 @@ import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
 import { invertProjectiveMap, projectiveUVGLSL, unitToQuad } from '../animation/PlanarMapping.js?v=planar-overlays';
-import { resolveUVWarp } from '../modeling/UVWarp.js?v=warp-aspect';
+import { resolveUVWarp } from '../modeling/UVWarp.js?v=optical-pointer';
 import { UVWarpTextures } from '../modeling/UVWarpTextures.js?v=uv-calibration';
 import { brownLensGLSL, lensDirectionGLSL } from './LensProjection.js?v=blender-fisheye';
 

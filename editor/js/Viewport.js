@@ -2,7 +2,7 @@ import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface
 import { createEditWorkspace } from './modeling/EditWorkspace.js?v=panorama-camera';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
-import { isProjector } from './assets/Projector.js?v=warp-aspect';
+import { isProjector } from './assets/Projector.js?v=optical-pointer';
 import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
 import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=planar-compositor';
 import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
@@ -40,11 +40,11 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=blender-fisheye';
-import { resolveUVWarp } from './modeling/UVWarp.js?v=warp-aspect';
-import { activeCameraLens } from './modeling/CameraLens.js?v=blender-fisheye';
-import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=blender-fisheye';
+import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=optical-pointer';
+import { resolveUVWarp } from './modeling/UVWarp.js?v=optical-pointer';
+import { activeCameraLens } from './modeling/CameraLens.js?v=optical-pointer';
+import { ModelViewport } from './modeling/ModelViewport.js?v=optical-pointer';
+import { PostProcessingHost } from './PostProcessing.js?v=optical-pointer';
 import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=blender-fisheye';
 import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=blender-fisheye';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
@@ -581,7 +581,7 @@ function Viewport( editor ) {
 
 		}
 		const pointer = new THREE.Vector2().fromArray( pointerPosition( view, x, y ) );
-		const intersects = selector.getPointerIntersects( pointer, view.camera );
+		const intersects = selector.getPointerIntersects( pointer, view.camera, view );
 		if ( armature.mode === 'pose' ) {
 
 			const bone = intersects.map( hit => hit.object.userData.object || hit.object ).find( object =>
@@ -635,7 +635,7 @@ function Viewport( editor ) {
 		const view = layout.at( event.clientX, event.clientY );
 		if ( ! view ) return;
 		onDoubleClickPosition.fromArray( pointerPosition( view, event.clientX, event.clientY ) );
-		const intersects = selector.getPointerIntersects( onDoubleClickPosition, view.camera );
+		const intersects = selector.getPointerIntersects( onDoubleClickPosition, view.camera, view );
 		if ( intersects.length ) {
 
 			const object = intersects[ 0 ].object.userData.object || intersects[ 0 ].object;

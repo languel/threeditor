@@ -2435,7 +2435,7 @@ export class ModelViewport {
 			const frame = this.editor.viewLayout.at( event.clientX, event.clientY );
 			if ( ! frame || frame !== this.editor.viewLayout.navigation ) return;
 			const rect = this.editor.viewLayout.clientRect( frame );
-			const hits = this.editor.selector.getPointerIntersects( { x: ( event.clientX - rect.left ) / rect.width, y: ( event.clientY - rect.top ) / rect.height }, frame.camera );
+			const hits = this.editor.selector.getPointerIntersects( { x: ( event.clientX - rect.left ) / rect.width, y: ( event.clientY - rect.top ) / rect.height }, frame.camera, frame );
 			const target = hits.map( hit => hit.object.userData.object || hit.object ).find( object =>
 				( object.geometry?.userData.modeling || editableMesh( object ) ) && isVisible( object ) && ! hasRestriction( object, 'locked' ) );
 			if ( target ) { this.editor.select( target ); if ( this.object !== target ) this.setTarget( target ); }
