@@ -1,6 +1,19 @@
 const EPSILON = 1e-8;
 export const UNIT_QUAD = [ [ 0, 0 ], [ 1, 0 ], [ 1, 1 ], [ 0, 1 ] ];
 
+export const projectiveUVGLSL = `
+	uniform vec3 pinU, pinV, pinW;
+	uniform float pinValid;
+	vec2 projectiveUV( vec2 outputUV, out bool inside ) {
+		vec3 position = vec3( outputUV, 1.0 );
+		float w = dot( pinW, position );
+		vec2 at = vec2( dot( pinU, position ), dot( pinV, position ) ) / ( abs( w ) > 1e-6 ? w : 1.0 );
+		inside = pinValid > 0.5 && abs( w ) > 1e-6 &&
+			all( greaterThanEqual( at, vec2( 0.0 ) ) ) && all( lessThanEqual( at, vec2( 1.0 ) ) );
+		return at;
+	}
+`;
+
 export function validProjectiveQuad( corners ) {
 
 	if ( ! Array.isArray( corners ) || corners.length !== 4 ||

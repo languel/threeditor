@@ -1,5 +1,5 @@
 import { mediaSourceTime, sampleMovieTrack } from './MovieTrackingData.js?v=movie-track-nodes';
-import { invertProjectiveMap, projectPoint, unitToQuad, validProjectiveQuad } from './PlanarMapping.js?v=planar-compositor';
+import { invertProjectiveMap, projectPoint, unitToQuad, validProjectiveQuad } from './PlanarMapping.js?v=planar-overlays';
 
 export const MAX_MOVIE_PLANES = 24;
 export const PLANE_CORNERS = [ 'Top Left', 'Top Right', 'Bottom Right', 'Bottom Left' ];

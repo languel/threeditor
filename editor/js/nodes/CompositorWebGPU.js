@@ -1,5 +1,5 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-compositor';
+import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-overlays';
 
 const implementations = new WeakMap();
 

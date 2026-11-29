@@ -2,8 +2,8 @@ import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planData
 import { expandNodeGroups } from './NodeGroups.js?v=planar-compositor';
 import { VALUE_NODES } from './ValueNodes.js';
 import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
-import { parseMoviePlaneReference, PLANE_CORNERS } from '../animation/MoviePlanes.js?v=planar-compositor';
-import { UNIT_QUAD } from '../animation/PlanarMapping.js?v=planar-compositor';
+import { parseMoviePlaneReference, PLANE_CORNERS } from '../animation/MoviePlanes.js?v=planar-overlays';
+import { UNIT_QUAD } from '../animation/PlanarMapping.js?v=planar-overlays';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';

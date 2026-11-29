@@ -9,9 +9,9 @@ import { openUVEditor } from './UVEditor.js?v=texture-projection';
 import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=planar-compositor';
 import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=planar-compositor';
 import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=planar-compositor';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=planar-compositor';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=planar-overlays';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=planar-compositor';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=planar-overlays';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

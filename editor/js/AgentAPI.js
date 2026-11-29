@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=planar-compositor';
-import { exportEditorHtml } from './EditorHtml.js?v=planar-compositor';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=planar-overlays';
+import { exportEditorHtml } from './EditorHtml.js?v=planar-overlays';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -32,16 +32,16 @@ import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './node
 import { addNode, connectNodes } from './nodes/NodeGraph.js?v=planar-compositor';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
 import { consoleEntries } from './EditorConsole.js';
-import { createCompositorGraph } from './nodes/CompositorNodes.js?v=planar-compositor';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=planar-compositor';
+import { createCompositorGraph } from './nodes/CompositorNodes.js?v=planar-overlays';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=planar-overlays';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
-import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=planar-compositor';
+import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=planar-overlays';
 import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=movie-track-nodes';
-import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-compositor';
+import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-overlays';
 import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
-import { createMoviePlane, moviePlaneReference, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-compositor';
+import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-overlays';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
 import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=planar-compositor';
 import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';
@@ -176,6 +176,20 @@ function AgentAPI( editor ) {
   strip: str, plane: str, time: { type: 'number', minimum: 0 }
  }, [ 'strip', 'plane', 'time' ], ( { strip, plane, time } ) =>
   sampleSequencePlane( movieSequence( editor.scene ), moviePlaneReference( strip, plane ), time ) ?? null, true );
+ add( 'movie_attach_plane', 'Attach an image or video overlay to a saved plane on another video strip. Omit the plane reference to clear it. Supports undo.', {
+  strip: str, plane: str
+ }, [ 'strip' ], ( { strip, plane } ) => {
+  const sequence = structuredClone( movieSequence( editor.scene ) );
+  const overlay = sequence.strips.find( item => item.id === strip );
+  if ( ! overlay || overlay.kind === 'audio' ) throw new Error( 'Choose an image or video overlay.' );
+  if ( plane ) {
+   const target = resolveMoviePlane( sequence, plane )?.strip;
+   if ( ! target || target === overlay || target.plane ) throw new Error( 'Choose a plane on another video strip.' );
+   overlay.plane = plane;
+  } else delete overlay.plane;
+  setMovieSequence( editor, sequence, 'Edit movie plane attachment' );
+  return { strip, plane: overlay.plane ?? null };
+ } );
  add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
   ...timelineData( editor.scene ), playhead: editor.timeline.time
  } ), true );

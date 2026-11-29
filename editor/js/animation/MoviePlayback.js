@@ -1,5 +1,8 @@
-import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=planar-compositor';
+import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=planar-overlays';
 import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=movie-track-nodes';
+import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=planar-overlays';
+import { invertProjectiveMap, unitToQuad } from './PlanarMapping.js?v=planar-overlays';
+import { MoviePlaneRenderer } from './MoviePlaneRenderer.js?v=planar-overlays';
 
 export function loadMovieMedia( kind, url ) {
 
@@ -75,7 +78,12 @@ export class MoviePlayback {
 				const url = URL.createObjectURL( file );
 				const media = loadMovieMedia( strip.kind, url );
 				media.addEventListener( strip.kind === 'image' ? 'load' : 'loadeddata', () => this.draw() );
-				media.addEventListener( 'seeked', () => this.draw() );
+				media.addEventListener( 'seeked', () => {
+
+					this.planeRenderer?.update( media );
+					this.draw();
+
+				} );
 				media.addEventListener( 'error', () => this.onError( 'Could not decode ' + strip.name + '.' ) );
 				entries.set( strip.id, { file, kind: strip.kind, media, url } );
 
@@ -194,7 +202,8 @@ export class MoviePlayback {
 			const scale = Math.min( canvas.width / width, canvas.height / height );
 			const w = width * scale, h = height * scale;
 			ctx.globalAlpha = strip.opacity * weight;
-			this.drawStrip( strip, record, w, h );
+			if ( strip.plane ) this.drawAttachedStrip( strip, media );
+			else this.drawStrip( strip, record, w, h );
 
 		}
 		ctx.globalAlpha = 1;
@@ -206,23 +215,13 @@ export class MoviePlayback {
 		const { media } = record;
 		const { ctx, canvas } = this;
 		const x = ( canvas.width - width ) / 2, y = ( canvas.height - height ) / 2;
-		if ( ! strip.tracking?.stabilization?.enabled || ! strip.tracking.stabilization.influence ) {
+		const { motion, zoom } = this.stabilization( strip, record, width / height );
+		if ( ! motion && zoom === 1 ) {
 
 			ctx.drawImage( media, x, y, width, height );
 			return;
 
 		}
-		const aspect = width / height;
-		if ( record.stabilizedStrip !== strip || record.stabilizationAspect !== aspect ) {
-
-			const end = Math.min( media.duration, mediaSourceTime( strip, strip.start + strip.duration ) );
-			record.stabilizedStrip = strip;
-			record.stabilizationAspect = aspect;
-			record.stabilizationZoom = movieStabilizationZoom( strip.tracking, strip.offset, end, aspect );
-
-		}
-		const motion = movieStabilization( strip.tracking, media.currentTime, aspect );
-		const zoom = record.stabilizationZoom;
 		ctx.save();
 		try {
 
@@ -243,6 +242,95 @@ export class MoviePlayback {
 		} finally {
 
 			ctx.restore();
+
+		}
+
+	}
+
+	stabilization( strip, record, aspect ) {
+
+		if ( ! strip.tracking?.stabilization?.enabled || ! strip.tracking.stabilization.influence ) return { zoom: 1 };
+		const { media } = record;
+		if ( record.stabilizedStrip !== strip || record.stabilizationAspect !== aspect ) {
+
+			const end = Math.min( media.duration, mediaSourceTime( strip, strip.start + strip.duration ) );
+			record.stabilizedStrip = strip;
+			record.stabilizationAspect = aspect;
+			record.stabilizationZoom = movieStabilizationZoom( strip.tracking, strip.offset, end, aspect );
+
+		}
+		return { motion: movieStabilization( strip.tracking, media.currentTime, aspect ), zoom: record.stabilizationZoom };
+
+	}
+
+	preparePlaneRendering() {
+
+		if ( ! this.sequence?.strips.some( strip => strip.plane ) ) return;
+		if ( this.planeError ) throw this.planeError;
+		try {
+
+			this.planeRenderer ??= new MoviePlaneRenderer();
+
+		} catch {
+
+			this.planeError = new Error( 'Plane attachments need a WebGL 2 renderer.' );
+			throw this.planeError;
+
+		}
+
+	}
+
+	drawAttachedStrip( strip, media ) {
+
+		const resolved = resolveMoviePlane( this.sequence, strip.plane );
+		const source = resolved?.strip;
+		if ( ! source || source === strip || source.plane || this.time < source.start || this.time >= source.start + source.duration ) return;
+		const record = this.records.get( source.id );
+		const video = record?.media;
+		if ( ! video || video.readyState < 2 || ! video.videoWidth || mediaSourceTime( source, this.time ) >= video.duration ) return;
+		const sample = sampleMoviePlane( source.tracking, resolved.plane, video.currentTime );
+		if ( ! sample ) return;
+		const { canvas, ctx } = this;
+		const fit = Math.min( canvas.width / video.videoWidth, canvas.height / video.videoHeight );
+		const width = video.videoWidth * fit, height = video.videoHeight * fit;
+		const { motion, zoom } = this.stabilization( source, record, width / height );
+		const cos = Math.cos( motion?.angle ?? 0 ), sin = Math.sin( motion?.angle ?? 0 );
+		const scale = motion?.scale ?? 1;
+		const dx = ( motion?.x ?? 0 ) * height, dy = ( motion?.y ?? 0 ) * height;
+		const corners = sample.corners.map( ( [ x, y ] ) => {
+
+			const mx = ( x - .5 ) * width, my = ( y - .5 ) * height;
+			return [
+				.5 + zoom * ( dx + scale * ( cos * mx - sin * my ) ) / canvas.width,
+				.5 + zoom * ( dy + scale * ( sin * mx + cos * my ) ) / canvas.height
+			];
+
+		} );
+		const mapping = unitToQuad( corners );
+		const inverse = mapping && invertProjectiveMap( mapping );
+		if ( ! inverse || this.planeError ) return;
+		try {
+
+			this.preparePlaneRendering();
+			const overlay = this.planeRenderer.render( media, inverse, canvas.width, canvas.height );
+			ctx.save();
+			try {
+
+				ctx.beginPath();
+				ctx.rect( ( canvas.width - width ) / 2, ( canvas.height - height ) / 2, width, height );
+				ctx.clip();
+				ctx.drawImage( overlay, 0, 0 );
+
+			} finally {
+
+				ctx.restore();
+
+			}
+
+		} catch ( error ) {
+
+			this.planeError = error;
+			this.onError( error.message );
 
 		}
 
@@ -347,6 +435,7 @@ export class MoviePlayback {
 		}
 		source?.disconnect();
 		gain?.disconnect();
+		this.planeRenderer?.remove( media );
 		URL.revokeObjectURL( url );
 
 	}
@@ -357,6 +446,7 @@ export class MoviePlayback {
 		this.pause();
 		for ( const record of this.records.values() ) this.release( record );
 		this.records.clear();
+		this.planeRenderer?.dispose();
 		this.audio?.close().catch( () => {} );
 
 	}

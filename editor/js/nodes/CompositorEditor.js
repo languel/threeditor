@@ -1,10 +1,10 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=planar-compositor';
+import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorImagePaths, createCompositorGraph, planCompositor } from './CompositorNodes.js?v=planar-overlays';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
 import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
-import { moviePlaneOptions } from '../animation/MoviePlanes.js?v=planar-compositor';
+import { moviePlaneOptions } from '../animation/MoviePlanes.js?v=planar-overlays';
 
 export function setCompositorGraph( editor, graph, enabled = true, label = 'Edit compositor' ) {
 

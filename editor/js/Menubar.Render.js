@@ -11,12 +11,12 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=planar-compositor';
+import { APP } from './libs/app.js?v=planar-overlays';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-compositor';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=planar-compositor';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-compositor';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-overlays';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=planar-overlays';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-overlays';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 

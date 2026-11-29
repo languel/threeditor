@@ -1,9 +1,10 @@
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import { bindGraphHistory } from '../nodes/GraphWorkspace.js';
-import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js?v=planar-compositor';
-import { cutMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=planar-compositor';
-import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=planar-compositor';
+import { loadMovieMedia, movieMetadata, MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
+import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=planar-overlays';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=planar-overlays';
+import { moviePlaneOptions, resolveMoviePlane } from './MoviePlanes.js?v=planar-overlays';
 
 export function openMovieEditor( editor ) {
 
@@ -313,8 +314,10 @@ export function openMovieEditor( editor ) {
 		if ( inspecting ) addAsset.disabled = true;
 		tracks.hidden = inspector.hidden = inspecting;
 		const missing = data.strips.filter( strip => ! editor.sourceFiles.has( strip.path ) );
-		status.classList.toggle( 'is-error', missing.length > 0 );
-		status.textContent = missing.length ? 'Missing media: ' + missing.map( strip => strip.name ).join( ', ' ) : '';
+		const unresolved = data.strips.filter( strip => strip.plane && ! resolveMoviePlane( data, strip.plane ) );
+		status.classList.toggle( 'is-error', missing.length > 0 || unresolved.length > 0 );
+		status.textContent = missing.length ? 'Missing media: ' + missing.map( strip => strip.name ).join( ', ' ) :
+			unresolved.length ? 'Missing plane: ' + unresolved.map( strip => strip.name ).join( ', ' ) : '';
 		if ( inspecting ) return;
 		drawTracks();
 		inspector.replaceChildren();
@@ -333,6 +336,23 @@ export function openMovieEditor( editor ) {
 
 			} );
 			field( inspector, 'Name', strip.name, value => change( 'name', value ) );
+			const options = strip.kind === 'audio' ? [] :
+				moviePlaneOptions( { strips: data.strips.filter( item => item.id !== strip.id && ! item.plane ) }, strip.plane ).slice( 1 );
+			if ( options.length ) {
+
+				const label = element( 'label', inspector, 'Attach to Plane' );
+				const select = element( 'select', label );
+				select.setAttribute( 'aria-label', 'Attach to Plane' );
+				select.replaceChildren( new Option( 'None', '' ), ...options.map( ( [ value, name ] ) => new Option( name, value ) ) );
+				select.value = strip.plane ?? '';
+				select.onchange = () => {
+
+					try { change( 'plane', select.value ); }
+					catch ( error ) { select.value = strip.plane ?? ''; report( error.message ); }
+
+				};
+
+			}
 			for ( const [ key, name, min, max, step = 'any' ] of [
 				[ 'channel', 'Channel', 1, 32, 1 ], [ 'start', 'Start', 0, 86400 - strip.duration ],
 				[ 'duration', 'Length', 1 / data.fps, 86400 - strip.start ], [ 'offset', 'Source Offset', 0, 86400 ],
@@ -354,8 +374,7 @@ export function openMovieEditor( editor ) {
 						commit( label + ' media strip', next => {
 
 							const target = next.strips.find( item => item.id === strip.id );
-							const result = cutMovieStrip( target, edit, at, MathUtils.generateUUID() );
-							if ( result !== target ) next.strips.splice( next.strips.indexOf( target ) + 1, 0, result );
+							const result = editMovieStrip( next, target, edit, at, MathUtils.generateUUID );
 							selected = result.id;
 
 						} );
@@ -389,10 +408,11 @@ export function openMovieEditor( editor ) {
 		if ( importing ) return report( 'Wait for the media to finish importing.' );
 		if ( ! globalThis.MediaRecorder || ! canvas.captureStream ) return report( 'Movie export is unavailable in this browser.' );
 		if ( data.strips.some( strip => ! editor.sourceFiles.has( strip.path ) ) ) return report( 'Restore missing source media before exporting.' );
+		if ( data.strips.some( strip => strip.plane && ! resolveMoviePlane( data, strip.plane ) ) ) return report( 'Restore or clear missing plane attachments before exporting.' );
 		busy = true;
 		playback.pause();
 		exportButton.textContent = 'Cancel Export';
-		for ( const control of [ addFile, addAsset, assets, play, scrub, strips, tracking.button, ...inspector.querySelectorAll( 'input, button' ), ...tracks.querySelectorAll( 'button' ) ] ) control.disabled = true;
+		for ( const control of [ addFile, addAsset, assets, play, scrub, strips, tracking.button, ...inspector.querySelectorAll( 'input, select, button' ), ...tracks.querySelectorAll( 'button' ) ] ) control.disabled = true;
 		status.classList.remove( 'is-error' );
 		status.textContent = 'Recording the sequence in real time.';
 		const previous = playback.time;
@@ -411,6 +431,7 @@ export function openMovieEditor( editor ) {
 		}
 		try {
 
+			playback.preparePlaneRendering();
 			if ( data.strips.some( strip => strip.kind !== 'image' ) ) await playback.enableAudio( true );
 			if ( closed ) return;
 			stream = canvas.captureStream( data.fps );

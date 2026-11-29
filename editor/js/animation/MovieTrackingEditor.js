@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
-import { mediaSourceTime } from './MovieSequence.js?v=planar-compositor';
+import { mediaSourceTime } from './MovieSequence.js?v=planar-overlays';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=movie-track-nodes';
-import { trackMovieFeature } from './MovieTrackingJob.js?v=planar-compositor';
+import { trackMovieFeature } from './MovieTrackingJob.js?v=planar-overlays';
 import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=planar-compositor';
 
 const colors = [ '#ffb969', '#76dcff', '#9dde8a', '#f4a9de', '#fff381' ];

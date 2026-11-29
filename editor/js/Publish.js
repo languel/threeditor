@@ -1,7 +1,7 @@
 import { parse } from './libs/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
 import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
-import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=planar-compositor';
+import { activeCompositorGraph, compositorAssetURL, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=planar-overlays';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );

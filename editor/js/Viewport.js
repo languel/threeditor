@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=planar-compositor';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=planar-overlays';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
@@ -40,9 +40,9 @@ import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
-import { PostProcessingHost } from './PostProcessing.js?v=movie-track-nodes';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-compositor';
+import { PostProcessingHost } from './PostProcessing.js?v=planar-overlays';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-overlays';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-overlays';
 import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 

@@ -1,7 +1,7 @@
 import { UISpan } from './libs/ui.js';
 
 import { SidebarProjectApp } from './Sidebar.Project.App.js';
-import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=planar-compositor';
+import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=planar-overlays';
 import { SidebarProjectResources } from './Sidebar.Project.Resources.js';
 
 function SidebarProject( editor ) {

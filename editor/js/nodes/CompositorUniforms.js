@@ -1,5 +1,5 @@
 import { Color, MathUtils, Vector2, Vector3 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=planar-compositor';
+import { compositorBlendModes } from './CompositorNodes.js?v=planar-overlays';
 
 export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 

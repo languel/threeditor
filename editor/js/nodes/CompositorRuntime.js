@@ -1,24 +1,18 @@
 import * as THREE from 'three';
 import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
-import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=planar-compositor';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=planar-compositor';
-import { CompositorImages } from './CompositorImages.js?v=planar-compositor';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-compositor';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=planar-overlays';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=planar-overlays';
+import { CompositorImages } from './CompositorImages.js?v=planar-overlays';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-overlays';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
-import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-compositor';
-import { invertProjectiveMap, unitToQuad } from '../animation/PlanarMapping.js?v=planar-compositor';
+import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-overlays';
+import { invertProjectiveMap, projectiveUVGLSL, unitToQuad } from '../animation/PlanarMapping.js?v=planar-overlays';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
 const outputPass = Symbol( 'Composite output' );
-const pinCoordinates = `
-	vec3 position = vec3( coord.x, 1.0 - coord.y, 1.0 );
-	float w = dot( pinW, position );
-	vec2 at = vec2( dot( pinU, position ), dot( pinV, position ) ) / ( abs( w ) > 1e-6 ? w : 1.0 );
-	bool inside = pinValid > 0.5 && abs( w ) > 1e-6 &&
-		all( greaterThanEqual( at, vec2( 0.0 ) ) ) && all( lessThanEqual( at, vec2( 1.0 ) ) );
-`;
+const pinCoordinates = 'bool inside; vec2 at = projectiveUV( vec2( coord.x, 1.0 - coord.y ), inside );';
 
 const formulas = {
 	color: 'gl_FragColor = vec4( rgb, factor );',
@@ -86,8 +80,7 @@ function material( operation ) {
 			uniform vec2 axis, offset, scale, rotation;
 			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
 			uniform float cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd, invert;
-			uniform vec3 pinU, pinV, pinW;
-			uniform float pinValid;
+			${ projectiveUVGLSL }
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
 			float rangeDepth() {

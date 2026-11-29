@@ -1,6 +1,6 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { mediaSourceTime, validateMovieTracking } from './MovieTrackingData.js?v=movie-track-nodes';
-import { parseMoviePlaneReference, validateMoviePlanes } from './MoviePlanes.js?v=planar-compositor';
+import { moviePlaneReference, parseMoviePlaneReference, resolveMoviePlane, validateMoviePlanes } from './MoviePlanes.js?v=planar-overlays';
 
 export { mediaSourceTime };
 
@@ -54,6 +54,12 @@ export function validateMovieSequence( sequence ) {
 		}
 
 	}
+	for ( const strip of strips ) {
+
+		const source = strip.plane && resolveMoviePlane( sequence, strip.plane )?.strip;
+		if ( source === strip || source?.plane ) throw new Error( 'Attach a strip to a plane on a separate video without a plane attachment.' );
+
+	}
 	return sequence;
 
 }
@@ -67,7 +73,7 @@ export function setMovieSequence( editor, sequence, label = 'Edit movie sequence
 
 }
 
-export function cutMovieStrip( strip, edit, time, id ) {
+function cutMovieStrip( strip, edit, time, id ) {
 
 	const start = strip.start, end = start + strip.duration;
 	if ( edit === 'duplicate' ) return { ...structuredClone( strip ), id, start: time, name: strip.name + ' Copy' };
@@ -90,5 +96,31 @@ export function cutMovieStrip( strip, edit, time, id ) {
 
 	}
 	return later;
+
+}
+
+export function editMovieStrip( sequence, source, operation, time, newID ) {
+
+	const result = cutMovieStrip( source, operation, time, newID() );
+	if ( result === source ) return result;
+	sequence.strips.splice( sequence.strips.indexOf( source ) + 1, 0, result );
+	if ( operation !== 'split' || ! source.tracking?.planes?.length ) return result;
+
+	for ( const overlay of [ ...sequence.strips ] ) {
+
+		const reference = parseMoviePlaneReference( overlay.plane );
+		if ( reference?.[ 0 ] !== source.id || overlay.start + overlay.duration <= time + 1e-6 ) continue;
+		const attachment = moviePlaneReference( result.id, reference[ 1 ] );
+		if ( overlay.start >= time - 1e-6 ) overlay.plane = attachment;
+		else {
+
+			const tail = cutMovieStrip( overlay, 'split', time, newID() );
+			tail.plane = attachment;
+			sequence.strips.splice( sequence.strips.indexOf( overlay ) + 1, 0, tail );
+
+		}
+
+	}
+	return result;
 
 }
