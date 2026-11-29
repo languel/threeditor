@@ -6,22 +6,22 @@ import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutp
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
 import { PostProcessingHost } from '../PostProcessing.js?v=movie-track-nodes';
-import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=movie-track-nodes';
+import { activeCompositorGraph } from '../nodes/CompositorNodes.js?v=planar-compositor';
 /* global THREE, __THREEEDITOR_RENDERER__ */
 import { createCameraController } from 'three/addons/controls/CameraController.js';
 import { hasRestriction, withEnabledObjects } from '../ObjectRestrictions.js';
 import { scriptSourceForExecution } from '../ScriptParams.js';
 import { createP5Sketch } from '../P5Sketch.js';
 import { GeometrySimulation } from '../nodes/GeometrySimulation.js?v=armature-curves';
-import { LogicRuntime } from '../nodes/LogicRuntime.js?v=movie-track-nodes';
-import { NodeComponentRuntime } from '../nodes/NodeComponents.js?v=movie-track-nodes';
+import { LogicRuntime } from '../nodes/LogicRuntime.js?v=planar-compositor';
+import { NodeComponentRuntime } from '../nodes/NodeComponents.js?v=planar-compositor';
 import { releaseArmatureGeometry, withArmatureDeformation } from '../rigging/ArmatureDeformation.js?v=editor-baseline';
-import { releaseSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=movie-track-nodes';
+import { releaseSceneGeometry } from '../nodes/SceneGeometryNodes.js?v=planar-compositor';
 import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js?v=scene-physics';
 import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
 import { readGamepads } from '../nodes/LogicInput.js?v=armature-curves';
-import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=compositor-depth';
-import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=movie-track-nodes';
+import { installShaderGraphs, withShaderGraphs } from '../nodes/ShaderGraphRuntime.js?v=planar-compositor';
+import { installCompositorWebGPU } from '../nodes/CompositorWebGPU.js?v=planar-compositor';
 
 // Body for p5 sketch scripts: runs the student's global-mode source in a p5
 // instance and projects its canvas onto the host mesh as a live texture.

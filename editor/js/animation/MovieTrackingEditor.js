@@ -1,7 +1,8 @@
 import { MathUtils } from 'three';
-import { mediaSourceTime } from './MovieSequence.js?v=movie-track-nodes';
+import { mediaSourceTime } from './MovieSequence.js?v=planar-compositor';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=movie-track-nodes';
-import { trackMovieFeature } from './MovieTrackingJob.js?v=movie-track-nodes';
+import { trackMovieFeature } from './MovieTrackingJob.js?v=planar-compositor';
+import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=planar-compositor';
 
 const colors = [ '#ffb969', '#76dcff', '#9dde8a', '#f4a9de', '#fff381' ];
 
@@ -70,7 +71,8 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 
 		if ( ! active && strip?.kind !== 'video' ) return;
 		active = ! active;
-		placement = null;
+		setMarkerPlacement( null );
+		planes.disarm();
 		if ( ! active ) job?.abort();
 		changed();
 
@@ -87,6 +89,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 	const remove = button( controls, 'Remove Track', () => update( 'Remove movie feature track', tracking => {
 
 		tracking.tracks = tracking.tracks.filter( track => track.id !== trackID );
+		if ( tracking.planes ) tracking.planes = tracking.planes.filter( plane => ! plane.tracks.includes( trackID ) );
 
 	} ) );
 	const previousFrame = button( controls, 'Previous Frame', () => step( -1 ) );
@@ -133,7 +136,17 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 	} ) );
 	const notice = document.createElement( 'output' );
 	notice.setAttribute( 'role', 'status' );
-	controls.append( advanced, notice );
+	controls.append( advanced );
+	const planes = createMoviePlanesEditor( controls, {
+		update, redraw: draw, report: message => { notice.textContent = message; },
+		place( active ) {
+
+			if ( active ) setMarkerPlacement( null );
+			overlay.toggleAttribute( 'data-place-marker', active || !! placement );
+
+		}
+	} );
+	controls.append( notice );
 	for ( const [ input, property, read ] of [
 		[ enable, 'enabled', () => enable.checked ], [ mode, 'mode', () => mode.value ],
 		[ influence, 'influence', () => influence.valueAsNumber ], [ zoom, 'autoZoom', () => zoom.checked ],
@@ -198,11 +211,18 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 
 	function arm( target ) {
 
-		placement = placement === target ? null : target;
+		planes.disarm();
+		setMarkerPlacement( placement === target ? null : target );
+		notice.textContent = placement ? 'Click a distinct feature in the source image.' : '';
+
+	}
+
+	function setMarkerPlacement( target ) {
+
+		placement = target;
 		add.setAttribute( 'aria-pressed', String( placement === 'new' ) );
 		correct.setAttribute( 'aria-pressed', String( placement === 'current' ) );
 		overlay.toggleAttribute( 'data-place-marker', !! placement );
-		notice.textContent = placement ? 'Click a distinct feature in the source image.' : '';
 
 	}
 
@@ -222,6 +242,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		const scale = Math.max( .01, Math.min( overlay.clientWidth / overlay.width, overlay.clientHeight / overlay.height ) );
 		const at = image.time;
 		const xy = point => [ image.x + point.x * image.width, image.y + point.y * image.height ];
+		planes.draw( ctx, image, scale );
 		for ( const [ index, track ] of ( strip?.tracking?.tracks ?? [] ).entries() ) {
 
 			const current = track.id === trackID;
@@ -262,6 +283,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		anchor.disabled = ! strip?.tracking?.tracks.some( item => item.stabilize && sampleMovieTrack( item, sourceTime() ) ) || !! job;
 		previousFrame.disabled = ! strip || playback.time <= strip.start + 1e-6 || !! job;
 		nextFrame.disabled = ! strip || playback.time >= strip.start + strip.duration - 1e-6 || !! job;
+		planes.setFrame( frame );
 
 	}
 
@@ -274,6 +296,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		const y = ( event.clientY - rect.top - ( rect.height - overlay.height * scale ) / 2 ) / scale;
 		const u = ( x - frame.x ) / frame.width, v = ( y - frame.y ) / frame.height;
 		if ( u < 0 || u > 1 || v < 0 || v > 1 ) return;
+		if ( planes.pick( u, v ) ) return;
 		if ( ! placement ) {
 
 			const hit = strip.tracking?.tracks.find( track => {
@@ -366,6 +389,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		cancel.hidden = ! job;
 		cancel.disabled = ! job;
 		remove.disabled = name.disabled = use.disabled = clearBefore.disabled = clearAfter.disabled = ! track || !! job;
+		planes.sync( strip, !! job );
 		syncFrame();
 		draw();
 

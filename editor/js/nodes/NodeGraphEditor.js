@@ -1,8 +1,8 @@
-import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, removeNode } from './NodeGraph.js';
+import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, removeNode } from './NodeGraph.js?v=planar-compositor';
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode, wireBend } from './NodeGraphEdits.js';
 import { createNodeCatalog } from './NodeCatalog.js';
 import { registerGraphKeyboard } from './GraphKeyboard.js';
-import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from './NodeGroups.js?v=compositor-depth';
+import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from './NodeGroups.js?v=planar-compositor';
 
 let clipboard;
 
@@ -408,8 +408,9 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 				input.maxLength = spec.maxLength;
 
 			}
-			if ( spec.type === 'vec3' ) input.title = 'Enter X, Y, Z';
-			if ( input.type !== 'checkbox' ) input.value = spec.type === 'vec3' ? value.join( ', ' ) : value;
+			const vector = spec.type === 'vec2' || spec.type === 'vec3';
+			if ( vector ) input.title = spec.type === 'vec2' ? 'Enter X, Y' : 'Enter X, Y, Z';
+			if ( input.type !== 'checkbox' ) input.value = vector ? value.join( ', ' ) : value;
 			input.disabled = ! editable;
 			input.dataset.focus = [ node.id, 'value', name ].join( '/' );
 			input.setAttribute( 'aria-label', def.label + ' / ' + spec.label );
@@ -418,7 +419,7 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 				const target = draft.nodes.find( item => item.id === node.id );
 				if ( input.type === 'number' ) target.values[ name ] = input.valueAsNumber;
 				else if ( input.type === 'checkbox' ) target.values[ name ] = input.checked;
-				else if ( spec.type === 'vec3' ) target.values[ name ] = input.value.trim().split( /\s*,\s*|\s+/ ).filter( Boolean ).map( Number );
+				else if ( vector ) target.values[ name ] = input.value.trim().split( /\s*,\s*|\s+/ ).filter( Boolean ).map( Number );
 				else target.values[ name ] = input.value;
 
 			} );

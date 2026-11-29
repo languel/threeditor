@@ -1,5 +1,5 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=movie-track-nodes';
-import { canModify } from './modeling/Modifiers.js?v=movie-track-nodes';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=planar-compositor';
+import { canModify } from './modeling/Modifiers.js?v=planar-compositor';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 

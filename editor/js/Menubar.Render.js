@@ -1,7 +1,7 @@
 import { withViewportShading } from './ViewportShading.js';
 import { releaseArmatureGeometry, withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
-import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=movie-track-nodes';
-import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=movie-track-nodes';
+import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=planar-compositor';
+import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=planar-compositor';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIButton, UIInteger, UISelect, UIText } from './libs/ui.js';
@@ -11,12 +11,12 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView } from './modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=movie-track-nodes';
+import { APP } from './libs/app.js?v=planar-compositor';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
-import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=compositor-depth';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=movie-track-nodes';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=movie-track-nodes';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=movie-track-nodes';
+import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-compositor';
+import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=planar-compositor';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-compositor';
 import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
 

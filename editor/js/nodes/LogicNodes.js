@@ -1,7 +1,7 @@
-import { activeGraph, addNode, createGraph, dataflowOrder, indexGraph } from './NodeGraph.js';
+import { activeGraph, addNode, createGraph, dataflowOrder, indexGraph } from './NodeGraph.js?v=planar-compositor';
 import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
 import { numberInput, VALUE_NODES } from './ValueNodes.js';
-import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=compositor-depth';
+import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=planar-compositor';
 import { bendFields, bendHandleModes } from '../rigging/BendyBones.js?v=bendy-handles';
 
 const event = label => ( { label, type: 'event' } );

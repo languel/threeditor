@@ -1,7 +1,9 @@
-import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planDataflow } from './NodeGraph.js';
-import { expandNodeGroups } from './NodeGroups.js?v=compositor-depth';
+import { addNode, connectNodes, createGraph, dataflowOrder, indexGraph, planDataflow } from './NodeGraph.js?v=planar-compositor';
+import { expandNodeGroups } from './NodeGroups.js?v=planar-compositor';
 import { VALUE_NODES } from './ValueNodes.js';
 import { movieTrackInputs, movieTrackOutputs } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { parseMoviePlaneReference, PLANE_CORNERS } from '../animation/MoviePlanes.js?v=planar-compositor';
+import { UNIT_QUAD } from '../animation/PlanarMapping.js?v=planar-compositor';
 
 const renderLayers = 'compositor.renderLayers';
 const output = 'compositor.output';
@@ -13,6 +15,12 @@ const effect = ( label, category, inputs ) => ( { label, category, inputs, outpu
 const choice = ( label, options ) => ( { type: 'string', label, options, default: options[ 0 ] } );
 const color = ( label, value ) => ( { type: 'color', label, default: value } );
 const mask = { other: { type: 'image', label: 'Mask', optional: true } };
+export const pinInputs = [ 'topLeft', 'topRight', 'bottomRight', 'bottomLeft' ];
+const pinSockets = Object.fromEntries( pinInputs.map( ( name, index ) => [
+	name, { type: 'vec2', label: PLANE_CORNERS[ index ], default: UNIT_QUAD[ index ] }
+] ) );
+const planeImage = { image: { ...image.image, optional: true } };
+const pinned = { ...image, mask: { type: 'image', label: 'Plane Mask' } };
 const axes = {
 	x: number( 'X', 0, -4, 4 ),
 	y: number( 'Y', 0, -4, 4 )
@@ -60,6 +68,16 @@ export const COMPOSITOR_DOMAIN = {
 			gamma: number( 'Gamma', 1, .01, 10 ) } ) ],
 		[ 'compositor.transform', effect( 'Transform', 'Distort', { ...image, ...axes,
 			angle: number( 'Angle (°)', 0, -3600, 3600 ), scale: number( 'Scale', 1, .001, 8 ) } ) ],
+		[ 'compositor.cornerPin', { label: 'Corner Pin', category: 'Distort', outputs: pinned, inputs: { ...planeImage, ...pinSockets } } ],
+		[ 'compositor.planeTrack', { label: 'Plane Track Deform', category: 'Distort', outputs: pinned, inputs: {
+			...planeImage,
+			plane: { type: 'string', label: 'Plane', default: '', moviePlane: true, validate( value ) {
+
+				if ( value && ! parseMoviePlaneReference( value ) ) throw new Error( 'Choose a saved movie plane.' );
+
+			} },
+			time: { type: 'number', label: 'Sequence Time (s)', optional: true }
+		} } ],
 		[ 'compositor.blur', effect( 'Blur', 'Filter', { ...image, radius: number( 'Radius', 4, 0, 128 ) } ) ],
 		[ 'compositor.vignette', effect( 'Vignette', 'Filter', { ...image, factor: number( 'Strength', 0.5, 0, 1 ) } ) ],
 		[ 'compositor.luminance', effect( 'RGB to BW', 'Converter', image ) ],

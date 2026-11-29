@@ -1,9 +1,9 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
-import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=movie-track-nodes';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=movie-track-nodes';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
+import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=planar-compositor';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=planar-compositor';
 import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
 
 export function openLogicNodes( editor ) {

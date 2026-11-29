@@ -127,6 +127,11 @@ export function validateSocketValue( value, socket ) {
 		throw new Error( socket.label + ' needs a finite three-dimensional vector.' );
 
 	}
+	if ( socket.type === 'vec2' && ( ! Array.isArray( value ) || value.length !== 2 || ! value.every( Number.isFinite ) ) ) {
+
+		throw new Error( socket.label + ' needs a finite two-dimensional vector.' );
+
+	}
 	socket.validate?.( value );
 
 }

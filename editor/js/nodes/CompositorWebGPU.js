@@ -1,5 +1,5 @@
 import { NoBlending } from 'three';
-import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=movie-track-nodes';
+import { createCompositorUniforms, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-compositor';
 
 const implementations = new WeakMap();
 
@@ -124,6 +124,18 @@ export function createWebGPUCompositor( renderer ) {
 			case 'ellipse': {
 				const radius = bottomUp.sub( 0.5 ).sub( offset ).mul( 2 ).div( scale ).length();
 				fragment = vec4( vec3( smoothstep( max( softness, 1e-6 ).oneMinus(), 1, radius ).oneMinus() ), 1 );
+				break;
+			}
+			case 'cornerPin':
+			case 'cornerPinMask': {
+				const { pinU, pinV, pinW, pinValid } = params;
+				const position = vec3( coord, 1 );
+				const w = pinW.dot( position );
+				const valid = w.abs().greaterThan( 1e-6 );
+				const at = vec2( pinU.dot( position ), pinV.dot( position ) ).div( valid.select( w, 1 ) );
+				const inside = step( vec2( 0 ), at ).mul( step( at, vec2( 1 ) ) );
+				const coverage = inside.x.mul( inside.y ).mul( valid.select( pinValid, 0 ) );
+				fragment = operation === 'cornerPin' ? first.sample( at.clamp( 0, 1 ) ).mul( coverage ) : vec4( vec3( coverage ), 1 );
 				break;
 			}
 			case 'blur': {

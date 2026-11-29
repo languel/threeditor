@@ -1,5 +1,6 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { mediaSourceTime, validateMovieTracking } from './MovieTrackingData.js?v=movie-track-nodes';
+import { parseMoviePlaneReference, validateMoviePlanes } from './MoviePlanes.js?v=planar-compositor';
 
 export { mediaSourceTime };
 
@@ -43,10 +44,12 @@ export function validateMovieSequence( sequence ) {
 			! Number.isInteger( channel ) || channel < 1 || channel > 32 || opacity < 0 || opacity > 1 ||
 			volume < 0 || volume > 1 || fadeIn < 0 || fadeOut < 0 ) throw new Error( 'A media strip has invalid timing or settings.' );
 		ids.add( id );
+		if ( strip.plane && ( kind === 'audio' || ! parseMoviePlaneReference( strip.plane ) ) ) throw new Error( 'Invalid plane attachment on a media strip.' );
 		if ( strip.tracking !== undefined ) {
 
 			if ( kind !== 'video' ) throw new Error( 'Feature tracking requires a video strip.' );
 			validateMovieTracking( strip.tracking );
+			validateMoviePlanes( strip.tracking );
 
 		}
 

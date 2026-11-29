@@ -1,4 +1,4 @@
-import { compileShaderGraph } from './ShaderNodes.js?v=compositor-depth';
+import { compileShaderGraph } from './ShaderNodes.js?v=planar-compositor';
 
 const renderers = new WeakMap();
 

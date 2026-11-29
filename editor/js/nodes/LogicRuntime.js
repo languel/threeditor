@@ -10,8 +10,8 @@ import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings,
 import { attachObjectToBone, boneAttachment } from '../rigging/BoneAttachments.js?v=stretch-to';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { LogicInput } from './LogicInput.js?v=armature-curves';
-import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=movie-track-nodes';
-import { validateSocketValue } from './NodeGraph.js';
+import { LOGIC_DOMAIN, planLogicGraph } from './LogicNodes.js?v=planar-compositor';
+import { validateSocketValue } from './NodeGraph.js?v=planar-compositor';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
 

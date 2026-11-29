@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
-import { movieMetadata, loadMovieMedia } from './MoviePlayback.js?v=movie-track-nodes';
-import { movieSequence, setMovieSequence } from './MovieSequence.js?v=movie-track-nodes';
+import { movieMetadata, loadMovieMedia } from './MoviePlayback.js?v=planar-compositor';
+import { movieSequence, setMovieSequence } from './MovieSequence.js?v=planar-compositor';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, mergeMovieTrackRun, sampleMovieTrack } from './MovieTrackingData.js?v=movie-track-nodes';
 import { matchMovieFeature, movieFeaturePattern } from './MovieFeatureMatching.js';
 

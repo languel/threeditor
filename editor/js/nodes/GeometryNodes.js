@@ -1,11 +1,11 @@
-import { addNode, connectNodes, createGraph, dataflowOrder, evaluateDataflow, planDataflow, validateSocketValue } from './NodeGraph.js';
+import { addNode, connectNodes, createGraph, dataflowOrder, evaluateDataflow, planDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
 import { numberInput, VALUE_NODES, VALUE_OPERATIONS } from './ValueNodes.js';
 import { joinGeometry } from './GeometryOperations.js';
 import { attributeInput, FIELD_NODES, FIELD_OPERATIONS, fieldInput, forEachVertex, sampleField, validAttributeName } from './GeometryFields.js';
 import { createProximity } from './GeometryProximity.js';
 import { distributeOnFaces, realizeInstances, verticesToPoints } from './GeometryScatter.js';
 import { CURVE_NODES, curveOperations, spline } from './GeometryCurves.js?v=armature-curves';
-import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=compositor-depth';
+import { expandNodeGroups, nodeGroupsDomain } from './NodeGroups.js?v=planar-compositor';
 import { sampleArmatureCurves } from './ArmatureCurves.js?v=armature-deform';
 import { deformGeometryWithRig, sampleDeformRig } from './ArmatureDeformNode.js?v=editor-baseline';
 import { movieTrackInputs, movieTrackOutputs, readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';

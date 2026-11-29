@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=movie-track-nodes';
-import { exportEditorHtml } from './EditorHtml.js?v=movie-track-nodes';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=planar-compositor';
+import { exportEditorHtml } from './EditorHtml.js?v=planar-compositor';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -28,22 +28,23 @@ import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from './rigging/BendyBones.js?v=bendy-handles';
 import { boneAttachment } from './rigging/BoneAttachments.js?v=stretch-to';
 import { sampleArmatureCurves } from './nodes/ArmatureCurves.js?v=armature-deform';
-import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=movie-track-nodes';
-import { addNode, connectNodes } from './nodes/NodeGraph.js';
-import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=movie-track-nodes';
+import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=planar-compositor';
+import { addNode, connectNodes } from './nodes/NodeGraph.js?v=planar-compositor';
+import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
 import { consoleEntries } from './EditorConsole.js';
-import { createCompositorGraph } from './nodes/CompositorNodes.js?v=movie-track-nodes';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=movie-track-nodes';
+import { createCompositorGraph } from './nodes/CompositorNodes.js?v=planar-compositor';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=planar-compositor';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from './animation/TimelineData.js?v=animation-editors';
-import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=movie-track-nodes';
+import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=planar-compositor';
 import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './animation/MovieTrackingData.js?v=movie-track-nodes';
-import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=movie-track-nodes';
+import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-compositor';
 import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
+import { createMoviePlane, moviePlaneReference, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-compositor';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
-import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=movie-track-nodes';
-import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=movie-track-nodes';
+import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=planar-compositor';
+import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';
 import { hasRestriction } from './ObjectRestrictions.js';
 
 // The page API and WebMCP call the same descriptors and handlers.
@@ -154,6 +155,27 @@ function AgentAPI( editor ) {
   setMovieSequence( editor, next, 'Edit movie stabilization' );
   return target.tracking.stabilization;
  } );
+ add( 'movie_add_plane', 'Create an undoable movie plane from four feature tracks in top-left, top-right, bottom-right, bottom-left order.', {
+  strip: str, tracks: { type: 'array', items: str, minItems: 4, maxItems: 4 },
+  time: { type: 'number', minimum: 0, description: 'Reference time in source seconds.' }, name: str,
+  corners: { type: 'array', minItems: 4, maxItems: 4, items: {
+   type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2
+  }, description: 'Optional normalized surface corners at the reference time, in the same order.' }
+ }, [ 'strip', 'tracks', 'time' ], ( { strip, tracks, time, name, corners } ) => {
+  const sequence = structuredClone( movieSequence( editor.scene ) );
+  const target = sequence.strips.find( item => item.id === strip );
+  if ( target?.kind !== 'video' || ! target.tracking ) throw new Error( 'Choose a video strip with feature tracks.' );
+  const planes = target.tracking.planes ||= [];
+  const plane = createMoviePlane( target.tracking, { id: THREE.MathUtils.generateUUID(),
+   name: name?.trim() || 'Plane ' + ( planes.length + 1 ), tracks, reference: time, corners } );
+  planes.push( plane );
+  setMovieSequence( editor, sequence, 'Create movie plane' );
+  return { ...plane, feature: moviePlaneReference( strip, plane.id ) };
+ } );
+ add( 'movie_sample_plane', 'Sample the four normalized corners of a movie plane at a sequence time in seconds.', {
+  strip: str, plane: str, time: { type: 'number', minimum: 0 }
+ }, [ 'strip', 'plane', 'time' ], ( { strip, plane, time } ) =>
+  sampleSequencePlane( movieSequence( editor.scene ), moviePlaneReference( strip, plane ), time ) ?? null, true );
  add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
   ...timelineData( editor.scene ), playhead: editor.timeline.time
  } ), true );

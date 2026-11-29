@@ -1,11 +1,11 @@
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=movie-track-nodes';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=compositor-depth';
-import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=movie-track-nodes';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=planar-compositor';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=planar-compositor';
+import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=planar-compositor';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { movieTrackOptions } from './MovieTrackNodes.js?v=movie-track-nodes';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=movie-track-nodes';
+import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=planar-compositor';
 import { armatureOf } from '../rigging/Armature.js?v=armature-apply';
 
 export function addGeometryGraph( editor, object, blank ) {

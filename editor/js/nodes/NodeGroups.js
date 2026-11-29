@@ -1,4 +1,4 @@
-import { activeGraph, addNode, createGraph, indexGraph, validateSocketValue } from './NodeGraph.js';
+import { activeGraph, addNode, createGraph, indexGraph, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
 
 const groupInput = 'group.input';
 const groupOutput = 'group.output';

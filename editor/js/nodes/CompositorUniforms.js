@@ -1,5 +1,5 @@
-import { Color, MathUtils, Vector2 } from 'three';
-import { compositorBlendModes } from './CompositorNodes.js?v=movie-track-nodes';
+import { Color, MathUtils, Vector2, Vector3 } from 'three';
+import { compositorBlendModes } from './CompositorNodes.js?v=planar-compositor';
 
 export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 
@@ -11,7 +11,9 @@ export function createCompositorUniforms( wrap = value => ( { value } ) ) {
 		black: wrap( 0 ), white: wrap( 1 ), gamma: wrap( 1 ),
 		hasMask: wrap( 0 ), replaceAlpha: wrap( 0 ), blend: wrap( 0 ),
 		cameraNear: wrap( .1 ), cameraFar: wrap( 1000 ), reversed: wrap( 0 ), orthographic: wrap( 0 ),
-		depthStart: wrap( 0 ), depthEnd: wrap( 1 ), invert: wrap( 0 )
+		depthStart: wrap( 0 ), depthEnd: wrap( 1 ), invert: wrap( 0 ),
+		pinU: wrap( new Vector3( 1, 0, 0 ) ), pinV: wrap( new Vector3( 0, 1, 0 ) ),
+		pinW: wrap( new Vector3( 0, 0, 1 ) ), pinValid: wrap( 0 )
 	};
 
 }
@@ -43,6 +45,14 @@ export function updateCompositorUniforms( uniforms, inputs ) {
 	uniforms.depthStart.value = inputs.start ?? 0;
 	uniforms.depthEnd.value = Math.max( uniforms.depthStart.value + Math.max( .001, uniforms.depthStart.value * 1e-6 ), inputs.end ?? 1 );
 	uniforms.invert.value = inputs.invert ? 1 : 0;
+	uniforms.pinValid.value = inputs.pin ? 1 : 0;
+	if ( inputs.pin ) {
+
+		uniforms.pinU.value.fromArray( inputs.pin, 0 );
+		uniforms.pinV.value.fromArray( inputs.pin, 3 );
+		uniforms.pinW.value.fromArray( inputs.pin, 6 );
+
+	}
 
 }
 

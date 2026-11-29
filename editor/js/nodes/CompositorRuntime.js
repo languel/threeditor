@@ -1,15 +1,24 @@
 import * as THREE from 'three';
-import { evaluateDataflow, validateSocketValue } from './NodeGraph.js';
-import { compositorImagePaths, planCompositor } from './CompositorNodes.js?v=movie-track-nodes';
-import { createWebGPUCompositor } from './CompositorWebGPU.js?v=movie-track-nodes';
-import { CompositorImages } from './CompositorImages.js?v=movie-track-nodes';
-import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=movie-track-nodes';
+import { evaluateDataflow, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
+import { compositorImagePaths, pinInputs, planCompositor } from './CompositorNodes.js?v=planar-compositor';
+import { createWebGPUCompositor } from './CompositorWebGPU.js?v=planar-compositor';
+import { CompositorImages } from './CompositorImages.js?v=planar-compositor';
+import { createCompositorUniforms, fitCompositorImage, updateCompositorUniforms } from './CompositorUniforms.js?v=planar-compositor';
 import { VALUE_OPERATIONS } from './ValueNodes.js';
 import { readMovieTrack } from './MovieTrackNodes.js?v=movie-track-nodes';
+import { sampleSequencePlane } from '../animation/MoviePlanes.js?v=planar-compositor';
+import { invertProjectiveMap, unitToQuad } from '../animation/PlanarMapping.js?v=planar-compositor';
 
 const sceneTarget = Symbol( 'Scene color' );
 const blurTarget = Symbol( 'Blur scratch target' );
 const outputPass = Symbol( 'Composite output' );
+const pinCoordinates = `
+	vec3 position = vec3( coord.x, 1.0 - coord.y, 1.0 );
+	float w = dot( pinW, position );
+	vec2 at = vec2( dot( pinU, position ), dot( pinV, position ) ) / ( abs( w ) > 1e-6 ? w : 1.0 );
+	bool inside = pinValid > 0.5 && abs( w ) > 1e-6 &&
+		all( greaterThanEqual( at, vec2( 0.0 ) ) ) && all( lessThanEqual( at, vec2( 1.0 ) ) );
+`;
 
 const formulas = {
 	color: 'gl_FragColor = vec4( rgb, factor );',
@@ -50,6 +59,8 @@ const formulas = {
 		float radius = length( 2.0 * ( coord - 0.5 - offset ) / scale );
 		gl_FragColor = vec4( vec3( 1.0 - smoothstep( 1.0 - max( softness, 1e-6 ), 1.0, radius ) ), 1.0 );
 	`,
+	cornerPin: pinCoordinates + 'gl_FragColor = inside ? texture2D( first, vec2( at.x, 1.0 - at.y ) ) : vec4( 0.0 );',
+	cornerPinMask: pinCoordinates + 'gl_FragColor = vec4( vec3( inside ? 1.0 : 0.0 ), 1.0 );',
 	blur: `
 		vec4 sum = vec4( 0.0 );
 		for ( int i = -4; i <= 4; i ++ ) {
@@ -75,6 +86,8 @@ function material( operation ) {
 			uniform vec2 axis, offset, scale, rotation;
 			uniform float factor, exposure, contrast, saturation, softness, aspect, black, white, gamma, hasMask, replaceAlpha, blend;
 			uniform float cameraNear, cameraFar, reversed, orthographic, depthStart, depthEnd, invert;
+			uniform vec3 pinU, pinV, pinW;
+			uniform float pinValid;
 			float luminance( vec3 color ) { return dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); }
 			vec3 chroma( vec3 color ) { return color / max( color.r + color.g + color.b, 1e-6 ); }
 			float rangeDepth() {
@@ -176,6 +189,8 @@ export class CompositorRuntime {
 			catch { this.plan = null; }
 			this.images.keep( compositorImagePaths( this.plan ) );
 			this.captureDepth = this.plan?.steps?.some( step => step.bindings.some( binding => binding.socket.type === 'depth' && binding.from ) );
+			this.planeMasks = new Set( ( this.plan?.steps ?? [] ).flatMap( step =>
+				step.bindings.filter( binding => binding.from?.socket === 'mask' ).map( binding => binding.from.node ) ) );
 
 		}
 		if ( ( ! renderer.isWebGLRenderer && ! this.gpu ) || ! this.plan || this.plan.missing || renderer.xr.isPresenting ) return false;
@@ -188,7 +203,7 @@ export class CompositorRuntime {
 		const scissorTest = renderer.getScissorTest();
 		const autoClear = renderer.autoClear;
 		const ratio = renderer.getPixelRatio();
-		const budget = 12_000_000 / ( this.plan.steps.length + 1 );
+		const budget = 12_000_000 / ( this.plan.steps.length + this.planeMasks.size + 1 );
 		const limit = renderer.capabilities?.maxTextureSize ?? renderer.backend?.device?.limits.maxTextureDimension2D ?? 2048;
 		const scale = Math.min( ratio, Math.sqrt( budget / ( width * height ) ), limit / Math.max( width, height ) );
 		const w = Math.max( 1, Math.round( width * scale ) );
@@ -250,6 +265,25 @@ export class CompositorRuntime {
 
 				}
 				const target = this.target( node, w, h );
+				if ( operation === 'cornerPin' || operation === 'planeTrack' ) {
+
+					const corners = operation === 'cornerPin' ? pinInputs.map( key => inputs[ key ] ) :
+						sampleSequencePlane( scene?.userData.movieSequence, inputs.plane, inputs.time ?? time )?.corners;
+					const mapping = unitToQuad( corners );
+					const pin = mapping && invertProjectiveMap( mapping );
+					renderer.setRenderTarget( target );
+					this.draw( renderer, node, 'cornerPin', { image: inputs.image ?? this.images.texture( '' ), pin } );
+					let mask;
+					if ( this.planeMasks.has( node.id ) ) {
+
+						mask = this.target( step, w, h );
+						renderer.setRenderTarget( mask );
+						this.draw( renderer, step, 'cornerPinMask', { pin } );
+
+					}
+					return { image: target.texture, mask: mask?.texture };
+
+				}
 				if ( operation === 'loadImage' ) {
 
 					const image = this.images.texture( inputs.path );

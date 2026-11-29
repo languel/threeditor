@@ -1,5 +1,5 @@
 import { DataTexture, LinearFilter, SRGBColorSpace, TextureLoader } from 'three';
-import { compositorAssetURL } from './CompositorNodes.js?v=movie-track-nodes';
+import { compositorAssetURL } from './CompositorNodes.js?v=planar-compositor';
 
 export class CompositorImages {
 

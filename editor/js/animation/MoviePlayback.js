@@ -1,4 +1,4 @@
-import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=movie-track-nodes';
+import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=planar-compositor';
 import { movieStabilization, movieStabilizationZoom } from './MovieTrackingData.js?v=movie-track-nodes';
 
 export function loadMovieMedia( kind, url ) {

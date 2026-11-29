@@ -1,7 +1,7 @@
 import { UISpan } from './libs/ui.js';
 
 import { SidebarProjectApp } from './Sidebar.Project.App.js';
-import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=movie-track-nodes';
+import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=planar-compositor';
 import { SidebarProjectResources } from './Sidebar.Project.Resources.js';
 
 function SidebarProject( editor ) {

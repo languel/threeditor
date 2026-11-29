@@ -6,12 +6,12 @@ import { isProjector } from '../assets/Projector.js?v=projector-shadows';
 import { modelButton } from './ModelControls.js?v=color-sampler';
 import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
 import { openUVEditor } from './UVEditor.js?v=texture-projection';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=movie-track-nodes';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=compositor-depth';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=movie-track-nodes';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=movie-track-nodes';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=planar-compositor';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=planar-compositor';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=planar-compositor';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=planar-compositor';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=movie-track-nodes';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=planar-compositor';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

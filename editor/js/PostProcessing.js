@@ -1,5 +1,5 @@
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=movie-track-nodes';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=movie-track-nodes';
+import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-compositor';
+import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-compositor';
 
 // Optional per-scene post-processing for WebGLRenderer.
 export const DEFAULT_POSTPROCESSING = {

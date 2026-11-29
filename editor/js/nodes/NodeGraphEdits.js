@@ -1,5 +1,5 @@
-import { addNode, connectNodes, validateSocketValue } from './NodeGraph.js';
-import { copiedGroupDefinitions, importGroupDefinitions, nodeGroupsDomain } from './NodeGroups.js?v=compositor-depth';
+import { addNode, connectNodes, validateSocketValue } from './NodeGraph.js?v=planar-compositor';
+import { copiedGroupDefinitions, importGroupDefinitions, nodeGroupsDomain } from './NodeGroups.js?v=planar-compositor';
 
 export function copyNodes( graph, ids, catalog = graph.groups ) {
 
