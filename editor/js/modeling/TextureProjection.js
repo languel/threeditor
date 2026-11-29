@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetMaterialCommand } from '../commands/SetMaterialCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
-import { fitView } from './LightView.js';
+import { fitView } from './LightView.js?v=movie-camera';
 import { bakeTexture } from './TextureBake.js?v=texture-projection';
 import { pencilProjectionUV } from './PencilRibbon.js?v=texture-projection';
 import { pencilGrainTexture } from './PencilGrain.js?v=texture-projection';

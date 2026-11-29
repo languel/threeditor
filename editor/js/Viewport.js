@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=planar-overlays';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=movie-camera';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from './assets/Projector.js?v=projector-shadows';
@@ -38,7 +38,8 @@ import { SplatHost } from './assets/SplatHost.js';
 import { ViewportTools } from './modeling/ViewportTools.js?v=armature-curves';
 import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
-import { ViewLayout } from './modeling/ViewLayout.js?v=pane-navigation';
+import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
+import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
 import { ModelViewport } from './modeling/ModelViewport.js?v=armature-curves';
 import { PostProcessingHost } from './PostProcessing.js?v=planar-overlays';
 import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=planar-overlays';
@@ -524,7 +525,7 @@ function Viewport( editor ) {
 
 			if ( camera.isPerspectiveCamera ) {
 
-				camera.aspect = aspect;
+				camera.aspect = solvedCameraAspect( camera ) ?? aspect;
 
 			} else {
 
@@ -1422,7 +1423,9 @@ function Viewport( editor ) {
 			accumulation?.reset();
 			status = 'Raster · scene in motion';
 
-		} else if ( layout.frames.length === 1 && ! layout.optical && ( ! editor.viewportSplit || layout.maximizedPane ) ) {
+		} else if ( layout.frames.length === 1 && ! layout.optical &&
+			layout.frames[ 0 ].rect.width === layout.frames[ 0 ].area.width &&
+			layout.frames[ 0 ].rect.height === layout.frames[ 0 ].area.height && ( ! editor.viewportSplit || layout.maximizedPane ) ) {
 
 			if ( renderedFallback === undefined ) {
 
@@ -1537,7 +1540,8 @@ function Viewport( editor ) {
 		const width = container.dom.offsetWidth, height = container.dom.offsetHeight;
 		if ( ! width || ! height ) return;
 		const frames = layout.update( width, height );
-		const tiled = frames.length > 1 || !! layout.optical;
+		const tiled = frames.length > 1 || !! layout.optical ||
+			frames[ 0 ].rect.width !== frames[ 0 ].area.width || frames[ 0 ].rect.height !== frames[ 0 ].area.height;
 		const clean = cleanShading( editor.viewportShading );
 		const overlays = editor.viewportOverlays;
 		coverage.update( layout.optical, overlays && ! clean );

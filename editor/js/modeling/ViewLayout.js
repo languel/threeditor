@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { fitView, lightViewCamera } from './LightView.js';
+import { fitView, lightViewCamera, solvedCameraAspect } from './LightView.js?v=movie-camera';
 
 export class ViewLayout {
 
@@ -110,6 +110,8 @@ export class ViewLayout {
 			camera.updateMatrixWorld( true );
 
 		}
+		const fixed = solvedCameraAspect( camera );
+		if ( ! source && fixed ) rect = fitView( area, fixed );
 
 		this.frames = [ { key: soloDirector ? 'director' : 'source', camera, source, rect, area, director } ];
 		if ( split ) {
@@ -117,7 +119,8 @@ export class ViewLayout {
 			const view = editor.directorPaneCamera;
 			const first = areas[ 0 ];
 			const editing = view === editor.camera;
-			const aspect = view.isOrthographicCamera ? ( view.right - view.left ) / ( view.top - view.bottom ) : view.aspect;
+			const aspect = solvedCameraAspect( view ) ??
+				( view.isOrthographicCamera ? ( view.right - view.left ) / ( view.top - view.bottom ) : view.aspect );
 			this.frames.unshift( { key: 'director', camera: view, rect: editing ? first : fitView( first, aspect ), area: first, director: editing } );
 
 		}

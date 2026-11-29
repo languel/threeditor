@@ -1,8 +1,8 @@
 import { TimelineRuntime } from '../animation/TimelineRuntime.js?v=animation-editors';
 import { timelineData } from '../animation/TimelineData.js?v=animation-editors';
 import { isProjector } from '../assets/Projector.js';
-import { fitView, hasLightView, lightViewCamera } from '../modeling/LightView.js';
-import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js';
+import { fitView, hasLightView, lightViewCamera, solvedCameraAspect } from '../modeling/LightView.js?v=movie-camera';
+import { drawProjectorOutput, renderFittedView } from '../modeling/ProjectorOutput.js?v=movie-camera';
 import { StreamRouter } from '../streams/StreamRouter.js';
 import { SplatHost } from '../assets/SplatHost.js';
 import { PostProcessingHost } from '../PostProcessing.js?v=planar-overlays';
@@ -409,7 +409,7 @@ const APP = {
 
 			if ( camera.isPerspectiveCamera ) {
 
-				camera.aspect = aspect;
+				camera.aspect = solvedCameraAspect( camera ) ?? aspect;
 
 			} else {
 
@@ -486,7 +486,10 @@ const APP = {
 
 				} else {
 
-					postHost.render( renderer, scene, camera, this.width, this.height, draw, undefined, { time, fps: timelineData( scene ).fps } );
+					const render = ( { width, height } ) => postHost.render( renderer, scene, camera, width, height, draw,
+						undefined, { time, fps: timelineData( scene ).fps } );
+					if ( solvedCameraAspect( camera ) ) renderFittedView( THREE, renderer, scene, camera, this.width, this.height, render );
+					else render( this );
 
 				}
 
@@ -648,7 +651,7 @@ const APP = {
 			if ( ! event || ! logic.usesPointer || event.target !== renderer.domElement || projectorContext ) return;
 			let { left: x, top: y, width, height } = renderer.domElement.getBoundingClientRect();
 			if ( ! width || ! height ) return;
-			if ( opticalSource ) {
+			if ( opticalSource || solvedCameraAspect( camera ) ) {
 
 				const aspect = camera.isOrthographicCamera ? ( camera.right - camera.left ) / ( camera.top - camera.bottom ) : camera.aspect;
 				( { x, y, width, height } = fitView( { x, y, width, height }, aspect ) );

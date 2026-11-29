@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
-import { createMoviePlane, MAX_MOVIE_PLANES, PLANE_CORNERS, sampleMoviePlane } from './MoviePlanes.js?v=planar-overlays';
+import { createMoviePlane, MAX_MOVIE_PLANES, moviePlaneReference, PLANE_CORNERS, sampleMoviePlane } from './MoviePlanes.js?v=planar-overlays';
 
-export function createMoviePlanesEditor( controls, { update, redraw, place, report } ) {
+export function createMoviePlanesEditor( controls, { update, redraw, place, report, solve, viewCamera } ) {
 
 	const disclosure = document.createElement( 'details' );
 	const summary = document.createElement( 'summary' );
@@ -84,8 +84,69 @@ export function createMoviePlanesEditor( controls, { update, redraw, place, repo
 	} );
 	const availability = document.createElement( 'span' );
 	fields.append( availability );
+	const cameraControls = document.createElement( 'details' );
+	const cameraSummary = document.createElement( 'summary' );
+	cameraSummary.textContent = 'Camera Solve';
+	const cameraFields = document.createElement( 'div' );
+	cameraFields.className = 'node-graph-toolbar';
+	cameraControls.append( cameraSummary, cameraFields );
+	fields.append( cameraControls );
+	const sizeWidth = cameraField( 'Surface Width', 1, .0001, 1e6 );
+	const sizeHeight = cameraField( 'Surface Height', 1, .0001, 1e6 );
+	const fov = cameraField( 'Vertical FOV (°)', 50, 5, 170 );
+	const threshold = cameraField( 'Max Error (%)', 1.5, .01, 25 );
+	const estimate = cameraFlag( 'Estimate Lens', false );
+	const guide = cameraFlag( 'Add Surface Guide', true );
+	const useForOutput = cameraFlag( 'Use for Output', false );
+	estimate.onchange = syncButtons;
+	const runSolve = document.createElement( 'button' );
+	runSolve.type = 'button';
+	runSolve.textContent = 'Create Solved Camera';
+	runSolve.onclick = () => {
+
+		const plane = selected();
+		if ( ! plane || ! frame?.ready || blocked ) return;
+		solve( { plane: moviePlaneReference( strip.id, plane.id ), width: sizeWidth.valueAsNumber,
+			height: sizeHeight.valueAsNumber, aspect: frame.width / frame.height,
+			fov: estimate.checked ? undefined : fov.valueAsNumber, tolerance: threshold.valueAsNumber / 100,
+			guide: guide.checked, useForOutput: useForOutput.checked } );
+
+	};
+	const view = document.createElement( 'button' );
+	view.type = 'button';
+	view.textContent = 'View Solved Camera';
+	view.onclick = viewCamera;
+	cameraFields.append( runSolve, view );
 	picker.onchange = () => { planeID = picker.value; disarm(); sync(); redraw(); };
 	for ( const input of supports ) input.onchange = syncButtons;
+
+	function cameraField( text, value, min, max ) {
+
+		const label = document.createElement( 'label' );
+		const input = document.createElement( 'input' );
+		input.type = 'number';
+		input.step = 'any';
+		input.min = min;
+		input.max = max;
+		input.value = value;
+		input.setAttribute( 'aria-label', text );
+		label.append( text, input );
+		cameraFields.append( label );
+		return input;
+
+	}
+
+	function cameraFlag( text, value ) {
+
+		const label = document.createElement( 'label' );
+		const input = document.createElement( 'input' );
+		input.type = 'checkbox';
+		input.checked = value;
+		label.append( input, text );
+		cameraFields.append( label );
+		return input;
+
+	}
 
 	function disarm() {
 
@@ -106,6 +167,10 @@ export function createMoviePlanesEditor( controls, { update, redraw, place, repo
 		edit.hidden = corner.parentElement.hidden = rename.hidden = remove.hidden = ! plane;
 		edit.disabled = corner.disabled = blocked || ! sample;
 		rename.disabled = remove.disabled = blocked;
+		cameraControls.hidden = ! plane;
+		runSolve.disabled = blocked || ! frame?.ready;
+		fov.disabled = blocked || estimate.checked;
+		view.disabled = blocked;
 		availability.textContent = plane && frame?.ready && ! sample ? 'Plane unavailable at this frame.' : '';
 
 	}

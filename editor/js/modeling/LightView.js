@@ -1,5 +1,12 @@
 import { projectorOptics, isProjector } from '../assets/Projector.js';
 
+export function solvedCameraAspect( camera ) {
+
+	const aspect = camera?.userData.movieCameraSolve?.aspect;
+	return camera?.isPerspectiveCamera && Number.isFinite( aspect ) && aspect > 0 ? aspect : undefined;
+
+}
+
 export function hasLightView( object ) {
 
 	return isProjector( object ) || object?.isSpotLight || object?.isDirectionalLight ||

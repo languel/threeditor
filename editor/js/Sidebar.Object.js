@@ -1,8 +1,8 @@
 import { rigidBodySettings } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
-import { openProjectorOutput } from './modeling/ProjectorOutput.js';
-import { hasLightView } from './modeling/LightView.js';
+import { openProjectorOutput } from './modeling/ProjectorOutput.js?v=movie-camera';
+import { hasLightView } from './modeling/LightView.js?v=movie-camera';
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import * as THREE from 'three';
 

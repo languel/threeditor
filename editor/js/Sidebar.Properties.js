@@ -3,7 +3,7 @@ import { canModify } from './modeling/Modifiers.js?v=planar-compositor';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=scene-physics';
+import { SidebarObject } from './Sidebar.Object.js?v=movie-camera';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=apply-transforms';
 import { SidebarMaterial } from './Sidebar.Material.js?v=material-look-layout';
 import { SidebarModeling } from './Sidebar.Modeling.js?v=armature-curves';

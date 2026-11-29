@@ -5,7 +5,7 @@ import { SetValueCommand } from './commands/SetValueCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { SetLightViewCommand } from './commands/SetLightViewCommand.js';
-import { applyFlyLightPose, captureLightView, restoreLightView } from './modeling/LightView.js';
+import { applyFlyLightPose, captureLightView, restoreLightView } from './modeling/LightView.js?v=movie-camera';
 
 // Fly the actual viewport camera, including cameras under transformed parents.
 function FlyControls( editor, viewport ) {

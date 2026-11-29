@@ -3,8 +3,8 @@
 import { scriptSourceForExecution, serializeScript } from './ScriptParams.js';
 import { hasRestriction } from './ObjectRestrictions.js';
 import { isProjector, projectorOptics } from './assets/Projector.js';
-import { fitView, syncProjectorView } from './modeling/LightView.js';
-import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
+import { fitView, syncProjectorView } from './modeling/LightView.js?v=movie-camera';
+import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
 const TONE = { 1: 'LinearToneMapping', 2: 'ReinhardToneMapping', 3: 'CineonToneMapping', 4: 'ACESFilmicToneMapping', 6: 'AgXToneMapping', 7: 'NeutralToneMapping' };

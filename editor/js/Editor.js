@@ -1,4 +1,4 @@
-import { hasLightView, lightViewCamera } from './modeling/LightView.js';
+import { hasLightView, lightViewCamera } from './modeling/LightView.js?v=movie-camera';
 import { StreamRouter } from './streams/StreamRouter.js?v=drivers';
 import { isProjector, upgradeProjectorScript } from './assets/Projector.js?v=projector-shadows';
 import { createCameraHelper, createProjectorHelper } from './modeling/OpticsHelpers.js';

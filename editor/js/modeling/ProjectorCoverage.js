@@ -1,5 +1,5 @@
 import { hasRestriction } from '../ObjectRestrictions.js';
-import { lightViewCamera } from './LightView.js';
+import { lightViewCamera } from './LightView.js?v=movie-camera';
 import { modelButton } from './ModelControls.js?v=uv-anchors';
 
 function hitMaterial( hit ) {

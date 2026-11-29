@@ -11,8 +11,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=planar-overlays';
-import { exportEditorHtml } from './EditorHtml.js?v=planar-overlays';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=movie-camera';
+import { exportEditorHtml } from './EditorHtml.js?v=movie-camera';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from './rigging/Armature.js?v=armature-apply';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=stretch-to';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from './rigging/ArmatureConstraints.js?v=stretch-to';
@@ -42,6 +42,7 @@ import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from './a
 import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=planar-overlays';
 import { movieTrackReference } from './nodes/MovieTrackNodes.js?v=movie-track-nodes';
 import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from './animation/MoviePlanes.js?v=planar-overlays';
+import { createMovieCamera } from './animation/MovieCameraTools.js?v=movie-camera';
 import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=editor-baseline';
 import { createLogicGraph, planLogicGraph } from './nodes/LogicNodes.js?v=planar-compositor';
 import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';
@@ -190,6 +191,14 @@ function AgentAPI( editor ) {
   setMovieSequence( editor, sequence, 'Edit movie plane attachment' );
   return { strip, plane: overlay.plane ?? null };
  } );
+ add( 'movie_solve_camera', 'Create an animated perspective camera from a movie plane on a rectangle of known size. Saves the camera, timeline clips, and optional guide as one undo step.', {
+  plane: str, width: float( 'Physical rectangle width in scene units.' ), height: float( 'Physical rectangle height in scene units.' ),
+  aspect: float( 'Source image width divided by height.' ), fov: float( 'Vertical field of view in degrees. Omit to estimate from the plane.' ),
+  fps: float( 'Samples per sequence second. Defaults to the movie frame rate.' ),
+  tolerance: float( 'Maximum RMS reprojection error as a fraction of source image height. Defaults to 0.015.' ),
+  start: { type: 'number', minimum: 0 }, end: { type: 'number', minimum: 0 },
+  guide: { type: 'boolean' }, useForOutput: { type: 'boolean' }, name: str
+ }, [ 'plane', 'width', 'height', 'aspect' ], request => createMovieCamera( editor, request ) );
  add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
   ...timelineData( editor.scene ), playhead: editor.timeline.time
  } ), true );

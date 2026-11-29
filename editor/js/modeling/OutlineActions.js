@@ -3,7 +3,7 @@ import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { canEditLightMask, addLightMaskShape } from './LightMask.js?v=mask-editor';
-import { lightViewCamera } from './LightView.js';
+import { lightViewCamera } from './LightView.js?v=movie-camera';
 import { isClosedOutline, meshFromOutline, faceNormal, modelGeometry, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
 import { maskFromOutline } from './ProjectionMask.js';
 

@@ -148,3 +148,35 @@ export function solvePlanarCameraPose( corners, { width, height, aspect, fov } )
 	return { position, quaternion: cameraRotation, error };
 
 }
+
+export function estimatePlanarCameraFOV( samples, { width, height, aspect } ) {
+
+	const estimates = [];
+	for ( const corners of samples ) {
+
+		const h = unitToQuad( corners );
+		if ( ! h ) continue;
+		const x = ( h[ 0 ] - .5 * h[ 6 ] ) * aspect / width;
+		const y = ( h[ 3 ] - .5 * h[ 6 ] ) / width;
+		const z = h[ 6 ] / width;
+		const u = ( h[ 1 ] - .5 * h[ 7 ] ) * aspect / height;
+		const v = ( h[ 4 ] - .5 * h[ 7 ] ) / height;
+		const w = h[ 7 ] / height;
+		const length = Math.max( x * x + y * y, u * u + v * v );
+		if ( length <= 0 || Math.max( z * z, w * w ) < length * 1e-4 ) continue;
+		// The two rectangle directions have equal length and are orthogonal after removing the intrinsics.
+		const product = ( x * u + y * v ) / length;
+		const difference = ( x * x + y * y - u * u - v * v ) / length;
+		const weight = product * product + difference * difference;
+		if ( weight < 1e-8 ) continue;
+		const inverseFocalSquared = - ( product * z * w + difference * ( z * z - w * w ) ) / ( weight * length );
+		if ( inverseFocalSquared <= 0 ) continue;
+		const fov = MathUtils.radToDeg( 2 * Math.atan( .5 * Math.sqrt( inverseFocalSquared ) ) );
+		if ( fov >= 5 && fov <= 170 ) estimates.push( fov );
+
+	}
+	estimates.sort( ( a, b ) => a - b );
+	if ( ! estimates.length ) return;
+	return ( estimates[ ( estimates.length - 1 ) >> 1 ] + estimates[ estimates.length >> 1 ] ) / 2;
+
+}

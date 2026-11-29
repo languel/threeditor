@@ -8,10 +8,10 @@ import { UIPanel, UIRow, UIButton, UIInteger, UISelect, UIText } from './libs/ui
 
 import { withEnabledObjects } from './ObjectRestrictions.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js';
-import { fitView } from './modeling/LightView.js';
-import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js';
+import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
+import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=planar-overlays';
+import { APP } from './libs/app.js?v=movie-camera';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
 import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=planar-overlays';
@@ -285,7 +285,8 @@ class RenderImageDialog {
 
 			};
 
-			const aspect = outputWidth / outputHeight;
+			const fixedAspect = solvedCameraAspect( camera );
+			const aspect = fixedAspect ?? outputWidth / outputHeight;
 
 			if ( ! opticalCamera ) {
 
@@ -351,7 +352,7 @@ class RenderImageDialog {
 				renderer = new THREE.WebGLRenderer( { antialias: true, reversedDepthBuffer: true } );
 
 			}
-			const renderRect = opticalCamera && shadingTypeSelect.getValue() === 'realistic' ?
+			const renderRect = fixedAspect || opticalCamera && shadingTypeSelect.getValue() === 'realistic' ?
 				fitView( { x: 0, y: 0, width: outputWidth, height: outputHeight }, camera.aspect ) :
 				{ x: 0, y: 0, width: outputWidth, height: outputHeight };
 			renderer.setSize( renderRect.width, renderRect.height );

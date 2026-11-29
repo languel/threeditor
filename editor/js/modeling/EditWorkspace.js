@@ -11,7 +11,7 @@ import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=planar-composit
 import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=planar-compositor';
 import { openCompositor } from '../nodes/CompositorEditor.js?v=planar-overlays';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=planar-overlays';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=movie-camera';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

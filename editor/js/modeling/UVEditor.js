@@ -3,7 +3,7 @@ import { unwrapUVs } from 'three/addons/utils/unwrapUVs.js?v=uv-pack';
 import { modifierSource, setModifierStack } from './Modifiers.js?v=planar-compositor';
 import { bakeTexture } from './TextureBake.js?v=texture-projection';
 import { addProjectorCoverageControl } from './ProjectorCoverage.js?v=coverage-overlay';
-import { lightViewCamera } from './LightView.js';
+import { lightViewCamera } from './LightView.js?v=movie-camera';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';

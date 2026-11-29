@@ -2,7 +2,8 @@ import { MathUtils } from 'three';
 import { mediaSourceTime } from './MovieSequence.js?v=planar-overlays';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from './MovieTrackingData.js?v=movie-track-nodes';
 import { trackMovieFeature } from './MovieTrackingJob.js?v=planar-overlays';
-import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=planar-compositor';
+import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=movie-camera';
+import { createMovieCamera } from './MovieCameraTools.js?v=movie-camera';
 
 const colors = [ '#ffb969', '#76dcff', '#9dde8a', '#f4a9de', '#fff381' ];
 
@@ -16,7 +17,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 	overlay.setAttribute( 'aria-label', 'Feature markers' );
 	monitor.append( overlay );
 	const ctx = overlay.getContext( '2d' );
-	let strip, active = false, trackID, placement, frame, job, progress, closed = false;
+	let strip, active = false, trackID, placement, frame, job, progress, solvedCamera, closed = false;
 	const sourceTime = () => frame?.ready ? frame.time : Math.max( strip.offset, mediaSourceTime( strip, playback.time ) );
 	const sceneTime = time => strip.start + ( time - strip.offset ) / strip.rate;
 	const selectedTrack = () => strip?.tracking?.tracks.find( track => track.id === trackID );
@@ -123,7 +124,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 	const clearAfter = button( advancedControls, 'Clear Later Samples', () => clearSamples( 1 ) );
 	const back = button( controls, 'Track Backward', () => run( 'backward' ) );
 	const forward = button( controls, 'Track Forward', () => run( 'forward' ) );
-	const cancel = button( controls, 'Cancel Tracking', () => job?.abort() );
+	const cancel = button( controls, 'Cancel', () => job?.abort() );
 	const enable = check( 'Stabilize' );
 	const mode = select( 'Mode', STABILIZATION_MODES.map( name => [ name ] ) );
 	const influence = number( 'Influence', 0, 1, .01, 1 );
@@ -138,7 +139,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 	notice.setAttribute( 'role', 'status' );
 	controls.append( advanced );
 	const planes = createMoviePlanesEditor( controls, {
-		update, redraw: draw, report: message => { notice.textContent = message; },
+		update, redraw: draw, report: message => { notice.textContent = message; }, solve: solveCamera, viewCamera,
 		place( active ) {
 
 			if ( active ) setMarkerPlacement( null );
@@ -161,6 +162,50 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 				MathUtils.clamp( value, Number( input.min ), Number( input.max ) ) : value;
 
 		} );
+
+	}
+
+	async function solveCamera( request ) {
+
+		if ( job ) return;
+		const controller = job = new AbortController();
+		changed();
+		try {
+
+			solvedCamera = await createMovieCamera( editor, request, ( { solved, count, frame } ) => {
+
+				notice.textContent = 'Solving frame ' + frame + ' / ' + count + ' · ' + solved + ' accepted';
+
+			}, controller.signal );
+			notice.textContent = 'Camera created · ' + solvedCamera.accepted + ' frames · ' +
+				( solvedCamera.error * 100 ).toFixed( 2 ) + '% RMS error' +
+				( solvedCamera.estimatedLens ? ' · ' + solvedCamera.fov.toFixed( 1 ) + '° vertical FOV' : '' ) +
+				( solvedCamera.rejected ? ' · ' + solvedCamera.rejected + ' rejected' : '' );
+
+		} catch ( error ) {
+
+			notice.textContent = error.name === 'AbortError' ? 'Camera solve cancelled.' : error.message;
+
+		} finally {
+
+			job = null;
+			if ( ! closed ) changed();
+
+		}
+
+	}
+
+	function viewCamera() {
+
+		const camera = solvedCamera && editor.cameras[ solvedCamera.camera ];
+		if ( ! camera ) {
+
+			notice.textContent = 'Create a solved camera first.';
+			return;
+
+		}
+		editor.timeline.seek( solvedCamera.clips[ 0 ].start );
+		editor.setViewportCamera( camera.uuid, editor.viewportSplit ? 'director' : undefined );
 
 	}
 

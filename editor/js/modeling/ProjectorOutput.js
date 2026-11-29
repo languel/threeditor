@@ -1,4 +1,4 @@
-import { fitView } from './LightView.js';
+import { fitView } from './LightView.js?v=movie-camera';
 
 // Use the aperture of the same masked texture that feeds the simulated light.
 export function drawProjectorOutput( context, projector ) {
@@ -23,7 +23,7 @@ export function renderFittedView( THREE, renderer, scene, camera, width, height,
 
 	const aspect = camera.isOrthographicCamera ? ( camera.right - camera.left ) / ( camera.top - camera.bottom ) : camera.aspect;
 	const rect = fitView( { x: 0, y: 0, width, height }, aspect );
-	if ( rect.width === width && rect.height === height ) return draw();
+	if ( rect.width === width && rect.height === height ) return draw( rect );
 
 	const background = scene.background;
 	const clearColor = renderer.getClearColor( new THREE.Color() );
@@ -39,7 +39,7 @@ export function renderFittedView( THREE, renderer, scene, camera, width, height,
 		renderer.setViewport( rect.x, y, rect.width, rect.height );
 		renderer.setScissor( rect.x, y, rect.width, rect.height );
 		renderer.setScissorTest( true );
-		draw();
+		draw( rect );
 
 	} finally {
 
