@@ -166,3 +166,42 @@ test( 'parseProject reads an editor export without a renderer', () => {
 	assert.deepEqual( project.timeline, { fps: 30, clips: [] } );
 
 } );
+
+test( 'addScript attaches source or handlers to objects outside the loaded scene', async () => {
+
+	const { scene, camera } = stage();
+	const host = new THREE.Object3D();
+	const engine = new Engine( { scene, camera, input: false } );
+	await engine.load();
+	const log = [];
+	const removeSource = engine.addScript( host, { source: `
+		let spins = 0;
+		function start() { spins = 0; }
+		function update( event ) { this.rotation.y += event.delta / 1000; spins ++; }
+		function stop() { this.userData.spins = spins; }
+	` } );
+	engine.start();
+	const removeHandlers = engine.addScript( host, { start() { log.push( 'start ' + this.uuid.length ); }, update() { log.push( 'tick' ); } } );
+	engine.update( .5 );
+	removeHandlers();
+	engine.update( .5 );
+	assert.ok( Math.abs( host.rotation.y - 1 ) < 1e-9 );
+	assert.deepEqual( log, [ 'start 36', 'tick' ] );
+	removeSource();
+	assert.equal( host.userData.spins, 2, 'detaching while playing runs stop' );
+	engine.update( .5 );
+	assert.ok( Math.abs( host.rotation.y - 1 ) < 1e-9 );
+	engine.stop();
+
+} );
+
+test( 'parseProject keeps source independent of runtime edits', () => {
+
+	const { scene } = stage();
+	const project = parseProject( { scene: scene.toJSON(), camera: new THREE.PerspectiveCamera().toJSON() } );
+	addClip( project.scene, { id: 'x', name: 'Live', start: 0, duration: 1, tracks: [] } );
+	project.scene.userData.note = 'runtime';
+	assert.equal( project.source.scene.object.userData?.timeline, undefined );
+	assert.equal( project.source.scene.object.userData?.note, undefined );
+
+} );

@@ -22,6 +22,9 @@ For example, `await threeditor.call('threeditor_object_create', { type: 'box', n
 
 ## Maintenance
 
+The playback runtime lives in `engine/` and is documented in [ENGINE.md](../engine/ENGINE.md). Run `npm test` to run every test in Node. A resolver hook mirrors the editor's import map.
+
+
 The node subsystem lives in `editor/js/nodes`. `NodeGraph.js` defines the versioned graph format, typed links, and reusable dataflow planning. `NodeGraphEditor.js` renders nodes and sockets from a domain’s definitions. `GeometryNodes.js` supplies the geometry definitions and CPU evaluator, and the modifier stack owns the source mesh and serialized output. Shader and game-logic domains can supply their own node definitions and execution models using the shared format and editor.
 
 Nodes that define a body domain store a nested graph in `node.body`. The canvas edits that graph in place within the parent graph's undo history. Geometry evaluation compiles each reachable body with the parent. Repeat executes a body within a single evaluation. `GeometrySimulation.js` instead carries state across 60 fixed steps per second in the player and video renderer. The player owns transient buffers and restores frame zero on reset. Use `node tools/build-node-lessons.mjs` to regenerate the node lessons.

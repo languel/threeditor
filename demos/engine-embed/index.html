@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Engine embed · record a camera move</title>
+	<style>
+		* { box-sizing: border-box; }
+		body { margin: 0; overflow: hidden; background: #c9d9cb; color: #fcf7e9; font: 14px system-ui, sans-serif; }
+		canvas { display: block; }
+		header { position: fixed; top: 24px; left: 26px; pointer-events: none; text-shadow: 0 2px 18px #17271c; }
+		header p { font-size: 11px; letter-spacing: .19em; text-transform: uppercase; margin: 0 0 8px; }
+		h1 { font-size: clamp(22px,3.4vw,34px); font-weight: 500; letter-spacing: -.03em; margin: 0; }
+		aside { position: fixed; top: 24px; right: 24px; width: 260px; display: grid; gap: 10px; padding: 14px; border-radius: 10px; background: #1c3025e6; border: 1px solid #ffffff26; }
+		aside h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+		.row { display: flex; gap: 8px; flex-wrap: wrap; }
+		button { color: inherit; background: #2b4636; border: 1px solid #ffffff30; border-radius: 6px; padding: 8px 12px; font: inherit; cursor: pointer; }
+		button:hover:not(:disabled) { background: #3b5e49; }
+		button:disabled { opacity: .45; cursor: default; }
+		button.recording { background: #8c2f2f; border-color: #ff9c9c80; }
+		ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13px; }
+		ol:empty::before { content: 'No takes yet'; margin-left: -20px; opacity: .6; }
+		.status, .hint { font-size: 12px; opacity: .85; margin: 0; }
+		#error { position: fixed; inset: 30%; color: #26352b; }
+	</style>
+	<script type="importmap">{"imports":{"three":"../../build/three.module.js","three/webgpu":"../../build/three.webgpu.js","three/addons/":"../../examples/jsm/"}}</script>
+</head>
+<body>
+	<header><p>threeditor engine · host app</p><h1>Fox project inside an existing scene</h1></header>
+	<aside data-player-controls aria-label="Recorder">
+		<h2>Camera recorder</h2>
+		<p class="hint">Drag to orbit and scroll to zoom, then record a move.</p>
+		<div class="row">
+			<button id="record">Record</button>
+			<button id="play" disabled>Play last take</button>
+		</div>
+		<ol id="takes"></ol>
+		<div class="row">
+			<button id="download" disabled>Download scene.json</button>
+		</div>
+		<p class="status" id="status" aria-live="polite">Loading project…</p>
+	</aside>
+	<p id="error" role="alert" hidden></p>
+	<script type="module" src="./main.js"></script>
+</body>
+</html>

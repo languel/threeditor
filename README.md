@@ -27,4 +27,5 @@ For a smaller example, start with **A spinning cube** under **File → Examples 
 - [Editor and modeling reference](docs/editor-reference.md) covers the interface, examples, assets, materials, and modeling tools.
 - [Projection mapping](docs/projection-mapping.md) covers projectors, masks, alignment, and output. See also the [captured spaces examples](editor/examples/gallery/README.md).
 - [Scripting, animation, devices, and publishing](docs/interactive-scenes.md) covers scripts, the timeline, inputs, and export formats.
+- [Engine](engine/ENGINE.md) covers running, recording, and playing back scenes inside your own three.js app. Try the [embed demo](https://languel.github.io/threeditor/demos/engine-embed/).
 - [Developer setup](docs/development.md) covers running locally and maintaining the editor.

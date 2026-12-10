@@ -6,9 +6,13 @@ THREE.ObjectLoader.registerGeometry( 'TextGeometry', TextGeometry );
 
 // Parse an editor App export ({ project, scene, camera, scripts, ... }) into
 // three.js objects without creating a renderer. The scene can be rendered on
-// its own or added under a host scene.
+// its own or added under a host scene. camera is the project's main camera,
+// falling back to director, the editor's own view camera.
 export function parseProject( json, { resourcePath = '', manager } = {} ) {
 
+	// ObjectLoader keeps references into the JSON (userData), so runtime edits
+	// such as new timeline clips would otherwise leak into source.
+	const source = structuredClone( json );
 	const loader = new THREE.ObjectLoader( manager );
 	loader.setResourcePath( resourcePath );
 	const scene = loader.parse( json.scene );
@@ -22,7 +26,8 @@ export function parseProject( json, { resourcePath = '', manager } = {} ) {
 		scripts: json.scripts || {},
 		settings: json.project || {},
 		timeline: timelineData( scene ),
-		cameraTarget: json.mainCameraTarget || json.viewportTarget || json.controls?.center
+		cameraTarget: json.mainCameraTarget || json.viewportTarget || json.controls?.center,
+		source
 	};
 
 }

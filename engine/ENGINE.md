@@ -1,0 +1,209 @@
+# threeditor engine
+
+The engine runs, records, and plays back interactive three.js scenes. It is the runtime behind threeditor's Play mode and published pages, and it works in any three.js app without the editor.
+
+This file is the whole contract for host projects. You don't need to read the editor's source to use the engine.
+
+**Contents:** [Set up](#set-up) · [Choose a mode](#choose-a-mode) · [Engine](#engine) · [Scripts](#scripts) · [Recording and playback](#recording-and-playback) · [Player](#player) · [Projects and the timeline](#projects-and-the-timeline) · [Rules for engine code](#rules-for-engine-code)
+
+## Set up
+
+The engine is a folder of ES modules with no build step. Use it in one of two ways:
+
+- Add threeditor as a git submodule and import `threeditor/engine/index.js`.
+- Import it from the hosted copy at `https://languel.github.io/threeditor/engine/index.js`.
+
+Your page supplies three.js through an import map. The engine targets r187.
+
+```html
+<script type="importmap">
+{ "imports": {
+	"three": "./threeditor/build/three.module.js",
+	"three/webgpu": "./threeditor/build/three.webgpu.js",
+	"three/tsl": "./threeditor/build/three.tsl.js",
+	"three/addons/": "./threeditor/examples/jsm/",
+	"gaussian-splat-lite": "./threeditor/engine/vendor/gaussian-splat-lite/gaussian-splat-lite.module.js"
+} }
+</script>
+```
+
+You can point the map at your own three.js r187 instead, as long as the page loads only one copy. `three/webgpu`, `three/tsl`, and `gaussian-splat-lite` load only when a scene uses the WebGPU renderer or Gaussian splats.
+
+In Node, run `node --import ./tools/node/import-map.mjs` to resolve the same names. Everything except rendering and DOM input runs headless.
+
+## Choose a mode
+
+| Mode | Use it when | You own |
+| --- | --- | --- |
+| `playApp( json )` | You publish an editor project as a page. | Nothing. |
+| `Player` | You place an editor project in part of a page and control playback. | The container and its size. |
+| `Engine` | You already have a three.js app and want scripts, a timeline, recording, or streams. | The renderer, camera, scene, and loop. |
+
+The [embed demo](../demos/engine-embed/) shows `Engine` inside a host app. It loads an editor project into the host's scene, attaches a host script, and records camera moves into timeline clips. The [Fox demo](../demos/fox-follow/) uses `Player`.
+
+## Engine
+
+```js
+import * as THREE from 'three';
+import { Engine, loadProject } from './threeditor/engine/index.js';
+
+const project = await loadProject( './scene.json' ); // an editor export, optional
+world.add( project.scene );
+
+const engine = new Engine( { scene: project.scene, camera, renderer } );
+await engine.load( { scripts: project.scripts } );
+engine.start();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop( () => {
+
+	engine.update( clock.getDelta() );
+	engine.render( () => renderer.render( world, camera ) );
+
+} );
+```
+
+`engine.scene` can be your whole scene or a subtree. Timeline clips, logic graphs, and rigs are read from that subtree only.
+
+### Constructor options
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `scene` | a new `THREE.Scene` | The root the engine runs. Its `userData.timeline` holds the timeline. |
+| `camera` | `null` | Passed to scripts. Used by camera controllers and pointer rays. |
+| `renderer` | `null` | Used by shader graphs and passed to scripts. Never created by the engine. |
+| `domElement` | `renderer.domElement` | Pointer events are measured against this element. |
+| `streams` | a new `StreamRouter` | The event and value bus. Share one across engines to connect them. |
+| `input` | `true` | Listens to keyboard and pointer events on the document while playing. |
+| `inputScope` | `null` | When set, pointer events outside this element are ignored. |
+| `player` | the engine | The object scripts receive as `player`. |
+| `importModule`, `prepareScript` | — | Hooks for published pages that bundle script imports. |
+
+### Lifecycle
+
+| Call | Effect |
+| --- | --- |
+| `await load( { scene?, camera?, scripts?, physics? } )` | Prepares rig physics, compiles scripts, and runs each script's `init`. |
+| `start()` | Binds input, runs `start`, starts logic graphs and systems. Resets `time` to 0. |
+| `update( delta )` | Advances `time` by `delta` seconds. Runs the timeline, physics, simulation, `update` scripts, logic, streams, the camera controller, and systems, in that order. |
+| `seek( time )` | Evaluates the scene at an absolute time. Use it for scrubbing or offline renders. |
+| `render( draw? )` | Calls `draw` with rig deformation, shader graphs, and disabled objects applied. Wrap every draw call, including effect composers, in it. |
+| `stop()` | Runs `stop` on scripts and systems, restores values the timeline changed, and resets the simulation. |
+| `dispose()` | Stops and releases everything the engine created. |
+
+Read `engine.time` (seconds since `start`), `engine.playing`, and `engine.duration`, which is the end of the last timeline clip.
+
+### Extend it
+
+- `engine.addScript( object, script )` attaches a script to any object, including objects outside `engine.scene`. Pass `{ source }` in the script format below, or plain handlers such as `{ update( event ) {} }`. It returns a function that detaches the script.
+- `engine.on( name, handler )` listens to a script event, such as `'update'` or `'keydown'`, without an object. Listeners stay registered across `load()` calls.
+- `engine.use( system )` adds a system. A system is an object with any of `start( engine )`, `update( engine, time, delta )`, `seek( engine, time )`, `stop( engine )`, and `dispose( engine )`. Systems run after scripts. `use()` returns a function that removes the system.
+- `engine.setCameraController( engine.camera, { mode, target, follow } )` attaches a camera controller. The modes are `orbit`, `fly`, `firstPerson`, and `thirdPerson`. To drive a camera from your own loop, call `createCameraController( camera, element, options )` and its `update( delta )` yourself.
+- `engine.streams` is a `StreamRouter`. `publish( topic, value )` sets a value, `subscribe( topic, fn )` listens for one, `emit( name, detail )` sends an event, and `on( name, fn )` listens for events (`'*'` for all). Input arrives as the topics `input.key.<code>` and `input.pointer` and as the `keydown`, `pointerdown`, and other events. Logic graphs read and write the same bus.
+
+## Scripts
+
+A script is JavaScript attached to an object. The engine runs its body once, with `this` bound to the object, and keeps the handlers it defines.
+
+```js
+// @param speed = 1 (0..5)
+function start() { this.userData.turns = 0; }
+function update( event ) { this.rotation.y += params.speed * event.delta / 1000; }
+function stop() { this.rotation.y = 0; }
+```
+
+Scripts receive these names:
+
+| Name | Value |
+| --- | --- |
+| `this` | The object the script belongs to. |
+| `THREE` | The three.js module. No global is required. |
+| `scene`, `camera`, `renderer` | The engine's scene, camera, and renderer. |
+| `player` | The host: `streams`, `getScene()`, `getCamera()`, `getRenderer()`, and `setCameraController( object, options )`. Editor-only hooks such as `requestRender` may be missing. Call them with `?.()`. |
+| `params` | Values of the script's `@param` comments, when it declares any. |
+
+Handlers are `init`, `start`, `update`, `stop`, `keydown`, `keyup`, `pointerdown`, `pointerup`, and `pointermove`. `update` receives `{ time, delta }` in milliseconds. A script can also define `setParameters( next )` to respond when parameters change.
+
+Project JSON stores scripts as `scripts: { [objectUuid]: [ { name, source, enabled?, parameters? } ] }`. `engine.load( { scripts } )` attaches each one to the object with that UUID, or to `engine.camera` if the UUID matches it. Scripts whose objects are missing are skipped with a warning.
+
+## Recording and playback
+
+`Recorder` samples properties while the engine plays. A take converts to an ordinary timeline clip, so it plays back through the timeline and opens in the editor like any clip you key by hand.
+
+```js
+import { Recorder, TakePlayback, addClip, takeToClip } from './threeditor/engine/index.js';
+
+const recorder = new Recorder( engine, { fps: 30, topics: [ 'osc.' ] } )
+	.track( camera, [ 'position', 'rotation', 'fov' ] )
+	.track( dancer );                // position, rotation and scale
+
+recorder.start();
+// ... the user navigates, scripts move things, devices send values ...
+const take = recorder.stop();
+
+addClip( engine.scene, takeToClip( take, { name: 'Take 1', start: engine.time } ) ); // play it now
+engine.use( new TakePlayback( take, { offset: engine.time } ) );                     // replay its events too
+```
+
+- `track( object, properties )` records any property the timeline can animate. Examples include `position`, `rotation`, `scale`, `visible`, `fov`, `intensity`, and `color`. `trackTarget( target )` records a raw timeline target, such as a material slot or a script parameter.
+- Values are sampled at `fps` and keyed at the real engine time. `stop()` removes keys that linear interpolation reproduces, and `stop( { reduce: false } )` keeps them all. Rotations are unwrapped across ±π so playback turns the short way.
+- A take is plain JSON: `{ fps, duration, tracks, events, samples }`. Stream events are recorded by default. Pass `events: false` or a list of names to limit them. Topic values are recorded only for the names or prefixes in `topics`.
+- `TakePlayback` is a system. It re-emits a take's events and topic values at their recorded times, and `loop: true` repeats them. Replayed values aren't captured by a recorder running at the same time.
+
+While a clip drives a property, pause anything else that writes to it, such as a camera controller. When the clip ends, the timeline restores the value from before the clip.
+
+## Player
+
+`Player` plays an editor export and owns the renderer, canvas, and loop. It adds projector output, post-processing, compositor graphs, lens rendering, and splat rendering.
+
+```js
+import { Player } from './threeditor/engine/index.js';
+
+const player = new Player();
+await player.load( await ( await fetch( 'app.json' ) ).json() );
+container.append( player.dom );
+player.setSize( container.clientWidth, container.clientHeight );
+player.play();
+```
+
+`player.engine` is the `Engine` underneath, so recorders, systems, and `addScript` work the same way. `player.render( time )` and `await player.renderPrepared( time )` draw a single frame for video export. `playApp( json, importModule?, { container?, controls? } )` does all of this for a full page and returns the player.
+
+## Projects and the timeline
+
+`parseProject( json, { resourcePath? } )` and `await loadProject( url )` turn an editor export into three.js objects without a renderer. They return:
+
+- `scene`, the parsed scene
+- `camera`, the project's main camera, or the director if none is set
+- `director`, the editor's view camera
+- `scripts`, `settings`, `timeline`, and `cameraTarget`
+- `source`, a private copy of the JSON for saving changes
+
+The timeline lives in `scene.userData.timeline` as `{ fps, clips }`. A clip is `{ id, name, start, duration, tracks, fadeIn?, fadeOut?, influence?, layer? }`. A track is `{ target, keys }`, and a key is `{ time, value, interpolation }`. Interpolation is `linear`, `ease`, `bezier`, or `hold`. Key times are relative to the clip.
+
+A target names what a track animates: `{ kind, object, property }`, where `object` is a UUID. The kinds are:
+
+| `kind` | Extra fields | Animates |
+| --- | --- | --- |
+| `object` | — | Object properties, such as `position` or `fov` |
+| `material` | `slot` | Material properties |
+| `uniform` | `slot` | Shader uniforms |
+| `texture` | `slot`, `map` | Texture transforms |
+| `morph` | — | Morph target influences |
+| `script` | `scriptId` or `index` | Script parameters |
+| `effect` | — | Scene post-processing |
+| `constraint` | `constraintId` | Constraint influence |
+| `boneBend` | — | Bendy bone settings |
+
+`availableTargets( object, scripts )` lists the targets for an object. `timelineBinding( engine.timeline.context, target )` returns `{ read, write }` for one.
+
+## Rules for engine code
+
+These rules apply when you change files in `engine/`. `test/engine-boundary.test.mjs` enforces the first three.
+
+- Import only files inside `engine/` and the host packages `three`, `three/webgpu`, `three/tsl`, `three/addons/*`, and `gaussian-splat-lite`.
+- Don't use `?v=` cache keys in imports. A key gives the same file a second module instance.
+- Never import editor UI.
+- Pass `THREE` in or import it. Don't rely on a global.
+- Publishing follows the engine's import graph. A new module is packaged automatically, as long as it doesn't load heavy optional code unconditionally.
+
+Run `npm test` before committing. `test/engine.test.mjs` covers the engine without a browser.

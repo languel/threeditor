@@ -69,6 +69,7 @@ export class ScriptHost {
 		this.handlers = Object.fromEntries( SCRIPT_EVENTS.map( name => [ name, [] ] ) );
 		this.listeners = {}; // host handlers survive reloads
 		this.parameters = new Map(); // "uuid:index" -> { values, apply }
+		this.attached = 0;
 
 	}
 
@@ -126,6 +127,7 @@ export class ScriptHost {
 		const signature = [ ...names, ...( isP5 ? [ 'createP5Sketch' ] : [] ), ...( params ? [ 'params' ] : [] ), ...SCRIPT_EVENTS ];
 		const args = [ ...values, ...( isP5 ? [ createP5Sketch ] : [] ), ...( params ? [ params ] : [] ) ];
 		const { events, setParameters } = new Function( signature.join( ',' ), body ).call( object, ...args );
+		const added = [];
 
 		if ( params ) this.parameters.set( uuid + ':' + index, {
 			values: params,
@@ -145,9 +147,56 @@ export class ScriptHost {
 				continue;
 
 			}
-			this.handlers[ name ].push( events[ name ].bind( object ) );
+			const handler = events[ name ].bind( object );
+			this.handlers[ name ].push( handler );
+			added.push( [ name, handler ] );
 
 		}
+		return added;
+
+	}
+
+	// Attach one script to any object, including objects outside the loaded
+	// scene. script is { source, parameters? } or plain handlers such as
+	// { start() {}, update( event ) {} } called with `this` = object.
+	// Returns a function that detaches it (calling its stop handler if playing).
+	attach( object, script, context, { uuid = object.uuid, index = 'host:' + ( ++ this.attached ) } = {} ) {
+
+		let added;
+		if ( typeof script.source === 'string' ) {
+
+			const names = [ 'THREE', 'player', 'renderer', 'scene', 'camera' ];
+			const values = [ THREE, context.player, context.renderer, context.scene, context.camera ];
+			if ( this.importModule ) {
+
+				names.push( '__publishImport' );
+				values.push( this.importModule );
+
+			}
+			const returned = '{' + SCRIPT_EVENTS.map( name => name + ':' + name ).join( ',' ) + '}';
+			added = this.compile( object, uuid, index, script, names, values, returned );
+
+		} else {
+
+			added = Object.entries( script ).filter( ( [ , handler ] ) => typeof handler === 'function' )
+				.map( ( [ name, handler ] ) => [ name, handler.bind( object ) ] );
+			for ( const [ name, handler ] of added ) ( this.handlers[ name ] ??= [] ).push( handler );
+
+		}
+		const detach = () => {
+
+			for ( const [ name, handler ] of added ) {
+
+				const list = this.handlers[ name ];
+				const at = list?.indexOf( handler ) ?? - 1;
+				if ( at !== - 1 ) list.splice( at, 1 );
+
+			}
+			this.parameters.delete( uuid + ':' + index );
+
+		};
+		detach.handlers = added;
+		return detach;
 
 	}
 

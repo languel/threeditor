@@ -260,6 +260,24 @@ export class Engine {
 
 	}
 
+	// Attach a script to any object. script is { source } in the editor's script
+	// format, or plain handlers { init?, start?, update?, stop?, keydown?, ... }.
+	// init runs immediately and start runs if the engine is already playing.
+	addScript( object, script ) {
+
+		const detach = this.scripts.attach( object, script, { player: this.player, renderer: this.renderer, scene: this.scene, camera: this.camera } );
+		const run = name => { for ( const [ event, handler ] of detach.handlers ) if ( event === name ) handler(); };
+		run( 'init' );
+		if ( this.playing ) run( 'start' );
+		return () => {
+
+			if ( this.playing ) run( 'stop' );
+			detach();
+
+		};
+
+	}
+
 	// Subscribe to a script lifecycle event: start, update, stop, keydown, ...
 	on( name, handler ) {
 
