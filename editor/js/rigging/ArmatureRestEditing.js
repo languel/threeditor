@@ -1,4 +1,4 @@
-import { boneRestFrames, boneRestFromPoints, boneRestScale, mirroredBoneName } from './Armature.js?v=armature-apply';
+import { boneRestFrames, boneRestFromPoints, boneRestScale, mirroredBoneName } from '../../../engine/rigging/Armature.js';
 
 function mirroredEdits( THREE, original, edits ) {
 

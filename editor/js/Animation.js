@@ -4,15 +4,15 @@ import { icon } from './Glyphs.js?v=timeline-autokey';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=timeline-autokey';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=stretch-to';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { availableTargets, authoredParam, discreteTarget, timelineBinding } from './animation/TimelineBindings.js?v=stretch-to';
+import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
-import { clipSceneTime, clipSourceTime, editTimelineClip, putKey, targetId, timelineData, timelineEnd } from './animation/TimelineData.js?v=animation-editors';
-import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
+import { clipSceneTime, clipSourceTime, editTimelineClip, putKey, targetId, timelineData, timelineEnd } from '../../engine/animation/TimelineData.js';
+import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js';
 
 import { createCurveView } from './animation/AnimationCurveView.js';
-import { compileExpression } from './nodes/MathExpression.js';
-import { expressionMath } from './nodes/ValueNodes.js';
+import { compileExpression } from '../../engine/nodes/MathExpression.js';
+import { expressionMath } from '../../engine/nodes/ValueNodes.js';
 
 function moveTimelineKey( track, key, time ) {
 

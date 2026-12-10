@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureBones, isArmature } from './Armature.js?v=armature-apply';
-import { armaturePoses, armaturePoseTransforms, capturePoseChannels, findArmaturePose } from './ArmaturePoseLibrary.js?v=bendy-handles';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { armatureBones, isArmature } from '../../../engine/rigging/Armature.js';
+import { armaturePoses, armaturePoseTransforms, capturePoseChannels, findArmaturePose } from '../../../engine/rigging/ArmaturePoseLibrary.js';
 import { poseCommands } from './ArmatureTools.js?v=stretch-to';
 
 function checkRig( editor, rig ) {

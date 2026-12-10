@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { boneRestFromPoints, createArmature, createBone } from '../editor/js/rigging/Armature.js';
-import { ikSettings, resolveIK } from '../editor/js/rigging/ArmatureIK.js';
-import { hasIKDependencyCycle, withArmaturePose } from '../editor/js/rigging/ArmaturePose.js';
-import { prepareArmaturePhysics } from '../editor/js/rigging/ArmaturePhysics.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { LOGIC_DOMAIN, createLogicGraph } from '../editor/js/nodes/LogicNodes.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { boneRestFromPoints, createArmature, createBone } from '../engine/rigging/Armature.js';
+import { ikSettings, resolveIK } from '../engine/rigging/ArmatureIK.js';
+import { hasIKDependencyCycle, withArmaturePose } from '../engine/rigging/ArmaturePose.js';
+import { prepareArmaturePhysics } from '../engine/rigging/ArmaturePhysics.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { LOGIC_DOMAIN, createLogicGraph } from '../engine/nodes/LogicNodes.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 
 function setup( count = 2 ) {
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { availableTargets, timelineBinding } from '../editor/js/animation/TimelineBindings.js';
-import { putKey, targetId, timelineEnd, valueAt } from '../editor/js/animation/TimelineData.js';
+import { availableTargets, timelineBinding } from '../engine/animation/TimelineBindings.js';
+import { putKey, targetId, timelineEnd, valueAt } from '../engine/animation/TimelineData.js';
 
 test( 'Timeline keys interpolate and hold exact values at clip boundaries', () => {
 

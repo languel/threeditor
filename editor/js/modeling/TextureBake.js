@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { withEnabledObjects } from '../ObjectRestrictions.js';
+import { withEnabledObjects } from '../../../engine/scene/ObjectRestrictions.js';
 
 // Adapted from ThreeGrease's camera-to-UV bake. This pass interpolates
 // world position directly in UV space and depth-tests it in the source view.

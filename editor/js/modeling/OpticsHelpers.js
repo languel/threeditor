@@ -1,4 +1,4 @@
-import { lightViewCamera } from './LightView.js?v=movie-camera';
+import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 
 function addOpticsBody( THREE, helper, projector ) {
 

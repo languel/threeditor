@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { createArmature, createBone, boneRestFromPoints } from '../editor/js/rigging/Armature.js';
-import { withArmatureDeformation } from '../editor/js/rigging/ArmatureDeformation.js';
-import { sampleArmatureCurves } from '../editor/js/nodes/ArmatureCurves.js';
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, remapGeometryObjects } from '../editor/js/nodes/GeometryNodes.js';
-import { GeometrySimulation } from '../editor/js/nodes/GeometrySimulation.js';
-import { NodeComponentRuntime } from '../editor/js/nodes/NodeComponents.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
-import { releaseSceneGeometry } from '../editor/js/nodes/SceneGeometryNodes.js';
+import { createArmature, createBone, boneRestFromPoints } from '../engine/rigging/Armature.js';
+import { withArmatureDeformation } from '../engine/rigging/ArmatureDeformation.js';
+import { sampleArmatureCurves } from '../engine/nodes/ArmatureCurves.js';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, remapGeometryObjects } from '../engine/nodes/GeometryNodes.js';
+import { GeometrySimulation } from '../engine/nodes/GeometrySimulation.js';
+import { NodeComponentRuntime } from '../engine/nodes/NodeComponents.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
+import { releaseSceneGeometry } from '../engine/nodes/SceneGeometryNodes.js';
 
 function graphFor( source, simulate = false ) {
 

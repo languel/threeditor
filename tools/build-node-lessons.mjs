@@ -1,15 +1,15 @@
 import { writeFile } from 'node:fs/promises';
 import * as THREE from '../build/three.module.js';
-import { evaluateModifierStack } from '../editor/js/modeling/ModifierEvaluation.js';
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from '../editor/js/nodes/GeometryNodes.js';
-import { joinGeometry } from '../editor/js/nodes/GeometryOperations.js';
-import { addNode, connectNodes, removeNode } from '../editor/js/nodes/NodeGraph.js';
-import { createShaderGraph, SHADER_DOMAIN } from '../editor/js/nodes/ShaderNodes.js';
-import { createLogicGraph, LOGIC_DOMAIN } from '../editor/js/nodes/LogicNodes.js';
-import { exposeGroupSocket, groupNodes, nodeGroupsDomain } from '../editor/js/nodes/NodeGroups.js';
-import { nodeComponentData } from '../editor/js/nodes/NodeComponents.js';
+import { evaluateModifierStack } from '../engine/modeling/ModifierEvaluation.js';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from '../engine/nodes/GeometryNodes.js';
+import { joinGeometry } from '../engine/nodes/GeometryOperations.js';
+import { addNode, connectNodes, removeNode } from '../engine/nodes/NodeGraph.js';
+import { createShaderGraph, SHADER_DOMAIN } from '../engine/nodes/ShaderNodes.js';
+import { createLogicGraph, LOGIC_DOMAIN } from '../engine/nodes/LogicNodes.js';
+import { exposeGroupSocket, groupNodes, nodeGroupsDomain } from '../engine/nodes/NodeGroups.js';
+import { nodeComponentData } from '../engine/nodes/NodeComponents.js';
 import { modelObject } from '../editor/js/modeling/ModelGeometry.js';
-import { boneRestFromPoints, createArmature, createBone } from '../editor/js/rigging/Armature.js';
+import { boneRestFromPoints, createArmature, createBone } from '../engine/rigging/Armature.js';
 
 function newGraph( type, settings = {} ) {
 

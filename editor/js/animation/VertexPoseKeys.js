@@ -1,4 +1,4 @@
-import { clipSceneTime, clipSourceTime, putKey, timelineData, valueAt } from './TimelineData.js';
+import { clipSceneTime, clipSourceTime, putKey, timelineData, valueAt } from '../../../engine/animation/TimelineData.js';
 
 function poseClip( timeline, object, time ) {
 

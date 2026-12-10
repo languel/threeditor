@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
-import { armatureBones, armatureOf, boneRestFrames, boneRestScale } from './Armature.js?v=armature-apply';
-import { withArmaturePose } from './ArmaturePose.js?v=stretch-to';
+import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
+import { armatureBones, armatureOf, boneRestFrames, boneRestScale } from '../../../engine/rigging/Armature.js';
+import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
 import { stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
 import { combineSelection, selectionRegionIntersectsSegment } from '../modeling/MeshSelection.js';
 import { addRigBone, commitBoneRest, reparentBones, resetBonesPose } from './ArmatureTools.js?v=stretch-to';
 import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './ArmatureTopology.js?v=stretch-to';
-import { boneVisibleInCollections } from './BoneCollections.js';
+import { boneVisibleInCollections } from '../../../engine/rigging/BoneCollections.js';
 
 export class ArmatureWorkspace {
 

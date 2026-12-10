@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 import { vertexPoseAt, withVertexPoseKey } from '../editor/js/animation/VertexPoseKeys.js';
 import { fitQuickRig } from '../editor/js/rigging/QuickRig.js';
-import { createArmatureBinding, withArmatureDeformation } from '../editor/js/rigging/ArmatureDeformation.js';
+import { createArmatureBinding, withArmatureDeformation } from '../engine/rigging/ArmatureDeformation.js';
 
 test( 'quick rigs follow translated geometry inside a transformed parent and expose independent IK controls', () => {
 

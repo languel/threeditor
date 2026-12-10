@@ -4,9 +4,9 @@ import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { RemoveObjectCommand } from '../commands/RemoveObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { vertexPoseAt, withVertexPoseKey } from '../animation/VertexPoseKeys.js';
-import { timelineData } from '../animation/TimelineData.js';
+import { timelineData } from '../../../engine/animation/TimelineData.js';
 import { SetBlendShapeCommand } from '../commands/SetBlendShapeCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 
 export function supportsShapeDraft( object ) {
 

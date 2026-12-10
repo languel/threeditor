@@ -3,7 +3,7 @@
 // onBeforeRender hook (same pattern as video media). Pausing calls noLoop,
 // which holds the last rendered frame like a paused video stream.
 
-import { createP5Sketch } from './P5Sketch.js';
+import { createP5Sketch } from '../../engine/scripting/P5Sketch.js';
 import * as THREE from 'three';
 
 function P5Preview( editor ) {

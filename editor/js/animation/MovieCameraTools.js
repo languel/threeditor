@@ -6,12 +6,12 @@ import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { movieSequence } from './MovieSequence.js?v=structure-solve';
-import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=structure-solve';
-import { mediaSourceTime } from './MovieTrackingData.js?v=structure-solve';
+import { resolveMoviePlane, sampleMoviePlane } from '../../../engine/animation/MoviePlanes.js';
+import { mediaSourceTime } from '../../../engine/animation/MovieTrackingData.js';
 import { estimatePlanarCameraFOV, solvePlanarCameraPose } from './PlanarCameraSolve.js?v=structure-solve';
 import { solveMovieStructure } from './MovieStructureSolve.js?v=structure-solve';
 import { createEmpty } from '../modeling/ReferenceObjects.js';
-import { timelineData } from './TimelineData.js?v=animation-editors';
+import { timelineData } from '../../../engine/animation/TimelineData.js';
 
 const MAX_SAMPLES = 3600;
 const MAX_SPANS = 96;

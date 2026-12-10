@@ -1,8 +1,8 @@
 import { UIPanel } from './libs/ui.js';
 import * as THREE from 'three';
-import { APP } from './libs/app.js?v=movie-landmarks';
+import { APP } from '../../engine/player/Player.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
-import { serializeScript } from './ScriptParams.js';
+import { serializeScript } from '../../engine/scripting/ScriptParams.js';
 import { setupRenderEnvironment } from './RenderEnvironment.js';
 
 function Player( editor ) {

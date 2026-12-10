@@ -1,7 +1,7 @@
 import { UIPanel } from './libs/ui.js';
-import { hasRestriction, isVisible } from './ObjectRestrictions.js';
-import { armatureOf } from './rigging/Armature.js?v=armature-apply';
-import { boneCollections, boneCollectionMembers, boneCollectionTree, boneCollectionVisible, boneVisibleInCollections, findBoneCollection } from './rigging/BoneCollections.js';
+import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
+import { armatureOf } from '../../engine/rigging/Armature.js';
+import { boneCollections, boneCollectionMembers, boneCollectionTree, boneCollectionVisible, boneVisibleInCollections, findBoneCollection } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 
 export function SidebarBoneCollections( editor, run ) {

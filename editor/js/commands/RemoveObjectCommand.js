@@ -1,4 +1,4 @@
-import { withoutRuntimeChildren } from '../ObjectRestrictions.js';
+import { withoutRuntimeChildren } from '../../../engine/scene/ObjectRestrictions.js';
 import { Command } from '../Command.js';
 
 import { ObjectLoader } from 'three';

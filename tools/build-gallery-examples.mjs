@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import * as THREE from '../build/three.module.js';
-import { projectorScript } from '../editor/js/assets/Projector.js';
+import { projectorScript } from '../engine/assets/Projector.js';
 import { sdfMaterial } from '../editor/js/assets/MathObjects.js';
 import { splatScript } from '../editor/js/assets/SplatObjects.js';
 import { modelGeometry, modelObject } from '../editor/js/modeling/ModelGeometry.js';

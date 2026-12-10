@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { applyFlyLightPose, captureLightView, lightViewCamera, restoreLightView } from '../editor/js/modeling/LightView.js';
+import { applyFlyLightPose, captureLightView, lightViewCamera, restoreLightView } from '../engine/modeling/LightView.js';
 
 // Resolve the browser's import-map alias without installing dependencies.
 const source = await readFile( new URL( '../editor/js/EditorControls.js', import.meta.url ), 'utf8' );

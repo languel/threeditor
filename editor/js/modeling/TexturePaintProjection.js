@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
+import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 
 const tileSize = 32;
 const scanCellSize = 4;

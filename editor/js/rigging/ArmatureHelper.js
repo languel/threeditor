@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import {
 	BufferGeometry, Float32BufferAttribute, Line, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial, OctahedronGeometry, Vector3
 } from 'three';
-import { boneVisibleInCollections } from './BoneCollections.js';
-import { armatureOf } from './Armature.js?v=armature-apply';
-import { boneDeformSettings } from './BoneEnvelopes.js';
-import { posedBendFrames } from './BendyBones.js?v=bendy-handles';
+import { boneVisibleInCollections } from '../../../engine/rigging/BoneCollections.js';
+import { armatureOf } from '../../../engine/rigging/Armature.js';
+import { boneDeformSettings } from '../../../engine/rigging/BoneEnvelopes.js';
+import { posedBendFrames } from '../../../engine/rigging/BendyBones.js';
 
 const head = [ 0, 0, 0 ];
 const tail = [ 0, 1, 0 ];

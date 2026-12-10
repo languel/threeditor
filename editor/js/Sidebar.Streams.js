@@ -3,13 +3,13 @@ import { drawStreamPreview } from './streams/LandmarkPreview.js';
 import { isInputAsset, isMovingAsset, isStillInput } from './assets/AssetController.js?v=armature-curves';
 import { fileKind } from './assets/AssetLibrary.js';
 import { openAssetBrowser, textureEntries } from './AssetBrowser.js';
-import { scriptParams } from './ScriptParams.js';
+import { scriptParams } from '../../engine/scripting/ScriptParams.js';
 import { AnimationClip, QuaternionKeyframeTrack } from 'three';
 import { UIPanel } from './libs/ui.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { SerialDevice, MidiDevice, bindDeviceOutputs } from './streams/DeviceStreams.js';
-import { MediaStreams } from './streams/MediaStreams.js';
-import { objectChannels } from './streams/StreamRouter.js?v=drivers';
+import { SerialDevice, MidiDevice, bindDeviceOutputs } from '../../engine/streams/DeviceStreams.js';
+import { MediaStreams } from '../../engine/streams/MediaStreams.js';
+import { objectChannels } from '../../engine/streams/StreamRouter.js';
 
 function node( type, text, parent ) {
 

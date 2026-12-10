@@ -1,5 +1,5 @@
 import { finishShapeDraft, startShapeDraft, startVertexPose, supportsShapeDraft } from './modeling/BlendShapes.js';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import * as THREE from 'three';
 

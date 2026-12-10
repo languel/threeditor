@@ -9,11 +9,11 @@ import { SidebarMaterial } from './Sidebar.Material.js?v=material-look-layout';
 import { SidebarModeling } from './Sidebar.Modeling.js?v=armature-curves';
 import { editableMesh } from './modeling/ModelViewport.js?v=optical-pointer';
 import { canMaskLight } from './modeling/LightMask.js?v=mask-editor';
-import { isProjector } from './assets/Projector.js?v=optical-pointer';
+import { isProjector } from '../../engine/assets/Projector.js';
 import { SidebarScript } from './Sidebar.Script.js?v=armature-curves';
 import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=armature-curves';
-import { armatureOf } from './rigging/Armature.js';
-import { canOwnConstraints } from './rigging/ArmatureConstraints.js?v=stretch-to';
+import { armatureOf } from '../../engine/rigging/Armature.js';
+import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
 import { SidebarConstraints } from './Sidebar.Constraints.js?v=stretch-to';
 function SidebarProperties( editor, sceneSettings, container ) {
 

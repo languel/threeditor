@@ -4,7 +4,7 @@ import { UIPanel, UIRow, UIHorizontalRule, UIText } from './libs/ui.js';
 
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { formatCombo } from './Keymap.js?v=armature-curves';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 
 function MenubarEdit( editor ) {
 

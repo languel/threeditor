@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import { ArmatureTopologyCommand, boneEditState } from '../commands/ArmatureTopologyCommand.js?v=armature-symmetrize';
 import { keepWorldTransform } from '../ObjectParenting.js?v=bone-attachments';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureBones, boneRestFrame, boneRestFrames, createBone, isArmature, mirroredBoneName } from './Armature.js?v=armature-apply';
-import { ikSettings, resolveIK } from './ArmatureIK.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { armatureBones, boneRestFrame, boneRestFrames, createBone, isArmature, mirroredBoneName } from '../../../engine/rigging/Armature.js';
+import { ikSettings, resolveIK } from '../../../engine/rigging/ArmatureIK.js';
 import { restInParentFrame } from './ArmatureRestEditing.js?v=armature-apply';
 import { reflectBoneFrame, mirroredBoneConstraint, mirroredBonePhysics } from './ArmatureMirror.js?v=stretch-to';
-import { armaturePoseCycles } from './ArmaturePose.js?v=stretch-to';
-import { constraintSettings, resolveConstraint } from './ArmatureConstraints.js?v=stretch-to';
-import { boneCollections } from './BoneCollections.js';
-import { splitBoneEnvelope } from './BoneEnvelopes.js';
-import { bendHandleKeys, mirroredBend } from './BendyBones.js?v=bendy-handles';
+import { armaturePoseCycles } from '../../../engine/rigging/ArmaturePose.js';
+import { constraintSettings, resolveConstraint } from '../../../engine/rigging/ArmatureConstraints.js';
+import { boneCollections } from '../../../engine/rigging/BoneCollections.js';
+import { splitBoneEnvelope } from '../../../engine/rigging/BoneEnvelopes.js';
+import { bendHandleKeys, mirroredBend } from '../../../engine/rigging/BendyBones.js';
 
 function editable( object ) {
 

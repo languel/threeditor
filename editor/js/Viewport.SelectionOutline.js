@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { NodeMaterial, QuadMesh } from 'three/webgpu';
 import { Fn, Loop, float, texture, uniform, uv, vec2, vec4 } from 'three/tsl';
-import { isVisible, withEnabledObjects } from './ObjectRestrictions.js';
+import { isVisible, withEnabledObjects } from '../../engine/scene/ObjectRestrictions.js';
 
 export const SELECTED_OUTLINE = 0xff8a24;
 export const ACTIVE_OUTLINE = 0xffbd66;

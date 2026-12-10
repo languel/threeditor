@@ -1,5 +1,5 @@
-import { boneRestFromPoints, createArmature, createBone } from './Armature.js';
-import { ikSettings } from './ArmatureIK.js';
+import { boneRestFromPoints, createArmature, createBone } from '../../../engine/rigging/Armature.js';
+import { ikSettings } from '../../../engine/rigging/ArmatureIK.js';
 
 // Fit in mesh-local space so rotated and nested objects use their own axes.
 export function fitQuickRig( THREE, mesh, preset ) {

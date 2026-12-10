@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { selectionRoots } from '../ObjectParenting.js?v=bone-attachments';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
@@ -8,8 +8,8 @@ import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetScaleCommand } from '../commands/SetScaleCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { pencilSamples } from './ModelGeometry.js?v=texture-projection';
-import { isArmature } from '../rigging/Armature.js';
-import { constraintSettings } from '../rigging/ArmatureConstraints.js?v=stretch-to';
+import { isArmature } from '../../../engine/rigging/Armature.js';
+import { constraintSettings } from '../../../engine/rigging/ArmatureConstraints.js';
 import { armatureTransformBake, bakedArmatureLinks, bakedRestBone, rebasedArmatureTimeline } from '../rigging/ArmatureTransformBake.js?v=stretch-to';
 
 export const applyTransformOptions = [

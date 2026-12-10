@@ -5,17 +5,17 @@ import { MathUtils } from 'three';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
-import { P5_TEMPLATE } from './P5Sketch.js';
-import { scriptParams, scriptParamValue } from './ScriptParams.js';
+import { P5_TEMPLATE } from '../../engine/scripting/P5Sketch.js';
+import { scriptParams, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
 import { scriptParameterControl } from './ScriptParameterControl.js?v=component-layout';
 import { modelButton } from './modeling/ModelControls.js';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=movie-landmarks';
-import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=movie-landmarks';
-import { createShaderGraph } from './nodes/ShaderNodes.js?v=planar-compositor';
-import { createLogicGraph } from './nodes/LogicNodes.js?v=movie-landmarks';
-import { nodeComponentData, supportsNodeComponents } from './nodes/NodeComponents.js?v=planar-compositor';
+import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
+import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
+import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';
+import { nodeComponentData, supportsNodeComponents } from '../../engine/nodes/NodeComponents.js';
 
 const spinSource = `// @param speed = 45 (-360..360)
 // @label speed = "Degrees per second"

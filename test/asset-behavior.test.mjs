@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 import { mathDefinition, mathScript, parametricGeometry } from '../editor/js/assets/MathObjects.js';
 import { modelScript } from '../editor/js/assets/ModelBehavior.js';
-import { projectorOptics, projectorScript } from '../editor/js/assets/Projector.js';
-import { serializeScript, scriptParams, scriptSourceForExecution } from '../editor/js/ScriptParams.js';
+import { projectorOptics, projectorScript } from '../engine/assets/Projector.js';
+import { serializeScript, scriptParams, scriptSourceForExecution } from '../engine/scripting/ScriptParams.js';
 import { generateThreeCode } from '../editor/js/ThreeCodeExporter.js';
-import { hasRestriction, isVisible, withEnabledObjects, withoutRuntimeChildren } from '../editor/js/ObjectRestrictions.js';
+import { hasRestriction, isVisible, withEnabledObjects, withoutRuntimeChildren } from '../engine/scene/ObjectRestrictions.js';
 
 test('Projector throw ratio defines the optical frame and runtime lights stay out of saved scenes', () => {
  const frame = projectorOptics(2, 16 / 9);

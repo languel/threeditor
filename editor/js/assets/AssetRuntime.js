@@ -1,6 +1,6 @@
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import * as THREE from 'three';
-import { scriptSourceForExecution, serializeScript } from '../ScriptParams.js';
+import { scriptSourceForExecution, serializeScript } from '../../../engine/scripting/ScriptParams.js';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
 
 export function evaluateAssetScript( object, script, player, scene, camera, source = script.source, parameters = serializeScript( script ).parameters || {} ) {

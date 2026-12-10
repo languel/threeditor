@@ -14,7 +14,7 @@ import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 import { codeEditorSettings, setCodeEditorSettings } from './CodeEditorSettings.js';
 import { createCodeLanguageService } from './CodeLanguageService.js';
 import { modelButton } from './modeling/ModelControls.js?v=coverage-overlay';
-import { parse } from './libs/acorn/acorn.mjs';
+import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 
 function CodePanel( editor ) {
 

@@ -5,7 +5,7 @@ import { storeSourceFiles, isImageAsset, isImportAsset, isTextureAsset } from '.
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { AddScriptCommand } from '../commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
-import { isProjector, projectorScript } from './Projector.js?v=optical-pointer';
+import { isProjector, projectorScript } from '../../../engine/assets/Projector.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { mathDefinition, mathScript } from './MathObjects.js';
 import { modelScript } from './ModelBehavior.js';
@@ -17,7 +17,7 @@ import { loadAssetTexture } from './AssetTexture.js';
 import { SetMaterialMapCommand } from '../commands/SetMaterialMapCommand.js';
 import { gltfDocument, gltfResourceURIs } from './GLTFAssets.js';
 import { chooseTextureMap } from './TextureMapPicker.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 
 export const isMovingAsset = record => [ 'video', 'webcam' ].includes( record.kind ) || ( record.kind === 'animation' && !! ( record.abs?.video || /\.(mp4|webm|mov)(?:$|[?#])/i.test( record.url || record.file?.name || '' ) ) );
 export const isMapAsset = record => isMovingAsset( record ) || [ 'image', 'texture', 'animation' ].includes( record.kind );

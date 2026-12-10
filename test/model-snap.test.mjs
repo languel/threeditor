@@ -1,18 +1,12 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 
 const models = new URL( '../editor/js/modeling/', import.meta.url );
-const three = new URL( '../build/three.module.js', import.meta.url ).href;
-const restrictions = new URL( '../ObjectRestrictions.js', models ).href;
-const deformation = new URL( '../rigging/ArmatureDeformation.js', models ).href;
-async function moduleUrl( name, imports = {} ) {
+// npm test resolves the browser import map, so modules load from their own paths.
+async function moduleUrl( name ) {
 
-	let source = await readFile( new URL( name, models ), 'utf8' );
-	const replacements = { 'three': three, '../ObjectRestrictions.js': restrictions, '../rigging/ArmatureDeformation.js': deformation, ...imports };
-	source = source.replace( /from '([^'?]+)(?:\?[^']+)?'/g, ( match, from ) => replacements[ from ] ? `from '${ replacements[ from ] }'` : match );
-	return 'data:text/javascript;base64,' + Buffer.from( source ).toString( 'base64' );
+	return new URL( name, models ).href;
 
 }
 const surface = await moduleUrl( 'SurfacePicking.js' );

@@ -1,11 +1,11 @@
 import { TSL } from 'three/webgpu';
 import { SetMaterialValueCommand } from '../commands/SetMaterialValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
-import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from './ShaderNodes.js?v=planar-compositor';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=planar-compositor';
+import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../../../engine/nodes/ShaderNodes.js';
+import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 
 export function openShaderGraph( editor ) {
 

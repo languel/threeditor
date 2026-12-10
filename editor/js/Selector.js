@@ -1,12 +1,12 @@
-import { cameraImageProjection } from './modeling/CameraLens.js?v=optical-pointer';
-import { CameraImageRay } from './modeling/CameraImageRay.js?v=optical-area';
+import { cameraImageProjection } from '../../engine/modeling/CameraLens.js';
+import { CameraImageRay } from '../../engine/modeling/CameraImageRay.js';
 import { usesSceneEffects } from './ViewportShading.js?v=pencil-ribbon';
 import { hitPencilStroke, isPencilStroke } from './modeling/PencilSelection.js';
 import { worldMeasurePoints } from './modeling/Measurements.js';
 import * as THREE from 'three';
-import { hasRestriction, isVisible, withEnabledObjects } from './ObjectRestrictions.js';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
-import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
+import { hasRestriction, isVisible, withEnabledObjects } from '../../engine/scene/ObjectRestrictions.js';
+import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
+import { withArmaturePose } from '../../engine/rigging/ArmaturePose.js';
 
 const mouse = new THREE.Vector2();
 const raycaster = new THREE.Raycaster();

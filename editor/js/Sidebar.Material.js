@@ -5,7 +5,7 @@ import { UIButton, UIDiv, UIInput, UIPanel, UIRow, UISelect, UISpan, UIText, UIT
 
 import { createCustomShaderMaterial, createStockMaterialLook, groupLookSlots, loadStockLookBase,
 	stockMaterialLooks, upgradeStockMaterialLook } from './StockMaterialLooks.js?v=look-controls';
-import { isProjector } from './assets/Projector.js?v=optical-pointer';
+import { isProjector } from '../../engine/assets/Projector.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { SetMaterialCommand } from './commands/SetMaterialCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';

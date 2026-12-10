@@ -1,4 +1,4 @@
-import { clipSceneTime, clipSourceTime, valueAt } from './TimelineData.js?v=animation-editors';
+import { clipSceneTime, clipSourceTime, valueAt } from '../../../engine/animation/TimelineData.js';
 
 export function createCurveView( select ) {
 

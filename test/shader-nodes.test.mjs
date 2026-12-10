@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BoxGeometry, Mesh, MeshStandardMaterial, MeshStandardNodeMaterial, ObjectLoader, Scene, TSL } from '../build/three.webgpu.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
-import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../editor/js/nodes/ShaderNodes.js';
-import { beginShaderGraphFrame, installShaderGraphs, shaderGraphsAnimate, withShaderGraphs } from '../editor/js/nodes/ShaderGraphRuntime.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
+import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../engine/nodes/ShaderNodes.js';
+import { beginShaderGraphFrame, installShaderGraphs, shaderGraphsAnimate, withShaderGraphs } from '../engine/nodes/ShaderGraphRuntime.js';
 
 function wire( graph, from, output, to, input ) {
 

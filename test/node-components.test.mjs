@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 import { MeshStandardNodeMaterial, TSL } from '../build/three.webgpu.js';
-import { withoutRuntimeChildren } from '../editor/js/ObjectRestrictions.js';
-import { GeometrySimulation } from '../editor/js/nodes/GeometrySimulation.js';
-import { createGeometryGraph, GEOMETRY_DOMAIN } from '../editor/js/nodes/GeometryNodes.js';
-import { NodeComponentRuntime, nodeComponentData } from '../editor/js/nodes/NodeComponents.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
-import { createShaderGraph } from '../editor/js/nodes/ShaderNodes.js';
-import { installShaderGraphs, withShaderGraphs } from '../editor/js/nodes/ShaderGraphRuntime.js';
+import { withoutRuntimeChildren } from '../engine/scene/ObjectRestrictions.js';
+import { GeometrySimulation } from '../engine/nodes/GeometrySimulation.js';
+import { createGeometryGraph, GEOMETRY_DOMAIN } from '../engine/nodes/GeometryNodes.js';
+import { NodeComponentRuntime, nodeComponentData } from '../engine/nodes/NodeComponents.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
+import { createShaderGraph } from '../engine/nodes/ShaderNodes.js';
+import { installShaderGraphs, withShaderGraphs } from '../engine/nodes/ShaderGraphRuntime.js';
 
 function wire( graph, domain, from, to, out = 'geometry', input = 'geometry' ) {
 

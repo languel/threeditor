@@ -2,15 +2,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 import { TSL } from '../build/three.webgpu.js';
-import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN } from '../editor/js/nodes/GeometryNodes.js';
-import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph, remapLogicObjects } from '../editor/js/nodes/LogicNodes.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN } from '../engine/nodes/GeometryNodes.js';
+import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph, remapLogicObjects } from '../engine/nodes/LogicNodes.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 import { copyNodes, pasteNodes } from '../editor/js/nodes/NodeGraphEdits.js';
-import { exposeGroupSocket, expandNodeGroups, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from '../editor/js/nodes/NodeGroups.js';
-import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../editor/js/nodes/ShaderNodes.js';
-import { playerStreamNeeds } from '../editor/js/streams/PlayerStreams.js';
-import { StreamRouter } from '../editor/js/streams/StreamRouter.js';
+import { exposeGroupSocket, expandNodeGroups, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from '../engine/nodes/NodeGroups.js';
+import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../engine/nodes/ShaderNodes.js';
+import { playerStreamNeeds } from '../engine/streams/PlayerStreams.js';
+import { StreamRouter } from '../engine/streams/StreamRouter.js';
 
 const json = graph => JSON.parse( JSON.stringify( graph ) );
 

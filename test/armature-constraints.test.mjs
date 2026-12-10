@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { bonePoseOffsets, boneRestFromPoints, createArmature, createBone } from '../editor/js/rigging/Armature.js';
-import { constraintSettings, resolveConstraint } from '../editor/js/rigging/ArmatureConstraints.js';
-import { withArmatureDeformation } from '../editor/js/rigging/ArmatureDeformation.js';
-import { prepareArmaturePhysics } from '../editor/js/rigging/ArmaturePhysics.js';
-import { hasConstraintDependencyCycle, withArmaturePose } from '../editor/js/rigging/ArmaturePose.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { LOGIC_DOMAIN, createLogicGraph } from '../editor/js/nodes/LogicNodes.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { bonePoseOffsets, boneRestFromPoints, createArmature, createBone } from '../engine/rigging/Armature.js';
+import { constraintSettings, resolveConstraint } from '../engine/rigging/ArmatureConstraints.js';
+import { withArmatureDeformation } from '../engine/rigging/ArmatureDeformation.js';
+import { prepareArmaturePhysics } from '../engine/rigging/ArmaturePhysics.js';
+import { hasConstraintDependencyCycle, withArmaturePose } from '../engine/rigging/ArmaturePose.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { LOGIC_DOMAIN, createLogicGraph } from '../engine/nodes/LogicNodes.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 
 function setup() {
 

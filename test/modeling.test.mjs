@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 import { addFace, boundaryEdge, extrudeEdge, extrudeFace, insertModelPoint, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, pokeFace, readModelGeometry, removePoints, splitEdge, weldPoints } from '../editor/js/modeling/ModelGeometry.js';
-import { applyProjectionMask, appendMaskShape, maskFromOutline, maskShapes } from '../editor/js/modeling/ProjectionMask.js';
-import { projectorScript, upgradeProjectorScript } from '../editor/js/assets/Projector.js';
+import { applyProjectionMask, appendMaskShape, maskFromOutline, maskShapes } from '../engine/modeling/ProjectionMask.js';
+import { projectorScript, upgradeProjectorScript } from '../engine/assets/Projector.js';
 import { inspectProjectorCoverage } from '../editor/js/modeling/ProjectorCoverage.js';
 import { sculptNeighbors, sculptPoints } from '../editor/js/modeling/SculptBrush.js';
 import { sculptMask } from '../editor/js/modeling/MaskSculpt.js';
@@ -269,7 +269,7 @@ test( 'Projector masking uses the optical rectangle and survives source export a
 
 test( 'A rolled, parented projector preserves the same image plane in its viewport camera', async () => {
 
-	const { fitView, lightViewCamera } = await import( '../editor/js/modeling/LightView.js' );
+	const { fitView, lightViewCamera } = await import( '../engine/modeling/LightView.js' );
 	const parent = new THREE.Group(), rig = new THREE.Group();
 	parent.rotation.y = .63;
 	parent.position.set( 3, 1, - 2 );

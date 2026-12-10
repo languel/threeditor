@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { fitView, lightViewCamera, solvedCameraAspect } from './LightView.js?v=movie-camera';
+import { fitView, lightViewCamera, solvedCameraAspect } from '../../../engine/modeling/LightView.js';
 
 export class ViewLayout {
 

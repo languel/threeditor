@@ -1,12 +1,12 @@
 import { MathUtils } from 'three';
-import { isProjector, upgradeProjectorScript } from '../assets/Projector.js?v=optical-pointer';
+import { isProjector, upgradeProjectorScript } from '../../../engine/assets/Projector.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { openProjectorCalibration } from './ProjectorCalibration.js?v=ray-calibration';
 import { openUVWarpEditor } from './UVWarpEditor.js?v=warp-editor';
-import { parseBourkeUVWarp, resolveUVWarp, validateUVWarp } from './UVWarp.js?v=optical-pointer';
+import { parseBourkeUVWarp, resolveUVWarp, validateUVWarp } from '../../../engine/modeling/UVWarp.js';
 
 export function uvWarpOptions( scene, value ) {
 

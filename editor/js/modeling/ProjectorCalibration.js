@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { isProjector, projectorOptics } from '../assets/Projector.js?v=optical-pointer';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { activeCameraLens } from './CameraLens.js?v=optical-pointer';
+import { isProjector, projectorOptics } from '../../../engine/assets/Projector.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { activeCameraLens } from '../../../engine/modeling/CameraLens.js';
 import { cameraProjectionUV } from './CameraProjectionUV.js?v=optical-area';
-import { resolveUVWarp } from './UVWarp.js?v=optical-pointer';
-import { lightViewCamera, solvedCameraAspect } from './LightView.js?v=movie-camera';
+import { resolveUVWarp } from '../../../engine/modeling/UVWarp.js';
+import { lightViewCamera, solvedCameraAspect } from '../../../engine/modeling/LightView.js';
 
 function surface( object ) {
 

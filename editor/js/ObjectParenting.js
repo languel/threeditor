@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { relativeTransform } from './ObjectParentTransform.js';
+import { relativeTransform } from '../../engine/scene/ObjectParentTransform.js';
 import { MoveObjectCommand } from './commands/MoveObjectCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 
 function editable( object ) {
 

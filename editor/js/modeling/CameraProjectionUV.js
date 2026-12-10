@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
-import { activeCameraLens, setCameraFrameAspect } from './CameraLens.js?v=optical-pointer';
+import { activeCameraLens, setCameraFrameAspect } from '../../../engine/modeling/CameraLens.js';
 
 const { clamp, degToRad } = MathUtils;
 const pi = Math.PI;

@@ -10,7 +10,7 @@ const exact = {
 	'three': file( 'build/three.module.js' ),
 	'three/webgpu': file( 'build/three.webgpu.js' ),
 	'three/tsl': file( 'build/three.tsl.js' ),
-	'gaussian-splat-lite': file( 'editor/js/libs/gaussian-splat-lite.module.js' ),
+	'gaussian-splat-lite': file( 'engine/vendor/gaussian-splat-lite/gaussian-splat-lite.module.js' ),
 };
 const prefixes = [
 	[ 'three/addons/', 'examples/jsm/' ],

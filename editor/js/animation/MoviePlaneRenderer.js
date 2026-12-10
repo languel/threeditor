@@ -1,7 +1,7 @@
 import {
 	Camera, LinearFilter, Mesh, NoBlending, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector3, VideoTexture, WebGLRenderer
 } from 'three';
-import { projectiveUVGLSL } from './PlanarMapping.js?v=planar-overlays';
+import { projectiveUVGLSL } from '../../../engine/animation/PlanarMapping.js';
 
 export class MoviePlaneRenderer {
 

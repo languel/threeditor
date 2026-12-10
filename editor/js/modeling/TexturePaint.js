@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { brushDab, brushGrainFill, drawBrushTip } from './PencilBrush.js?v=expressive-pencil';
-import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
+import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { SetMaterialCommand } from '../commands/SetMaterialCommand.js';
 
 function clipPolygonToFace( polygon, screen, det ) {

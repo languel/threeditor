@@ -1,7 +1,7 @@
-import { parse } from './libs/acorn/acorn.mjs';
+import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
-import { usesArmaturePhysics } from './rigging/ArmaturePhysicsConfig.js?v=scene-physics';
-import { activeCompositorGraph, compositorAssetURL, compositorClipPaths, compositorImagePaths, planCompositor } from './nodes/CompositorNodes.js?v=movie-landmarks';
+import { usesArmaturePhysics } from '../../engine/rigging/ArmaturePhysicsConfig.js';
+import { activeCompositorGraph, compositorAssetURL, compositorClipPaths, compositorImagePaths, planCompositor } from '../../engine/nodes/CompositorNodes.js';
 
 const root = new URL( '../../', import.meta.url );
 const archive = new URL( 'https://publish.invalid/project/' );
@@ -10,7 +10,7 @@ const modules = {
 	three: 'lib/three.module.js',
 	'three/webgpu': 'lib/three.webgpu.js',
 	'three/tsl': 'lib/three.tsl.js',
-	'gaussian-splat-lite': 'js/libs/gaussian-splat-lite.module.js'
+	'gaussian-splat-lite': 'engine/vendor/gaussian-splat-lite/gaussian-splat-lite.module.js'
 };
 const instructions = 'Extract this archive and serve the folder over HTTP.\n\nRun python3 -m http.server 8000 here and open http://localhost:8000.\n';
 const escapeHTML = ( text ) => text.replaceAll( '&', '&amp;' ).replaceAll( '<', '&lt;' ).replaceAll( '>', '&gt;' );
@@ -44,7 +44,17 @@ function archivePath( path, from ) {
 
 }
 
-function packageFiles( assets ) {
+// Engine modules are copied by following their imports. Optional heavy
+// dependencies stay out of the archive unless the scene needs them.
+const optionalModules = {
+	webgpu: [ 'three/webgpu', 'three/tsl' ],
+	physics: [ 'engine/rigging/vendor/rapier/rapier.mjs' ],
+	splats: [ 'gaussian-splat-lite' ]
+};
+
+function packageFiles( assets, { include = [] } = {} ) {
+
+	const excluded = new Set( Object.entries( optionalModules ).filter( ( [ key ] ) => ! include.includes( key ) ).flatMap( ( [ , list ] ) => list ) );
 
 	const files = new Map();
 	const resources = new Map();
@@ -119,6 +129,7 @@ function packageFiles( assets ) {
 
 	async function moduleFile( specifier, from ) {
 
+		if ( excluded.has( specifier ) ) return null;
 		let path;
 		if ( Object.hasOwn( modules, specifier ) ) {
 
@@ -140,10 +151,11 @@ function packageFiles( assets ) {
 
 		}
 
+		if ( excluded.has( path ) ) return null;
 		if ( checked.has( path ) ) return path;
 		checked.add( path );
 		const repoPath = path.startsWith( addons ) ? 'examples/jsm/' + path.slice( addons.length ) :
-			path === 'js/libs/gaussian-splat-lite.module.js' ? 'editor/js/libs/gaussian-splat-lite.module.js' :
+			path.startsWith( 'engine/' ) ? path :
 			Object.values( modules ).includes( path ) || path === 'lib/three.core.js' ? 'build/' + path.slice( 4 ) : null;
 		const blob = repoPath ? await copy( path, repoPath ) : assets.get( path );
 		if ( ! blob ) throw new Error( `Missing module "${ path }" (imported by ${ from }). Import it with your project files.` );
@@ -324,6 +336,13 @@ async function exportThreeArchive( code, assets ) {
 
 }
 
+// Splat behaviors import the vendored renderer from their own script source.
+function usesSplats( app ) {
+
+	return Object.values( app.scripts || {} ).some( scripts => scripts.some( script => script.enabled !== false && /gaussian-splat-lite/.test( script.source || '' ) ) );
+
+}
+
 async function collectPlayableProject( editor ) {
 
 	const output = editor.toJSON();
@@ -334,7 +353,12 @@ async function collectPlayableProject( editor ) {
 
 	const assets = new Map();
 	for ( const [ path, { file } ] of editor.sourceFiles || [] ) assets.set( 'assets/' + path, file );
-	const project = packageFiles( assets );
+	const include = [
+		...( app.project.renderer === 'WebGPURenderer' ? [ 'webgpu' ] : [] ),
+		...( usesArmaturePhysics( app.scene.object ) ? [ 'physics' ] : [] ),
+		...( usesSplats( app ) ? [ 'splats' ] : [] )
+	];
+	const project = packageFiles( assets, { include } );
 
 	for ( const object of [ app.scene, app.camera ] ) {
 
@@ -377,85 +401,10 @@ async function collectPlayableProject( editor ) {
 	}
 
 	await project.moduleFile( 'three', 'index.html' );
-	if ( app.project.renderer === 'WebGPURenderer' ) await project.moduleFile( 'three/webgpu', 'js/app.js' );
-	await project.moduleFile( 'three/addons/environments/ColorEnvironment.js', 'index.html' );
-	await project.moduleFile( 'three/addons/environments/RoomEnvironment.js', 'index.html' );
-	await project.moduleFile( 'three/addons/geometries/TextGeometry.js', 'index.html' );
-	await project.moduleFile( 'three/addons/loaders/EXRLoader.js', 'nodes/CompositorImages.js' );
-	await project.moduleFile( 'three/addons/controls/CameraController.js', 'js/app.js' );
-	await project.copy( 'js/app.js', 'editor/js/libs/app.js' );
-	await project.copy( 'PostProcessing.js', 'editor/js/PostProcessing.js' );
-	for ( const name of [ 'EffectComposer', 'RenderPass', 'UnrealBloomPass', 'BokehPass', 'OutputPass' ] ) {
-
-		await project.moduleFile( 'three/addons/postprocessing/' + name + '.js', 'PostProcessing.js' );
-
-	}
-	await project.copy( 'P5Sketch.js', 'editor/js/P5Sketch.js' );
-	await project.copy( 'assets/SplatHost.js', 'editor/js/assets/SplatHost.js' );
-	await project.copy( 'assets/Projector.js', 'editor/js/assets/Projector.js' );
-	await project.copy( 'modeling/LightView.js', 'editor/js/modeling/LightView.js' );
-	await project.copy( 'modeling/CameraImageRay.js', 'editor/js/modeling/CameraImageRay.js' );
-	await project.copy( 'modeling/UVWarpSampler.js', 'editor/js/modeling/UVWarpSampler.js' );
-	await project.copy( 'modeling/CameraLens.js', 'editor/js/modeling/CameraLens.js' );
-	await project.copy( 'modeling/CameraLensRenderer.js', 'editor/js/modeling/CameraLensRenderer.js' );
-	await project.copy( 'modeling/UVWarp.js', 'editor/js/modeling/UVWarp.js' );
-	await project.copy( 'modeling/UVWarpTextures.js', 'editor/js/modeling/UVWarpTextures.js' );
-	await project.copy( 'modeling/ProjectorUVWarp.js', 'editor/js/modeling/ProjectorUVWarp.js' );
-	await project.copy( 'modeling/ProjectionMask.js', 'editor/js/modeling/ProjectionMask.js' );
-	await project.copy( 'modeling/ProjectorMapping.js', 'editor/js/modeling/ProjectorMapping.js' );
-	await project.copy( 'modeling/ProjectorOutput.js', 'editor/js/modeling/ProjectorOutput.js' );
-	await project.copy( 'modeling/ModifierEvaluation.js', 'editor/js/modeling/ModifierEvaluation.js' );
-	await project.copy( 'rigging/Armature.js', 'editor/js/rigging/Armature.js' );
-	await project.copy( 'rigging/BoneCollections.js', 'editor/js/rigging/BoneCollections.js' );
-	await project.copy( 'rigging/ArmaturePoseLibrary.js', 'editor/js/rigging/ArmaturePoseLibrary.js' );
-	await project.copy( 'rigging/BoneEnvelopes.js', 'editor/js/rigging/BoneEnvelopes.js' );
-	await project.copy( 'rigging/BendyBones.js', 'editor/js/rigging/BendyBones.js' );
-	await project.copy( 'rigging/BoneAttachments.js', 'editor/js/rigging/BoneAttachments.js' );
-	await project.copy( 'rigging/ArmatureDeformation.js', 'editor/js/rigging/ArmatureDeformation.js' );
-	await project.copy( 'rigging/ArmatureSkin.js', 'editor/js/rigging/ArmatureSkin.js' );
-	await project.copy( 'rigging/ArmatureWeights.js', 'editor/js/rigging/ArmatureWeights.js' );
-	await project.copy( 'rigging/ArmatureIK.js', 'editor/js/rigging/ArmatureIK.js' );
-	await project.copy( 'rigging/ArmatureConstraints.js', 'editor/js/rigging/ArmatureConstraints.js' );
-	await project.copy( 'rigging/ConstraintParenting.js', 'editor/js/rigging/ConstraintParenting.js' );
-	await project.copy( 'rigging/ArmaturePose.js', 'editor/js/rigging/ArmaturePose.js' );
-	await project.copy( 'rigging/ArmaturePhysics.js', 'editor/js/rigging/ArmaturePhysics.js' );
-	await project.copy( 'rigging/ArmaturePhysicsConfig.js', 'editor/js/rigging/ArmaturePhysicsConfig.js' );
-	if ( usesArmaturePhysics( app.scene.object ) ) {
-
-		for ( const name of [ 'rapier.mjs', 'LICENSE' ] ) {
-
-			const path = 'rigging/vendor/rapier/' + name;
-			await project.copy( path, 'editor/js/' + path );
-
-		}
-
-	}
-	for ( const module of [
-		'GeometrySimulation', 'GeometryNodes', 'GeometryFields', 'GeometryOperations', 'GeometryProximity', 'GeometryScatter', 'GeometryCurves',
-		'ArmatureCurves', 'ArmatureDeformNode', 'SceneGeometryNodes',
-		'NodeGraph', 'NodeGroups', 'NodeComponents', 'ValueNodes', 'MathExpression',
-		'ShaderGraphRuntime', 'ShaderNodes', 'LogicRuntime', 'LogicNodes', 'LogicInput',
-		'CompositorNodes', 'CompositorClips', 'CompositorRuntime', 'CompositorWebGPU', 'CompositorImages', 'CompositorSurfacePass', 'CompositorUniforms', 'MovieTrackNodes', 'LensProjection'
-	] ) {
-
-		await project.copy( 'nodes/' + module + '.js', 'editor/js/nodes/' + module + '.js' );
-
-	}
-	for ( const module of [ 'StreamRouter', 'DeviceStreams', 'MediaStreams', 'PlayerStreams' ] ) {
-
-		await project.copy( 'streams/' + module + '.js', 'editor/js/streams/' + module + '.js' );
-
-	}
-	await project.copy( 'ObjectRestrictions.js', 'editor/js/ObjectRestrictions.js' );
-	await project.copy( 'ObjectParentTransform.js', 'editor/js/ObjectParentTransform.js' );
-	for ( const module of [ 'TimelineData', 'TimelineBindings', 'TimelineRuntime', 'MovieMedia', 'MovieTrackingData', 'MoviePlanes', 'PlanarMapping' ] ) {
-
-		await project.copy( 'animation/' + module + '.js', 'editor/js/animation/' + module + '.js' );
-
-	}
-	await project.copy( 'ScriptParams.js', 'editor/js/ScriptParams.js' );
-	await project.copy( 'libs/acorn/acorn.mjs', 'editor/js/libs/acorn/acorn.mjs' );
-	await project.copy( 'js/app-bootstrap.js', 'editor/js/libs/app-bootstrap.js' );
+	await project.moduleFile( './engine/player/bootstrap.js', 'index.html' );
+	await project.copy( 'engine/vendor/acorn/LICENSE', 'engine/vendor/acorn/LICENSE' );
+	if ( include.includes( 'physics' ) ) await project.copy( 'engine/rigging/vendor/rapier/LICENSE', 'engine/rigging/vendor/rapier/LICENSE' );
+	if ( include.includes( 'splats' ) ) await project.copy( 'engine/vendor/gaussian-splat-lite/LICENSE.txt', 'engine/vendor/gaussian-splat-lite/LICENSE.txt' );
 
 	const title = editor.config.getKey( 'project/title' ) || 'untitled';
 	return { project, app, scripts, title };
@@ -465,7 +414,7 @@ async function collectPlayableProject( editor ) {
 async function exportPlayableScene( editor ) {
 
 	const { project, app, title } = await collectPlayableProject( editor );
-	const template = await ( await read( new URL( 'editor/js/libs/app/index.html', root ) ) ).text();
+	const template = await ( await read( new URL( 'engine/player/index.html', root ) ) ).text();
 	const editButton = editor.config.getKey( 'project/editable' ) ? `
 			const edit = document.createElement( 'a' );
 			edit.href = 'https://threejs.org/editor/#file=' + new URL( 'app.json', location.href ).href;
@@ -493,7 +442,7 @@ async function exportPlayableHtml( editor ) {
 
 	const modules = [ ...imports ].map( ( path ) => `[${ JSON.stringify( path ) }, () => import(${ JSON.stringify( './' + path ) })]` );
 	const code = `
-import { playApp } from './js/app-bootstrap.js';
+import { playApp } from './engine/player/bootstrap.js';
 const app = JSON.parse(document.getElementById('publish-app').textContent);
 ${ modules.length ? `const imports = new Map([${ modules.join( ', ' ) }]);` : '' }
 await playApp(app${ modules.length ? ', (path) => imports.get(path)()' : '' });

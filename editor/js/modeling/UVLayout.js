@@ -1,5 +1,5 @@
 import { cubeNetUV } from './CubeUV.js';
-import { lightViewCamera } from './LightView.js?v=movie-camera';
+import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 
 export function layoutUV( THREE, object, mode, projector, view, geometry = object.geometry ) {
 

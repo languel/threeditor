@@ -1,6 +1,6 @@
 import { UIButton, UIDiv, UISelect, UIText } from './libs/ui.js';
 import { LoopOnce } from 'three';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 
 export function SidebarAnimationClips( editor ) {
 

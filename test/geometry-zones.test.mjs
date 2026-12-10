@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { evaluateModifierStack } from '../editor/js/modeling/ModifierEvaluation.js';
-import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from '../editor/js/nodes/GeometryNodes.js';
-import { GeometrySimulation } from '../editor/js/nodes/GeometrySimulation.js';
-import { joinGeometry } from '../editor/js/nodes/GeometryOperations.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { evaluateModifierStack } from '../engine/modeling/ModifierEvaluation.js';
+import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from '../engine/nodes/GeometryNodes.js';
+import { GeometrySimulation } from '../engine/nodes/GeometrySimulation.js';
+import { joinGeometry } from '../engine/nodes/GeometryOperations.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 
 function wire( graph, domain, from, output, to, input ) {
 

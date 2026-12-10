@@ -5,7 +5,7 @@ import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetMaterialCommand } from '../commands/SetMaterialCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { imageReference } from '../modeling/ReferenceObjects.js';
 import { mediaPlane } from './MediaObjects.js';
 

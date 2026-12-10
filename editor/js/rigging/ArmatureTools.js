@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { fitQuickRig } from './QuickRig.js';
-import { weightPointKey } from './ArmatureWeights.js';
+import { weightPointKey } from '../../../engine/rigging/ArmatureWeights.js';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { MoveObjectCommand } from '../commands/MoveObjectCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
@@ -9,21 +9,21 @@ import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetScaleCommand } from '../commands/SetScaleCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { keepWorldTransform } from '../ObjectParenting.js?v=bone-attachments';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from '../../../engine/rigging/Armature.js';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
-import { armatureVertexWeights, canDeformWithArmature, createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=editor-baseline';
-import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js?v=scene-physics';
-import { ikSettings, resolveIK } from './ArmatureIK.js';
-import { hasConstraintDependencyCycle, hasIKDependencyCycle, stretchLengthBeforeConstraint, withArmaturePose } from './ArmaturePose.js?v=stretch-to';
-import { canOwnConstraints, constraintSettings, constraintTypes, findConstraint, resolveConstraint } from './ArmatureConstraints.js?v=stretch-to';
-import { switchedParentStack, withChildInverse } from './ConstraintParenting.js?v=stretch-to';
+import { armatureVertexWeights, canDeformWithArmature, createArmatureBinding, releaseArmatureGeometry } from '../../../engine/rigging/ArmatureDeformation.js';
+import { bonePhysicsSettings } from '../../../engine/rigging/ArmaturePhysicsConfig.js';
+import { ikSettings, resolveIK } from '../../../engine/rigging/ArmatureIK.js';
+import { hasConstraintDependencyCycle, hasIKDependencyCycle, stretchLengthBeforeConstraint, withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
+import { canOwnConstraints, constraintSettings, constraintTypes, findConstraint, resolveConstraint } from '../../../engine/rigging/ArmatureConstraints.js';
+import { switchedParentStack, withChildInverse } from '../../../engine/rigging/ConstraintParenting.js';
 import { createEmpty } from '../modeling/ReferenceObjects.js';
-import { boneCollections } from './BoneCollections.js';
+import { boneCollections } from '../../../engine/rigging/BoneCollections.js';
 import { boneCollectionsCommand } from './BoneCollectionTools.js';
-import { boneRestWithDeform } from './BoneEnvelopes.js';
-import { updateBendHandle, updateBendSettings } from './BendyBones.js?v=bendy-handles';
-import { planBoneAttachment } from './BoneAttachments.js?v=stretch-to';
+import { boneRestWithDeform } from '../../../engine/rigging/BoneEnvelopes.js';
+import { updateBendHandle, updateBendSettings } from '../../../engine/rigging/BendyBones.js';
+import { planBoneAttachment } from '../../../engine/rigging/BoneAttachments.js';
 
 function editable( editor, object ) {
 

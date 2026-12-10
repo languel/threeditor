@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { createArmature } from '../editor/js/rigging/Armature.js';
-import { constraintTargetFrame } from '../editor/js/rigging/ArmatureConstraints.js';
-import { prepareArmaturePhysics } from '../editor/js/rigging/ArmaturePhysics.js';
-import { withArmaturePose } from '../editor/js/rigging/ArmaturePose.js';
-import { switchedParentStack, withChildInverse } from '../editor/js/rigging/ConstraintParenting.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { LOGIC_DOMAIN, createLogicGraph } from '../editor/js/nodes/LogicNodes.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
-import { availableTargets, timelineBinding } from '../editor/js/animation/TimelineBindings.js';
+import { createArmature } from '../engine/rigging/Armature.js';
+import { constraintTargetFrame } from '../engine/rigging/ArmatureConstraints.js';
+import { prepareArmaturePhysics } from '../engine/rigging/ArmaturePhysics.js';
+import { withArmaturePose } from '../engine/rigging/ArmaturePose.js';
+import { switchedParentStack, withChildInverse } from '../engine/rigging/ConstraintParenting.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { LOGIC_DOMAIN, createLogicGraph } from '../engine/nodes/LogicNodes.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
+import { availableTargets, timelineBinding } from '../engine/animation/TimelineBindings.js';
 import { autoKeySamples } from '../editor/js/animation/TimelineAutoKey.js';
-import { targetId } from '../editor/js/animation/TimelineData.js';
+import { targetId } from '../engine/animation/TimelineData.js';
 
 function world( object ) {
 

@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 
-const editorPath = new URL( '../editor/js/', import.meta.url );
-const source = await readFile( new URL( 'StockMaterialLooks.js', editorPath ), 'utf8' );
-const moduleSource = source.replace( "from 'three'", `from '${ new URL( '../build/three.module.js', import.meta.url ).href }'` )
-	.replace( "from './ObjectRestrictions.js'", `from '${ new URL( 'ObjectRestrictions.js', editorPath ).href }'` );
-const { createStockMaterialLook, loadStockLookBase, stockLookFields, stockMaterialLooks } =
-	await import( 'data:text/javascript;base64,' + Buffer.from( moduleSource ).toString( 'base64' ) );
+import { createStockMaterialLook, loadStockLookBase, stockLookFields, stockMaterialLooks } from '../editor/js/StockMaterialLooks.js';
 
 test( 'Stock parameters match shader uniforms and survive a material JSON round trip', () => {
 

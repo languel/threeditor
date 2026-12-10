@@ -2,13 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 import { TSL } from '../build/three.webgpu.js';
-import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN } from '../editor/js/nodes/GeometryNodes.js';
-import { createProximity } from '../editor/js/nodes/GeometryProximity.js';
-import { addNode, bypassNodes, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN } from '../engine/nodes/GeometryNodes.js';
+import { createProximity } from '../engine/nodes/GeometryProximity.js';
+import { addNode, bypassNodes, connectNodes } from '../engine/nodes/NodeGraph.js';
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode } from '../editor/js/nodes/NodeGraphEdits.js';
-import { compileExpression } from '../editor/js/nodes/MathExpression.js';
-import { expressionMath } from '../editor/js/nodes/ValueNodes.js';
-import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../editor/js/nodes/ShaderNodes.js';
+import { compileExpression } from '../engine/nodes/MathExpression.js';
+import { expressionMath } from '../engine/nodes/ValueNodes.js';
+import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../engine/nodes/ShaderNodes.js';
 
 function wire( graph, domain, from, output, to, input ) {
 

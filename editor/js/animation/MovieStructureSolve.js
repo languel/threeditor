@@ -1,6 +1,6 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { cameraFrameError, fitCameraFrame, fitLandmark, minimumSeedTracks, seedCameraPair } from './MultiViewGeometry.js?v=structure-solve';
-import { mediaSourceTime, sampleMovieTrack } from './MovieTrackingData.js?v=structure-solve';
+import { mediaSourceTime, sampleMovieTrack } from '../../../engine/animation/MovieTrackingData.js';
 
 const maxFrames = 3600;
 const axes = new Quaternion( 1, 0, 0, 0 );

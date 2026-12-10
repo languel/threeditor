@@ -1,5 +1,5 @@
 import { SetViewportHiddenCommand } from './commands/SetViewportHiddenCommand.js';
-import { isVisible, registerViewportVisibility } from './ObjectRestrictions.js';
+import { isVisible, registerViewportVisibility } from '../../engine/scene/ObjectRestrictions.js';
 
 // Editor-only state. The player's and exporter's scene visibility comes from
 // Object3D.visible and the authored object restrictions.

@@ -1,25 +1,25 @@
 import { withViewportShading } from './ViewportShading.js';
-import { releaseArmatureGeometry, withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
-import { NodeComponentRuntime } from './nodes/NodeComponents.js?v=planar-compositor';
-import { releaseSceneGeometry } from './nodes/SceneGeometryNodes.js?v=planar-compositor';
+import { releaseArmatureGeometry, withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
+import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';
+import { releaseSceneGeometry } from '../../engine/nodes/SceneGeometryNodes.js';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIButton, UIInteger, UISelect, UIText } from './libs/ui.js';
 
-import { withEnabledObjects } from './ObjectRestrictions.js';
+import { withEnabledObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js';
-import { fitView, solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
-import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
+import { fitView, solvedCameraAspect } from '../../engine/modeling/LightView.js';
+import { drawProjectorOutput, renderFittedView } from '../../engine/modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from './libs/app.js?v=movie-landmarks';
+import { APP } from '../../engine/player/Player.js';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
-import { installShaderGraphs, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=movie-landmarks';
-import { installCompositorWebGPU } from './nodes/CompositorWebGPU.js?v=stmap-images';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=movie-landmarks';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=movie-landmarks';
-import { TimelineRuntime } from './animation/TimelineRuntime.js?v=animation-editors';
-import { timelineData } from './animation/TimelineData.js?v=animation-editors';
+import { installShaderGraphs, withShaderGraphs } from '../../engine/nodes/ShaderGraphRuntime.js';
+import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
+import { installCompositorWebGPU } from '../../engine/nodes/CompositorWebGPU.js';
+import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
+import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
+import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
+import { timelineData } from '../../engine/animation/TimelineData.js';
 
 function MenubarRender( editor ) {
 

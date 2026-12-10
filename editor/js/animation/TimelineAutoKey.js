@@ -1,7 +1,7 @@
-import { DEFAULT_POSTPROCESSING } from '../PostProcessing.js?v=movie-landmarks';
-import { availableTargets, readValue } from './TimelineBindings.js?v=stretch-to';
-import { scriptParams, scriptParamValue } from '../ScriptParams.js';
-import { targetId } from './TimelineData.js?v=animation-editors';
+import { DEFAULT_POSTPROCESSING } from '../../../engine/render/PostProcessing.js';
+import { availableTargets, readValue } from '../../../engine/animation/TimelineBindings.js';
+import { scriptParams, scriptParamValue } from '../../../engine/scripting/ScriptParams.js';
+import { targetId } from '../../../engine/animation/TimelineData.js';
 
 const transforms = { SetPositionCommand: 'Position', SetRotationCommand: 'Rotation', SetScaleCommand: 'Scale' };
 const propertyKinds = {

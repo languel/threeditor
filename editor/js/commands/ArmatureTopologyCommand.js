@@ -1,6 +1,6 @@
 import { ObjectLoader } from 'three';
 import { Command } from '../Command.js';
-import { serializeScript } from '../ScriptParams.js';
+import { serializeScript } from '../../../engine/scripting/ScriptParams.js';
 
 export function boneEditState( object ) {
 

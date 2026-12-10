@@ -1,6 +1,6 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 import { refineCameraPose } from './CameraSolveMath.js?v=structure-solve';
-import { unitToQuad } from './PlanarMapping.js?v=planar-overlays';
+import { unitToQuad } from '../../../engine/animation/PlanarMapping.js';
 
 const VIEW_CONVENTION = new Vector3( 1, -1, -1 );
 

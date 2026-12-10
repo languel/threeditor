@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { StreamRouter, mapValue } from '../editor/js/streams/StreamRouter.js';
-import { SerialDevice, midiTopics, serialValues } from '../editor/js/streams/DeviceStreams.js';
-import { MediaStreams } from '../editor/js/streams/MediaStreams.js';
+import { StreamRouter, mapValue } from '../engine/streams/StreamRouter.js';
+import { SerialDevice, midiTopics, serialValues } from '../engine/streams/DeviceStreams.js';
+import { MediaStreams } from '../engine/streams/MediaStreams.js';
 import { vrmBoneMap, poseScript } from '../editor/js/streams/PoseDriver.js';
-import { serializeScript } from '../editor/js/ScriptParams.js';
+import { serializeScript } from '../engine/scripting/ScriptParams.js';
 
 test( 'Device formats cover p5comp A0 and MIDI controls and releases', () => {
 

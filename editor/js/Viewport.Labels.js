@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { isVisible } from './ObjectRestrictions.js';
+import { isVisible } from '../../engine/scene/ObjectRestrictions.js';
 
 class ViewportLabels {
 

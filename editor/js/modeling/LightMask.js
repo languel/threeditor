@@ -2,9 +2,9 @@ import { AddScriptCommand } from '../commands/AddScriptCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { isProjector, upgradeProjectorScript } from '../assets/Projector.js?v=optical-pointer';
-import { applyProjectionMask, appendMaskShape } from './ProjectionMask.js?v=mask-editor';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { isProjector, upgradeProjectorScript } from '../../../engine/assets/Projector.js';
+import { applyProjectionMask, appendMaskShape } from '../../../engine/modeling/ProjectionMask.js';
 
 export function canMaskLight( object ) {
 

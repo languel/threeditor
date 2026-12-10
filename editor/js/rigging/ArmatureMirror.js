@@ -1,5 +1,5 @@
-import { constraintSettings } from './ArmatureConstraints.js?v=stretch-to';
-import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js?v=scene-physics';
+import { constraintSettings } from '../../../engine/rigging/ArmatureConstraints.js';
+import { bonePhysicsSettings } from '../../../engine/rigging/ArmaturePhysicsConfig.js';
 
 export function reflectBoneFrame( THREE, frame ) {
 

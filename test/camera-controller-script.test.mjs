@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cameraControllerSettings, createCameraControllerScript } from '../editor/js/CameraControllerScript.js';
-import { serializeScript } from '../editor/js/ScriptParams.js';
+import { serializeScript } from '../engine/scripting/ScriptParams.js';
 import { generateThreeCode } from '../editor/js/ThreeCodeExporter.js';
 import * as THREE from '../build/three.module.js';
 

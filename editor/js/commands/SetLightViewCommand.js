@@ -1,5 +1,5 @@
 import { Command } from '../Command.js';
-import { restoreLightView } from '../modeling/LightView.js?v=movie-camera';
+import { restoreLightView } from '../../../engine/modeling/LightView.js';
 
 export class SetLightViewCommand extends Command {
 

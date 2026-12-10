@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { modelButton, modelField } from '../modeling/ModelControls.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureVertexWeights } from './ArmatureDeformation.js?v=editor-baseline';
-import { withArmaturePose } from './ArmaturePose.js?v=stretch-to';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { armatureVertexWeights } from '../../../engine/rigging/ArmatureDeformation.js';
+import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
 import { commitArmatureWeights } from './ArmatureTools.js?v=stretch-to';
-import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightNeighbors, weightPointKey } from './ArmatureWeights.js?v=bone-envelopes';
+import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightNeighbors, weightPointKey } from '../../../engine/rigging/ArmatureWeights.js';
 
 const cellSize = 48;
 

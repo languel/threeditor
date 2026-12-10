@@ -2,10 +2,10 @@ import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface
 import { createEditWorkspace } from './modeling/EditWorkspace.js?v=panorama-camera';
 import { transformSnapStep } from './TransformSettings.js?v=pane-navigation';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
-import { isProjector } from './assets/Projector.js?v=optical-pointer';
-import { withArmatureDeformation } from './rigging/ArmatureDeformation.js?v=editor-baseline';
-import { hasSceneGeometryStack } from './nodes/SceneGeometryNodes.js?v=planar-compositor';
-import { withArmaturePose } from './rigging/ArmaturePose.js?v=stretch-to';
+import { isProjector } from '../../engine/assets/Projector.js';
+import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
+import { hasSceneGeometryStack } from '../../engine/nodes/SceneGeometryNodes.js';
+import { withArmaturePose } from '../../engine/rigging/ArmaturePose.js';
 import * as THREE from 'three';
 import { PMREMGenerator } from 'three/webgpu';
 
@@ -18,7 +18,7 @@ import { EditorControls } from './EditorControls.js?v=unified-sync';
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportControls } from './Viewport.Controls.js?v=split-areas';
 import { FlyControls } from './FlyControls.js?v=pane-navigation';
-import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from './ObjectRestrictions.js';
+import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=unified-sync';
 import { ViewportSidebar } from './Viewport.Sidebar.js?v=texture-projection';
 
@@ -34,20 +34,20 @@ import { ColorEnvironment } from 'three/addons/environments/ColorEnvironment.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
-import { SplatHost } from './assets/SplatHost.js';
+import { SplatHost } from '../../engine/assets/SplatHost.js';
 import { ViewportTools } from './modeling/ViewportTools.js?v=armature-curves';
-import { boneVisibleInCollections } from './rigging/BoneCollections.js';
+import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
-import { solvedCameraAspect } from './modeling/LightView.js?v=movie-camera';
-import { CameraLensRenderer } from './modeling/CameraLensRenderer.js?v=movie-landmarks';
-import { resolveUVWarp } from './modeling/UVWarp.js?v=optical-pointer';
-import { activeCameraLens } from './modeling/CameraLens.js?v=optical-pointer';
+import { solvedCameraAspect } from '../../engine/modeling/LightView.js';
+import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
+import { resolveUVWarp } from '../../engine/modeling/UVWarp.js';
+import { activeCameraLens } from '../../engine/modeling/CameraLens.js';
 import { ModelViewport } from './modeling/ModelViewport.js?v=optical-pointer';
-import { PostProcessingHost } from './PostProcessing.js?v=movie-landmarks';
-import { activeCompositorGraph } from './nodes/CompositorNodes.js?v=movie-landmarks';
-import { CompositorRuntime } from './nodes/CompositorRuntime.js?v=movie-landmarks';
-import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from './nodes/ShaderGraphRuntime.js?v=planar-compositor';
+import { PostProcessingHost } from '../../engine/render/PostProcessing.js';
+import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
+import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
+import { beginShaderGraphFrame, shaderGraphsAnimate, withShaderGraphs } from '../../engine/nodes/ShaderGraphRuntime.js';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
 function Viewport( editor ) {

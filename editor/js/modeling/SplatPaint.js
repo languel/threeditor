@@ -3,7 +3,7 @@ import { splatScript } from '../assets/SplatObjects.js?v=splat-filters';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { AddScriptCommand } from '../commands/AddScriptCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
+import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 
 const recordSize = 32;
 const batchBytes = 2048 * recordSize;

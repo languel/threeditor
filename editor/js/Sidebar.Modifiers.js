@@ -1,8 +1,8 @@
 import { UIPanel } from './libs/ui.js';
 import { modelButton } from './modeling/ModelControls.js?v=modifiers';
 import { MODIFIERS, canModify, createModifier, setModifierStack, applyModifier } from './modeling/Modifiers.js?v=planar-compositor';
-import { GEOMETRY_MODIFIER } from './nodes/GeometryNodes.js?v=movie-landmarks';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 
 export function SidebarModifiers( editor ) {
 

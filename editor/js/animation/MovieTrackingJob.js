@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
-import { movieMetadata, loadMovieMedia, seekMovieFrame } from './MovieMedia.js?v=movie-compositing';
+import { movieMetadata, loadMovieMedia, seekMovieFrame } from '../../../engine/animation/MovieMedia.js';
 import { movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
-import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, mergeMovieTrackRun, sampleMovieTrack } from './MovieTrackingData.js?v=structure-solve';
+import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, mergeMovieTrackRun, sampleMovieTrack } from '../../../engine/animation/MovieTrackingData.js';
 import { matchMovieFeature, movieFeaturePattern } from './MovieFeatureMatching.js?v=structure-solve';
 
 export function trackingSettings( settings = {} ) {

@@ -1,5 +1,5 @@
 import { UIInput, UICheckbox, UINumber, UISelect, UIElement, UISpan } from './libs/ui.js';
-import { scriptParamValue } from './ScriptParams.js';
+import { scriptParamValue } from '../../engine/scripting/ScriptParams.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 
 function scriptParameterControl( editor, object, script, field ) {

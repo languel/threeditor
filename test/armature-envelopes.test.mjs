@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { createArmature, createBone, boneRestFromPoints } from '../editor/js/rigging/Armature.js';
-import { boneRestWithDeform, sampleBoneEnvelope, splitBoneEnvelope } from '../editor/js/rigging/BoneEnvelopes.js';
-import { armatureVertexWeights, createArmatureBinding, weightsForVertexEdits, withArmatureDeformation } from '../editor/js/rigging/ArmatureDeformation.js';
-import { createLogicGraph, LOGIC_DOMAIN } from '../editor/js/nodes/LogicNodes.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { createArmature, createBone, boneRestFromPoints } from '../engine/rigging/Armature.js';
+import { boneRestWithDeform, sampleBoneEnvelope, splitBoneEnvelope } from '../engine/rigging/BoneEnvelopes.js';
+import { armatureVertexWeights, createArmatureBinding, weightsForVertexEdits, withArmatureDeformation } from '../engine/rigging/ArmatureDeformation.js';
+import { createLogicGraph, LOGIC_DOMAIN } from '../engine/nodes/LogicNodes.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 
 const set = ( bone, patch ) => { bone.userData.armatureBone = boneRestWithDeform( bone.userData.armatureBone, patch ); };
 const envelope = { headRadius: .4, tailRadius: .2, distance: .4, weight: 1 };

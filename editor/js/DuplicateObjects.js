@@ -1,14 +1,14 @@
 import { MathUtils, Object3D } from 'three';
-import { withoutRuntimeChildren, hasRestriction } from './ObjectRestrictions.js';
+import { withoutRuntimeChildren, hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { selectionRoots } from './ObjectParenting.js?v=bone-attachments';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
-import { timelineData } from './animation/TimelineData.js?v=animation-editors';
-import { remapLogicObjects } from './nodes/LogicNodes.js?v=movie-landmarks';
-import { GEOMETRY_MODIFIER, remapGeometryObjects } from './nodes/GeometryNodes.js?v=movie-landmarks';
-import { bendHandleKeys } from './rigging/BendyBones.js?v=bendy-handles';
+import { timelineData } from '../../engine/animation/TimelineData.js';
+import { remapLogicObjects } from '../../engine/nodes/LogicNodes.js';
+import { GEOMETRY_MODIFIER, remapGeometryObjects } from '../../engine/nodes/GeometryNodes.js';
+import { bendHandleKeys } from '../../engine/rigging/BendyBones.js';
 
 function duplicateTargets( editor ) {
 

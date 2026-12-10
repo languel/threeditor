@@ -1,5 +1,5 @@
 import { icon } from './Glyphs.js?v=editor-glyphs';
-import { hasLightView } from './modeling/LightView.js?v=movie-camera';
+import { hasLightView } from '../../engine/modeling/LightView.js';
 
 const groups = [
 	[ 'General', [

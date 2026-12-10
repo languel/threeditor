@@ -1,5 +1,5 @@
 import { Color, MeshStandardMaterial, ObjectLoader, ShaderMaterial } from 'three';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 
 const vertexShader = /* glsl */`
 #include <common>

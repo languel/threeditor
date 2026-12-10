@@ -2,9 +2,9 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from '../build/three.module.js';
-import { projectorScript } from '../editor/js/assets/Projector.js';
+import { projectorScript } from '../engine/assets/Projector.js';
 import { modelObject, outlinePoints } from '../editor/js/modeling/ModelGeometry.js';
-import { maskFromOutline } from '../editor/js/modeling/ProjectionMask.js';
+import { maskFromOutline } from '../engine/modeling/ProjectionMask.js';
 
 const output = new URL( '../editor/examples/projection/', import.meta.url );
 const mediatheque = resolve( process.argv[ 2 ] || fileURLToPath( new URL( '../../mediatheque/', import.meta.url ) ) );

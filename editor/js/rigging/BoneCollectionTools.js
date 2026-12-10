@@ -1,7 +1,7 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { armatureOf, isArmature } from './Armature.js?v=armature-apply';
-import { boneCollections, boneCollectionTree, findBoneCollection } from './BoneCollections.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { armatureOf, isArmature } from '../../../engine/rigging/Armature.js';
+import { boneCollections, boneCollectionTree, findBoneCollection } from '../../../engine/rigging/BoneCollections.js';
 
 const newCollectionId = () => 'collection:' + ( globalThis.crypto?.randomUUID?.() ?? Math.random().toString( 36 ).slice( 2 ) );
 

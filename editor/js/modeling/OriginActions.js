@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';

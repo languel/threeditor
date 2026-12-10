@@ -5,7 +5,7 @@ import { SetValueCommand } from './commands/SetValueCommand.js';
 import { UISpan } from './libs/ui.js';
 import { isImageAsset } from './ProjectAssets.js';
 import { AssetLibrary, ASSET_MIME, fileKind, folderPath } from './assets/AssetLibrary.js';
-import { isProjector } from './assets/Projector.js?v=optical-pointer';
+import { isProjector } from '../../engine/assets/Projector.js';
 import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=armature-curves';
 import { loadCatalog, mediathequeBase, search, facet, creditLine, state } from './assets/Mediatheque.js';
 import { textureEntries } from './AssetBrowser.js';

@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { cameraProjectionUV } from './CameraProjectionUV.js?v=optical-area';
-import { testUVWarpOutput } from './UVWarpSampler.js?v=optical-area';
-import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
-import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
+import { testUVWarpOutput } from '../../../engine/modeling/UVWarpSampler.js';
+import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
+import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { combineSelection, selectionRegionContains } from './MeshSelection.js?v=object-selection';
 
 const regionTools = [ 'box', 'lasso', 'circle' ];

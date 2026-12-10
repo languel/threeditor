@@ -1,13 +1,13 @@
 import { MathUtils } from 'three';
-import { hasRestriction } from './ObjectRestrictions.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { UIPanel } from './libs/ui.js';
 import { icon } from './Glyphs.js';
-import { armatureOf } from './rigging/Armature.js';
+import { armatureOf } from '../../engine/rigging/Armature.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import {
 	AXES, canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint,
 	stretchRotationModes, stretchVolumeModes, trackAxes
-} from './rigging/ArmatureConstraints.js?v=stretch-to';
+} from '../../engine/rigging/ArmatureConstraints.js';
 import { captureStretchLength, setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=stretch-to';
 
 const labels = {

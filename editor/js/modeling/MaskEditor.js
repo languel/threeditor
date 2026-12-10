@@ -8,11 +8,11 @@ import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, 
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { createBrushColorSampler } from './BrushColorSampler.js?v=pencil-reference';
 import { modelButton, modelField } from './ModelControls.js?v=uv-anchors';
-import { applyProjectionMask, maskFromOutline, maskShapes } from './ProjectionMask.js?v=mask-editor';
+import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=mask-editor';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
-import { lightViewCamera } from './LightView.js?v=movie-camera';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { lightViewCamera } from '../../../engine/modeling/LightView.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { sculptMask } from './MaskSculpt.js?v=uv-sculpt';
 import { closestPointOnSegment, fitDrawingContour, insertContourPoint, segmentCount } from './Contour.js';
 

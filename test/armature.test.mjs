@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestFromPoints, boneRestTail, createArmature, createBone, findBone, mirroredBoneName } from '../editor/js/rigging/Armature.js';
-import { withArmatureDeformation } from '../editor/js/rigging/ArmatureDeformation.js';
+import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestFromPoints, boneRestTail, createArmature, createBone, findBone, mirroredBoneName } from '../engine/rigging/Armature.js';
+import { withArmatureDeformation } from '../engine/rigging/ArmatureDeformation.js';
 import { stageBoneRest } from '../editor/js/rigging/ArmatureRestEditing.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { createLogicGraph, LOGIC_DOMAIN } from '../editor/js/nodes/LogicNodes.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { createLogicGraph, LOGIC_DOMAIN } from '../engine/nodes/LogicNodes.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 import { mirroredBoneConstraint, mirroredBonePhysics, reflectBoneFrame } from '../editor/js/rigging/ArmatureMirror.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from '../editor/js/rigging/BoneCollectionTools.js';
-import { boneCollectionMembers, boneCollectionTree, boneVisibleInCollections, findBoneCollection } from '../editor/js/rigging/BoneCollections.js';
-import { armaturePoseTransforms, capturePoseChannels } from '../editor/js/rigging/ArmaturePoseLibrary.js';
+import { boneCollectionMembers, boneCollectionTree, boneVisibleInCollections, findBoneCollection } from '../engine/rigging/BoneCollections.js';
+import { armaturePoseTransforms, capturePoseChannels } from '../engine/rigging/ArmaturePoseLibrary.js';
 
 function chain() {
 

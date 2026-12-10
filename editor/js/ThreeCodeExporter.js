@@ -1,10 +1,10 @@
 // three.js code exporter (experiment addition, not part of upstream three.js editor).
 // Turns the editor scene into readable, commented JavaScript in the style of the lessons.
-import { scriptSourceForExecution, serializeScript } from './ScriptParams.js';
-import { hasRestriction } from './ObjectRestrictions.js';
-import { isProjector, projectorOptics } from './assets/Projector.js?v=optical-pointer';
-import { fitView, syncProjectorView } from './modeling/LightView.js?v=movie-camera';
-import { drawProjectorOutput, renderFittedView } from './modeling/ProjectorOutput.js?v=movie-camera';
+import { scriptSourceForExecution, serializeScript } from '../../engine/scripting/ScriptParams.js';
+import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
+import { isProjector, projectorOptics } from '../../engine/assets/Projector.js';
+import { fitView, syncProjectorView } from '../../engine/modeling/LightView.js';
+import { drawProjectorOutput, renderFittedView } from '../../engine/modeling/ProjectorOutput.js';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
 const TONE = { 1: 'LinearToneMapping', 2: 'ReinhardToneMapping', 3: 'CineonToneMapping', 4: 'ACESFilmicToneMapping', 6: 'AgXToneMapping', 7: 'NeutralToneMapping' };

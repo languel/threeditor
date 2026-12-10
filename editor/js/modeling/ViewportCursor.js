@@ -1,5 +1,5 @@
 import { Plane, Raycaster, Vector3 } from 'three';
-import { hasRestriction, isVisible } from '../ObjectRestrictions.js';
+import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { meshHit, rayToView } from './SurfacePicking.js?v=local-view';

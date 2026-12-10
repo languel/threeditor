@@ -1,7 +1,7 @@
 import { mediaSourceTime, movieEnd } from './MovieSequence.js?v=structure-solve';
-import { drawMovieFrame, loadMovieMedia, sampleStripStabilization } from './MovieMedia.js?v=movie-compositing';
-import { resolveMoviePlane, sampleMoviePlane } from './MoviePlanes.js?v=structure-solve';
-import { invertProjectiveMap, unitToQuad } from './PlanarMapping.js?v=planar-overlays';
+import { drawMovieFrame, loadMovieMedia, sampleStripStabilization } from '../../../engine/animation/MovieMedia.js';
+import { resolveMoviePlane, sampleMoviePlane } from '../../../engine/animation/MoviePlanes.js';
+import { invertProjectiveMap, unitToQuad } from '../../../engine/animation/PlanarMapping.js';
 import { MoviePlaneRenderer } from './MoviePlaneRenderer.js?v=planar-overlays';
 
 export class MoviePlayback {

@@ -1,12 +1,12 @@
-import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from './GeometryNodes.js?v=movie-landmarks';
+import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from '../../../engine/nodes/GeometryNodes.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=planar-compositor';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { bindGraphHistory } from './GraphWorkspace.js';
-import { movieLandmarkOptions, movieTrackOptions } from './MovieTrackNodes.js?v=movie-landmarks';
-import { nodeComponentData, supportsNodeComponents } from './NodeComponents.js?v=planar-compositor';
-import { armatureOf } from '../rigging/Armature.js?v=armature-apply';
+import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
+import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
+import { armatureOf } from '../../../engine/rigging/Armature.js';
 
 export function addGeometryGraph( editor, object, blank ) {
 

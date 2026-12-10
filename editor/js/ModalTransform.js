@@ -5,7 +5,7 @@ import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetScaleCommand } from './commands/SetScaleCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
-import { hasRestriction, isVisible } from './ObjectRestrictions.js';
+import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
 function ModalTransform( editor ) {

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Object3D, Scene } from '../build/three.module.js';
-import { MidiDevice, SerialDevice, bindDeviceOutputs } from '../editor/js/streams/DeviceStreams.js';
-import { playerStreamNeeds } from '../editor/js/streams/PlayerStreams.js';
-import { StreamRouter } from '../editor/js/streams/StreamRouter.js';
+import { MidiDevice, SerialDevice, bindDeviceOutputs } from '../engine/streams/DeviceStreams.js';
+import { playerStreamNeeds } from '../engine/streams/PlayerStreams.js';
+import { StreamRouter } from '../engine/streams/StreamRouter.js';
 
 test( 'The published player discovers live inputs from saved nodes and stream routes', () => {
 

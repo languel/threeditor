@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { createArmature } from '../editor/js/rigging/Armature.js';
-import { attachObjectToBone, boneAttachment } from '../editor/js/rigging/BoneAttachments.js';
-import { withArmaturePose } from '../editor/js/rigging/ArmaturePose.js?v=bone-attachments';
-import { createLogicGraph, LOGIC_DOMAIN } from '../editor/js/nodes/LogicNodes.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { createArmature } from '../engine/rigging/Armature.js';
+import { attachObjectToBone, boneAttachment } from '../engine/rigging/BoneAttachments.js';
+import { withArmaturePose } from '../engine/rigging/ArmaturePose.js';
+import { createLogicGraph, LOGIC_DOMAIN } from '../engine/nodes/LogicNodes.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 
 function fixture() {
 

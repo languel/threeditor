@@ -1,4 +1,4 @@
-import { scriptParams, scriptParamValue } from './ScriptParams.js';
+import { scriptParams, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
 
 const controllerSource = `// Camera controller for Play and playable exports. Edit this script freely.
 // @param mode = "orbit"

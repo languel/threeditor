@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { LogicInput } from '../editor/js/nodes/LogicInput.js';
-import { createLogicGraph, LOGIC_DOMAIN } from '../editor/js/nodes/LogicNodes.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
-import { StreamRouter } from '../editor/js/streams/StreamRouter.js';
+import { LogicInput } from '../engine/nodes/LogicInput.js';
+import { createLogicGraph, LOGIC_DOMAIN } from '../engine/nodes/LogicNodes.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
+import { StreamRouter } from '../engine/streams/StreamRouter.js';
 
 function node( graph, type, values = {} ) {
 

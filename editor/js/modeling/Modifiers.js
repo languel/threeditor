@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
-import { createGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js?v=movie-landmarks';
-import { copyModifierGeometry, evaluateModifierStack, MODIFIERS } from './ModifierEvaluation.js?v=planar-compositor';
-import { withArmaturePose } from '../rigging/ArmaturePose.js?v=stretch-to';
+import { createGeometryGraph, GEOMETRY_MODIFIER } from '../../../engine/nodes/GeometryNodes.js';
+import { copyModifierGeometry, evaluateModifierStack, MODIFIERS } from '../../../engine/modeling/ModifierEvaluation.js';
+import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
 
 export { MODIFIERS };
 

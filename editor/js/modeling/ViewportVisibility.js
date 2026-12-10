@@ -1,4 +1,4 @@
-import { isVisible } from '../ObjectRestrictions.js';
+import { isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 
 // Session-only visibility for Director panes. Saved visibility and optical
 // previews keep using the scene's authored state.

@@ -1,6 +1,6 @@
 import { Command } from '../Command.js';
 
-import { applyLocalTransform, localTransform } from '../ObjectParentTransform.js';
+import { applyLocalTransform, localTransform } from '../../../engine/scene/ObjectParentTransform.js';
 
 class MoveObjectCommand extends Command {
 

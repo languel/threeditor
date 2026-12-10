@@ -1,6 +1,6 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { hasRestriction } from '../ObjectRestrictions.js';
-import { rigidBodySettings } from './ArmaturePhysicsConfig.js?v=scene-physics';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { rigidBodySettings } from '../../../engine/rigging/ArmaturePhysicsConfig.js';
 
 export function supportsRigidBody( object ) {
 

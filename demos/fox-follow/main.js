@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { APP } from '../../editor/js/libs/app.js';
+import { APP } from '../../engine/player/Player.js';
 
 window.THREE = THREE;
 const player = new APP.Player();

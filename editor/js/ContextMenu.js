@@ -4,7 +4,7 @@ import { formatCombo } from './Keymap.js?v=armature-curves';
 import { changeParent } from './ObjectParenting.js?v=bone-attachments';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
-import { boneCollectionTree } from './rigging/BoneCollections.js';
+import { boneCollectionTree } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection } from './rigging/BoneCollectionTools.js';
 
 function ContextMenu( editor, viewport ) {

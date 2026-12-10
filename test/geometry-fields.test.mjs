@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN } from '../editor/js/nodes/GeometryNodes.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { createGeometryGraph, evaluateGeometryGraph, GEOMETRY_DOMAIN } from '../engine/nodes/GeometryNodes.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 
 function wire( graph, from, output, to, input ) {
 

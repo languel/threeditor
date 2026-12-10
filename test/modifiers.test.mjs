@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import * as THREE from '../build/three.module.js';
-import { GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, planGeometryGraph } from '../editor/js/nodes/GeometryNodes.js';
-import { addNode, connectNodes, disconnectInput } from '../editor/js/nodes/NodeGraph.js';
+import { GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, planGeometryGraph } from '../engine/nodes/GeometryNodes.js';
+import { addNode, connectNodes, disconnectInput } from '../engine/nodes/NodeGraph.js';
 let source = await readFile( new URL( '../editor/js/modeling/Modifiers.js', import.meta.url ), 'utf8' );
 source = source.replace( "from 'three'", `from '${ new URL( '../build/three.module.js', import.meta.url ).href }'` )
 	.replace( /^import .* from '\.\.\/commands\/.*';\n/gm, '' )

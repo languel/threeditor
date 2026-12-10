@@ -1,8 +1,8 @@
-import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, removeNode } from './NodeGraph.js?v=planar-compositor';
+import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, removeNode } from '../../../engine/nodes/NodeGraph.js';
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode, wireBend } from './NodeGraphEdits.js';
 import { createNodeCatalog } from './NodeCatalog.js';
 import { registerGraphKeyboard } from './GraphKeyboard.js';
-import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from './NodeGroups.js?v=planar-compositor';
+import { exposeGroupSocket, groupNodes, nodeGroupsDomain, removeGroupSocket, ungroupNode } from '../../../engine/nodes/NodeGroups.js';
 
 let clipboard;
 

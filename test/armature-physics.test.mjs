@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
-import { boneRestFromPoints, createArmature, createBone } from '../editor/js/rigging/Armature.js';
-import { withArmatureDeformation } from '../editor/js/rigging/ArmatureDeformation.js';
-import { prepareArmaturePhysics } from '../editor/js/rigging/ArmaturePhysics.js';
-import { usesArmaturePhysics } from '../editor/js/rigging/ArmaturePhysicsConfig.js';
-import { LogicRuntime } from '../editor/js/nodes/LogicRuntime.js';
-import { StreamRouter } from '../editor/js/streams/StreamRouter.js';
-import { createLogicGraph, LOGIC_DOMAIN } from '../editor/js/nodes/LogicNodes.js';
-import { addNode, connectNodes } from '../editor/js/nodes/NodeGraph.js';
+import { boneRestFromPoints, createArmature, createBone } from '../engine/rigging/Armature.js';
+import { withArmatureDeformation } from '../engine/rigging/ArmatureDeformation.js';
+import { prepareArmaturePhysics } from '../engine/rigging/ArmaturePhysics.js';
+import { usesArmaturePhysics } from '../engine/rigging/ArmaturePhysicsConfig.js';
+import { LogicRuntime } from '../engine/nodes/LogicRuntime.js';
+import { StreamRouter } from '../engine/streams/StreamRouter.js';
+import { createLogicGraph, LOGIC_DOMAIN } from '../engine/nodes/LogicNodes.js';
+import { addNode, connectNodes } from '../engine/nodes/NodeGraph.js';
 import { armatureTransformBake, bakedRestBone } from '../editor/js/rigging/ArmatureTransformBake.js';
 
 test( 'A positively scaled armature bake preserves an anchored Rapier hinge trajectory', async () => {

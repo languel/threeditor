@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { isVisible } from '../ObjectRestrictions.js';
+import { isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { meshHit, modelSurfaceHit } from './SurfacePicking.js?v=armature-curves';
 
 export const modelSnapTargets = [
