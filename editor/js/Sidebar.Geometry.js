@@ -1,3 +1,5 @@
+import { finishShapeDraft, startShapeDraft, startVertexPose, supportsShapeDraft } from './modeling/BlendShapes.js';
+import { hasRestriction } from './ObjectRestrictions.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import * as THREE from 'three';
 
@@ -32,7 +34,7 @@ const geometryPanels = {
 	TubeGeometry: () => import( './Sidebar.Geometry.TubeGeometry.js?v=outline-brushes' )
 };
 
-function SidebarGeometry( editor ) {
+function SidebarGeometry( editor, reveal ) {
 
 	const strings = editor.strings;
 
@@ -288,6 +290,30 @@ function SidebarGeometry( editor ) {
 
 	// Morph Targets
 
+	const shapeTools = new UIDiv();
+	const shapeName = new UIInput().setWidth( '100px' );
+	shapeName.dom.setAttribute( 'aria-label', 'Blend shape name' );
+	const createShape = new UIButton( 'New Shape' ).onClick( () => shapeAction( () => startShapeDraft( editor, editor.selected, shapeName.getValue() ) ) );
+	createShape.dom.title = 'Edit or sculpt a copy beside the mesh, then apply it as a blend shape.';
+	const newShapeRow = new UIRow().add( new UIText( 'Blend Shapes' ).setClass( 'Label' ), shapeName, createShape );
+	const vertexPose = new UIButton( 'Edit Vertex Pose' ).onClick( () => shapeAction( () => startVertexPose( editor, editor.selected ) ) );
+	vertexPose.dom.title = 'Edit mesh vertices at the current timeline frame.';
+	const poseRow = new UIRow().add( vertexPose );
+	const applyShape = new UIButton( 'Apply Shape' ).onClick( () => shapeAction( () => finishShapeDraft( editor, editor.selected, true ) ) );
+	const discardShape = new UIButton( 'Discard Draft' ).onClick( () => shapeAction( () => finishShapeDraft( editor, editor.selected, false ) ) );
+	const draftRow = new UIRow().add( applyShape, discardShape );
+	const shapeStatus = new UIText();
+	shapeStatus.dom.setAttribute( 'role', 'status' );
+	shapeTools.add( newShapeRow, poseRow, draftRow, shapeStatus );
+	container.add( shapeTools );
+	function shapeAction( action ) {
+
+		shapeStatus.setValue( '' );
+		try { action(); reveal?.(); }
+		catch ( error ) { shapeStatus.setValue( error.message ); }
+
+	}
+
 	const morphContainer = new UIDiv();
 	morphContainer.setMarginTop( '20px' );
 	morphContainer.setDisplay( 'none' );
@@ -312,6 +338,18 @@ function SidebarGeometry( editor ) {
 
 			container.setDisplay( 'block' );
 
+			const draft = !! object.userData.shapeDraft;
+			const editable = supportsShapeDraft( object );
+			const locked = hasRestriction( object, 'locked' ) || hasRestriction( object, 'disabled' );
+			shapeTools.setDisplay( draft || editable ? '' : 'none' );
+			vertexPose.setDisabled( locked );
+			poseRow.setDisplay( editable ? '' : 'none' );
+			applyShape.setTextContent( object.userData.shapeDraft?.frame !== undefined ? 'Key Frame ' + object.userData.shapeDraft.frame : 'Apply Shape' );
+			newShapeRow.setDisplay( editable ? '' : 'none' );
+			draftRow.setDisplay( draft ? '' : 'none' );
+			createShape.setDisabled( locked );
+			applyShape.setDisabled( locked );
+			discardShape.setDisabled( locked );
 			geometryType.setValue( geometry.type );
 
 			geometryUUID.setValue( geometry.uuid );
@@ -373,12 +411,12 @@ function SidebarGeometry( editor ) {
 
 				const morphTargetDictionary = object.morphTargetDictionary;
 				const morphTargetInfluences = object.morphTargetInfluences;
-				const morphNames = Object.keys( morphTargetDictionary );
+				const morphNames = Object.keys( morphTargetDictionary ).sort( ( a, b ) => morphTargetDictionary[ a ] - morphTargetDictionary[ b ] );
 
 				for ( let i = 0; i < morphNames.length; i ++ ) {
 
 					const name = morphNames[ i ];
-					morphList.add( new Morph( i, name, morphTargetInfluences ) );
+					morphList.add( new Morph( morphTargetDictionary[ name ], name, morphTargetInfluences ) );
 
 				}
 
@@ -411,11 +449,19 @@ function SidebarGeometry( editor ) {
 		} );
 		morphInfluence.setValue( morphTargetInfluences[ index ] );
 
+		morphInfluence.dom.setAttribute( 'aria-label', 'Influence ' + name );
 		container.add( morphInfluence );
+		if ( supportsShapeDraft( editor.selected ) ) {
+
+			const edit = new UIButton( 'Edit' ).onClick( () => shapeAction( () => startShapeDraft( editor, editor.selected, name, index ) ) );
+			edit.dom.setAttribute( 'aria-label', 'Edit blend shape ' + name );
+			container.add( edit );
+
+		}
 		addTimelineKey( editor, morphName, name, () => editor.selected?.morphTargetInfluences === morphTargetInfluences && ( {
 			kind: 'morph', object: editor.selected.uuid, property: String( index ), label: 'Morph · ' + name
 		} ), { field: morphInfluence, display: value => morphInfluence.setValue( value ) } );
-		morphUIElements.push( morphInfluence );
+		morphUIElements[ index ] = morphInfluence;
 
 		return container;
 
@@ -431,7 +477,7 @@ function SidebarGeometry( editor ) {
 			for ( let i = 0; i < morphUIElements.length; i ++ ) {
 
 				const element = morphUIElements[ i ];
-				element.setValue( object.morphTargetInfluences[ i ] );
+				element?.setValue( object.morphTargetInfluences[ i ] );
 
 			}
 
@@ -442,6 +488,11 @@ function SidebarGeometry( editor ) {
 	signals.objectSelected.add( function () {
 
 		currentGeometryType = null;
+		shapeStatus.setValue( '' );
+		let number = 1;
+		const names = editor.selected?.morphTargetDictionary || {};
+		while ( Object.hasOwn( names, 'Shape ' + number ) ) number ++;
+		shapeName.setValue( 'Shape ' + number );
 
 		build();
 

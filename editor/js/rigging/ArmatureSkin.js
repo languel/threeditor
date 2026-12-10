@@ -152,7 +152,7 @@ function restWeights( THREE, position, bones, objectToRig, count, distanceScale,
 
 }
 
-export function createArmatureSkin( THREE, source, rig, binding, bones, joint ) {
+export function createArmatureSkin( THREE, source, rig, binding, bones, joint, blendShapes = false ) {
 
 	const { position, normal } = source.attributes;
 	const rest = restEntries( THREE, rig );
@@ -186,20 +186,30 @@ export function createArmatureSkin( THREE, source, rig, binding, bones, joint ) 
 		matrices: segments.map( () => new THREE.Matrix4() ), normals: segments.map( () => new THREE.Matrix3() ),
 		bendParameters: bendParameters( THREE, position, segments, reference, count, skin )
 	};
+	if ( blendShapes && ( source.morphAttributes.position?.length || source.morphAttributes.normal?.length ) ) {
+
+		entry.shapes = source.morphAttributes;
+		entry.relative = source.morphTargetsRelative;
+		delete entry.output.morphAttributes.position;
+		delete entry.output.morphAttributes.normal;
+
+	}
 	entry.poseBones = entry.bendParameters ? bones : segments.map( segment => segment.bone );
 	return entry;
 
 }
 
-export function poseArmatureSkin( THREE, objectWorld, rig, entry ) {
+export function poseArmatureSkin( THREE, objectWorld, rig, entry, influences = [] ) {
 
 	const { segments, output, position, normal, matrices, normals, count, indices, weights, poseBones, bendParameters } = entry;
 	if ( ! objectWorld.determinant() || ! rig.matrixWorld.determinant() ) return;
 	const meshToRig = new THREE.Matrix4().copy( rig.matrixWorld ).invert().multiply( objectWorld );
 	const bendPoses = bendParameters && poseBones.map( bone => bone.userData.armatureBendPose );
-	if ( entry.meshWorld?.equals( objectWorld ) && entry.rigWorld.equals( rig.matrixWorld ) &&
+	const sameShape = ! entry.shapes || entry.influences?.length === influences.length && influences.every( ( value, i ) => value === entry.influences[ i ] );
+	if ( sameShape && entry.meshWorld?.equals( objectWorld ) && entry.rigWorld.equals( rig.matrixWorld ) &&
 		poseBones.every( ( bone, index ) => entry.boneWorld[ index ].equals( bone.matrixWorld ) &&
 			( ! bendPoses || entry.bendPoses[ index ] === bendPoses[ index ] ) ) ) return output;
+	if ( entry.shapes ) entry.influences = influences.slice();
 	entry.meshWorld = objectWorld.clone();
 	entry.rigWorld = rig.matrixWorld.clone();
 	entry.boneWorld = poseBones.map( bone => bone.matrixWorld.clone() );
@@ -230,11 +240,32 @@ export function poseArmatureSkin( THREE, objectWorld, rig, entry ) {
 		if ( normal ) sumNormal.addScaledVector( component.copy( initialNormal ).applyMatrix3( normalMatrix ), weight );
 
 	}
+	const basis = new THREE.Vector3();
+	function blend( initial, attributes, index ) {
+
+		if ( ! attributes ) return;
+		basis.copy( initial );
+		for ( let i = 0; i < attributes.length; i ++ ) {
+
+			if ( ! influences[ i ] ) continue;
+			component.fromBufferAttribute( attributes[ i ], index );
+			if ( ! entry.relative ) component.sub( basis );
+			initial.addScaledVector( component, influences[ i ] );
+
+		}
+
+	}
 	for ( let index = 0; index < position.count; index ++ ) {
 
 		initial.fromBufferAttribute( position, index );
 		vertex.set( 0, 0, 0 );
 		if ( normal ) initialNormal.fromBufferAttribute( normal, index );
+		if ( entry.shapes ) {
+
+			blend( initial, entry.shapes.position, index );
+			if ( normal ) blend( initialNormal, entry.shapes.normal, index );
+
+		}
 		sumNormal.set( 0, 0, 0 );
 		let influenced = false;
 		for ( let influence = index * count; influence < ( index + 1 ) * count; influence ++ ) {

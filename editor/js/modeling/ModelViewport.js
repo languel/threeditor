@@ -344,7 +344,7 @@ export class ModelViewport {
 
 		const sourceGeometry = object?.geometry ? modifierSource( object ) : null;
 		const data = sourceGeometry?.userData.modeling;
-		return object && ( data || editableMesh( object ) ) && isVisible( object ) && ! hasRestriction( object, 'locked' ) &&
+		return object && ! Object.keys( sourceGeometry?.morphAttributes || {} ).length && ( data || editableMesh( object ) ) && isVisible( object ) && ! hasRestriction( object, 'locked' ) &&
 			( ! object.userData.surfaceMark || data?.kind === 'path' ) && ( data?.points || sourceGeometry.attributes.position.count <= 20000 );
 
 	}

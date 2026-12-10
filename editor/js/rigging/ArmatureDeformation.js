@@ -48,7 +48,7 @@ export function releaseArmatureGeometry( object ) {
 function skinRecord( THREE, object, rig, binding ) {
 
 	const source = object.geometry;
-	const attributes = [ source.index, ...Object.values( source.attributes ) ];
+	const attributes = [ source.index, ...Object.values( source.attributes ), ...Object.values( source.morphAttributes ).flat() ];
 	const versions = attributes.map( attribute => attribute?.data?.version ?? attribute?.version );
 	let entry = records.get( object );
 	const bones = armatureBones( rig ).filter( bone => bone.userData.armatureBone );
@@ -63,7 +63,7 @@ function skinRecord( THREE, object, rig, binding ) {
 
 	}
 	releaseArmatureGeometry( object );
-	entry = createArmatureSkin( THREE, source, rig, binding, bones );
+	entry = createArmatureSkin( THREE, source, rig, binding, bones, null, true );
 	if ( entry ) {
 
 		Object.assign( entry, { binding, source, attributes, versions, bones, rest, parents } );
@@ -173,7 +173,7 @@ function withWeightedPose( THREE, scene, draw, skip, skipRig, visitSceneGeometry
 			const entry = skinRecord( THREE, object, rig, binding );
 			object.updateWorldMatrix( true, false );
 			rig.updateWorldMatrix( true, true );
-			const geometry = entry && poseArmatureSkin( THREE, object.matrixWorld, rig, entry );
+			const geometry = entry && poseArmatureSkin( THREE, object.matrixWorld, rig, entry, object.morphTargetInfluences );
 			if ( ! geometry ) return;
 			changes.push( [ object, object.geometry ] );
 			object.geometry = geometry;

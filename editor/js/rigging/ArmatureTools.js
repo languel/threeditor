@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { fitQuickRig } from './QuickRig.js';
+import { weightPointKey } from './ArmatureWeights.js';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { MoveObjectCommand } from '../commands/MoveObjectCommand.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
@@ -10,7 +12,7 @@ import { keepWorldTransform } from '../ObjectParenting.js?v=bone-attachments';
 import { hasRestriction } from '../ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from './Armature.js?v=armature-apply';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
-import { createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=editor-baseline';
+import { armatureVertexWeights, canDeformWithArmature, createArmatureBinding, releaseArmatureGeometry } from './ArmatureDeformation.js?v=editor-baseline';
 import { bonePhysicsSettings } from './ArmaturePhysicsConfig.js?v=scene-physics';
 import { ikSettings, resolveIK } from './ArmatureIK.js';
 import { hasConstraintDependencyCycle, hasIKDependencyCycle, stretchLengthBeforeConstraint, withArmaturePose } from './ArmaturePose.js?v=stretch-to';
@@ -36,6 +38,48 @@ export function createRig( editor, name, position = editor.cursor.toArray() ) {
 	rig.position.fromArray( position );
 	editor.execute( new AddObjectCommand( editor, rig ), 'Add Armature' );
 	return rig;
+
+}
+
+export function quickRig( editor, object, preset, influences = 4 ) {
+
+	if ( ! editable( editor, object ) || ! canDeformWithArmature( object ) || ! object.isMesh || object.userData.armatureBinding ) {
+
+		throw new Error( 'Select an unlocked mesh without an existing binding.' );
+
+	}
+	const rig = fitQuickRig( THREE, object, preset );
+	// Validate the complete binding before recording either part of the operation.
+	rig.parent = object.parent;
+	let binding;
+	try { binding = createArmatureBinding( THREE, object, rig, influences ); }
+	finally { rig.parent = null; }
+	const add = new AddObjectCommand( editor, rig, object.parent, false );
+	const bind = new SetValueCommand( editor, object, 'userData', { ...object.userData, armatureBinding: binding } );
+	editor.execute( new MultiCmdsCommand( editor, [ add, bind ] ), 'Quick Rig' );
+	return rig;
+
+}
+
+export function cleanArmatureWeights( editor, object, threshold ) {
+
+	if ( ! Number.isFinite( threshold ) || threshold < 0 || threshold > 1 ) throw new Error( 'Choose a threshold between zero and one.' );
+	const data = armatureVertexWeights( THREE, editor.scene, object );
+	if ( ! data || ! editable( editor, object ) ) throw new Error( 'Select an unlocked, bound mesh.' );
+	const samples = {};
+	for ( let vertex = 0; vertex < data.position.count; vertex ++ ) {
+
+		const entries = Object.entries( data.at( vertex ) );
+		if ( ! entries.some( ( [ , weight ] ) => weight < threshold ) || entries.length < 2 ) continue;
+		let kept = entries.filter( ( [ , weight ] ) => weight >= threshold );
+		if ( ! kept.length ) kept = [ entries.reduce( ( a, b ) => a[ 1 ] >= b[ 1 ] ? a : b ) ];
+		const sum = kept.reduce( ( total, entry ) => total + entry[ 1 ], 0 );
+		samples[ weightPointKey( data.position, vertex ) ] = Object.fromEntries( kept.map( ( [ bone, weight ] ) => [ bone, weight / sum ] ) );
+
+	}
+	const count = Object.keys( samples ).length;
+	if ( count ) commitArmatureWeights( editor, object, samples, object.userData.armatureBinding, 'Clean Weights' );
+	return count;
 
 }
 
@@ -330,7 +374,7 @@ export function bindArmature( editor, object, rig, influences = 4, mode = 'autom
 
 }
 
-export function commitArmatureWeights( editor, object, samples, expected = object?.userData.armatureBinding ) {
+export function commitArmatureWeights( editor, object, samples, expected = object?.userData.armatureBinding, label ) {
 
 	if ( ! editable( editor, object ) || ! expected || expected !== object.userData.armatureBinding ) {
 
@@ -343,7 +387,7 @@ export function commitArmatureWeights( editor, object, samples, expected = objec
 	const userData = { ...object.userData, armatureBinding: binding };
 	const command = new SetValueCommand( editor, object, 'userData', userData );
 	command.updatable = false;
-	editor.execute( command, samples ? 'Paint Armature Weights' : 'Clear Painted Weights' );
+	editor.execute( command, label || ( samples ? 'Paint Armature Weights' : 'Clear Painted Weights' ) );
 
 }
 

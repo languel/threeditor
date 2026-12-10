@@ -30,3 +30,4 @@ export { SetMeshMaterialsCommand } from './SetMeshMaterialsCommand.js';
 export { DuplicateObjectsCommand } from './DuplicateObjectsCommand.js';
 export { AddMeshPrimitiveCommand } from './AddMeshPrimitiveCommand.js';
 export { SetLightViewCommand } from './SetLightViewCommand.js';
+export { SetBlendShapeCommand } from './SetBlendShapeCommand.js';

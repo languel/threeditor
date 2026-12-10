@@ -23,7 +23,7 @@ function SidebarProperties( editor, sceneSettings, container ) {
 	container.addTab( 'objectTab', strings.getKey( 'sidebar/properties/object' ), new SidebarObject( editor ), 'sidebar/properties/object' );
 	container.addTab( 'armatureTab', 'Armature', new SidebarArmature( editor ) );
 	container.addTab( 'constraintsTab', 'Constraints', new SidebarConstraints( editor ), 'sidebar/properties/constraints' );
-	container.addTab( 'geometryTab', strings.getKey( 'sidebar/properties/geometry' ), new SidebarGeometry( editor ), 'sidebar/properties/geometry' );
+	container.addTab( 'geometryTab', strings.getKey( 'sidebar/properties/geometry' ), new SidebarGeometry( editor, () => container.select( 'geometryTab' ) ), 'sidebar/properties/geometry' );
 	container.addTab( 'materialTab', strings.getKey( 'sidebar/properties/material' ), new SidebarMaterial( editor ), 'sidebar/properties/material' );
 	const scripts = new SidebarScript( editor );
 	container.addTab( 'scriptTab', strings.getKey( 'sidebar/properties/script' ), scripts, 'sidebar/properties/script' );

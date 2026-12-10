@@ -59,6 +59,16 @@ Use **Add → Empty** to place an axes, arrow, circle, cube, sphere, or cone han
 
 In **Build mesh** or **Polybuild**, choose **Surface / reference** as the placement. New points use the closest visible mesh, point-cloud sample, or splat hit under the cursor. **Face project** also uses those hits when snapping an existing selection. Keep the reference visible with viewport overlays and hide any object covering the surface you want to use. Reference guides are excluded from scene playback.
 
+## Quick rigs, blend shapes, and vertex poses
+
+Select an unbound mesh and open **Armature → Quick Rig**. **Humanoid (T-pose)** fits the bones to the local bounds of a Y-up character with arms extended along X. Choose **Pose Rig** and move a **Hand IK** or **Foot IK** bone. Use the **IK Controls** bone collection to isolate those handles. **Four-bone chain** follows the mesh’s longest local axis. Both presets bind automatic weights. Switch to Armature Edit Mode to adjust the joints.
+
+Select the bound mesh and choose **Paint Weights** to draw, smooth, or mirror a correction. **Clean Weights** removes influences below **Threshold** and normalizes each affected rest position. If every influence falls below the threshold, the strongest receives the full weight. Undo restores the previous weighting.
+
+In **Geometry**, enter a blend shape name and choose **New Shape**. An editable copy appears beside the original. Move or sculpt its vertices, then choose **Apply Shape**. Adjust the named influence on the original and click its keyframe diamond to animate it. **Edit** reopens that target. Shape drafts use the viewport’s 20,000-position edit limit and require matching topology. Apply any modifier stack before authoring shapes.
+
+For frame-by-frame vertex deformation, move the playhead and choose **Geometry → Edit Vertex Pose**. Edit the copy and click **Key Frame**. Repeat at another frame and scrub between them. Inserting an in-between starts from the interpolated pose. These keys appear in the mesh’s **Vertex Poses** timeline clip. Blend shapes and vertex poses deform the mesh before the authored armature poses it.
+
 ## Armatures
 
 Choose **Add → Armature** to create a rig with one root bone at the 3D cursor. With the armature selected, press **Tab** to enter **Armature Edit Mode**. Move a head, tail, or whole bone to edit its rest shape. Connected joints move together. The inspector shows endpoints in armature space in Edit Mode and parent-local space in Object Mode. **Shift+A** adds a bone at the cursor, and **E** extrudes a child from the selected tip with the Blender keymap.

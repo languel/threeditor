@@ -212,11 +212,19 @@ export function timelineBinding( context, target ) {
 
 	};
 
+	if ( kind === 'morph' ) {
+
+		if ( ! Number.isFinite( object.morphTargetInfluences?.[ property ] ) ) return;
+		return {
+			read: () => object.morphTargetInfluences?.[ property ],
+			write: value => { if ( Number.isFinite( object.morphTargetInfluences?.[ property ] ) ) object.morphTargetInfluences[ property ] = value; }
+		};
+
+	}
 	const material = slots( object )[ target.slot ];
 	const uniform = kind === 'uniform' ? material?.uniforms?.[ property ] : null;
 	const texture = kind === 'texture' && textureFields.includes( property ) && material?.[ target.map ];
-	const owner = { object, material, uniform, texture, geometry: object.geometry, shadow: object.shadow, fog: object.fog,
-		morph: object.morphTargetInfluences }[ kind ];
+	const owner = { object, material, uniform, texture, geometry: object.geometry, shadow: object.shadow, fog: object.fog }[ kind ];
 	const name = uniform ? 'value' : property;
 	if ( ! owner || ( ! Object.hasOwn( owner, name ) && ! properties.has( name ) && ! discrete.has( name ) ) ||
 		readValue( owner[ name ] ) === undefined ) return;

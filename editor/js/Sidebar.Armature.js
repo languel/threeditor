@@ -11,7 +11,7 @@ import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTai
 import { canDeformWithArmature } from './rigging/ArmatureDeformation.js?v=editor-baseline';
 import { boneVisibleInCollections } from './rigging/BoneCollections.js';
 import { boneDeformSettings } from './rigging/BoneEnvelopes.js';
-import { addRigBone, bindArmature, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=stretch-to';
+import { addRigBone, bindArmature, quickRig, cleanArmatureWeights, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=stretch-to';
 
 function sceneArmatures( scene ) {
 
@@ -24,7 +24,7 @@ function sceneArmatures( scene ) {
 export function hasArmatureTools( scene, object ) {
 
 	return !! armatureOf( object ) || !! object?.userData.armatureBinding || !! object?.userData.armatureCollider ||
-		canDeformWithArmature( object ) && sceneArmatures( scene ).length > 0;
+		canDeformWithArmature( object ) && ( object.isMesh || sceneArmatures( scene ).length > 0 );
 
 }
 
@@ -103,6 +103,33 @@ export function SidebarArmature( editor ) {
 	const constraints = SidebarConstraints( editor, run );
 	pose.add( constraints, ik, physics );
 	const binding = new UIPanel();
+	const template = document.createElement( 'select' );
+	template.className = 'Select';
+	template.setAttribute( 'aria-label', 'Quick rig template' );
+	template.add( new Option( 'Humanoid (T-pose)', 'humanoid' ) );
+	template.add( new Option( 'Four-bone chain', 'chain' ) );
+	const generate = new UIButton( 'Quick Rig' ).onClick( () => run( () => quickRig( editor, editor.selected, template.value, 4 ) ) );
+	const quickRow = new UIRow();
+	quickRow.dom.append( template );
+	quickRow.add( generate );
+	panel.add( quickRow );
+	const threshold = new UINumber( .05 ).setRange( 0, 1 ).setPrecision( 2 ).setStep( .01 ).setWidth( '55px' );
+	threshold.dom.setAttribute( 'aria-label', 'Weight cleanup threshold' );
+	const poseBound = new UIButton( 'Pose Rig' ).onClick( () => run( () => {
+
+		const boundRig = editor.objectByUuid( editor.selected.userData.armatureBinding.rig );
+		editor.select( boundRig );
+		editor.viewTools.setWorkspaceMode( 'pose' );
+
+	} ) );
+	const clean = new UIButton( 'Clean Weights' ).onClick( () => run( () => {
+
+		const count = cleanArmatureWeights( editor, editor.selected, threshold.getValue() );
+		status.textContent = count ? 'Cleaned ' + count + ' rest positions.' : 'No weights below the threshold.';
+
+	} ) );
+	clean.dom.title = 'Remove small influences and normalize the remaining weights.';
+	const cleanRow = new UIRow().add( new UIText( 'Threshold' ).setClass( 'Label' ), threshold, clean );
 	const rigPicker = document.createElement( 'select' );
 	rigPicker.className = 'Select';
 	rigPicker.setAttribute( 'aria-label', 'Deform with armature' );
@@ -125,8 +152,8 @@ export function SidebarArmature( editor ) {
 	const resetWeights = new UIButton( 'Reset Painted Weights' ).onClick( () => run( () => commitArmatureWeights( editor, editor.selected, null ) ) );
 	const influences = new UINumber( 4 ).setPrecision( 0 ).setRange( 1, 4 ).setStep( 1 ).setWidth( '56px' );
 	influences.dom.setAttribute( 'aria-label', 'Max bone influences' );
-	binding.add( rigRow, methodRow, new UIRow().add( new UIText( 'Influences' ).setClass( 'Label' ), influences ), new UIRow().add( bind, clear ), new UIRow().add( paint, resetWeights ) );
-	panel.add( binding );
+	binding.add( rigRow, methodRow, new UIRow().add( new UIText( 'Influences' ).setClass( 'Label' ), influences ), new UIRow().add( bind, clear ), new UIRow().add( poseBound, paint, resetWeights ) );
+	panel.add( binding, cleanRow );
 	const collider = SidebarRigCollider( editor, run );
 	panel.add( collider );
 	const status = document.createElement( 'div' );
@@ -267,6 +294,11 @@ export function SidebarArmature( editor ) {
 
 		const data = object?.userData.armatureBinding;
 		const supportsGeometry = ! rig && canDeformWithArmature( object );
+		const locked = hasRestriction( object, 'locked' ) || hasRestriction( object, 'disabled' );
+		quickRow.setDisplay( supportsGeometry && object.isMesh && ! data ? '' : 'none' );
+		generate.setDisabled( locked );
+		cleanRow.setDisplay( data ? '' : 'none' );
+		clean.setDisabled( locked || ! rigs.some( item => item.uuid === data?.rig ) );
 		const visible = ! rig && ( rigs.length > 0 || !! data );
 		binding.setDisplay( visible ? '' : 'none' );
 		if ( ! visible ) return;
@@ -283,13 +315,14 @@ export function SidebarArmature( editor ) {
 		}
 		boundObject = object;
 		boundData = data;
-		const locked = hasRestriction( object, 'locked' ) || hasRestriction( object, 'disabled' );
 		rigPicker.disabled = locked || ! rigs.length;
 		weightMode.disabled = rigPicker.disabled;
 		influences.setDisabled( locked || ! supportsGeometry );
 		bind.setTextContent( weightMode.value === 'envelope' ? 'Bind Envelope Weights' : 'Bind Automatic Weights' );
 		bind.setDisabled( locked || ! rigs.some( item => item.uuid === rigPicker.value ) );
 		clear.setDisplay( data ? '' : 'none' ).setDisabled( locked );
+		const boundRig = rigs.find( item => item.uuid === data?.rig );
+		poseBound.setDisplay( data ? '' : 'none' ).setDisabled( ! boundRig || hasRestriction( boundRig, 'locked' ) || hasRestriction( boundRig, 'disabled' ) );
 		paint.setDisplay( data ? '' : 'none' ).setDisabled( locked || ! rigs.some( item => item.uuid === data?.rig ) );
 		resetWeights.setDisplay( data?.weightSamples ? '' : 'none' ).setDisabled( locked );
 
