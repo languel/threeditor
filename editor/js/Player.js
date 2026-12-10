@@ -1,6 +1,6 @@
 import { UIPanel } from './libs/ui.js';
 import * as THREE from 'three';
-import { APP } from '../../engine/player/Player.js';
+import { Player as EnginePlayer } from '../../engine/player/Player.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
 import { serializeScript } from '../../engine/scripting/ScriptParams.js';
 import { setupRenderEnvironment } from './RenderEnvironment.js';
@@ -16,7 +16,7 @@ function Player( editor ) {
 
 	//
 
-	const player = new APP.Player( editor.portable?.importModule, editor.portable?.prepareScript, editor.streams );
+	const player = new EnginePlayer( { importModule: editor.portable?.importModule, prepareScript: editor.portable?.prepareScript, streams: editor.streams } );
 	const parameters = editor.viewportParameters;
 	const parameterHome = parameters.dom.parentElement;
 	signals.scriptChanged.add( ( script, attribute ) => {

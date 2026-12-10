@@ -11,7 +11,7 @@ import { ViewportPathtracer } from './Viewport.Pathtracer.js';
 import { fitView, solvedCameraAspect } from '../../engine/modeling/LightView.js';
 import { drawProjectorOutput, renderFittedView } from '../../engine/modeling/ProjectorOutput.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js';
-import { APP } from '../../engine/player/Player.js';
+import { Player as EnginePlayer } from '../../engine/player/Player.js';
 import { setupRenderEnvironment, setupPathTracingEnvironment } from './RenderEnvironment.js';
 import { installShaderGraphs, withShaderGraphs } from '../../engine/nodes/ShaderGraphRuntime.js';
 import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
@@ -604,7 +604,7 @@ class RenderVideoDialog {
 		renderButton.setWidth( '80px' );
 		renderButton.onClick( async () => {
 
-			const player = new APP.Player();
+			const player = new EnginePlayer();
 			const project = editor.toJSON();
 			const disposeMediaURLs = resolvePlaybackAssets( project, editor.sourceFiles );
 			let environmentTarget;

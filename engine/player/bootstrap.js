@@ -1,16 +1,15 @@
 import * as THREE from 'three';
-import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { ColorEnvironment } from 'three/addons/environments/ColorEnvironment.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { APP } from './Player.js';
+import { Player } from './Player.js';
 import { mountPlayerStreams } from '../streams/PlayerStreams.js';
 
-async function playApp( json, importScriptModule ) {
+// Play an editor App export full-window (or inside options.container) and
+// return the Player. Published pages call this from index.html.
+async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true } = {} ) {
 
-	window.THREE = THREE;
-	THREE.ObjectLoader.registerGeometry( 'TextGeometry', TextGeometry );
-
-	const player = new APP.Player( importScriptModule );
+	window.THREE ??= THREE; // for modules that scripts import themselves
+	const player = new Player( { importModule } );
 	await player.load( json );
 	const scene = player.getScene();
 	const renderer = player.getRenderer();
@@ -25,11 +24,15 @@ async function playApp( json, importScriptModule ) {
 
 	}
 
-	player.setSize( window.innerWidth, window.innerHeight );
-	document.body.appendChild( player.dom );
-	mountPlayerStreams( document.body, scene, player.streams );
+	const resize = () => fullWindow ? player.setSize( window.innerWidth, window.innerHeight ) :
+		player.setSize( container.clientWidth, container.clientHeight );
+	resize();
+	container.appendChild( player.dom );
+	if ( controls ) mountPlayerStreams( container, scene, player.streams );
 	player.play();
-	window.addEventListener( 'resize', () => player.setSize( window.innerWidth, window.innerHeight ) );
+	if ( fullWindow ) window.addEventListener( 'resize', resize );
+	else new ResizeObserver( resize ).observe( container );
+	return player;
 
 }
 

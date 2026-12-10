@@ -1,8 +1,6 @@
-import * as THREE from 'three';
-import { APP } from '../../engine/player/Player.js';
+import { Player } from '../../engine/index.js';
 
-window.THREE = THREE;
-const player = new APP.Player();
+const player = new Player();
 const pause = document.querySelector( '#pause' );
 let playing = false;
 

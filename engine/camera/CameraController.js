@@ -1,6 +1,6 @@
 import { Euler, MathUtils, Quaternion, Vector3 } from 'three';
-import { OrbitControls } from './OrbitControls.js';
-import { FirstPersonControls } from './FirstPersonControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FirstPersonControls } from 'three/addons/controls/FirstPersonControls.js';
 
 // Match the director's fly axes, sensitivity and speed wheel while keeping
 // pointer capture local to the canvas and requiring a drag for mouse look.
