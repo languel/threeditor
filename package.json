@@ -1,0 +1,9 @@
+{
+	"name": "threeditor",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "python3 -m http.server 5300",
+		"test": "node --import ./tools/node/import-map.mjs --test test/*.test.mjs"
+	}
+}
