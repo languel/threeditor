@@ -13,7 +13,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js?v=
 
 import { UIPanel } from './libs/ui.js';
 
-import { EditorControls } from './EditorControls.js?v=unified-sync';
+import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportControls } from './Viewport.Controls.js?v=top-bars';

@@ -335,14 +335,48 @@ class EditorControls extends THREE.EventDispatcher {
 
 		}
 
+		// Trackpads send smooth pixel deltas: Chromium and WebKit report
+		// wheelDeltaY as -3 × deltaY for them, and Firefox uses pixel mode
+		// only for them. Once a gesture is seen as a trackpad's, keep it so
+		// until its events stop, so one gesture never switches meaning.
+		let trackpadUntil = 0;
+		function isTrackpad( event ) {
+
+			const now = performance.now();
+			const smooth = event.wheelDeltaY !== undefined ?
+				event.wheelDeltaY === - 3 * event.deltaY && event.wheelDeltaX === - 3 * event.deltaX :
+				event.deltaMode === 0;
+			if ( smooth || event.deltaX !== 0 || now < trackpadUntil && event.deltaMode === 0 ) trackpadUntil = now + 160;
+			return now < trackpadUntil;
+
+		}
+
 		function onMouseWheel( event ) {
 
 			if ( scope.enabled === false ) return;
 
 			event.preventDefault();
 
+			// Blender navigation on a trackpad: two-finger drag orbits,
+			// Shift pans, and a pinch (sent as Ctrl + wheel) zooms.
+			if ( scope.navigationMode() === 'blender' && event.deltaMode === 0 && ( event.ctrlKey || isTrackpad( event ) ) ) {
+
+				if ( event.ctrlKey || event.metaKey ) scope.zoom( delta.set( 0, 0, Math.max( - 1, Math.min( 1, event.deltaY * 0.05 ) ) ) );
+				else if ( event.shiftKey ) scope.pan( delta.set( event.deltaX, - event.deltaY, 0 ) );
+				else scope.rotate( delta.set( event.deltaX, event.deltaY, 0 ) );
+				return;
+
+			}
+
 			// Normalize deltaY due to https://bugzilla.mozilla.org/show_bug.cgi?id=1392460
 			scope.zoom( delta.set( 0, 0, event.deltaY > 0 ? 1 : - 1 ) );
+
+		}
+
+		// Keep Safari's own pinch-to-zoom from scaling the page over the viewport.
+		function onGesture( event ) {
+
+			event.preventDefault();
 
 		}
 
@@ -361,6 +395,8 @@ class EditorControls extends THREE.EventDispatcher {
 			domElement.addEventListener( 'contextmenu', contextmenu );
 			domElement.addEventListener( 'dblclick', onMouseUp );
 			domElement.addEventListener( 'wheel', onMouseWheel, { passive: false } );
+			domElement.addEventListener( 'gesturestart', onGesture );
+			domElement.addEventListener( 'gesturechange', onGesture );
 
 			domElement.addEventListener( 'pointerdown', onPointerDown );
 
@@ -371,6 +407,8 @@ class EditorControls extends THREE.EventDispatcher {
 			domElement.removeEventListener( 'contextmenu', contextmenu );
 			domElement.removeEventListener( 'dblclick', onMouseUp );
 			domElement.removeEventListener( 'wheel', onMouseWheel );
+			domElement.removeEventListener( 'gesturestart', onGesture );
+			domElement.removeEventListener( 'gesturechange', onGesture );
 
 			domElement.removeEventListener( 'pointerdown', onPointerDown );
 			removeNavigationListeners();
