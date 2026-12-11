@@ -2420,7 +2420,12 @@ body[data-ui-style="compact"] :is(.viewport-glyph-select, .viewport-split-button
 	margin: 0;
 	padding: 0;
 }
-body[data-ui-style="compact"] :is(.viewport-split-button, .viewport-xray-button)[aria-pressed="true"] { border-color: var(--theme-accent); }
+/* Active header toggles fill like the active toolbar tool instead of a frame. */
+body[data-ui-style="compact"] :is(.viewport-split-button, .viewport-xray-button)[aria-pressed="true"] {
+	border-color: transparent;
+	background: color-mix(in srgb, var(--theme-accent), transparent 85%);
+	color: var(--theme-accent);
+}
 .viewport-overlays-button[aria-pressed="true"] { color: var(--theme-accent); }
 /* The overlays toggle and its settings chevron read as one split button. */
 body[data-ui-style="compact"] .viewport-overlays-button { border-start-end-radius: 0; border-end-end-radius: 0; }
