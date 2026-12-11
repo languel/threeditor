@@ -2,14 +2,14 @@ import { WorkspaceTabs } from './WorkspaceTabs.js?v=area-context-menu';
 import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=nested-add';
-import { MenubarEdit } from './Menubar.Edit.js?v=unified-sync';
-import { MenubarFile } from './Menubar.File.js?v=panorama-camera';
+import { MenubarEdit } from './Menubar.Edit.js?v=top-bars';
+import { MenubarFile } from './Menubar.File.js?v=top-bars';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=movie-landmarks';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=mesh-operations';
+import { formatCombo } from './Keymap.js?v=top-bars';
 
-function Menubar( editor, { sidebar, sidebarDock, timelineDock, toolbar } ) {
+function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 
 	const container = new UIPanel();
 	container.setId( 'menubar' );
@@ -71,13 +71,12 @@ function Menubar( editor, { sidebar, sidebarDock, timelineDock, toolbar } ) {
 	sidebarDock.bindToggle( iconButton( 'Toggle right sidebar', frame + '<path d="M12.5 4v12"/>' ) );
 	timelineDock.bindToggle( iconButton( 'Toggle animation timeline', frame + '<path d="M3 12h14"/>' ) );
 
-	const toolbarButton = iconButton( 'Toggle transform toolbar', '<rect x="2.5" y="6" width="15" height="8" rx="2"/><path d="M7.5 8v4m5-4v4"/>' );
-	toolbarButton.setAttribute( 'aria-controls', toolbar.id );
-	toolbarButton.setAttribute( 'aria-pressed', 'true' );
-	toolbarButton.addEventListener( 'click', () => {
+	// Collapse the menu bar and the viewport toolbar row beneath it. The
+	// handle at the top edge of the window brings them back (MenuAutoHide.js).
+	iconButton( 'Hide top toolbar and menu bar', frame + '<path d="M3 7.5h14"/><path d="m7.5 13 2.5-2.5 2.5 2.5"/>' ).addEventListener( 'click', () => {
 
-		toolbar.hidden = ! toolbar.hidden;
-		toolbarButton.setAttribute( 'aria-pressed', String( ! toolbar.hidden ) );
+		editor.config.setKey( 'settings/autoHideMenubar', true );
+		editor.signals.menuAutoHideChanged.dispatch();
 
 	} );
 

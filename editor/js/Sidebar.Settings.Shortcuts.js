@@ -1,5 +1,5 @@
 import { UIPanel } from './libs/ui.js';
-import { comboFromEvent, formatCombo } from './Keymap.js?v=mesh-operations';
+import { comboFromEvent, formatCombo } from './Keymap.js?v=top-bars';
 
 function SidebarSettingsShortcuts( editor ) {
  const panel=new UIPanel();const keymap=editor.keymap;

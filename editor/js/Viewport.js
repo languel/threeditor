@@ -16,7 +16,7 @@ import { UIPanel } from './libs/ui.js';
 import { EditorControls } from './EditorControls.js?v=unified-sync';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
-import { ViewportControls } from './Viewport.Controls.js?v=overlay-menu';
+import { ViewportControls } from './Viewport.Controls.js?v=top-bars';
 import { FlyControls } from './FlyControls.js?v=pane-navigation';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
@@ -35,7 +35,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=overlay-menu';
+import { ViewportTools } from './modeling/ViewportTools.js?v=top-bars';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';

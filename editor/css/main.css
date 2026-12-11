@@ -3675,6 +3675,10 @@ body .viewport-geometry-tools .viewport-selection-tools :is(.model-control-icon,
 	border-bottom: 1px solid color-mix(in srgb, var(--theme-text) 15%, var(--theme-background));
 }
 .viewport-header.narrow::before { grid-row-end: 3; }
+/* Collapsing the menu bar also folds away the viewport toolbar row under it;
+   the floating tool shelf and tool options stay. */
+body.menubar-auto-hide:not([data-maximized-area]) .viewport-header::before,
+body.menubar-auto-hide:not([data-maximized-area]) .viewport-header > :is(.viewport-toolbar-row, .viewport-tool-panel:not(.viewport-tool-context)) { display: none; }
 .viewport-header > .viewport-tool-panel { background: transparent; }
 .viewport-header > .viewport-tool-context { background: var(--theme-background); }
 .viewport-header :is(#toolbar, .viewport-controls) { align-self: start; margin-block-start: 3px; }

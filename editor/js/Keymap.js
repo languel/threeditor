@@ -98,7 +98,7 @@ const definitions = [
  ['meshSculptMode','Sculpt selected geometry','Modeling','3',''], ['topologyPen','Toggle topology pen','Modeling','6','6'],
  ['weldPoints','Weld modeling vertices','Modeling','m','m'], ['brushSmaller','Decrease brush radius','Modeling','[','['], ['brushLarger','Increase brush radius','Modeling',']',']'],
  ['brushWeaker','Decrease brush strength','Modeling','shift+[','shift+['], ['brushStronger','Increase brush strength','Modeling','shift+]','shift+]'],
- ['toolbar','Toggle transform toolbar','Workspace','',''], ['settings','Open settings','Workspace','',''],
+ ['toolbar','Hide top toolbar and menu bar','Workspace','',''], ['settings','Open settings','Workspace','',''],
  ['duplicate','Duplicate Objects','Edit','','shift+d'],
  ['joinMeshes','Join meshes','Edit','',control+'+j'],
  ['objectNames','Toggle object names','View','shift+l','alt+shift+l'],
@@ -461,7 +461,7 @@ class Keymap {
    case 'play': if(document.getElementById('player').style.display==='none')s.startPlayer.dispatch(this.viewFrame?.key);else s.stopPlayer.dispatch();break;
    case 'presentation':e.player?.present();break;
    case 'code':e.codePanel.open();break;
-   case 'sidebar':case 'timeline':case 'toolbar':case 'settings':{const names={sidebar:'Toggle right sidebar',timeline:'Toggle animation timeline',toolbar:'Toggle transform toolbar',settings:e.strings.getKey('sidebar/settings')};document.querySelector('.panel-toggles button[aria-label="'+names[id]+'"]')?.click();break;}
+   case 'sidebar':case 'timeline':case 'toolbar':case 'settings':{const names={sidebar:'Toggle right sidebar',timeline:'Toggle animation timeline',toolbar:'Hide top toolbar and menu bar',settings:e.strings.getKey('sidebar/settings')};document.querySelector('.panel-toggles button[aria-label="'+names[id]+'"]')?.click();break;}
    case 'duplicate':e.viewTools.run(()=>duplicateObjects(e,this.preset==='blender'&&this.overEditableViewport));break;
    case 'objectNames':e.setViewportObjectNames(!e.config.getKey('settings/showObjectNames'));break;
    case 'workspaceMode':e.viewTools?.toggleWorkspaceMode();break;

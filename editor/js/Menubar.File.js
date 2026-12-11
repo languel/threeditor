@@ -503,7 +503,7 @@ function MenubarFile( editor ) {
 	publishOption( 'Editable HTML (esbuild)', async function () {
 
 		const html = editor.portable ? await editor.portable.save( editor ) :
-			await ( await import( './EditorHtml.js?v=panorama-camera' ) ).exportEditorHtml( editor );
+			await ( await import( './EditorHtml.js?v=top-bars' ) ).exportEditorHtml( editor );
 		editor.utils.save( html, 'three-scene-editable.html' );
 
 	} );

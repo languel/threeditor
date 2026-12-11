@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=mesh-operations';
+import { comboFromEvent } from '../Keymap.js?v=top-bars';
 
 export function bindGraphHistory( editor, panel ) {
 

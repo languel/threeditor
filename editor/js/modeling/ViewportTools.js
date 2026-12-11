@@ -8,7 +8,7 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=expressive-pencil';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=mesh-operations';
+import { formatCombo } from '../Keymap.js?v=top-bars';
 import { modelButton, modelField } from './ModelControls.js?v=armature-symmetrize';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=mesh-operations';
 import * as THREE from 'three';

@@ -1,6 +1,6 @@
 import { originActions } from './modeling/OriginActions.js?v=poly-context';
 import { outlineActions } from './modeling/OutlineActions.js?v=pencil-layout';
-import { formatCombo } from './Keymap.js?v=mesh-operations';
+import { formatCombo } from './Keymap.js?v=top-bars';
 import { changeParent } from './ObjectParenting.js?v=bone-attachments';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';

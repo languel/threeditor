@@ -2,20 +2,20 @@ import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=overlay-menu';
-import { Keymap } from './Keymap.js?v=mesh-operations';
+import { Keymap } from './Keymap.js?v=top-bars';
 import { ModalTransform } from './ModalTransform.js?v=armature-curves';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=overlay-menu';
+import { Viewport } from './Viewport.js?v=top-bars';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
 import { Player } from './Player.js?v=movie-landmarks';
 import { Sidebar } from './Sidebar.js?v=menubar-edge';
-import { Menubar } from './Menubar.js?v=movie-landmarks';
+import { Menubar } from './Menubar.js?v=top-bars';
 import { MenuAutoHide } from './MenuAutoHide.js?v=menubar-edge';
-import { ContextMenu } from './ContextMenu.js?v=mesh-operations';
-import { AgentAPI } from './AgentAPI.js?v=movie-landmarks';
+import { ContextMenu } from './ContextMenu.js?v=top-bars';
+import { AgentAPI } from './AgentAPI.js?v=top-bars';
 import { Resizer } from './Resizer.js?v=dock-edge';
 import { PanelDock } from './PanelDock.js?v=dock-edge';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
