@@ -341,23 +341,22 @@ body.menubar-auto-hide:has(#menubar.revealed) .menubar-edge { pointer-events: no
 
 [data-dock="closed"], #toolbar[hidden] { display: none !important; }
 
-.panel-edge {
-	position: absolute;
-	z-index: 7;
+/* A collapsed panel leaves its resize handle along the window edge, where a
+   double-click or an inward drag reopens it. */
+#resizer[data-dock="collapsed"] {
+	top: var(--menubar-height);
+	bottom: var(--timeline-h);
+	right: 0;
+	width: 6px;
+	transform: none;
 }
-
-.panel-edge.left, .panel-edge.right {
-	top: calc(var(--menubar-height) + 12px);
-	bottom: calc(var(--timeline-h) + 12px);
-	width: 8px;
+#animation-resizer[data-dock="collapsed"] {
+	bottom: 0;
+	height: 6px;
+	transform: none;
 }
-
-.panel-edge.left { left: 0; }
-.panel-edge.right { right: 0; }
-.panel-edge.bottom { left: 12px; right: 12px; bottom: 0; height: 8px; }
-
-@media (hover: none) {
-	.panel-edge { display: none; }
+:is(#resizer, #animation-resizer)[data-dock="collapsed"]:not(:hover, :active) {
+	background-color: color-mix(in srgb, var(--theme-text, #888), transparent 85%);
 }
 
 #resizer {
@@ -520,7 +519,7 @@ body.presenting .presentation-exit { display: block; }
 	.presentation-exit:hover { opacity: 1; }
 }
 
-body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-workspace, #menubar, #toolbar, #sidebar, #resizer, #animation-resizer, .panel-edge) {
+body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-workspace, #menubar, #toolbar, #sidebar, #resizer, #animation-resizer) {
 	visibility: hidden;
 }
 
@@ -902,11 +901,6 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 	}
 
 	#resizer { display: none; }
-
-	.panel-edge.right {
-		top: auto;
-		height: calc(min(320px, 40dvh) - 24px);
-	}
 
 	#menubar .menu { padding-right: 0; }
 	#menubar .menu .title { padding-inline: 8px; }
@@ -3748,7 +3742,7 @@ body input.Input.script-param-toggle[type="checkbox"]:checked {
 }
 #properties .script-add-component .model-control-label { display: inline; }
 
-body[data-maximized-area] :is(.panel-edge, .menubar-edge, #resizer, #animation-resizer),
+body[data-maximized-area] :is(.menubar-edge, #resizer, #animation-resizer),
 body[data-maximized-area="viewport"] :is(#sidebar, #workspace-timeline, #viewport #info, .viewport-split-button),
 body[data-maximized-area="sidebar"] :is(#workspace-viewport, #workspace-timeline),
 body[data-maximized-area="timeline"] :is(#workspace-viewport, #sidebar) {

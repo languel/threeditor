@@ -34,7 +34,13 @@ function Resizer( editor ) {
 
 		const sidebar = document.getElementById( 'sidebar' );
 		const rect = sidebar?.getBoundingClientRect();
-		if ( ! rect?.height ) return;
+		if ( ! rect?.height ) {
+
+			// Collapsed: the stylesheet keeps the handle along the window edge.
+			dom.style.top = dom.style.bottom = '';
+			return;
+
+		}
 		dom.style.top = rect.top + 'px';
 		dom.style.bottom = Math.max( 0, window.innerHeight - rect.bottom ) + 'px';
 

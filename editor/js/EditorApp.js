@@ -16,8 +16,8 @@ import { Menubar } from './Menubar.js?v=movie-landmarks';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=mesh-operations';
 import { AgentAPI } from './AgentAPI.js?v=movie-landmarks';
-import { Resizer } from './Resizer.js?v=sidebar-edge';
-import { PanelDock } from './PanelDock.js';
+import { Resizer } from './Resizer.js?v=dock-edge';
+import { PanelDock } from './PanelDock.js?v=dock-edge';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
 import { WorkspaceEditors } from './WorkspaceEditors.js?v=compositor-viewers';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
@@ -123,7 +123,7 @@ async function startEditor( portable = null ) {
 	document.body.appendChild( animationResizer.dom );
 	const areas = new WorkspaceEditors( editor, sidebar, viewport.dom, animation.dom, resizer.dom, animationResizer.dom );
 
-	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right' );
+	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right', true, { collapseBelow: 160 } );
 	editor.modeling.show = () => { sidebar.select( 'scene' ); sidebarDock.toggle( true ); editor.modeling.reveal(); };
 	editor.assetBrowser.reveal = () => { sidebar.select( 'assets' ); sidebarDock.toggle( true ); };
 	editor.assetBrowser.bindViewport( viewport.dom );

@@ -1,27 +1,20 @@
-// Keep docked, hidden, and temporary overlay states separate from the panel's size.
-function PanelDock( editor, panel, handle, side, initiallyOpen = true, onReveal ) {
-
-	const edge = document.createElement( 'div' );
-	edge.className = 'panel-edge ' + side;
-	edge.setAttribute( 'aria-hidden', 'true' );
-	document.body.appendChild( edge );
+// Keep docked and collapsed states separate from the panel's size. A
+// collapsed panel leaves its resize handle at the window edge: double-click
+// it or drag it inward to reopen the panel, and drag it most of the way
+// closed to collapse the panel again.
+function PanelDock( editor, panel, handle, side, initiallyOpen = true, { collapseBelow = 0, openPast = 48 } = {} ) {
 
 	let state;
-	let timer;
 	let button;
 
 	function setState( next ) {
 
-		clearTimeout( timer );
 		if ( next === state ) return;
-		const revealing = state === 'closed' && next !== 'closed';
 		state = next;
 		panel.dataset.dock = next;
-		handle.dataset.dock = next;
-		edge.hidden = next !== 'closed';
+		handle.dataset.dock = next === 'open' ? 'open' : 'collapsed';
+		handle.title = next === 'open' ? 'Drag to resize · double-click to collapse' : 'Double-click or drag to reopen';
 		button?.setAttribute( 'aria-pressed', String( next === 'open' ) );
-
-		if ( revealing ) onReveal?.();
 		editor.signals.windowResize.dispatch();
 
 	}
@@ -32,35 +25,17 @@ function PanelDock( editor, panel, handle, side, initiallyOpen = true, onReveal 
 
 	}
 
-	function enter() {
+	// The handle's own listener resizes the panel; this one only opens or
+	// collapses it as the drag crosses the thresholds.
+	handle.addEventListener( 'pointermove', ( event ) => {
 
-		clearTimeout( timer );
-
-	}
-
-	function leave( event ) {
-
-		if ( state !== 'peek' || panel.contains( event.relatedTarget ) || handle.contains( event.relatedTarget ) ) return;
-		timer = setTimeout( () => setState( 'closed' ), 160 );
-
-	}
-
-	edge.addEventListener( 'pointerenter', ( event ) => {
-
-		if ( event.pointerType === 'touch' || document.body.classList.contains( 'presenting' ) ) return;
-		timer = setTimeout( () => setState( 'peek' ), 160 );
+		if ( ! handle.hasPointerCapture( event.pointerId ) ) return;
+		const size = side === 'right' ? window.innerWidth - event.clientX :
+			side === 'left' ? event.clientX : window.innerHeight - event.clientY;
+		if ( state === 'closed' && size > openPast ) toggle( true );
+		else if ( state === 'open' && collapseBelow && size < collapseBelow ) toggle( false );
 
 	} );
-	edge.addEventListener( 'pointerleave', enter );
-
-	for ( const element of [ panel, handle ] ) {
-
-		element.addEventListener( 'pointerenter', enter );
-		element.addEventListener( 'pointerleave', leave );
-
-	}
-
-	handle.title = 'Drag to resize · double-click to collapse or reopen';
 	handle.addEventListener( 'dblclick', () => toggle() );
 	setState( initiallyOpen ? 'open' : 'closed' );
 
