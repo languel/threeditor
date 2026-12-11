@@ -4414,3 +4414,17 @@ body.translucent-panels:not(.workspace-split) #workspace-viewport #viewport .vie
 body:not(.keyboard-focus) :is(button, summary, select, a, [tabindex], [role="button"], [role="tab"]):not(input, textarea, [contenteditable]):focus {
 	outline: none !important;
 }
+
+/* Object user data: a collapsed row that opens a JSON code editor. */
+.object-user-data { flex: 1; min-width: 0; }
+.object-user-data > summary { display: flex; align-items: center; gap: 8px; cursor: default; list-style: none; padding: 2px 0; }
+.object-user-data > summary::-webkit-details-marker { display: none; }
+.object-user-data > summary::before { content: ''; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); opacity: .7; transition: transform .12s; }
+.object-user-data[open] > summary::before { transform: rotate(45deg); }
+.object-user-data-count { opacity: .55; font-family: var(--code-font, Menlo, monospace); font-size: 11px; }
+.object-user-data-editor { margin-top: 6px; border: 1px solid color-mix(in srgb, var(--theme-text) 12%, transparent); border-radius: 4px; overflow: hidden; }
+.object-user-data.invalid .object-user-data-editor { border-color: #c44; }
+.object-user-data.invalid .object-user-data-count { color: #e66; opacity: 1; }
+.object-user-data-editor .CodeMirror { position: relative !important; top: 0; width: 100% !important; height: auto !important; min-height: 60px; max-height: 320px; font-size: 12px; background: var(--theme-surface, #262626); color: var(--theme-text); }
+.object-user-data-editor .CodeMirror-scroll { max-height: 320px; }
+.object-user-data-editor textarea { width: 100%; min-height: 80px; box-sizing: border-box; font: 12px Menlo, monospace; }

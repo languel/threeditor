@@ -3,7 +3,7 @@ import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=nested-add';
 import { MenubarEdit } from './Menubar.Edit.js?v=top-bars';
-import { MenubarFile } from './Menubar.File.js?v=no-tab-stop';
+import { MenubarFile } from './Menubar.File.js?v=userdata-editor';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=movie-landmarks';
 import { MenubarHelp } from './Menubar.Help.js';

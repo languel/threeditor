@@ -8,7 +8,7 @@ import { createCameraLensControls } from './modeling/CameraLensControls.js?v=ble
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import * as THREE from 'three';
 
-import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UITextArea, UIText, UINumber } from './libs/ui.js';
+import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
 import { UIBoolean } from './libs/ui.three.js';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js';
@@ -603,30 +603,66 @@ function SidebarObject( editor ) {
 
 	// user data
 
+	// A collapsed row that opens a JSON code editor. Edits apply when the
+	// editor loses focus or on Ctrl/Cmd+Enter, and only while the JSON parses.
 	const objectUserDataRow = new UIRow();
-	const objectUserData = new UITextArea().setWidth( '150px' ).setHeight( '40px' ).setFontSize( '12px' ).onChange( update );
-	objectUserData.onKeyUp( function () {
+	const userDataPanel = document.createElement( 'details' );
+	userDataPanel.className = 'object-user-data';
+	const userDataSummary = document.createElement( 'summary' );
+	const userDataTitle = document.createElement( 'span' );
+	userDataTitle.textContent = strings.getKey( 'sidebar/object/userdata' );
+	const userDataCount = document.createElement( 'span' );
+	userDataCount.className = 'object-user-data-count';
+	userDataSummary.append( userDataTitle, userDataCount );
+	const userDataHost = document.createElement( 'div' );
+	userDataHost.className = 'object-user-data-editor';
+	userDataPanel.append( userDataSummary, userDataHost );
+	objectUserDataRow.dom.append( userDataPanel );
+	container.add( objectUserDataRow );
 
-		try {
+	const objectUserData = ( () => {
 
-			JSON.parse( objectUserData.getValue() );
+		let cm = null, textarea = null;
+		const validate = () => {
 
-			objectUserData.dom.classList.add( 'success' );
-			objectUserData.dom.classList.remove( 'fail' );
+			let valid = true;
+			try { JSON.parse( objectUserData.getValue() ); } catch { valid = false; }
+			userDataPanel.classList.toggle( 'invalid', ! valid );
+			return valid;
 
-		} catch ( error ) {
+		};
+		const apply = () => { if ( validate() ) update(); };
+		if ( window.CodeMirror ) {
 
-			objectUserData.dom.classList.remove( 'success' );
-			objectUserData.dom.classList.add( 'fail' );
+			cm = window.CodeMirror( userDataHost, { value: '{}', mode: { name: 'javascript', json: true }, theme: 'editor', lineNumbers: false, matchBrackets: true, tabSize: 2, indentUnit: 2, lineWrapping: true, viewportMargin: Infinity } );
+			cm.on( 'change', ( _, change ) => { if ( change.origin !== 'setValue' ) validate(); } );
+			cm.on( 'blur', apply );
+			cm.setOption( 'extraKeys', { 'Ctrl-Enter': apply, 'Cmd-Enter': apply } );
+
+		} else {
+
+			textarea = document.createElement( 'textarea' );
+			textarea.spellcheck = false;
+			textarea.addEventListener( 'input', validate );
+			textarea.addEventListener( 'change', apply );
+			userDataHost.append( textarea );
 
 		}
+		userDataPanel.addEventListener( 'toggle', () => { if ( userDataPanel.open ) cm?.refresh(); } );
+		return {
+			getValue: () => cm ? cm.getValue() : textarea.value,
+			setValue( value ) {
 
-	} );
+				if ( cm ) { if ( ! cm.hasFocus() && cm.getValue() !== value ) cm.setValue( value ); } else if ( document.activeElement !== textarea ) textarea.value = value;
+				let keys = 0;
+				try { keys = Object.keys( JSON.parse( value ) ).length; } catch { /* shown as invalid */ }
+				userDataCount.textContent = keys ? '{ ' + keys + ' }' : '{ }';
+				validate();
 
-	objectUserDataRow.add( new UIText( strings.getKey( 'sidebar/object/userdata' ) ).setClass( 'Label' ) );
-	objectUserDataRow.add( objectUserData );
+			}
+		};
 
-	container.add( objectUserDataRow );
+	} )();
 
 	// Export JSON
 
@@ -1126,8 +1162,7 @@ function SidebarObject( editor ) {
 
 		}
 
-		objectUserData.setBorderColor( 'transparent' );
-		objectUserData.setBackgroundColor( '' );
+
 
 
 	}
