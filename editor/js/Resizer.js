@@ -28,6 +28,28 @@ function Resizer( editor ) {
 
 	} );
 
+	// Span exactly the sidebar, whatever layout places it, so the handle
+	// neither runs into the top bar nor down beside a full-width timeline.
+	function place() {
+
+		const sidebar = document.getElementById( 'sidebar' );
+		const rect = sidebar?.getBoundingClientRect();
+		if ( ! rect?.height ) return;
+		dom.style.top = rect.top + 'px';
+		dom.style.bottom = Math.max( 0, window.innerHeight - rect.bottom ) + 'px';
+
+	}
+	const observer = new ResizeObserver( place );
+	requestAnimationFrame( () => {
+
+		const sidebar = document.getElementById( 'sidebar' );
+		if ( sidebar ) observer.observe( sidebar );
+		place();
+
+	} );
+	window.addEventListener( 'resize', place );
+	editor.signals.windowResize.add( () => requestAnimationFrame( place ) );
+
 	return new UIElement( dom );
 
 }

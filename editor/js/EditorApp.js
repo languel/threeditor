@@ -16,7 +16,7 @@ import { Menubar } from './Menubar.js?v=movie-landmarks';
 import { MenuAutoHide } from './MenuAutoHide.js';
 import { ContextMenu } from './ContextMenu.js?v=mesh-operations';
 import { AgentAPI } from './AgentAPI.js?v=movie-landmarks';
-import { Resizer } from './Resizer.js?v=dock-split-menu';
+import { Resizer } from './Resizer.js?v=sidebar-edge';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
 import { WorkspaceEditors } from './WorkspaceEditors.js?v=compositor-viewers';
