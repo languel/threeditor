@@ -341,22 +341,20 @@ body.menubar-auto-hide:has(#menubar.revealed) .menubar-edge { pointer-events: no
 
 [data-dock="closed"], #toolbar[hidden] { display: none !important; }
 
-/* A collapsed panel leaves its resize handle along the window edge, where a
-   double-click or an inward drag reopens it. */
+/* A collapsed panel leaves an invisible resize handle along the window
+   edge. It peeks out when the pointer comes near; a double-click or an
+   inward drag then reopens the panel. */
 #resizer[data-dock="collapsed"] {
 	top: var(--menubar-height);
 	bottom: var(--timeline-h);
 	right: 0;
-	width: 6px;
+	width: 10px;
 	transform: none;
 }
 #animation-resizer[data-dock="collapsed"] {
 	bottom: 0;
-	height: 6px;
+	height: 10px;
 	transform: none;
-}
-:is(#resizer, #animation-resizer)[data-dock="collapsed"]:not(:hover, :active) {
-	background-color: color-mix(in srgb, var(--theme-text, #888), transparent 85%);
 }
 
 #resizer {
