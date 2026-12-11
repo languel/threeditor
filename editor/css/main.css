@@ -706,7 +706,7 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 }
 .sidebar-area-header input { flex: 1; min-width: 0; }
 .sidebar-outliner .Outliner { height: auto; resize: none; }
-.sidebar-area-divider { grid-column: 1 / -1; cursor: row-resize; touch-action: none; background: var(--theme-background); }
+.sidebar-area-divider { grid-column: 1 / -1; cursor: row-resize; touch-action: none; background: var(--theme-surface); }
 .sidebar-area-divider:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--theme-accent), transparent 45%); }
 .sidebar-area-divider:active { background: var(--theme-accent); }
 .sidebar-inspector > .Tabs {
