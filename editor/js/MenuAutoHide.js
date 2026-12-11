@@ -40,16 +40,47 @@ function MenuAutoHide( editor, menu ) {
 	handle.addEventListener( 'pointercancel', () => { startY = null; } );
 	handle.addEventListener( 'dblclick', () => setCollapsed( ! collapsed() ) );
 
+	// Open, the handle runs along the bottom of the viewport toolbar row,
+	// which collapses with the menu bar, across the width of that row.
+	function place() {
+
+		const header = document.querySelector( '#viewport .viewport-header' );
+		const rect = header?.getBoundingClientRect();
+		if ( collapsed() || ! rect?.width ) {
+
+			handle.style.top = handle.style.left = handle.style.width = '';
+			return;
+
+		}
+		const style = getComputedStyle( header );
+		const rows = style.gridTemplateRows.split( ' ' ).map( parseFloat );
+		const span = header.classList.contains( 'narrow' ) ? 2 : 1;
+		const height = rows.slice( 0, span ).reduce( ( sum, row ) => sum + ( row || 0 ), 0 ) + ( span - 1 ) * ( parseFloat( style.rowGap ) || 0 );
+		handle.style.top = rect.top + height + 'px';
+		handle.style.left = rect.left + 'px';
+		handle.style.width = rect.width + 'px';
+
+	}
+
 	function update() {
 
 		const value = collapsed();
 		document.body.classList.toggle( 'menubar-auto-hide', value );
-		handle.title = value ? 'Double-click or drag down to show the menu bar' : 'Double-click to collapse the menu bar';
+		handle.title = value ? 'Double-click or drag down to show the toolbar and menu bar' : 'Double-click to collapse the toolbar and menu bar';
 		editor.signals.windowResize.dispatch();
+		requestAnimationFrame( place );
 
 	}
 
 	editor.signals.menuAutoHideChanged.add( update );
+	editor.signals.windowResize.add( () => requestAnimationFrame( place ) );
+	window.addEventListener( 'resize', place );
+	requestAnimationFrame( () => {
+
+		const header = document.querySelector( '#viewport .viewport-header' );
+		if ( header ) new ResizeObserver( place ).observe( header );
+
+	} );
 	update();
 
 }
