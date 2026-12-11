@@ -1,11 +1,11 @@
-import { brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, pencilBrush, pencilDropdown } from './PencilBrush.js?v=armature-glyph';
+import { brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown } from './PencilBrush.js?v=paint-brushes';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
 import { icon } from '../Glyphs.js?v=armature-glyph';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
 import { grainOpacity } from './PencilGrain.js?v=texture-projection';
-import { TexturePaintStroke } from './TexturePaint.js?v=armature-glyph';
+import { TexturePaintStroke } from './TexturePaint.js?v=paint-brushes';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
 import { formatCombo } from '../Keymap.js?v=top-bars';
@@ -20,10 +20,10 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=mask-editor';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=armature-glyph';
+import { openMaskEditor } from './MaskEditor.js?v=paint-brushes';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=armature-curves';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
-import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?v=surface-tools';
+import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?v=paint-brushes';
 import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
@@ -71,7 +71,14 @@ export class ViewportTools {
 		viewport.addEventListener( 'pointerleave', () => { if ( this.brushCursor ) { this.brushCursor = null; this.draw(); } } );
 		this.mode = '';
 		this.points = [];
-		this.brush = { output: 'surface', placement: 'surface', color: '#47cdea', diameter: 14, opacity: 1 };
+		// The surface paint brush shares the pencil's tip fields (size,
+		// strength, hardness, ...); diameter and opacity alias them for the
+		// stroke code that predates the shared palette.
+		this.brush = paintBrush( {
+			output: 'surface', placement: 'surface',
+			get diameter() { return this.size; }, set diameter( value ) { this.size = value; },
+			get opacity() { return this.strength; }, set opacity( value ) { this.strength = value; }
+		} );
 		this.pencilTool = 'vector';
 		this.measure = { unit: 'm', closed: false, bind: true, snap: true };
 		this.ray = new THREE.Raycaster();
@@ -954,10 +961,6 @@ export class ViewportTools {
 		} else if ( mode === 'paint' ) {
 
 			this.buildPaintProperties( host, false );
-			modelField( host, 'Color', 'color', 'color', this.brush.color ).oninput = event => { this.brush.color = event.target.value; };
-			const opacity = modelField( host, 'Opacity', 'opacity', 'number', this.brush.opacity );
-			Object.assign( opacity, { min: .05, max: 1, step: .05 } );
-			opacity.onchange = () => { this.brush.opacity = THREE.MathUtils.clamp( opacity.valueAsNumber || 1, .05, 1 ); opacity.value = this.brush.opacity; };
 			if ( [ 'vector', 'splat' ].includes( this.brush.output ) ) {
 
 				const field = element( 'label', host );
@@ -1009,16 +1012,11 @@ export class ViewportTools {
 			[ 'surface', 'Surface dabs', 'surfaceBrush' ], [ 'vector', 'Vector stroke', 'freehandDraw' ],
 			[ 'texture', 'Texture paint', 'brush' ], [ 'splat', 'Gaussian splats', 'pencilSplats' ]
 		], () => this.brush.output, value => { this.brush.output = value; this.buildOptions(); }, quick );
-		const width = modelField( host, this.brush.output === 'vector' ? 'Sample spacing (px)' : 'Brush (px)', 'brushWidth', 'number', this.brush.diameter );
-		this[ quick ? 'paintWidthQuick' : 'paintWidthDetail' ] = width;
-		Object.assign( width, { min: 2, max: 100 } );
-		width.onchange = () => {
-
-			const value = THREE.MathUtils.clamp( width.valueAsNumber || 14, 2, 100 );
-			this.brush.diameter = this.paintWidthQuick.value = this.paintWidthDetail.value = value;
-			this.draw();
-
-		};
+		const other = quick ? 'detailPaintPalette' : 'quickPaintPalette';
+		this[ quick ? 'quickPaintPalette' : 'detailPaintPalette' ] = brushPalette( this.editor, host, () => { this[ other ]?.refresh(); this.draw(); }, {
+			brush: this.brush, tipSet: paintTips, presetsKey: 'settings/paintPresets', expressive: true, label: 'Paint brush palette',
+			singleRow: quick, quick, taper: false, dabSpacing: this.brush.output !== 'vector'
+		} );
 
 	}
 
@@ -1106,7 +1104,8 @@ export class ViewportTools {
 
 		} else if ( this.mode === 'paint' ) {
 
-			this.brush.diameter = THREE.MathUtils.clamp( Math.round( this.brush.diameter * factor ), 2, 100 );
+			const next = Math.round( this.brush.size * factor );
+			this.brush.size = THREE.MathUtils.clamp( next === this.brush.size ? next + Math.sign( factor - 1 ) : next, 1, 256 );
 			this.buildOptions();
 
 		} else if ( ( model.brush && model.brush !== 'freehand' || model.selectionTool === 'circle' ) ) {
@@ -1396,7 +1395,7 @@ export class ViewportTools {
 				} : this.brush;
 				const { output, diameter } = brush;
 				const pressure = pencil ? brushPressure( event ) : Math.max( .12, brushPressure( event ) );
-				const spacing = output === 'vector' ? diameter : Math.max( 1, diameter * ( pencil ? style.spacing ?? .12 : .25 ) );
+				const spacing = output === 'vector' ? diameter : Math.max( 1, diameter * ( pencil ? style.spacing ?? .12 : brush.spacing ?? .25 ) );
 				const placement = pencil ? this.editor.modeling.placement : brush.placement;
 				this.stroke = { ...brush, pencil, placement, frameKey: frame.key, object: this.editor.selected, startPixel: [ x, y ], marks: new Set(), receivers: new Map(),
 					surfaces: paintSurfaces( this.editor.scene ), sampler: new StrokeSampler( x, y, pressure, spacing ) };
@@ -1899,7 +1898,10 @@ export class ViewportTools {
 			return;
 
 		}
-		const radius = stroke.diameter / 2 * ( stroke.pencil ? brushSizeFactor( stroke, pressure ) : pressure );
+		const radius = stroke.diameter / 2 * brushSizeFactor( stroke, pressure );
+		const previous = stroke.lastDab;
+		stroke.lastDab = [ x, y ];
+		if ( previous && Math.hypot( x - previous[ 0 ], y - previous[ 1 ] ) > .5 ) stroke.direction = Math.atan2( y - previous[ 1 ], x - previous[ 0 ] );
 		if ( stroke.texture ) {
 
 			const opacity = stroke.opacity * brushOpacityFactor( stroke, pressure );
@@ -1946,38 +1948,67 @@ export class ViewportTools {
 			return;
 
 		}
-		const center = sample( x, y, true );
-		if ( ! center ) return;
-		const scanPlane = ! center.hit.face && new THREE.Plane().setFromNormalAndCoplanarPoint(
-			frame.camera.getWorldDirection( new THREE.Vector3() ), center.object.localToWorld( new THREE.Vector3( ...center.point ) ) );
-		const ring = Array.from( { length: 8 }, ( _, i ) => {
+		const opacity = stroke.opacity * brushOpacityFactor( stroke, pressure );
+		const hardness = THREE.MathUtils.clamp( stroke.hardness ?? 1, 0, 1 );
+		const tinted = stroke.colorJitter > 0;
+		const color = new THREE.Color();
+		for ( const dab of expressiveDabs( stroke, x, y, radius, stroke.direction || 0 ) ) {
 
-			const angle = i * Math.PI / 4;
-			const dx = Math.cos( angle ) * radius, dy = Math.sin( angle ) * radius;
-			if ( scanPlane && this.layout.at( x + dx, y + dy ) === frame ) {
+			const center = sample( dab.x, dab.y, true );
+			if ( ! center ) continue;
+			const scanPlane = ! center.hit.face && new THREE.Plane().setFromNormalAndCoplanarPoint(
+				frame.camera.getWorldDirection( new THREE.Vector3() ), center.object.localToWorld( new THREE.Vector3( ...center.point ) ) );
+			const segments = dab.aspect < .6 ? 12 : 8;
+			const cos = Math.cos( dab.angle ), sin = Math.sin( dab.angle );
+			const ring = Array.from( { length: segments }, ( _, i ) => {
 
-				rayToView( this.ray, this.layout, frame, x + dx, y + dy );
-				const point = this.ray.ray.intersectPlane( scanPlane, new THREE.Vector3() );
-				return point && center.object.worldToLocal( point ).toArray();
+				const turn = i * Math.PI * 2 / segments;
+				const u = Math.cos( turn ) * dab.radius, v = Math.sin( turn ) * dab.radius * dab.aspect;
+				const dx = u * cos - v * sin, dy = u * sin + v * cos;
+				if ( scanPlane && this.layout.at( dab.x + dx, dab.y + dy ) === frame ) {
+
+					rayToView( this.ray, this.layout, frame, dab.x + dx, dab.y + dy );
+					const point = this.ray.ray.intersectPlane( scanPlane, new THREE.Vector3() );
+					return point && center.object.worldToLocal( point ).toArray();
+
+				}
+				for ( const t of [ 1, .66, .33, .14 ] ) {
+
+					const sampleHit = sample( dab.x + dx * t, dab.y + dy * t );
+					if ( sampleHit?.object === center.object && sampleHit.hit.instanceId === center.hit.instanceId &&
+						Math.abs( sampleHit.hit.distance - center.hit.distance ) < Math.max( .005, center.hit.distance * .06 ) ) return sampleHit.point;
+
+				}
+
+			} );
+			// Grain breaks a dry tip up by thinning each dab at random.
+			const alpha = opacity * dab.alpha * ( 1 - ( stroke.grain || 0 ) * Math.random() * .8 );
+			if ( tinted ) color.set( dab.color ); else color.setRGB( 1, 1, 1 );
+			const solid = [ color.r, color.g, color.b, alpha ], clear = [ color.r, color.g, color.b, 0 ];
+			const mark = stroke.receivers.get( center.object ) || { receiver: center.object, positions: [], colors: [], uploaded: 0 };
+			const push = ( point, rgba ) => { mark.positions.push( ...point ); mark.colors.push( ...rgba ); };
+			const toward = ( point, t ) => center.point.map( ( value, k ) => value + ( point[ k ] - value ) * t );
+			for ( let i = 0; i < ring.length; i ++ ) {
+
+				const a = ring[ i ], b = ring[ ( i + 1 ) % ring.length ];
+				if ( ! a || ! b ) continue;
+				if ( hardness >= .98 ) {
+
+					push( center.point, solid ); push( a, solid ); push( b, solid );
+					continue;
+
+				}
+				// A soft tip keeps full alpha out to the hardness radius, then
+				// fades to clear at the rim.
+				const ia = toward( a, hardness ), ib = toward( b, hardness );
+				if ( hardness > .02 ) { push( center.point, solid ); push( ia, solid ); push( ib, solid ); }
+				push( ia, solid ); push( a, clear ); push( b, clear );
+				push( ia, solid ); push( b, clear ); push( ib, solid );
 
 			}
-			for ( const t of [ 1, .66, .33, .14 ] ) {
-
-				const sampleHit = sample( x + dx * t, y + dy * t );
-				if ( sampleHit?.object === center.object && sampleHit.hit.instanceId === center.hit.instanceId &&
-					Math.abs( sampleHit.hit.distance - center.hit.distance ) < Math.max( .005, center.hit.distance * .06 ) ) return sampleHit.point;
-
-			}
-
-		} );
-		const mark = stroke.receivers.get( center.object ) || { receiver: center.object, positions: [], uploaded: 0 };
-		for ( let i = 0; i < ring.length; i ++ ) {
-
-			const a = ring[ i ], b = ring[ ( i + 1 ) % ring.length ];
-			if ( a && b ) mark.positions.push( ...center.point, ...a, ...b );
+			if ( mark.positions.length ) { stroke.receivers.set( center.object, mark ); stroke.marks.add( mark ); }
 
 		}
-		if ( mark.positions.length ) { stroke.receivers.set( center.object, mark ); stroke.marks.add( mark ); }
 
 	}
 
@@ -2039,7 +2070,8 @@ export class ViewportTools {
 						color, size: diameter, sizeAttenuation: false, opacity, transparent: true, depthWrite: false
 					} ) );
 
-				} else mark.preview = mark.points ? surfacePath( [], color, false, opacity ) : surfacePaint( [], color, opacity );
+				} else mark.preview = mark.points ? surfacePath( [], color, false, opacity ) :
+					mark.colors ? surfacePaint( [], this.stroke.colorJitter > 0 ? '#ffffff' : color, 1, [] ) : surfacePaint( [], color, opacity );
 				mark.preview.userData.runtimeOnly = true;
 				mark.receiver.add( mark.preview );
 
@@ -2047,6 +2079,7 @@ export class ViewportTools {
 			mark.preview.geometry.dispose();
 			mark.preview.geometry = new THREE.BufferGeometry();
 			mark.preview.geometry.setAttribute( 'position', new THREE.Float32BufferAttribute( mark.positions, 3 ) );
+			if ( mark.colors ) mark.preview.geometry.setAttribute( 'color', new THREE.Float32BufferAttribute( mark.colors, 4 ) );
 			mark.uploaded = mark.positions.length;
 
 		}
@@ -2121,7 +2154,9 @@ export class ViewportTools {
 
 				}
 				const object = stroke.style ? this.pencilObject( stroke, points, samples, closed ) :
-					points ? surfacePath( points, stroke.color, closed, stroke.opacity ) : surfacePaint( mark.positions, stroke.color, stroke.opacity );
+					points ? surfacePath( points, stroke.color, closed, stroke.opacity ) :
+					mark.colors ? surfacePaint( mark.positions, stroke.colorJitter > 0 ? '#ffffff' : stroke.color, 1, mark.colors ) :
+					surfacePaint( mark.positions, stroke.color, stroke.opacity );
 				commands.push( new AddObjectCommand( this.editor, object, receiver, false ) );
 
 			}

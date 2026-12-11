@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=armature-glyph';
+import { pencilBrush } from './PencilBrush.js?v=paint-brushes';
 
 export function createBrushColorSampler( editor ) {
 

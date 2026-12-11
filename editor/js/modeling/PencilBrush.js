@@ -25,6 +25,124 @@ const tipProfiles = {
 	'Dry Brush': { taperStart: .1, taperEnd: .28 }
 };
 const profileDefaults = { taperStart: 0, taperEnd: 0, sizeResponse: 1, opacityResponse: 1 };
+const tipBase = { spacing: .12, aspect: 1, angle: 0, grain: 0, grainScale: 6, grainPattern: 'paper' };
+const pencilTips = tips.map( ( [ name, size, strength, hardness, spacing = .12, aspect = 1, angle = 0, grain = 0, grainScale = 6, grainPattern = 'paper' ] ) =>
+	( { ...tipProfiles[ name ], name, size, strength, hardness, spacing, aspect, angle, grain, grainScale, grainPattern } ) );
+
+// Expressive dab options: scatter and size jitter in units of the tip radius,
+// colour jitter as a hue and lightness swing, bristles split the tip into a row
+// of small dabs, and follow-stroke turns the tip with the drag direction.
+const expressiveDefaults = { scatter: 0, sizeJitter: 0, colorJitter: 0, bristles: 1, followStroke: false };
+
+// Surface paint presets. Angles are radians.
+export const paintTips = [
+	{ name: 'Round', size: 14, strength: 1, hardness: 1, spacing: .2 },
+	{ name: 'Soft Round', size: 40, strength: .35, hardness: .1, spacing: .15 },
+	{ name: 'Glow', size: 64, strength: .12, hardness: 0, spacing: .12 },
+	{ name: 'Ink', size: 8, strength: 1, hardness: .95, spacing: .12, sizeResponse: 1.6 },
+	{ name: 'Watercolor', size: 34, strength: .2, hardness: .3, spacing: .18, scatter: .15, sizeJitter: .35, colorJitter: .05 },
+	{ name: 'Gouache', size: 26, strength: .9, hardness: .75, spacing: .15, aspect: .6, angle: .5, sizeJitter: .1 },
+	{ name: 'Chisel Marker', size: 24, strength: .7, hardness: .9, spacing: .1, aspect: .3, angle: .79 },
+	{ name: 'Calligraphy', size: 22, strength: 1, hardness: 1, spacing: .06, aspect: .18, angle: .7 },
+	{ name: 'Ribbon', size: 24, strength: .9, hardness: .9, spacing: .08, aspect: .15, followStroke: true },
+	{ name: 'Dry Brush', size: 30, strength: .85, hardness: .8, spacing: .12, bristles: 7, grain: .6, sizeJitter: .3, followStroke: true, grainPattern: 'fiber' },
+	{ name: 'Chalk', size: 22, strength: .75, hardness: .6, spacing: .15, scatter: .3, sizeJitter: .4, grain: .7, grainScale: 12, grainPattern: 'speckle' },
+	{ name: 'Stipple', size: 10, strength: 1, hardness: .9, spacing: 1.2, scatter: 1.2, sizeJitter: .6 },
+	{ name: 'Splatter', size: 18, strength: .95, hardness: .95, spacing: .8, scatter: 2.2, sizeJitter: .9, bristles: 3 },
+	{ name: 'Confetti', size: 14, strength: 1, hardness: 1, spacing: .7, scatter: 1.4, sizeJitter: .5, colorJitter: .6 }
+];
+
+export function paintBrush( extra ) {
+
+	// Descriptors, not spread, so accessors in extra stay live.
+	const brush = { ...profileDefaults, ...tipBase, ...expressiveDefaults, pressureSize: true, pressureOpacity: false, color: '#47cdea', ...paintTips[ 0 ] };
+	return Object.defineProperties( brush, Object.getOwnPropertyDescriptors( extra || {} ) );
+
+}
+
+function hexToHsl( hex ) {
+
+	const n = Number.parseInt( hex.slice( 1, 7 ), 16 );
+	const r = ( n >> 16 & 255 ) / 255, g = ( n >> 8 & 255 ) / 255, b = ( n & 255 ) / 255;
+	const max = Math.max( r, g, b ), min = Math.min( r, g, b ), l = ( max + min ) / 2, d = max - min;
+	if ( ! d ) return [ 0, 0, l ];
+	const s = d / ( 1 - Math.abs( 2 * l - 1 ) );
+	const h = max === r ? ( g - b ) / d + ( g < b ? 6 : 0 ) : max === g ? ( b - r ) / d + 2 : ( r - g ) / d + 4;
+	return [ h / 6, s, l ];
+
+}
+
+function hslToHex( h, s, l ) {
+
+	const channel = n => {
+
+		const k = ( n + h * 12 ) % 12;
+		const value = l - s * Math.min( l, 1 - l ) * Math.max( -1, Math.min( k - 3, 9 - k, 1 ) );
+		return Math.round( value * 255 ).toString( 16 ).padStart( 2, '0' );
+
+	};
+	return '#' + channel( 0 ) + channel( 8 ) + channel( 4 );
+
+}
+
+export function jitterColor( hex, amount, random = Math.random ) {
+
+	if ( ! ( amount > 0 ) ) return hex;
+	const [ h, s, l ] = hexToHsl( hex );
+	const hue = ( h + ( random() * 2 - 1 ) * amount * .5 + 1 ) % 1;
+	const light = Math.max( .05, Math.min( .95, l + ( random() * 2 - 1 ) * amount * .25 ) );
+	return hslToHex( hue, Math.max( s, Math.min( 1, amount ) ), light );
+
+}
+
+// Splits one brush sample into the dabs it stamps. Each dab carries its own
+// position, radius, tip angle and aspect, alpha and colour. Pixel units.
+export function expressiveDabs( brush, x, y, radius, direction = 0, random = Math.random ) {
+
+	const angle = ( brush.followStroke ? direction + Math.PI / 2 : 0 ) + ( brush.angle || 0 );
+	const count = Math.max( 1, Math.round( brush.bristles || 1 ) );
+	const along = [ Math.cos( angle ), Math.sin( angle ) ];
+	const dabs = [];
+	for ( let i = 0; i < count; i ++ ) {
+
+		let dx = 0, dy = 0, r = radius;
+		if ( count > 1 ) {
+
+			if ( random() < ( brush.grain || 0 ) * .35 ) continue;
+			const t = ( i / ( count - 1 ) * 2 - 1 ) * .85 + ( random() - .5 ) * .2 / count;
+			dx = along[ 0 ] * t * radius;
+			dy = along[ 1 ] * t * radius;
+			r = radius * 1.6 / count;
+
+		}
+		if ( brush.scatter > 0 ) {
+
+			const spin = random() * Math.PI * 2, reach = Math.sqrt( random() ) * brush.scatter * radius;
+			dx += Math.cos( spin ) * reach;
+			dy += Math.sin( spin ) * reach;
+
+		}
+		if ( brush.sizeJitter > 0 ) r *= 1 - Math.min( .95, brush.sizeJitter ) * random();
+		dabs.push( { x: x + dx, y: y + dy, radius: Math.max( .5, r ), angle, aspect: count > 1 ? 1 : brush.aspect || 1, alpha: 1,
+			color: jitterColor( brush.color, brush.colorJitter, random ) } );
+
+	}
+	return dabs;
+
+}
+
+function seededRandom( seed ) {
+
+	return () => {
+
+		seed = seed + 0x6D2B79F5 | 0;
+		let t = Math.imul( seed ^ seed >>> 15, 1 | seed );
+		t = t + Math.imul( t ^ t >>> 7, 61 | t ) ^ t;
+		return ( ( t ^ t >>> 14 ) >>> 0 ) / 4294967296;
+
+	};
+
+}
 
 function brushFill( context, radius, color, hardness ) {
 
@@ -115,12 +233,17 @@ export function drawBrushTip( context, radius, brush ) {
 export function brushDab( context, x, y, pressure, brush, erase = false ) {
 
 	const radius = Math.max( .5, brush.size * brushSizeFactor( brush, pressure ) / 2 );
-	context.save();
-	context.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
-	context.globalAlpha = brush.strength * brushOpacityFactor( brush, pressure );
-	context.translate( x, y );
-	drawBrushTip( context, radius, brush );
-	context.restore();
+	const alpha = brush.strength * brushOpacityFactor( brush, pressure );
+	for ( const dab of expressiveDabs( brush, x, y, radius, brush.direction || 0, brush.random ) ) {
+
+		context.save();
+		context.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+		context.globalAlpha = alpha * dab.alpha;
+		context.translate( dab.x, dab.y );
+		drawBrushTip( context, dab.radius, { ...brush, color: dab.color, angle: dab.angle, aspect: dab.aspect } );
+		context.restore();
+
+	}
 
 }
 
@@ -169,10 +292,13 @@ const brushPresetsKey = 'settings/pencilPresets';
 function drawBrushSample( canvas, brush ) {
 
 	const context = canvas.getContext( '2d' );
-	const style = { ...brush, size: Math.min( 17, brush.size * .58 ) };
+	const style = { ...brush, size: Math.min( 17, brush.size * .58 ), random: seededRandom( 7 ) };
 	context.clearRect( 0, 0, canvas.width, canvas.height );
+	let last = [ 7, 16 ];
 	const dab = brushStroke( style, 7, 16, .7, ( x, y, pressure ) => {
 
+		if ( Math.hypot( x - last[ 0 ], y - last[ 1 ] ) > .5 ) style.direction = Math.atan2( y - last[ 1 ], x - last[ 0 ] );
+		last = [ x, y ];
 		const u = ( x - 7 ) / 30;
 		const start = brush.taperStart ? Math.min( 1, u / brush.taperStart ) : 1;
 		const end = brush.taperEnd ? Math.min( 1, ( 1 - u ) / brush.taperEnd ) : 1;
@@ -184,7 +310,7 @@ function drawBrushSample( canvas, brush ) {
 
 }
 
-function nameBrushPreset( suggested, exists, savePreset ) {
+function nameBrushPreset( suggested, exists, savePreset, builtIn = pencilTips ) {
 
 	const dialog = document.createElement( 'dialog' );
 	dialog.className = 'project-save-dialog';
@@ -214,7 +340,7 @@ function nameBrushPreset( suggested, exists, savePreset ) {
 
 		event.preventDefault();
 		const value = name.value.trim();
-		if ( ! value || tips.some( ( [ name ] ) => name.toLowerCase() === value.toLowerCase() ) ) {
+		if ( ! value || builtIn.some( ( { name } ) => name.toLowerCase() === value.toLowerCase() ) ) {
 
 			name.setCustomValidity( value ? 'Choose a different name from the built-in presets.' : 'Enter a preset name.' );
 			name.reportValidity();
@@ -302,14 +428,14 @@ export function pencilDropdown( host, label, choices, read, write ) {
 }
 
 export function brushPalette( editor, host, changed = () => {}, {
-	strokeOptions = false, singleRow = false, curveCleanup = true, dabSpacing = true, quick = false, taper = false, addPlacementControls, addStrokeControls
+	strokeOptions = false, singleRow = false, curveCleanup = true, dabSpacing = true, quick = false, taper = false, addPlacementControls, addStrokeControls,
+	brush = pencilBrush( editor ), tipSet = pencilTips, presetsKey = brushPresetsKey, expressive = false, label = 'Pencil brush palette'
 } = {} ) {
 
-	const brush = pencilBrush( editor );
 	const palette = document.createElement( 'div' );
 	palette.className = 'pencil-brush-palette';
 	palette.setAttribute( 'role', 'group' );
-	palette.setAttribute( 'aria-label', 'Pencil brush palette' );
+	palette.setAttribute( 'aria-label', label );
 	host.append( palette );
 	const presets = document.createElement( 'div' );
 	presets.className = 'pencil-brush-presets';
@@ -354,13 +480,14 @@ export function brushPalette( editor, host, changed = () => {}, {
 	palette.append( fieldRow );
 	addPlacementControls?.( fieldRow );
 	const emptyPresets = [];
-	const savedBrushes = () => editor.config.getKey( brushPresetsKey ) || emptyPresets;
+	const savedBrushes = () => editor.config.getKey( presetsKey ) || emptyPresets;
+	const styleDefaults = expressive ? { ...profileDefaults, ...expressiveDefaults } : profileDefaults;
 	const findPreset = name => savedBrushes().find( item => item.name.toLowerCase() === name.toLowerCase() );
 	const recallPreset = name => {
 
 		const saved = findPreset( name );
 		if ( ! saved ) return;
-		Object.assign( brush, profileDefaults, saved );
+		Object.assign( brush, styleDefaults, saved );
 		refresh(); changed();
 
 	};
@@ -376,18 +503,19 @@ export function brushPalette( editor, host, changed = () => {}, {
 
 			const existing = findPreset( value );
 			const snapshot = { ...brush, name: existing?.name || value };
+			for ( const key of [ 'output', 'placement', 'diameter', 'opacity', 'direction', 'random' ] ) delete snapshot[ key ];
 			const records = savedBrushes();
-			editor.config.setKey( brushPresetsKey, existing ? records.map( item => item === existing ? snapshot : item ) : [ ...records, snapshot ] );
+			editor.config.setKey( presetsKey, existing ? records.map( item => item === existing ? snapshot : item ) : [ ...records, snapshot ] );
 			brush.name = snapshot.name;
 			refresh(); changed();
 
-		} );
+		}, tipSet );
 
 	} );
 	const restorePreset = modelButton( fieldRow, 'Restore saved brush preset', 'undo', () => recallPreset( brush.name ) );
 	const removePreset = modelButton( fieldRow, 'Delete saved brush preset', 'delete', () => {
 
-		editor.config.setKey( brushPresetsKey, savedBrushes().filter( item => item.name !== brush.name ) );
+		editor.config.setKey( presetsKey, savedBrushes().filter( item => item.name !== brush.name ) );
 		refresh(); changed();
 
 	} );
@@ -412,16 +540,23 @@ export function brushPalette( editor, host, changed = () => {}, {
 		[ 'pressureOpacity', 'Use pen pressure for opacity', 'opacity', 'checkbox' ],
 		[ 'opacityResponse', 'Opacity pressure response', 'opacity', 'number', .25, 3 ],
 		[ 'taperStart', 'Start taper', 'toolPath', 'number', 0, .5 ],
-		[ 'taperEnd', 'End taper', 'toolPath', 'number', 0, .5 ]
+		[ 'taperEnd', 'End taper', 'toolPath', 'number', 0, .5 ],
+		...expressive ? [
+			[ 'scatter', 'Scatter (× size)', 'pencilSplats', 'number', 0, 4 ],
+			[ 'sizeJitter', 'Size jitter', 'brushWidth', 'number', 0, 1 ],
+			[ 'colorJitter', 'Color jitter', 'color', 'number', 0, 1 ],
+			[ 'bristles', 'Bristles', 'brush', 'number', 1, 12 ],
+			[ 'followStroke', 'Turn tip with the stroke', 'rotate', 'checkbox' ]
+		] : []
 	].filter( ( [ key ] ) => quick ? [ 'color', 'size', 'strength' ].includes( key ) :
 		( dabSpacing || key !== 'spacing' ) && ( taper || ! key.startsWith( 'taper' ) ) ).map( ( [ key, name, glyph, type, min, max ] ) => {
 
 		const input = modelField( fieldRow, name, glyph, type, displayValue( key ) );
 		if ( type === 'number' ) {
 
-			const step = key === 'size' || key === 'angle' ? 1 : key === 'grainScale' ? .5 : key === 'spacing' ? .01 : .05;
+			const step = key === 'size' || key === 'angle' || key === 'bristles' ? 1 : key === 'grainScale' ? .5 : key === 'spacing' ? .01 : .05;
 			Object.assign( input, { min, max, step } );
-			input.dataset.scrubSensitivity = key === 'size' ? '.5' : key === 'grainScale' ? '.2' : key === 'angle' ? '.5' : '.005';
+			input.dataset.scrubSensitivity = key === 'size' ? '.5' : key === 'bristles' ? '.1' : key === 'grainScale' ? '.2' : key === 'angle' ? '.5' : '.005';
 
 		}
 		input.onchange = () => {
@@ -495,9 +630,10 @@ export function brushPalette( editor, host, changed = () => {}, {
 
 	}
 
-	const buttons = tips.map( ( [ name, size, strength, hardness, spacing = .12, aspect = 1, angle = 0, grain = 0, grainScale = 6, grainPattern = 'paper' ] ) => {
+	const buttons = tipSet.map( preset => {
 
-		const tip = { ...profileDefaults, ...tipProfiles[ name ], name, size, strength, hardness, spacing, aspect, angle, grain, grainScale, grainPattern };
+		const { name } = preset;
+		const tip = { ...styleDefaults, ...tipBase, ...preset };
 		const button = modelButton( presets, name, 'brush', () => {
 
 			Object.assign( brush, tip );
@@ -515,7 +651,7 @@ export function brushPalette( editor, host, changed = () => {}, {
 		sample.height = 24;
 		sample.setAttribute( 'aria-hidden', 'true' );
 		button.prepend( sample );
-		drawBrushSample( sample, { ...tip, color: '#263449' } );
+		drawBrushSample( sample, { ...tip, color: tip.colorJitter > .3 ? '#d0567a' : '#263449' } );
 		return [ name, button ];
 
 	} );
@@ -549,7 +685,8 @@ export function brushPalette( editor, host, changed = () => {}, {
 
 			const preview = [ brush.name, brush.color, brush.size, brush.strength, brush.hardness, brush.spacing, brush.aspect, brush.angle,
 				brush.grain, brush.grainScale, brush.grainPattern, brush.pressureSize, brush.pressureOpacity,
-				brush.sizeResponse, brush.opacityResponse, brush.taperStart, brush.taperEnd ].join( '/' );
+				brush.sizeResponse, brush.opacityResponse, brush.taperStart, brush.taperEnd,
+				brush.scatter, brush.sizeJitter, brush.colorJitter, brush.bristles, brush.followStroke ].join( '/' );
 			if ( preview !== lastPreview ) {
 
 				lastPreview = preview;

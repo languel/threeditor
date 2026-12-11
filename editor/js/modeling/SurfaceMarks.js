@@ -34,13 +34,16 @@ export function surfacePath( points, color, closed = false, opacity = 1 ) {
 
 }
 
-export function surfacePaint( positions, color, opacity ) {
+// colors, when given, holds one RGBA value per vertex: soft tips fade their
+// rims to clear, and jittered brushes tint each dab.
+export function surfacePaint( positions, color, opacity, colors ) {
 
 	const geometry = new THREE.BufferGeometry();
 	geometry.setAttribute( 'position', new THREE.Float32BufferAttribute( positions, 3 ) );
+	if ( colors ) geometry.setAttribute( 'color', new THREE.Float32BufferAttribute( colors, 4 ) );
 	const material = new THREE.MeshBasicMaterial( {
-		color, opacity, side: THREE.DoubleSide,
-		transparent: opacity < 1, depthWrite: false,
+		color, opacity, side: THREE.DoubleSide, vertexColors: Boolean( colors ),
+		transparent: opacity < 1 || Boolean( colors ), depthWrite: false,
 		polygonOffset: true, polygonOffsetFactor: - 1, polygonOffsetUnits: - 1
 	} );
 	const mark = new THREE.Mesh( geometry, material );

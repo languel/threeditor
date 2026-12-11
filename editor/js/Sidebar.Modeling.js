@@ -1,8 +1,8 @@
-import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=armature-glyph';
+import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=paint-brushes';
 import { UIPanel } from './libs/ui.js';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { canEditLightMask } from './modeling/LightMask.js?v=mask-editor';
-import { openMaskEditor } from './modeling/MaskEditor.js?v=armature-glyph';
+import { openMaskEditor } from './modeling/MaskEditor.js?v=paint-brushes';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=texture-projection';
 import { editableMesh } from './modeling/ModelViewport.js?v=armature-glyph';

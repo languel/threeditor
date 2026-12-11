@@ -6,7 +6,7 @@ import { UIPanel } from './libs/ui.js';
 import { SidebarObject } from './Sidebar.Object.js?v=userdata-editor';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=apply-transforms';
 import { SidebarMaterial } from './Sidebar.Material.js?v=material-look-layout';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=armature-glyph';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=paint-brushes';
 import { editableMesh } from './modeling/ModelViewport.js?v=armature-glyph';
 import { canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import { isProjector } from '../../engine/assets/Projector.js';
