@@ -8,7 +8,7 @@ import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=stmap-images';
+import { Viewport } from './Viewport.js?v=pencil-cancel';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
 import { Player } from './Player.js?v=movie-landmarks';
 import { Sidebar } from './Sidebar.js?v=panorama-camera';

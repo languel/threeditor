@@ -2466,6 +2466,8 @@ body[data-ui-style="compact"] .viewport-glyph-select select { position: absolute
 body[data-ui-style="compact"] .viewport-glyph-select:focus-within { outline: 1px solid var(--theme-accent); }
 body[data-ui-style="compact"] .viewport-split-label { display: none; }
 #viewHelper { touch-action: none; cursor: grab; }
+/* Pen and touch drags belong to the viewport tools, not browser scrolling. */
+#viewport canvas { touch-action: none; }
 #viewHelper:active { cursor: grabbing; }
 #viewport[data-clean-view="true"] .viewport-labels,
 #viewport[data-shading="preview"] #info,

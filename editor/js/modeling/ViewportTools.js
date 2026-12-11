@@ -890,6 +890,10 @@ export class ViewportTools {
 			[ 'front', 'Front from start', 'faceSelect' ], [ 'side', 'Side from start', 'edgeSelect' ],
 			[ 'strokeDepth', 'Follow stroke depth', 'toolPath' ]
 		], quick );
+		this.pencilChoice( controls, 'Pencil release attachment', 'settings/pencilReleaseAttach', [
+			[ 'near', 'Attach to nearby strokes', 'target' ], [ 'screen', 'Attach to nearest on screen', 'preview' ],
+			[ 'off', 'Don\'t attach on release', 'unlink' ]
+		], quick );
 
 	}
 
@@ -1525,7 +1529,7 @@ export class ViewportTools {
 			const attach = stroke.depthTarget && stroke.depthTarget !== 'off' && stroke.attachPoints !== 'first';
 			const ignore = event.ctrlKey || event.metaKey;
 			const anchor = attach && ! ignore && this.layout.at( event.clientX, event.clientY ) === frame ?
-				this.pickStrokeAttachment( frame, event.clientX, event.clientY, 22, stroke.depthTarget ) : null;
+				this.pickReleaseAttachment( stroke, frame, event.clientX, event.clientY, true ) : null;
 			if ( anchor ) this.paintDab( frame, event.clientX, event.clientY, pressure, 'end', false, anchor );
 			else if ( stroke.sampler.remainder >= 1 ) paint( x, y, pressure, 'end', true );
 
@@ -1544,7 +1548,8 @@ export class ViewportTools {
 		const allowAnchor = ! ignoreAnchor && ! ( starting && stroke.ignoreStartAnchor ) && stroke.depthTarget !== 'off' &&
 			( starting || stroke.attachPoints === 'all' || phase === 'end' && stroke.attachPoints === 'ends' );
 		const reference = this.pencilReference;
-		const hit = anchor || ( allowAnchor ? this.pickStrokeAttachment( frame, x, y, 22, stroke.depthTarget ) : null );
+		const hit = anchor || ( ! allowAnchor ? null : starting ? this.pickStrokeAttachment( frame, x, y, 22, stroke.depthTarget ) :
+			this.pickReleaseAttachment( stroke, frame, x, y, phase === 'end' ) );
 		const depth = ! reference && followDepth && ! hit && ! ( starting && ( ignoreAnchor || stroke.ignoreStartAnchor ) ) ?
 			this.pickStrokeAttachment( frame, x, y, 70, stroke.depthTarget === 'off' ? 'segment' : stroke.depthTarget ) : null;
 		const through = ( normal, point ) => new THREE.Plane().setFromNormalAndCoplanarPoint( normal, point );
@@ -1693,15 +1698,34 @@ export class ViewportTools {
 
 	}
 
-	pickStrokeAttachment( frame, x, y, radius, target ) {
+	pickStrokeAttachment( frame, x, y, radius, target, near ) {
 
 		const reference = this.pencilReference;
 		if ( reference && ! reference.path ) return;
-		return this.pickPencilStroke( frame, x, y, radius, target, { only: reference?.object } );
+		return this.pickPencilStroke( frame, x, y, radius, target, { only: reference?.object, near } );
 
 	}
 
-	pickPencilStroke( frame, x, y, radius, target, { excluded, only } = {} ) {
+	// After a stroke starts, a stroke that lines up on screen can be far away in
+	// depth. 'near' only attaches to strokes close to the last drawn point,
+	// 'screen' takes the nearest on screen, and 'off' skips attaching on release.
+	pickReleaseAttachment( stroke, frame, x, y, release ) {
+
+		const mode = this.editor.config.getKey( 'settings/pencilReleaseAttach' ) || 'near';
+		if ( release && mode === 'off' ) return null;
+		const segment = stroke.segment;
+		const last = segment?.points?.at( -1 ) || ( segment?.positions?.length >= 3 ? segment.positions.slice( -3 ) : null );
+		if ( mode !== 'near' || ! last ) return this.pickStrokeAttachment( frame, x, y, 22, stroke.depthTarget );
+		const point = segment.receiver.localToWorld( new THREE.Vector3( ...last ) );
+		const camera = frame.camera;
+		const depth = - point.clone().applyMatrix4( camera.matrixWorldInverse ).z;
+		const height = camera.isOrthographicCamera ? ( camera.top - camera.bottom ) / camera.zoom :
+			2 * Math.max( depth, camera.near ) * Math.tan( THREE.MathUtils.degToRad( camera.getEffectiveFOV() / 2 ) );
+		return this.pickStrokeAttachment( frame, x, y, 22, stroke.depthTarget, { point, reach: height / frame.rect.height * 66 } );
+
+	}
+
+	pickPencilStroke( frame, x, y, radius, target, { excluded, only, near } = {} ) {
 
 		const bounds = this.layout.clientRect( frame );
 		const pixel = [ frame.rect.x + x - bounds.left, frame.rect.y + y - bounds.top ];
@@ -1723,9 +1747,11 @@ export class ViewportTools {
 				const t = fraction * invB / ( ( 1 - fraction ) * invA + fraction * invB );
 				const depth = THREE.MathUtils.lerp( depthA, depthB, t );
 				if ( best && distance >= threshold - .25 && depth >= nearestDepth ) return;
+				const point = from.clone().lerp( to, t );
+				if ( near && point.distanceTo( near.point ) > near.reach ) return;
 				threshold = distance;
 				nearestDepth = depth;
-				best = { object, point: from.clone().lerp( to, t ) };
+				best = { object, point };
 
 			};
 			if ( target === 'first' || target === 'ends' ) {
@@ -2034,18 +2060,22 @@ export class ViewportTools {
 		if ( this.pointer?.id !== event.pointerId ) return;
 		event.stopImmediatePropagation();
 		const stroke = this.stroke;
-		if ( event.type === 'pointerup' && stroke ) {
+		const released = event.type === 'pointerup';
+		if ( released && stroke ) {
 
 			const frame = this.layout.frames.find( frame => frame.key === this.pointer.key );
 			if ( frame ) this.sampleStroke( frame, event.clientX, event.clientY, stroke.sampler.pressure, event );
 
 		}
-		const commands = stroke?.texture?.finish( event.type === 'pointerup' ) || [];
-		if ( event.type === 'pointerup' && this.mode === 'measure' && this.ruler ) this.finish();
+		// The browser can cancel a pen drag or drop pointer capture mid-stroke.
+		// Keep a pencil stroke the user already sees rather than discarding it.
+		const commit = Boolean( stroke ) && ( released || stroke.pencil && ! stroke.erased );
+		const commands = stroke?.texture?.finish( commit ) || [];
+		if ( released && this.mode === 'measure' && this.ruler ) this.finish();
 		this.release();
-		if ( event.type === 'pointerup' && stroke ) {
+		if ( commit ) {
 
-			const frame = this.layout.at( event.clientX, event.clientY );
+			const frame = released && this.layout.at( event.clientX, event.clientY );
 			if ( stroke.pencil && frame?.director ) this.brushCursor = { x: event.clientX, y: event.clientY, frame, ignoreAnchor: event.ctrlKey || event.metaKey };
 			if ( stroke.erased ) for ( const object of stroke.erased ) {
 
@@ -2127,8 +2157,9 @@ export class ViewportTools {
 		const cursor = this.brushCursor;
 		const { depthTarget, attachPoints } = this.stroke || this.pencilPlacementSettings();
 		const candidate = cursor?.frame.key === frame.key && ! cursor.ignoreAnchor && depthTarget !== 'off' &&
-			( ! this.stroke?.started || attachPoints !== 'first' ) ?
-			this.pickStrokeAttachment( frame, cursor.x, cursor.y, 22, depthTarget ) : null;
+			( ! this.stroke?.started || attachPoints !== 'first' ) ? ( this.stroke?.started ?
+				this.pickReleaseAttachment( this.stroke, frame, cursor.x, cursor.y, attachPoints !== 'all' ) :
+				this.pickStrokeAttachment( frame, cursor.x, cursor.y, 22, depthTarget ) ) : null;
 		const anchor = candidate && this.project( candidate.point, frame );
 		if ( ! locked && ! anchor ) return;
 		ctx.save();
