@@ -8,7 +8,7 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=paint-brushes';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=top-bars';
+import { formatCombo } from '../Keymap.js?v=inline-rename';
 import { modelButton, modelField } from './ModelControls.js?v=armature-glyph';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=mesh-operations';
 import * as THREE from 'three';
@@ -27,8 +27,8 @@ import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?
 import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
-import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=stretch-to';
-import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=armature-curves';
+import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=group-selected';
+import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=group-selected';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
 

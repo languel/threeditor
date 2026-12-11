@@ -1,5 +1,5 @@
 import { UIPanel } from './libs/ui.js';
-import { comboFromEvent, formatCombo } from './Keymap.js?v=top-bars';
+import { comboFromEvent, formatCombo } from './Keymap.js?v=inline-rename';
 
 function SidebarSettingsShortcuts( editor ) {
  const panel=new UIPanel();const keymap=editor.keymap;

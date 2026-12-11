@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=shelf-bottom';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=inline-rename';
 import { transformSnapStep } from './TransformSettings.js?v=armature-glyph';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from '../../engine/assets/Projector.js';
@@ -16,7 +16,7 @@ import { UIPanel } from './libs/ui.js';
 import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
-import { ViewportControls } from './Viewport.Controls.js?v=ground-axes';
+import { ViewportControls } from './Viewport.Controls.js?v=inline-rename';
 import { FlyControls } from './FlyControls.js?v=pane-navigation';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
@@ -35,7 +35,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=shelf-bottom';
+import { ViewportTools } from './modeling/ViewportTools.js?v=inline-rename';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';

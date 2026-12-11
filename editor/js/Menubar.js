@@ -1,13 +1,13 @@
 import { WorkspaceTabs } from './WorkspaceTabs.js?v=armature-glyph';
 import { UIPanel } from './libs/ui.js';
 
-import { MenubarAdd } from './Menubar.Add.js?v=nested-add';
-import { MenubarEdit } from './Menubar.Edit.js?v=top-bars';
-import { MenubarFile } from './Menubar.File.js?v=shelf-bottom';
+import { MenubarAdd } from './Menubar.Add.js?v=group-selected';
+import { MenubarEdit } from './Menubar.Edit.js?v=inline-rename';
+import { MenubarFile } from './Menubar.File.js?v=examples-hover-2';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=movie-landmarks';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=top-bars';
+import { formatCombo } from './Keymap.js?v=inline-rename';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 
@@ -30,7 +30,6 @@ function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 	toggles.setAttribute( 'role', 'group' );
 	toggles.setAttribute( 'aria-label', 'Workspace controls' );
 	container.dom.appendChild( toggles );
-	toggles.prepend( editor.editWorkspace.picker );
 
 	function iconButton( label, path ) {
 
@@ -44,12 +43,16 @@ function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 
 	}
 
-	const playGlyph = '<path d="M6 4.5 16 10 6 15.5Z"/>';
-	const stopGlyph = '<rect x="5" y="5" width="10" height="10" rx="1"/>';
+	// A screen around the triangle sets running the scene apart from the
+	// timeline's play button.
+	const screen = '<rect x="2.5" y="3.5" width="15" height="11" rx="2"/><path d="M7 17.5h6"/>';
+	const playGlyph = screen + '<path d="M8.5 6.5 12.5 9 8.5 11.5Z" fill="currentColor"/>';
+	const stopGlyph = screen + '<rect x="7.5" y="6.5" width="5" height="5" rx=".5" fill="currentColor"/>';
 	const playScene = iconButton( 'Play Scene', playGlyph );
 	playScene.classList.add( 'workspace-play-scene' );
 	playScene.setAttribute( 'aria-controls', 'player' );
-	playScene.addEventListener( 'click', () => editor.keymap.run( 'play' ) );
+	// Option-click goes straight to fullscreen presentation.
+	playScene.addEventListener( 'click', event => editor.keymap.run( event.altKey ? 'presentation' : 'play' ) );
 	function syncPlayer( playing ) {
 
 		const label = playing ? 'Stop Scene' : 'Play Scene';
@@ -57,7 +60,8 @@ function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 		playScene.setAttribute( 'aria-pressed', String( playing ) );
 		playScene.querySelector( 'svg' ).innerHTML = playing ? stopGlyph : playGlyph;
 		const binding = editor.keymap.combo( 'play' );
-		playScene.title = label + ( binding ? ' (' + formatCombo( binding ) + ')' : '' );
+		const present = editor.keymap.combo( 'presentation' );
+		playScene.title = label + ( binding ? ' (' + formatCombo( binding ) + ')' : '' ) + ( playing ? '' : '\n⌥-click: Presentation' + ( present ? ' (' + formatCombo( present ) + ')' : '' ) );
 
 	}
 	editor.signals.startPlayer.add( () => syncPlayer( true ) );

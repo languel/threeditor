@@ -1,9 +1,9 @@
 import { originActions } from './modeling/OriginActions.js?v=poly-context';
 import { outlineActions } from './modeling/OutlineActions.js?v=pencil-layout';
-import { formatCombo } from './Keymap.js?v=top-bars';
-import { changeParent } from './ObjectParenting.js?v=bone-attachments';
+import { formatCombo } from './Keymap.js?v=inline-rename';
+import { changeParent } from './ObjectParenting.js?v=group-selected';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=group-selected';
 import { boneCollectionTree } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection } from './rigging/BoneCollectionTools.js';
 import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=mesh-operations';
@@ -451,7 +451,7 @@ function ContextMenu( editor, viewport ) {
 		const edit = model.editMode && model.object && ! editor.viewTools.mode;
 		const ids = edit ? [ 'translate', 'rotate', 'scale' ] : editor.selected ? [ 'translate', 'rotate', 'scale', 'focus', 'duplicate', 'delete' ] : [];
 		const actions = ids.map( id => editor.keymap.actions.find( action => action.id === id ) ).filter( Boolean );
-		for ( const id of [ 'renameObject', 'parentObject', 'clearParent' ] ) {
+		for ( const id of [ 'renameObject', 'groupObjects', 'parentObject', 'clearParent' ] ) {
 
 			if ( editor.keymap.actionAvailable( id ) ) actions.push( { ...editor.keymap.actions.find( action => action.id === id ), section: 'Hierarchy' } );
 

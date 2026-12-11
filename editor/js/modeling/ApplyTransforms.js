@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { selectionRoots } from '../ObjectParenting.js?v=bone-attachments';
+import { selectionRoots } from '../ObjectParenting.js?v=group-selected';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';

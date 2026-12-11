@@ -2,10 +2,10 @@ import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIColor, UISelect, UIText, UINumber, UICheckbox } from './libs/ui.js';
-import { UIOutliner, UITexture } from './libs/ui.three.js';
+import { UIOutliner, UITexture } from './libs/ui.three.js?v=outliner-toggle';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
-import { changeParent, canParentSelection } from './ObjectParenting.js?v=bone-attachments';
+import { changeParent, canParentSelection } from './ObjectParenting.js?v=group-selected';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { ASSET_MIME } from './assets/AssetLibrary.js';
 import { DEFAULT_POSTPROCESSING } from '../../engine/render/PostProcessing.js';
@@ -107,6 +107,14 @@ function SidebarScene( editor, revealScene ) {
 			editor.codePanel.toggleScript( object, script );
 
 		} );
+		option.addEventListener( 'dblclick', event => {
+
+			// Option-double-click on the name renames it in place, like F2.
+			if ( ! event.altKey || ! event.target.closest( '.outliner-name' ) ) return;
+			event.stopPropagation();
+			if ( editor.keymap.actionAvailable( 'renameObject' ) ) renameInPlace( object );
+
+		} );
 		option.addEventListener( 'contextmenu', event => {
 
 			event.preventDefault();
@@ -148,6 +156,13 @@ function SidebarScene( editor, revealScene ) {
 	}
 
 
+	function inheritedFrom( object, key ) {
+
+		for ( let parent = object.parent; parent; parent = parent.parent ) if ( parent.userData?.threeditor?.[ key ] === true ) return parent;
+		return null;
+
+	}
+
 	function addRestrictions( option, object ) {
 
 		const controls = document.createElement( 'span' );
@@ -158,10 +173,14 @@ function SidebarScene( editor, revealScene ) {
 		const hiddenHere = viewport.hidden.has( object.uuid );
 		option.classList.toggle( 'viewport-hidden', ! viewport.allows( object ) );
 		const items = [
-			...( object === editor.camera ? [] : [ { key: 'disabled', on: ! flags.disabled, label: flags.disabled ? 'Enable' : 'Disable', svg: '<path d="M8 1v7M5 3a5.5 5.5 0 106 0"/>' } ] ),
+			...( object === editor.camera ? [] : [ { key: 'disabled', on: ! flags.disabled, label: flags.disabled ? 'Enable' : 'Disable', 
+				// Blender-style checkbox: ticked while the object is enabled.
+				svg: ! flags.disabled && ! inheritedFrom( object, 'disabled' ) ? '<rect x="2" y="2" width="12" height="12" rx="2.5" fill="currentColor" stroke="none"/><path d="m4.8 8.2 2.2 2.2 4.2-4.6" stroke="var(--theme-background)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' : '<rect x="2.5" y="2.5" width="11" height="11" rx="2.2"/>' } ] ),
 			{ key: 'visible', on: object.visible && ! hiddenHere, label: hiddenHere ? 'Show in viewport' : object.visible ? 'Hide' : 'Show',
 				svg: object.visible && ! hiddenHere ? '<path d="M1 8s2.6-4.5 7-4.5S15 8 15 8s-2.6 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/>' : '<path d="M1 6c4 5 10 5 14 0M4 9l-1 2m5-1v3m4-4 1 2"/>' },
-			{ key: 'unselectable', on: ! flags.unselectable, label: flags.unselectable ? 'Enable viewport selection for' : 'Disable viewport selection for', svg: '<path d="M3 2l9 7-4 1-2 4z"/>' },
+			{ key: 'unselectable', on: ! flags.unselectable, label: flags.unselectable ? 'Enable viewport selection for' : 'Disable viewport selection for',
+				// As in Blender: a solid arrow can be picked, an outline can't.
+				svg: ! flags.unselectable && ! inheritedFrom( object, 'unselectable' ) ? '<path d="M3 2l9 7-4 1-2 4z" fill="currentColor" stroke-linejoin="round"/>' : '<path d="M3 2l9 7-4 1-2 4z" stroke-linejoin="round"/>' },
 			{ key: 'locked', on: ! flags.locked, label: flags.locked ? 'Unlock transforms for' : 'Lock transforms for', svg: flags.locked ? '<rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/>' : '<rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 015-2"/>' }
 		];
 		for ( const item of items ) {
@@ -172,6 +191,16 @@ function SidebarScene( editor, revealScene ) {
 			button.title = item.label + ' ' + name;
 			button.setAttribute( 'aria-label', button.title );
 			button.setAttribute( 'aria-pressed', String( item.on ) );
+			// A restriction set on a parent (or the Scene) applies to everything
+			// under it, so show it here too instead of looking switched on.
+			const owner = item.key === 'visible' ? null : inheritedFrom( object, item.key );
+			if ( owner ) {
+
+				button.classList.add( 'inherited' );
+				button.title += ' · ' + ( item.key === 'disabled' ? 'disabled' : item.key === 'locked' ? 'locked' : 'unselectable' ) + ' by ' + ( owner.name || getObjectType( owner ) );
+				button.setAttribute( 'aria-label', button.title );
+
+			}
 			button.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">${ item.svg }</svg>`;
 			button.addEventListener( 'pointerdown', event => event.stopPropagation() );
 			button.addEventListener( 'dblclick', event => event.stopPropagation() );
@@ -265,7 +294,7 @@ function SidebarScene( editor, revealScene ) {
 	function buildHTML( object ) {
 
 		const type = getObjectType( object );
-		let html = `<span class="type ${ type }" title="${ type === 'Line' ? 'Line or curve' : type }">${ glyph( type ) }</span> ${ escapeHTML( object.name ) }`;
+		let html = `<span class="type ${ type }" title="${ type === 'Line' ? 'Line or curve' : type }">${ glyph( type ) }</span> <span class="outliner-name">${ escapeHTML( object.name ) }</span>`;
 
 		if ( object.isMesh ) {
 
@@ -329,15 +358,35 @@ function SidebarScene( editor, revealScene ) {
 		const id = parseInt( outliner.getValue() );
 		if ( id === editor.scene.id ) revealScene();
 
-		if ( event.shiftKey === true && editor.selector.selection.length > 0 && editor.selected !== editor.scene && editor.selected !== editor.camera ) {
+		// Shift-click spans from the nearest selected row; Cmd/Ctrl-click
+		// adds or removes one row. The scene and the main camera can't be
+		// part of a group selection.
+		const groupable = object => object && object !== editor.scene && object !== editor.camera;
+		const objectOf = value => value === editor.camera.id ? editor.camera : editor.scene.getObjectById( value );
+		const clicked = objectOf( id );
+		const selection = editor.selector.selection.filter( groupable );
+		if ( ( event.metaKey || event.ctrlKey ) && groupable( clicked ) ) {
 
-			const object = ( id === editor.camera.id ) ? editor.camera : editor.scene.getObjectById( id );
+			editor.selector.setSelection( selection.includes( clicked ) ? selection.filter( object => object !== clicked ) : [ ...selection, clicked ] );
+			return;
 
-			// scene and main camera can't be part of a group selection
+		}
+		if ( event.shiftKey && groupable( clicked ) && selection.length ) {
 
-			if ( object && object !== editor.scene && object !== editor.camera ) {
+			const rows = outliner.options.map( option => objectOf( option.value ) );
+			const at = rows.indexOf( clicked );
+			let from = - 1;
+			for ( const object of selection ) {
 
-				editor.selector.toggle( object, editor.keymap.preset === 'blender' );
+				const index = rows.indexOf( object );
+				if ( index !== - 1 && ( from === - 1 || Math.abs( index - at ) < Math.abs( from - at ) ) ) from = index;
+
+			}
+			if ( at !== - 1 && from !== - 1 ) {
+
+				const span = rows.slice( Math.min( from, at ), Math.max( from, at ) + 1 ).filter( groupable );
+				// Keep the clicked row last so it becomes the active object.
+				editor.selector.setSelection( [ ...selection.filter( object => ! span.includes( object ) ), ...span.filter( object => object !== clicked ), clicked ] );
 				return;
 
 			}
@@ -351,6 +400,55 @@ function SidebarScene( editor, revealScene ) {
 		ignoreObjectSelectedSignal = false;
 
 	} );
+	// Turn a row's name into a text field, as Blender's outliner does.
+	// Enter or leaving the field renames; Escape keeps the old name.
+	function renameInPlace( object ) {
+
+		const option = outliner.options.find( item => item.value === object.id );
+		const label = option?.querySelector( ':scope > .outliner-name' );
+		if ( ! label || ! option.isConnected || ! option.offsetParent ) return false;
+		option.scrollIntoView( { block: 'nearest' } );
+		const input = document.createElement( 'input' );
+		input.className = 'outliner-rename';
+		input.value = object.name;
+		input.setAttribute( 'aria-label', 'Name of ' + object.name );
+		const draggable = option.draggable;
+		option.draggable = false;
+		label.replaceChildren( input );
+		let finished = false;
+		const finish = commit => {
+
+			if ( finished ) return;
+			finished = true;
+			option.draggable = draggable;
+			const value = input.value.trim();
+			label.textContent = object.name;
+			if ( commit && value && value !== object.name && editor.keymap.actionAvailable( 'renameObject' ) ) {
+
+				const command = new SetValueCommand( editor, object, 'name', value );
+				command.updatable = false;
+				editor.execute( command, 'Rename Object' );
+
+			}
+			outliner.dom.focus( { preventScroll: true } );
+
+		};
+		input.addEventListener( 'keydown', event => {
+
+			event.stopPropagation();
+			if ( event.key === 'Enter' ) { event.preventDefault(); finish( true ); }
+			if ( event.key === 'Escape' ) { event.preventDefault(); finish( false ); }
+
+		} );
+		input.addEventListener( 'blur', () => finish( true ) );
+		for ( const type of [ 'click', 'dblclick', 'pointerdown', 'mousedown', 'dragstart' ] ) input.addEventListener( type, event => event.stopPropagation() );
+		input.focus();
+		input.select();
+		return true;
+
+	}
+	editor.renameInOutliner = renameInPlace;
+
 	outliner.onDblClick( function () {
 
 		editor.focusById( parseInt( outliner.getValue() ) );

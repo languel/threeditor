@@ -4,7 +4,7 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, isArmature } from '../../../engine/rigging/Armature.js';
 import { armaturePoses, armaturePoseTransforms, capturePoseChannels, findArmaturePose } from '../../../engine/rigging/ArmaturePoseLibrary.js';
-import { poseCommands } from './ArmatureTools.js?v=stretch-to';
+import { poseCommands } from './ArmatureTools.js?v=group-selected';
 
 function checkRig( editor, rig ) {
 

@@ -31,7 +31,7 @@ function PanelDock( editor, panel, handle, side, initiallyOpen = true, { collaps
 
 		if ( ! handle.hasPointerCapture( event.pointerId ) ) return;
 		const size = side === 'right' ? window.innerWidth - event.clientX :
-			side === 'left' ? event.clientX : window.innerHeight - event.clientY;
+			side === 'left' ? event.clientX : document.body.getBoundingClientRect().bottom - event.clientY;
 		if ( state === 'closed' && size > openPast ) toggle( true );
 		else if ( state === 'open' && collapseBelow && size < collapseBelow ) toggle( false );
 

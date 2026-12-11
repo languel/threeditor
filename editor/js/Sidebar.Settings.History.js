@@ -1,6 +1,6 @@
 
 import { UIButton, UIPanel, UIBreak } from './libs/ui.js';
-import { UIBoolean, UIOutliner } from './libs/ui.three.js';
+import { UIBoolean, UIOutliner } from './libs/ui.three.js?v=outliner-toggle';
 
 function SidebarSettingsHistory( editor ) {
 

@@ -67,17 +67,38 @@ function MenubarFile( editor ) {
 	const examplesPanel = new UIPanel().setPosition( 'fixed' ).addClass( 'options' ).addClass( 'examples-panel' ).setDisplay( 'none' );
 	examplesPanel.dom.appendChild( exampleLibrary.dom );
 	examplesTitle.add( examplesPanel );
-	examplesTitle.onMouseOver( function () {
+	// mouseenter/mouseleave don't fire again as the pointer crosses items or
+	// the scrollbar inside the panel, so it stays put while it scrolls.
+	function placeExamples() {
 
-		const { top, right } = this.dom.getBoundingClientRect();
-		examplesPanel.setDisplay( 'block' );
+		if ( examplesPanel.dom.style.display === 'none' ) return;
+		const { top, right } = examplesTitle.dom.getBoundingClientRect();
 		const width = examplesPanel.dom.offsetWidth;
 		examplesPanel.setLeft( Math.min( right, window.innerWidth - width - 8 ) + 'px' );
 		examplesPanel.setTop( Math.max( 8, Math.min( top, window.innerHeight - examplesPanel.dom.offsetHeight - 8 ) ) + 'px' );
 
+	}
+	examplesTitle.dom.addEventListener( 'mouseenter', () => {
+
+		examplesPanel.setDisplay( 'block' );
+		placeExamples();
+		exampleLibrary.refresh();
+
 	} );
-	examplesTitle.dom.addEventListener( 'mouseenter', () => exampleLibrary.refresh() );
-	examplesTitle.onMouseOut( () => examplesPanel.setDisplay( 'none' ) );
+	// Opening a folder or the list refreshing changes the height: keep it on screen.
+	new ResizeObserver( placeExamples ).observe( examplesPanel.dom );
+	// Dragging the scrollbar thumb can carry the pointer outside; close only
+	// once the button is up and the pointer is really gone.
+	examplesTitle.dom.addEventListener( 'mouseleave', event => {
+
+		if ( ! ( event.buttons & 1 ) ) return void examplesPanel.setDisplay( 'none' );
+		window.addEventListener( 'pointerup', () => {
+
+			if ( ! examplesTitle.dom.matches( ':hover' ) ) examplesPanel.setDisplay( 'none' );
+
+		}, { once: true } );
+
+	} );
 	options.add( examplesTitle );
 
 	// Open

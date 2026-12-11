@@ -1,10 +1,11 @@
 import { UITabbedPanel } from './libs/ui.js';
+import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
 import { icon, KEY_ICONS } from './Glyphs.js?v=armature-glyph';
 
-import { SidebarScene } from './Sidebar.Scene.js?v=editor-panes';
-import { SidebarProperties } from './Sidebar.Properties.js?v=shelf-bottom';
-import { SidebarProject } from './Sidebar.Project.js?v=panorama-camera';
-import { SidebarSettings } from './Sidebar.Settings.js?v=menubar-edge';
+import { SidebarScene } from './Sidebar.Scene.js?v=inline-rename';
+import { SidebarProperties } from './Sidebar.Properties.js?v=inline-rename';
+import { SidebarProject } from './Sidebar.Project.js?v=outliner-toggle';
+import { SidebarSettings } from './Sidebar.Settings.js?v=inline-rename';
 import { SidebarStreams } from './Sidebar.Streams.js';
 import { SidebarAssets } from './Sidebar.Assets.js?v=armature-curves';
 
@@ -87,6 +88,7 @@ function Sidebar( editor ) {
 	container.addTab( 'streams', 'Streams', new SidebarStreams( editor ), 'streams' );
 	container.addTab( 'project', strings.getKey( 'sidebar/project' ), project, 'sidebar/project' );
 	container.addTab( 'settings', strings.getKey( 'sidebar/settings' ), settings, 'sidebar/settings' );
+	container.search = new SidebarSearch( container );
 	const rail = container.tabsDiv.dom;
 	rail.setAttribute( 'role', 'tablist' );
 	rail.setAttribute( 'aria-label', 'Sidebar panels' );

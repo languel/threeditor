@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { UIButton, UICheckbox, UIDiv, UINumber, UIRow, UISelect, UIText } from './libs/ui.js';
-import { renderToCanvas } from './libs/ui.three.js';
+import { renderToCanvas } from './libs/ui.three.js?v=outliner-toggle';
 
 class TextureParametersDialog {
 

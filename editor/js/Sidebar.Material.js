@@ -13,7 +13,7 @@ import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=timeline-keying';
 import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=timeline-keying';
 import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=timeline-keying';
-import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=timeline-keying';
+import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=outliner-toggle';
 import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=timeline-keying';
 import { SidebarMaterialProgram } from './Sidebar.Material.Program.js';
 import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=material-look-layout';

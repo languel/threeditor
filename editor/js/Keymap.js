@@ -8,12 +8,12 @@ import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=armature-curves';
-import { canParentSelection } from './ObjectParenting.js?v=bone-attachments';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=armature-curves';
+import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=group-selected';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=group-selected';
 import { armatureOf } from '../../engine/rigging/Armature.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=stretch-to';
-import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=stretch-to';
-import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=group-selected';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=group-selected';
+import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=group-selected';
 import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=mesh-operations';
 
 const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };
@@ -53,7 +53,7 @@ const definitions = [
  ['navigationPie','View navigation menu','View','','backquote'], ['fly','Fly active camera','View','backquote','shift+backquote'], ['shading','Cycle viewport shading','View','z',''], ['shadingBack','Cycle viewport shading backward','View','shift+z',''],
  ['play','Play Scene','Playback','alt+p','alt+shift+p'], ['presentation','Presentation mode','Playback','mod+alt+p','mod+alt+p'],
  ['renameObject','Rename Object','Hierarchy','f2','f2'],
- ['parentObject','Set Parent','Hierarchy','',control+'+p'],
+ ['parentObject','Set Parent','Hierarchy','',control+'+p'], ['groupObjects','Group Selected','Hierarchy','mod+g',control+'+g'],
  ['clearParent','Clear Parent','Hierarchy','','alt+p'],
  ['addBoneIK','Add IK to Bone','Rigging','','shift+i'],
  ['poseMode','Toggle Pose Mode','Rigging','',control+'+tab'],
@@ -229,10 +229,11 @@ class Keymap {
   if ( id === 'grid' && armature?.mode === 'pose' ) return false;
   if ( id === 'addMenu' && armature?.mode === 'pose' ) return false;
   if ( armature?.mode && [ 'selectionCycle', 'selectionBox', 'selectionLasso', 'selectionCircle' ].includes( id ) ) return false;
-  if ( armature?.mode && ['delete','deleteBack','duplicate','parentObject','clearParent','joinMeshes'].includes(id) ) return false;
+  if ( armature?.mode && ['delete','deleteBack','duplicate','parentObject','clearParent','groupObjects','joinMeshes'].includes(id) ) return false;
   if ( armature?.editing && id === 'addBoneIK' ) return false;
   if ( id === 'duplicate' ) return canDuplicateObjects( e );
   if ( id === 'parentObject' || id === 'clearParent' ) return canParentSelection( e, id === 'clearParent' );
+  if ( id === 'groupObjects' ) return canGroupSelection( e );
   if ( id === 'addBoneIK' ) {
 
    const bone = e.selected;
@@ -324,7 +325,8 @@ class Keymap {
   }
   switch(id){
    case 'adjustLastOperation':e.primitiveAdjustment?.open();break;
-   case 'renameObject':if(this.actionAvailable(id))e.contextMenu?.openRename(this.pointer);break;
+   case 'renameObject':if(this.actionAvailable(id)&&!e.renameInOutliner?.(e.selector.selection.at(-1)))e.contextMenu?.openRename(this.pointer);break;
+   case 'groupObjects':if(this.actionAvailable(id))e.viewTools.run(()=>groupSelection(e));break;
    case 'parentObject':case 'clearParent':if(this.actionAvailable(id))e.contextMenu?.openParent(id==='clearParent',this.pointer);break;
    case 'viewportSidebar':e.viewportSidebar?.toggle();break;
    case 'viewportToolbar':e.viewTools?.toggleToolbar();break;

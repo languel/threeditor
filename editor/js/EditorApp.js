@@ -2,28 +2,29 @@ import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=ground-axes';
-import { Keymap } from './Keymap.js?v=top-bars';
+import { Keymap } from './Keymap.js?v=inline-rename';
 import { ModalTransform } from './ModalTransform.js?v=armature-glyph';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=armature-glyph';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=shelf-bottom';
+import { Viewport } from './Viewport.js?v=inline-rename';
 import { Toolbar } from './Toolbar.js?v=armature-glyph';
 import { Player } from './Player.js?v=movie-landmarks';
-import { Sidebar } from './Sidebar.js?v=shelf-bottom';
-import { Menubar } from './Menubar.js?v=shelf-bottom';
+import { Sidebar } from './Sidebar.js?v=props-search-2';
+import { Menubar } from './Menubar.js?v=examples-hover-2';
+import { StatusBar } from './StatusBar.js?v=statusbar';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
-import { ContextMenu } from './ContextMenu.js?v=split-flat';
-import { AgentAPI } from './AgentAPI.js?v=shelf-bottom';
-import { Resizer } from './Resizer.js?v=no-tab-stop';
-import { PanelDock } from './PanelDock.js?v=dock-edge';
+import { ContextMenu } from './ContextMenu.js?v=inline-rename';
+import { AgentAPI } from './AgentAPI.js?v=inline-rename';
+import { Resizer } from './Resizer.js?v=statusbar';
+import { PanelDock } from './PanelDock.js?v=statusbar';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
 import { WorkspaceEditors } from './WorkspaceEditors.js?v=armature-glyph';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
 import { CodePanel } from './CodePanel.js?v=armature-glyph';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=armature-glyph';
+import { Animation } from './Animation.js?v=timeline-room';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -121,6 +122,8 @@ async function startEditor( portable = null ) {
 
 	const animationResizer = new AnimationResizer( editor );
 	document.body.appendChild( animationResizer.dom );
+	editor.statusBar = new StatusBar( editor );
+	document.body.appendChild( editor.statusBar.dom );
 	const areas = new WorkspaceEditors( editor, sidebar, viewport.dom, animation.dom, resizer.dom, animationResizer.dom );
 
 	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right', true, { collapseBelow: 160 } );

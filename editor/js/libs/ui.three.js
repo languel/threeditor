@@ -256,6 +256,8 @@ class UIOutliner extends UIDiv {
 
 			const changeEvent = new Event( 'change', { bubbles: true, cancelable: true } );
 			changeEvent.shiftKey = event.shiftKey;
+			changeEvent.metaKey = event.metaKey;
+			changeEvent.ctrlKey = event.ctrlKey;
 			scope.dom.dispatchEvent( changeEvent );
 
 		}

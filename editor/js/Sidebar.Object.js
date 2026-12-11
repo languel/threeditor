@@ -9,7 +9,7 @@ import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=mask-e
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
-import { UIBoolean } from './libs/ui.three.js';
+import { UIBoolean } from './libs/ui.three.js?v=outliner-toggle';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';

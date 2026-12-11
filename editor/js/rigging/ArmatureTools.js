@@ -8,7 +8,7 @@ import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetScaleCommand } from '../commands/SetScaleCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { keepWorldTransform } from '../ObjectParenting.js?v=bone-attachments';
+import { keepWorldTransform } from '../ObjectParenting.js?v=group-selected';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseTransform, boneRestFrames, boneRestFromPoints, boneRestScale, boneRestTail, createArmature, createBone, isArmature } from '../../../engine/rigging/Armature.js';
 import { restInParentFrame, stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';

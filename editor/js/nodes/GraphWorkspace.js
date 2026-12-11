@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=top-bars';
+import { comboFromEvent } from '../Keymap.js?v=inline-rename';
 
 export function bindGraphHistory( editor, panel ) {
 

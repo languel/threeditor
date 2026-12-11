@@ -3,7 +3,7 @@ import { modelButton, modelField } from '../modeling/ModelControls.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureVertexWeights } from '../../../engine/rigging/ArmatureDeformation.js';
 import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
-import { commitArmatureWeights } from './ArmatureTools.js?v=stretch-to';
+import { commitArmatureWeights } from './ArmatureTools.js?v=group-selected';
 import { createWeightMirror, paintBoneWeight, paintMirrorCenter, weightNeighbors, weightPointKey } from '../../../engine/rigging/ArmatureWeights.js';
 
 const cellSize = 48;

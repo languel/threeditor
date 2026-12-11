@@ -1,6 +1,6 @@
 import { MathUtils, Object3D } from 'three';
 import { withoutRuntimeChildren, hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { selectionRoots } from './ObjectParenting.js?v=bone-attachments';
+import { selectionRoots } from './ObjectParenting.js?v=group-selected';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';

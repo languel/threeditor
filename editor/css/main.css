@@ -349,9 +349,11 @@ body.menubar-auto-hide.keyboard-focus #menubar:focus-within { transform: none; }
 	cursor: row-resize;
 	touch-action: none;
 }
-body.menubar-auto-hide .menubar-edge { top: 0; left: 0; width: auto; height: 10px; transform: none; }
+body.menubar-auto-hide .menubar-edge { top: 0; left: 0; width: auto; height: 10px; transform: none; padding-top: 5px; }
 body.menubar-auto-hide.keyboard-focus #menubar:focus-within ~ .menubar-edge { pointer-events: none; }
 body.presenting .menubar-edge { display: none; }
+/* The handle crosses the path into an open menu; let the menu keep the pointer. */
+body:has(#menubar .menu:hover) .menubar-edge { pointer-events: none; }
 .menubar-edge:hover { background-color: color-mix(in srgb, var(--theme-accent, #08f), transparent 45%); transition: background-color .2s .1s; }
 .menubar-edge:active { background-color: var(--theme-accent, #08f); }
 
@@ -366,11 +368,21 @@ body.presenting .menubar-edge { display: none; }
 	right: 0;
 	width: 10px;
 	transform: none;
+	padding-right: 5px;
 }
 #animation-resizer[data-dock="collapsed"] {
 	bottom: 0;
 	height: 10px;
 	transform: none;
+	padding-bottom: 5px;
+}
+/* Collapsed handles keep a 10px grab area along the window edge but light
+   up only the inner 5px, the same thickness as an open panel's divider. */
+body.menubar-auto-hide .menubar-edge,
+#resizer[data-dock="collapsed"],
+#animation-resizer[data-dock="collapsed"] {
+	box-sizing: border-box;
+	background-clip: content-box;
 }
 
 #resizer {
@@ -1444,7 +1456,7 @@ body { min-height: 100dvh; background: var(--theme-viewport); }
 :is(#sidebar, .sidebar-inspector) .settings-section > .Panel { border: 0; }
 .Outliner .option, .Listbox .ListboxItem { color: var(--theme-text); }
 .Outliner .option.active, .Listbox .ListboxItem.active { background: color-mix(in srgb, var(--theme-accent), var(--theme-surface) 70%); }
-.Outliner .option.active:not(.current) { background: color-mix(in srgb, var(--theme-accent), var(--theme-surface) 33%); }
+.Outliner .option.active:not(.current) { background: color-mix(in srgb, var(--theme-accent), var(--theme-surface) 84%); }
 .Outliner .option.current { box-shadow: inset 2px 0 var(--theme-accent); }
 .Outliner .option:hover, .Listbox .ListboxItem:hover { background: color-mix(in srgb, var(--theme-accent), var(--theme-surface) 87%); }
 .Button.selected, #menubar .menu .options .option:hover { background-color: color-mix(in srgb, var(--theme-accent), transparent 85%); color: var(--theme-text); }
@@ -1490,7 +1502,7 @@ body { min-height: 100dvh; background: var(--theme-viewport); }
 .shortcut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 0; }
 .shortcut-row span { min-width: 0; }
 .shortcut-row button { flex: none; max-width: 48%; font-size: 11px; }
-.navigation-notice { position: absolute; z-index: 50; bottom: 50px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); padding: 0; background: transparent; color: #fff; border: 0; border-radius: 0; font-size: 12px; line-height: 1.4; text-align: center; text-shadow: 1px 1px 0 rgba(0,0,0,0.25); pointer-events: none; }
+.navigation-notice { position: absolute; z-index: 50; bottom: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); padding: 0; background: transparent; color: color-mix(in srgb, var(--theme-text, #ccc), transparent 30%); border: 0; border-radius: 0; font-size: 11px; line-height: 1.4; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.6); pointer-events: none; }
 .transform-snap-base {
 	position: absolute;
 	z-index: 12;
@@ -1502,7 +1514,7 @@ body { min-height: 100dvh; background: var(--theme-viewport); }
 	box-shadow: 0 0 0 2px #171717;
 	pointer-events: none;
 }
-body.translucent-panels #workspace-viewport #viewport .navigation-notice { left: calc(var(--left-dock) + (100% - var(--left-dock) - var(--right-dock)) / 2); bottom: calc(var(--timeline-h) + var(--sidebar-bottom) + 50px); max-width: calc(100% - var(--left-dock) - var(--right-dock) - 20px); }
+body.translucent-panels #workspace-viewport #viewport .navigation-notice { left: calc(var(--left-dock) + (100% - var(--left-dock) - var(--right-dock)) / 2); bottom: calc(var(--timeline-h) + var(--sidebar-bottom) + 12px); max-width: calc(100% - var(--left-dock) - var(--right-dock) - 20px); }
 .shortcut-binding { display: flex; gap: 3px; align-items: center; flex: none; }
 .shortcut-row .shortcut-binding button { max-width: none; }
 .shortcut-clear { padding-inline: 6px; }
@@ -1529,8 +1541,9 @@ body.translucent-panels #workspace-viewport #viewport .navigation-notice { left:
 .uv-warp-diagrams figure { margin: 0; text-align: center; }
 .uv-warp-diagrams canvas { display: block; width: 100%; height: auto; background: #151a20; touch-action: none; cursor: crosshair; }
 .outliner-restrictions { float: right; position: sticky; right: 0; display: inline-flex; gap: 1px; margin-left: 8px; z-index: 1; }
-.outliner-restriction { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 2px; border: 0; background: var(--theme-surface); color: var(--theme-text); cursor: pointer; }
-.outliner-restriction[aria-pressed="false"] { opacity: .45; }
+.outliner-restriction { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 2px; border: 0; background: transparent; color: var(--theme-text); cursor: pointer; }
+.outliner-restriction[aria-pressed="false"], .outliner-restriction.inherited { opacity: .45; }
+.outliner-restriction.inherited[aria-pressed="true"] svg { stroke-dasharray: 2 1.5; }
 .outliner-restriction:hover, .outliner-restriction:focus-visible { color: var(--theme-accent); opacity: 1; }
 .outliner-restriction svg { width: 15px; height: 15px; }
 .context-menu { position: fixed; z-index: 100; width: 230px; max-width: calc(100vw - 8px); padding: 6px; border: 1px solid color-mix(in srgb, var(--theme-background), var(--theme-text) 25%); border-radius: 5px; background: var(--theme-background); color: var(--theme-text); box-shadow: 0 8px 25px #0005; }
@@ -3476,35 +3489,6 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 }
 
 
-/* Editor type belongs to the application header. */
-.editor-picker {
-	position: relative;
-	color: var(--theme-text);
-	font-size: 12px;
-	margin-inline: 4px;
-}
-.editor-picker > summary {
-	cursor: pointer;
-	list-style-position: inside;
-	padding: 4px 8px;
-	border-radius: 4px;
-	white-space: nowrap;
-}
-.editor-picker .viewport-edit-modes {
-	position: absolute;
-	inset-block-start: calc(100% + 4px);
-	inset-inline-end: 0;
-	z-index: 30;
-	width: max-content;
-	max-width: min(230px, 80vw);
-	display: grid;
-	gap: 2px;
-	padding: 4px;
-	border: 1px solid var(--theme-surface);
-	border-radius: 5px;
-	background: var(--theme-background);
-}
-.editor-picker .viewport-edit-modes button.model-control-button,
 body .model-action-menu .Button.model-control-button {
 	display: flex;
 	justify-content: flex-start;
@@ -3517,7 +3501,6 @@ body .model-action-menu .Button.model-control-button {
 	padding: 5px 8px;
 	height: auto;
 }
-.editor-picker .model-control-label,
 .model-action-menu .model-control-label { display: inline !important; }
 .viewport-edit-content { padding-block-start: 12px; }
 
@@ -3905,7 +3888,7 @@ body .viewport-split-button .viewport-select-symbol { display: inline-flex; alig
 }
 .workspace-area-restore[hidden],
 body[data-maximized-area]:not([data-maximized-area="viewport"]) .panel-toggles > :not(.workspace-area-restore, .workspace-play-scene),
-body[data-maximized-area="viewport"] .panel-toggles > :not(.workspace-area-restore, .workspace-play-scene, .editor-picker) {
+body[data-maximized-area="viewport"] .panel-toggles > :not(.workspace-area-restore, .workspace-play-scene) {
 	display: none;
 }
 
@@ -4433,3 +4416,102 @@ body:not(.keyboard-focus) :is(button, summary, select, a, [tabindex], [role="but
 .object-user-data-editor .CodeMirror { position: relative !important; top: 0; width: 100% !important; height: auto !important; min-height: 60px; max-height: 320px; font-size: 12px; background: var(--theme-surface, #262626); color: var(--theme-text); }
 .object-user-data-editor .CodeMirror-scroll { max-height: 320px; }
 .object-user-data-editor textarea { width: 100%; min-height: 80px; box-sizing: border-box; font: 12px Menlo, monospace; }
+
+/* In-place rename in the outliner. */
+.outliner-rename {
+	width: min(14em, 100%);
+	box-sizing: border-box;
+	margin: -2px 0;
+	padding: 1px 4px;
+	border: 0;
+	border-radius: 3px;
+	outline: none;
+	background: var(--theme-background);
+	color: var(--theme-text);
+	font: inherit;
+}
+
+/* Status bar: a solid row under everything, Blender-style. The body ends
+   above it, so every panel anchored to the bottom sits on top of it. */
+body {
+	--statusbar-h: 24px;
+	position: relative;
+	height: calc(100dvh - var(--statusbar-h));
+	min-height: 0;
+}
+body.presenting { --statusbar-h: 0px; }
+body.presenting #statusbar { display: none; }
+#statusbar {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 9;
+	height: var(--statusbar-h);
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 0 10px;
+	background: var(--theme-background);
+	border-top: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
+	color: color-mix(in srgb, var(--theme-text), transparent 25%);
+	font-size: 11px;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.statusbar-hints { display: flex; align-items: center; gap: 14px; min-width: 0; overflow: hidden; }
+.statusbar-mode { color: var(--theme-text); font-weight: 600; }
+.statusbar-hint { display: inline-flex; align-items: center; gap: 5px; }
+.statusbar-hint kbd {
+	padding: 0 4px;
+	border: 1px solid color-mix(in srgb, var(--theme-text) 30%, transparent);
+	border-radius: 3px;
+	font: inherit;
+	line-height: 14px;
+	color: var(--theme-text);
+}
+.statusbar-info { margin-inline-start: auto; flex: none; }
+/* The hints live in the status bar now. */
+.navigation-notice { display: none !important; }
+
+/* Properties search. */
+.sidebar-search {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	padding: 6px 8px;
+	background: var(--theme-background);
+}
+.sidebar-search input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: 4px;
+	outline: none;
+	background: color-mix(in srgb, var(--theme-text) 8%, var(--theme-background));
+	color: var(--theme-text);
+	font: inherit;
+	font-size: 12px;
+}
+.sidebar-search-empty { margin: 10px; color: color-mix(in srgb, var(--theme-text), transparent 45%); font-size: 12px; }
+.searching .search-miss { display: none !important; }
+.searching .search-hit { background: color-mix(in srgb, var(--theme-accent) 8%, transparent); }
+.searching .sidebar-inspector > .Tabs > .Tab.search-tab-miss { opacity: .35; }
+.searching .sidebar-inspector > .Tabs > .Tab.search-tab-hit:not(.selected) { color: var(--theme-text); }
+
+/* The examples search stays at the top while the list scrolls under it. */
+.example-library > input {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--theme-background);
+	box-shadow: 0 -8px 0 var(--theme-background), 0 8px 0 var(--theme-background);
+}
+
+/* A transparent margin of hit area past the scrollbar, so drifting just off
+   the edge doesn't close the File menu. */
+#menubar .menu .options.examples-panel {
+	border-right: 14px solid transparent;
+	background-clip: padding-box;
+	box-shadow: none;
+}

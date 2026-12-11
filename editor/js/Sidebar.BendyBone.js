@@ -2,7 +2,7 @@ import { UIPanel, UINumber, UIRow, UIText } from './libs/ui.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import { armatureBones, armatureOf } from '../../engine/rigging/Armature.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendSettings } from '../../engine/rigging/BendyBones.js';
-import { setBendyBone, setBendyBoneHandle } from './rigging/ArmatureTools.js?v=stretch-to';
+import { setBendyBone, setBendyBoneHandle } from './rigging/ArmatureTools.js?v=group-selected';
 
 export function SidebarBendyBone( editor, run ) {
 

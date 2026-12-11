@@ -10,7 +10,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { meshPrimitives } from './modeling/MeshPrimitives.js?v=uv-sculpt';
 import { createEmpty, emptyDisplays } from './modeling/ReferenceObjects.js';
 import { addEmptyImage, chooseImageReference, chooseReferenceFile } from './assets/ReferenceAssets.js';
-import { createRig } from './rigging/ArmatureTools.js?v=stretch-to';
+import { canGroupSelection, groupSelection } from './ObjectParenting.js?v=group-selected';
+import { createRig } from './rigging/ArmatureTools.js?v=group-selected';
 
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -44,6 +45,8 @@ function MenubarAdd( editor ) {
 
 	const group = add( strings.getKey( 'menubar/add/group' ), () => {
 
+		// With objects selected, Group wraps them; otherwise it adds an empty one.
+		if ( canGroupSelection( editor ) ) return void groupSelection( editor );
 		const group = new THREE.Group();
 		group.name = 'Group';
 		editor.execute( atCursor( group ) );

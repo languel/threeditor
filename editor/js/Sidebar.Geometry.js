@@ -21,7 +21,7 @@ const geometryPanels = {
 	DodecahedronGeometry: () => import( './Sidebar.Geometry.DodecahedronGeometry.js?v=outline-brushes' ),
 	ExtrudeGeometry: () => import( './Sidebar.Geometry.ExtrudeGeometry.js?v=outline-brushes' ),
 	IcosahedronGeometry: () => import( './Sidebar.Geometry.IcosahedronGeometry.js?v=outline-brushes' ),
-	LatheGeometry: () => import( './Sidebar.Geometry.LatheGeometry.js?v=outline-brushes' ),
+	LatheGeometry: () => import( './Sidebar.Geometry.LatheGeometry.js?v=outliner-toggle' ),
 	OctahedronGeometry: () => import( './Sidebar.Geometry.OctahedronGeometry.js?v=outline-brushes' ),
 	PlaneGeometry: () => import( './Sidebar.Geometry.PlaneGeometry.js?v=outline-brushes' ),
 	RingGeometry: () => import( './Sidebar.Geometry.RingGeometry.js?v=outline-brushes' ),
@@ -31,7 +31,7 @@ const geometryPanels = {
 	TextGeometry: () => import( './Sidebar.Geometry.TextGeometry.js' ),
 	TorusGeometry: () => import( './Sidebar.Geometry.TorusGeometry.js?v=outline-brushes' ),
 	TorusKnotGeometry: () => import( './Sidebar.Geometry.TorusKnotGeometry.js?v=outline-brushes' ),
-	TubeGeometry: () => import( './Sidebar.Geometry.TubeGeometry.js?v=outline-brushes' )
+	TubeGeometry: () => import( './Sidebar.Geometry.TubeGeometry.js?v=outliner-toggle' )
 };
 
 function SidebarGeometry( editor, reveal ) {

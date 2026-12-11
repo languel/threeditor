@@ -1,17 +1,17 @@
 import * as THREE from 'three';
 import { UIButton, UINumber, UIPanel, UIRow, UIText } from './libs/ui.js';
-import { SidebarBonePhysics, SidebarRigCollider } from './Sidebar.RigPhysics.js';
-import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js';
+import { SidebarBonePhysics, SidebarRigCollider } from './Sidebar.RigPhysics.js?v=group-selected';
+import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js?v=group-selected';
 import { SidebarBoneCollections } from './Sidebar.BoneCollections.js';
-import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js';
-import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=bendy-handles';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=stretch-to';
+import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js?v=group-selected';
+import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=group-selected';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=group-selected';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
 import { canDeformWithArmature } from '../../engine/rigging/ArmatureDeformation.js';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { boneDeformSettings } from '../../engine/rigging/BoneEnvelopes.js';
-import { addRigBone, bindArmature, quickRig, cleanArmatureWeights, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=stretch-to';
+import { addRigBone, bindArmature, quickRig, cleanArmatureWeights, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=group-selected';
 
 function sceneArmatures( scene ) {
 

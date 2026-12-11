@@ -41,7 +41,8 @@ function Resizer( editor ) {
 
 		}
 		dom.style.top = rect.top + 'px';
-		dom.style.bottom = Math.max( 0, window.innerHeight - rect.bottom ) + 'px';
+		// Measured from the page body, which ends above the status bar.
+		dom.style.bottom = Math.max( 0, document.body.getBoundingClientRect().bottom - rect.bottom ) + 'px';
 
 	}
 	const observer = new ResizeObserver( place );

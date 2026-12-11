@@ -48,7 +48,7 @@ function element( tag, parent, text ) {
 function Animation( editor ) {
 
 	const { signals } = editor;
-	const compactHeight = 90;
+	const compactHeight = 112; // header, track row and time ruler
 	const container = new UIPanel().setId( 'animation' ).setDisplay( 'flex' );
 	const panel = container.dom;
 	panel.classList.add( 'scene-timeline' );
