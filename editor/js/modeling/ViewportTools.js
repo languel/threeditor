@@ -2067,9 +2067,11 @@ export class ViewportTools {
 			if ( frame ) this.sampleStroke( frame, event.clientX, event.clientY, stroke.sampler.pressure, event );
 
 		}
-		// The browser can cancel a pen drag or drop pointer capture mid-stroke.
-		// Keep a pencil stroke the user already sees rather than discarding it.
-		const commit = Boolean( stroke ) && ( released || stroke.pencil && ! stroke.erased );
+		// The browser can cancel a drag or drop pointer capture mid-stroke, and a
+		// quick release can arrive that way without a pointerup. Keep any stroke
+		// the user already sees rather than discarding it; only an erase pass
+		// waits for a real release, since it removes things.
+		const commit = Boolean( stroke ) && ( released || ! stroke.erased );
 		const commands = stroke?.texture?.finish( commit ) || [];
 		if ( released && this.mode === 'measure' && this.ruler ) this.finish();
 		this.release();
