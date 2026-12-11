@@ -334,10 +334,25 @@ body:not([data-maximized-area="viewport"]):has(#workspace-timeline[data-dock="op
 
 body.menubar-auto-hide { --menubar-height: 0px; }
 body.menubar-auto-hide #menubar { transform: translateY(-100%); }
-body.menubar-auto-hide #menubar:is(.revealed, :focus-within) { transform: none; }
-.menubar-edge { display: none; }
-body.menubar-auto-hide:not(.presenting) .menubar-edge { display: block; position: fixed; inset: 0 0 auto; height: 8px; z-index: 11; }
-body.menubar-auto-hide:has(#menubar.revealed) .menubar-edge { pointer-events: none; }
+body.menubar-auto-hide #menubar:focus-within { transform: none; }
+/* The menu bar's collapse handle sits along its lower edge, or invisibly
+   at the top of the window while the bar is collapsed (see MenuAutoHide.js). */
+.menubar-edge {
+	position: fixed;
+	left: 0;
+	right: 0;
+	top: var(--menubar-height);
+	height: 5px;
+	transform: translateY(-2.5px);
+	z-index: 11;
+	cursor: row-resize;
+	touch-action: none;
+}
+body.menubar-auto-hide .menubar-edge { top: 0; height: 10px; transform: none; }
+body.menubar-auto-hide #menubar:focus-within ~ .menubar-edge { pointer-events: none; }
+body.presenting .menubar-edge { display: none; }
+.menubar-edge:hover { background-color: color-mix(in srgb, var(--theme-accent, #08f), transparent 45%); transition: background-color .2s .1s; }
+.menubar-edge:active { background-color: var(--theme-accent, #08f); }
 
 [data-dock="closed"], #toolbar[hidden] { display: none !important; }
 

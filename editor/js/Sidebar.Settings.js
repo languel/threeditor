@@ -67,6 +67,7 @@ function SidebarSettings( editor ) {
 		signals.menuAutoHideChanged.dispatch();
 
 	} );
+	signals.menuAutoHideChanged.add( () => autoHideMenubar.setValue( config.getKey( 'settings/autoHideMenubar' ) === true ) );
 
 	const objectNames = new UIBoolean( config.getKey( 'settings/showObjectNames' ), 'Show object names' );
 	const objectNamesLabel = document.createElement( 'label' );

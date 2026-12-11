@@ -1,46 +1,50 @@
+// The top menu bar collapses like the side panels: double-click the handle
+// along its lower edge to collapse it. Collapsed, the handle waits invisibly
+// at the top of the window and peeks out on hover; double-click it or drag
+// it down to bring the menu bar back. Keyboard focus still reveals the bar.
 function MenuAutoHide( editor, menu ) {
 
-	const edge = document.createElement( 'div' );
-	edge.className = 'menubar-edge';
-	edge.setAttribute( 'aria-hidden', 'true' );
-	document.body.appendChild( edge );
-	let timer;
+	const handle = document.createElement( 'div' );
+	handle.className = 'menubar-edge';
+	handle.setAttribute( 'role', 'separator' );
+	handle.setAttribute( 'aria-orientation', 'horizontal' );
+	handle.setAttribute( 'aria-label', 'Collapse or reopen the top menu bar' );
+	document.body.appendChild( handle );
 
-	function reveal() {
+	const collapsed = () => editor.config.getKey( 'settings/autoHideMenubar' ) === true;
+	function setCollapsed( value ) {
 
-		clearTimeout( timer );
-		menu.classList.add( 'revealed' );
-
-	}
-
-	function scheduleHide() {
-
-		clearTimeout( timer );
-		timer = setTimeout( () => {
-
-			if ( ! menu.matches( ':hover, :focus-within' ) ) menu.classList.remove( 'revealed' );
-
-		}, 180 );
+		if ( value === collapsed() ) return;
+		editor.config.setKey( 'settings/autoHideMenubar', value );
+		editor.signals.menuAutoHideChanged.dispatch();
 
 	}
 
-	edge.addEventListener( 'pointerenter', event => { if ( event.pointerType !== 'touch' ) reveal(); } );
-	edge.addEventListener( 'pointerleave', scheduleHide );
-	edge.addEventListener( 'click', reveal );
-	menu.addEventListener( 'pointerenter', () => clearTimeout( timer ) );
-	menu.addEventListener( 'pointerleave', scheduleHide );
-	menu.addEventListener( 'focusout', scheduleHide );
-	document.addEventListener( 'pointerdown', event => {
+	let startY = null;
+	handle.addEventListener( 'pointerdown', event => {
 
-		if ( ! menu.contains( event.target ) && event.target !== edge ) scheduleHide();
+		if ( event.isPrimary === false || event.button !== 0 ) return;
+		startY = event.clientY;
+		handle.setPointerCapture( event.pointerId );
 
 	} );
+	handle.addEventListener( 'pointermove', event => {
+
+		if ( startY === null || ! handle.hasPointerCapture( event.pointerId ) ) return;
+		const moved = event.clientY - startY;
+		if ( collapsed() && moved > 24 ) setCollapsed( false );
+		else if ( ! collapsed() && moved < - 12 ) setCollapsed( true );
+
+	} );
+	handle.addEventListener( 'pointerup', () => { startY = null; } );
+	handle.addEventListener( 'pointercancel', () => { startY = null; } );
+	handle.addEventListener( 'dblclick', () => setCollapsed( ! collapsed() ) );
 
 	function update() {
 
-		clearTimeout( timer );
-		menu.classList.remove( 'revealed' );
-		document.body.classList.toggle( 'menubar-auto-hide', editor.config.getKey( 'settings/autoHideMenubar' ) );
+		const value = collapsed();
+		document.body.classList.toggle( 'menubar-auto-hide', value );
+		handle.title = value ? 'Double-click or drag down to show the menu bar' : 'Double-click to collapse the menu bar';
 		editor.signals.windowResize.dispatch();
 
 	}
