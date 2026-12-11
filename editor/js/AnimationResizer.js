@@ -4,7 +4,6 @@ function AnimationResizer( editor ) {
 
 	const dom = document.createElement( 'div' );
 	dom.id = 'animation-resizer';
-	dom.tabIndex = 0;
 	dom.setAttribute( 'role', 'separator' );
 	dom.setAttribute( 'aria-label', 'Resize timeline' );
 	dom.setAttribute( 'aria-orientation', 'horizontal' );
