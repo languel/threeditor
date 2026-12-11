@@ -494,10 +494,10 @@ function ContextMenu( editor, viewport ) {
 		if ( ! edit && ! document.body.dataset.maximizedArea && editor.splitWorkspace ) {
 
 			const section = 'Viewport areas';
-			actions.push( { label: 'Split View', section, children: [
-				{ label: 'Vertical Split', run: () => editor.splitWorkspace.split( 'vertical' ) },
-				{ label: 'Horizontal Split', run: () => editor.splitWorkspace.split( 'horizontal' ) }
-			] } );
+			actions.push(
+				{ label: 'Vertical Split', section, run: () => editor.splitWorkspace.split( 'vertical' ) },
+				{ label: 'Horizontal Split', section, run: () => editor.splitWorkspace.split( 'horizontal' ) }
+			);
 
 		}
 		if ( editor.viewportSplit && ! document.body.dataset.maximizedArea && areaPointer &&
