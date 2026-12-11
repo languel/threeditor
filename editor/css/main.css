@@ -334,7 +334,8 @@ body:not([data-maximized-area="viewport"]):has(#workspace-timeline[data-dock="op
 
 body.menubar-auto-hide { --menubar-height: 0px; }
 body.menubar-auto-hide #menubar { transform: translateY(-100%); }
-body.menubar-auto-hide #menubar:focus-within { transform: none; }
+/* Keyboard focus shows a collapsed menu bar; a click's leftover focus does not. */
+body.menubar-auto-hide.keyboard-focus #menubar:focus-within { transform: none; }
 /* The menu bar's collapse handle sits along its lower edge, or invisibly
    at the top of the window while the bar is collapsed (see MenuAutoHide.js). */
 .menubar-edge {
@@ -349,7 +350,7 @@ body.menubar-auto-hide #menubar:focus-within { transform: none; }
 	touch-action: none;
 }
 body.menubar-auto-hide .menubar-edge { top: 0; height: 10px; transform: none; }
-body.menubar-auto-hide #menubar:focus-within ~ .menubar-edge { pointer-events: none; }
+body.menubar-auto-hide.keyboard-focus #menubar:focus-within ~ .menubar-edge { pointer-events: none; }
 body.presenting .menubar-edge { display: none; }
 .menubar-edge:hover { background-color: color-mix(in srgb, var(--theme-accent, #08f), transparent 45%); transition: background-color .2s .1s; }
 .menubar-edge:active { background-color: var(--theme-accent, #08f); }

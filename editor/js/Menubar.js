@@ -3,7 +3,7 @@ import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=nested-add';
 import { MenubarEdit } from './Menubar.Edit.js?v=top-bars';
-import { MenubarFile } from './Menubar.File.js?v=top-bars';
+import { MenubarFile } from './Menubar.File.js?v=top-bars-blur';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=movie-landmarks';
 import { MenubarHelp } from './Menubar.Help.js';
@@ -73,8 +73,10 @@ function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 
 	// Collapse the menu bar and the viewport toolbar row beneath it. The
 	// handle at the top edge of the window brings them back (MenuAutoHide.js).
-	iconButton( 'Hide top toolbar and menu bar', frame + '<path d="M3 7.5h14"/><path d="m7.5 13 2.5-2.5 2.5 2.5"/>' ).addEventListener( 'click', () => {
+	iconButton( 'Hide top toolbar and menu bar', frame + '<path d="M3 7.5h14"/><path d="m7.5 13 2.5-2.5 2.5 2.5"/>' ).addEventListener( 'click', event => {
 
+		// Focus inside a collapsed menu bar keeps it shown, so let go of it.
+		event.currentTarget.blur();
 		editor.config.setKey( 'settings/autoHideMenubar', true );
 		editor.signals.menuAutoHideChanged.dispatch();
 
