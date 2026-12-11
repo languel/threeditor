@@ -11,6 +11,8 @@ import { ViewportParameters } from './Viewport.Parameters.js?v=component-layout'
 const overlayGroups = [
 	[ 'Guides', [
 		[ 'settings/gridVisible', 'Grid', 'gridVisible' ],
+		[ 'settings/overlayAxisX', 'X Axis' ],
+		[ 'settings/overlayAxisZ', 'Z Axis' ],
 		[ 'settings/overlayCursor', '3D Cursor' ],
 		[ 'settings/overlayNavigation', 'Navigation Gizmo' ]
 	] ],

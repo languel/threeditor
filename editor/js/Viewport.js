@@ -16,7 +16,7 @@ import { UIPanel } from './libs/ui.js';
 import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
-import { ViewportControls } from './Viewport.Controls.js?v=armature-glyph';
+import { ViewportControls } from './Viewport.Controls.js?v=ground-axes';
 import { FlyControls } from './FlyControls.js?v=pane-navigation';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
@@ -192,6 +192,26 @@ function Viewport( editor ) {
 	grid.scale.setScalar( editor.config.getKey( 'settings/gridStep' ) );
 	grid.visible = editor.config.getKey( 'settings/gridVisible' );
 
+	// World X and Z axis lines on the ground plane, drawn over the floor grid and
+	// shown per axis from the Viewport Overlays menu, independently of the grid.
+	const axes = new THREE.Group();
+	for ( const [ key, color, end ] of [ [ 'X', 0xff3352, [ 1, 0, 0 ] ], [ 'Z', 0x2890ff, [ 0, 0, 1 ] ] ] ) {
+
+		const geometry = new THREE.BufferGeometry().setFromPoints( [ new THREE.Vector3( ...end ).multiplyScalar( - 15 ), new THREE.Vector3( ...end ).multiplyScalar( 15 ) ] );
+		const line = new THREE.Line( geometry, new THREE.LineBasicMaterial( { color } ) );
+		line.name = 'axis' + key;
+		axes.add( line );
+
+	}
+	function updateAxes() {
+
+		axes.scale.setScalar( editor.config.getKey( 'settings/gridStep' ) );
+		for ( const line of axes.children ) line.visible = editor.config.getKey( 'settings/overlayA' + line.name.slice( 1 ) ) !== false;
+
+	}
+	updateAxes();
+	signals.viewportOverlaysChanged.add( updateAxes, null, 1 );
+
 	const viewHelper = new ViewHelper( camera, container, ( dx, dy ) => controls.rotate( new THREE.Vector3( dx, dy, 0 ) ) );
 	const viewHelperPanel = viewHelper.panel ?? container.dom.querySelector( '#viewHelper' );
 
@@ -343,6 +363,7 @@ function Viewport( editor ) {
 	signals.transformSettingsChanged.add( key => {
 
 		grid.scale.setScalar( editor.config.getKey( 'settings/gridStep' ) );
+		updateAxes();
 		setControlSnap( false );
 		if ( ! transformControls.dragging ) syncTransformTarget();
 		if ( key !== 'transformPivot' || model.object ) render();
@@ -1641,6 +1662,7 @@ function Viewport( editor ) {
 			}
 			renderer.autoClear = false;
 			if ( grid.visible ) renderer.render( grid, view );
+			if ( axes.children.some( line => line.visible ) ) renderer.render( axes, view );
 			if ( sceneHelpers.visible ) {
 
 				const visible = gizmo.visible;

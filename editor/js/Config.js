@@ -45,6 +45,8 @@ function Config( persist = true ) {
 		'settings/overlayNavigation': true,
 		'settings/overlayExtras': true,
 		'settings/overlayOutline': true,
+		'settings/overlayAxisX': true,
+		'settings/overlayAxisZ': true,
 		'settings/viewportToolbar': true,
 		'settings/gridStep': 1,
 		'settings/modelPlacement': 'object',

@@ -1,21 +1,21 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=overlay-menu';
+import { Editor } from './Editor.js?v=ground-axes';
 import { Keymap } from './Keymap.js?v=top-bars';
 import { ModalTransform } from './ModalTransform.js?v=armature-glyph';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=armature-glyph';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=armature-glyph';
+import { Viewport } from './Viewport.js?v=ground-axes3';
 import { Toolbar } from './Toolbar.js?v=armature-glyph';
 import { Player } from './Player.js?v=movie-landmarks';
 import { Sidebar } from './Sidebar.js?v=armature-glyph';
-import { Menubar } from './Menubar.js?v=split-flat';
+import { Menubar } from './Menubar.js?v=ground-axes3';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { ContextMenu } from './ContextMenu.js?v=split-flat';
-import { AgentAPI } from './AgentAPI.js?v=split-flat';
+import { AgentAPI } from './AgentAPI.js?v=ground-axes3';
 import { Resizer } from './Resizer.js?v=no-tab-stop';
 import { PanelDock } from './PanelDock.js?v=dock-edge';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
