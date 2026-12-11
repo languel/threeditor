@@ -250,7 +250,7 @@ export class ViewportTools {
 		this.pencilContext = element( 'div', viewport );
 		this.pencilContext.className = 'viewport-pencil-toolbox';
 		this.pencilContext.setAttribute( 'role', 'group' );
-		this.pencilContext.setAttribute( 'aria-label', 'Pencil toolbox' );
+		this.pencilContext.setAttribute( 'aria-label', 'Drawing toolbox' );
 		this.pencilContext.hidden = true;
 		this.pencilControls = element( 'div', this.pencilContext );
 		this.pencilControls.className = 'viewport-pencil-controls';
@@ -315,6 +315,7 @@ export class ViewportTools {
 				if ( this.mode === 'pencil' && this.pencilReference ) { this.clearPencilReference(); return; }
 				this.points = []; this.selected = -1;
 				if ( this.mode === 'pencil' ) { this.togglePencil(); return; }
+				if ( this.mode === 'paint' ) { this.setMode( '' ); return; }
 				this.editor.select( null ); this.draw();
 
 			}
@@ -690,12 +691,15 @@ export class ViewportTools {
 	buildOptions() {
 
 		const pencil = this.mode === 'pencil';
-		this.controls = pencil ? this.pencilControls : this.regularControls;
-		this.status = pencil ? this.pencilStatus : this.regularStatus;
+		// Pencil and surface paint share the shelf along the viewport's bottom
+		// edge; other tools keep the strip under the header.
+		const bottom = pencil || this.mode === 'paint';
+		this.controls = bottom ? this.pencilControls : this.regularControls;
+		this.status = bottom ? this.pencilStatus : this.regularStatus;
 		this.regularControls.replaceChildren();
 		this.pencilControls.replaceChildren();
 		this.regularStatus.textContent = this.pencilStatus.textContent = '';
-		this.pencilContext.hidden = ! pencil;
+		this.pencilContext.hidden = ! bottom;
 		const parent = this.controls;
 		this.maskLayers = this.maskSelect = this.maskButtons = this.finishButton = this.removeButton = null;
 		this.cursorFields = null;
@@ -838,7 +842,7 @@ export class ViewportTools {
 
 		}
 		if ( this.mode !== 'paint' && this.mode !== 'pencil' ) this.removeButton = modelButton( parent, 'Remove point', 'remove', () => this.removePoint() );
-		if ( ! pencil ) modelButton( parent, 'Done', 'exitTool', () => this.setMode( '' ) );
+		if ( ! bottom ) modelButton( parent, 'Done', 'exitTool', () => this.setMode( '' ) );
 		this.editor.updateToolProperties?.( true );
 
 	}

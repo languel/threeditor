@@ -4432,12 +4432,3 @@ body:not(.keyboard-focus) :is(button, summary, select, a, [tabindex], [role="but
 .object-user-data-editor .CodeMirror { position: relative !important; top: 0; width: 100% !important; height: auto !important; min-height: 60px; max-height: 320px; font-size: 12px; background: var(--theme-surface, #262626); color: var(--theme-text); }
 .object-user-data-editor .CodeMirror-scroll { max-height: 320px; }
 .object-user-data-editor textarea { width: 100%; min-height: 80px; box-sizing: border-box; font: 12px Menlo, monospace; }
-/* The paint shelf sits at the top of the viewport, so its preset menu opens downward. */
-.viewport-tool-options .pencil-tip-picker .pencil-brush-presets {
-	inset: calc(100% + 5px) auto auto 0;
-	z-index: 5;
-	max-height: calc(100vh - 140px);
-	overflow-y: auto;
-}
-.viewport-tool-options .pencil-tip-picker .pencil-brush-presets button { width: auto; min-width: 0; height: auto; padding: 2px 6px 2px 2px; justify-content: flex-start; }
-.viewport-tool-options .pencil-tip-picker .pencil-brush-presets canvas { flex: none; width: 44px; height: 24px; border-radius: 2px; background: #dedfe2; }
