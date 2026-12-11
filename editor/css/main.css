@@ -2467,8 +2467,43 @@ body[data-ui-style="compact"] :is(.viewport-split-button, .viewport-xray-button)
 	width: 100% !important;
 	margin: 0;
 }
-body[data-ui-style="compact"] .viewport-glyph-select select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0 !important; opacity: 0; cursor: pointer; }
-body[data-ui-style="compact"] .viewport-glyph-select:focus-within { outline: 1px solid var(--theme-accent); }
+/* The select covers its glyph invisibly. Hide its own box, not the element,
+   so its picker still renders like the other viewport dropdowns. */
+/* The select covers its glyph invisibly. With base-select, hide only its own
+   box so its picker renders like the other viewport dropdowns. The selectors
+   carry extra weight to outrank the themed .Select rules. */
+body[data-ui-style="compact"] .viewport-glyph-select select.Select {
+	position: absolute; inset: 0; width: 100%; height: 100%; margin: 0 !important; padding: 0;
+	cursor: pointer; opacity: 0;
+}
+body.keyboard-focus .viewport-glyph-select:focus-within { outline: 1px solid var(--theme-accent); }
+@supports (appearance: base-select) {
+	body[data-ui-style="compact"] .viewport-glyph-select select.Select { opacity: 1; color: transparent; background: transparent; border-color: transparent; }
+	body[data-ui-style="compact"] .viewport-glyph-select select.Select:is(:hover, :open) { color: transparent; background: color-mix(in srgb, var(--theme-text), transparent 88%); }
+	body[data-ui-style] .viewport-glyph-select select.Select::picker-icon { display: none; }
+	body[data-ui-style] .viewport-glyph-select select.Select::picker(select) {
+		position-area: block-end span-inline-end;
+		position-try-fallbacks: flip-inline, flip-block;
+		margin-block-start: 4px;
+		min-inline-size: max-content;
+		padding: 4px;
+		border: 1px solid var(--theme-surface);
+		border-radius: 6px;
+		background: var(--theme-background);
+		color: var(--theme-text);
+		box-shadow: 0 4px 16px #0005;
+	}
+	body[data-ui-style] .viewport-glyph-select select.Select option {
+		min-height: 25px;
+		padding: 4px 8px;
+		border-radius: 4px;
+		color: var(--theme-text);
+		background: transparent;
+	}
+	body[data-ui-style] .viewport-glyph-select select.Select option::checkmark { display: none; }
+	body[data-ui-style] .viewport-glyph-select select.Select option:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--theme-background), var(--theme-text) 12%); }
+	body[data-ui-style] .viewport-glyph-select select.Select option:checked { background: color-mix(in srgb, var(--theme-accent), transparent 85%); }
+}
 body[data-ui-style="compact"] .viewport-split-label { display: none; }
 #viewHelper { touch-action: none; cursor: grab; }
 /* Pen and touch drags belong to the viewport tools, not browser scrolling. */
@@ -3052,8 +3087,11 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 	width: 100%;
 	text-align: start;
 }
-.transform-dropdown .transform-pie-choice { border-color: transparent; white-space: normal; }
-.transform-dropdown .transform-pie-choice:is(:hover, :focus-visible, [aria-pressed="true"]) { border-color: var(--theme-accent); }
+/* Dropdown rows mark hover and the current choice with a fill, like the editor menus. */
+.transform-dropdown .transform-pie-choice { border-color: transparent; outline: 0; white-space: normal; }
+.transform-dropdown .transform-pie-choice:is(:hover, :focus-visible) { border-color: transparent; background: color-mix(in srgb, var(--theme-background), var(--theme-text) 12%); }
+.transform-dropdown .transform-pie-choice[aria-pressed="true"] { border-color: transparent; background: color-mix(in srgb, var(--theme-accent), transparent 85%); }
+.transform-dropdown .transform-pie-choice[aria-pressed="true"]:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--theme-accent), transparent 78%); }
 
 .viewport-edit-workspace {
 	min-width: 0;
@@ -4304,4 +4342,9 @@ body.translucent-panels:not(.workspace-split) #workspace-viewport #viewport .vie
 .bone-collection-row > button[aria-pressed='true']:first-child,
 .bone-collection-row > button[aria-pressed='true']:last-child {
 	box-shadow: inset 0 0 0 1px var(--theme-accent, #6993d3);
+}
+
+/* Pointer use never shows focus rings; see installKeyboardFocusRings in EditorApp.js. */
+body:not(.keyboard-focus) :is(button, summary, select, a, [tabindex], [role="button"], [role="tab"]):not(input, textarea, [contenteditable]):focus {
+	outline: none !important;
 }

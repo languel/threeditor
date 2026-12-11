@@ -28,10 +28,26 @@ import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 
+// Focus rings belong to keyboard navigation. Browsers also show them after
+// any key press on a clicked control (Shift for a shortcut, say), so the
+// editor shows them only once navigation keys are used, until the next click.
+function installKeyboardFocusRings() {
+
+	const navigation = new Set( [ 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown' ] );
+	document.addEventListener( 'keydown', event => {
+
+		if ( navigation.has( event.key ) ) document.body.classList.add( 'keyboard-focus' );
+
+	}, true );
+	document.addEventListener( 'pointerdown', () => document.body.classList.remove( 'keyboard-focus' ), true );
+
+}
+
 async function startEditor( portable = null ) {
 
 	installEditorConsole();
 	installNumericScrubbing();
+	installKeyboardFocusRings();
 
 	window.URL = window.URL || window.webkitURL;
 	window.BlobBuilder = window.BlobBuilder || window.WebKitBlobBuilder || window.MozBlobBuilder;
