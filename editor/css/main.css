@@ -1412,6 +1412,7 @@ body { min-height: 100dvh; background: var(--theme-viewport); }
 .TabbedPanel .Tabs, #tabs { background-color: color-mix(in srgb, var(--theme-background), var(--theme-text) 9%); }
 /* The vertical tab rail shares the timeline backdrop rather than the scene gray. */
 .sidebar-inspector.TabbedPanel > .Tabs[aria-orientation="vertical"] {
+	border-block-start: 0;
 	background-color: var(--theme-background);
 	border-inline-end: 1px solid color-mix(in srgb, var(--theme-background), var(--theme-text) 12%);
 }
@@ -3789,6 +3790,13 @@ body[data-maximized-area="timeline"] #workspace-timeline {
 .workspace-editor-slot .sidebar-area-header { padding-inline-start: 36px; }
 .workspace-editor-slot .sidebar-inspector > .Tabs { padding-block-start: 29px; }
 .workspace-editor-slot #animation.scene-timeline { padding-inline-start: 36px; }
+/* The lanes sit below the editor-type button, so let them reach the left edge
+   rather than leave an empty column; the labels keep their alignment. */
+.workspace-editor-slot #animation.scene-timeline > .scene-timeline-lanes {
+	margin-inline-start: -36px;
+	--timeline-label: calc(clamp(90px, 17vw, 200px) + 36px);
+}
+.workspace-editor-slot #animation.scene-timeline > .scene-timeline-lanes .scene-timeline-row > span { padding-inline-start: 41px; }
 .workspace-editor-slot #viewport .viewport-tool-panel { padding-inline-start: 30px; }
 .workspace-editor-trigger {
 	position: absolute;
