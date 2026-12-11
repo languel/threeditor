@@ -3680,6 +3680,8 @@ body .viewport-geometry-tools .viewport-selection-tools :is(.model-control-icon,
    the floating tool shelf and tool options stay. */
 body.menubar-auto-hide:not([data-maximized-area]) .viewport-header::before,
 body.menubar-auto-hide:not([data-maximized-area]) .viewport-header > :is(.viewport-toolbar-row, .viewport-tool-panel:not(.viewport-tool-context)) { display: none; }
+/* With the toolbar row gone, start the tool shelf below the editor-type button. */
+body.menubar-auto-hide:not([data-maximized-area]) #viewport .viewport-header { padding-block-start: 28px; }
 .viewport-header > .viewport-tool-panel { background: transparent; }
 .viewport-header > .viewport-tool-context { background: var(--theme-background); }
 .viewport-header :is(#toolbar, .viewport-controls) { align-self: start; margin-block-start: 3px; }
