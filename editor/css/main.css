@@ -2422,6 +2422,45 @@ body[data-ui-style="compact"] :is(.viewport-glyph-select, .viewport-split-button
 }
 body[data-ui-style="compact"] :is(.viewport-split-button, .viewport-xray-button)[aria-pressed="true"] { border-color: var(--theme-accent); }
 .viewport-overlays-button[aria-pressed="true"] { color: var(--theme-accent); }
+/* The overlays toggle and its settings chevron read as one split button. */
+body[data-ui-style="compact"] .viewport-overlays-button { border-start-end-radius: 0; border-end-end-radius: 0; }
+.viewport-overlays-menu-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	min-width: 14px;
+	height: 26px;
+	margin: 0 0 0 -4px;
+	padding: 0;
+	box-sizing: border-box;
+	border: 1px solid transparent;
+	border-radius: 0 4px 4px 0;
+	background: var(--theme-background);
+	color: var(--theme-text);
+}
+.viewport-overlays-menu-button svg { width: 10px; height: 10px; }
+.viewport-overlays-menu-button[aria-expanded="true"] { color: var(--theme-accent); }
+.viewport-overlays-menu:popover-open {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	display: grid;
+	gap: 2px;
+	min-width: 260px;
+	padding: 8px 10px 10px;
+	color: var(--theme-text);
+	font-size: 12px;
+}
+.viewport-overlays-title { padding: 0 0 4px; font-weight: 600; }
+.viewport-overlays-heading { padding: 6px 0 2px; color: color-mix(in srgb, var(--theme-text), transparent 35%); }
+.viewport-overlays-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+.viewport-overlays-grid label { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 0 4px; border-radius: 4px; cursor: pointer; }
+.viewport-overlays-grid label:hover { background: color-mix(in srgb, var(--theme-background), var(--theme-text) 12%); }
+.viewport-overlays-grid input { margin: 0; accent-color: var(--theme-accent); }
+.viewport-overlays-menu.overlays-off :is(.viewport-overlays-grid, .viewport-overlays-heading) { opacity: .45; }
+.viewport-overlays-menu.overlays-off label { cursor: default; }
+#viewport[data-statistics="false"]:not([data-shading="realistic"]) #info { display: none; }
 .viewport-xray-button:disabled { opacity: .45; }
 .viewport-item-toggle[aria-expanded="true"] { color: var(--theme-accent); }
 .viewport-item-panel[hidden] { display: none; }

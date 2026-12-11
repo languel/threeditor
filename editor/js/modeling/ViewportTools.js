@@ -2294,7 +2294,7 @@ export class ViewportTools {
 			ctx.beginPath();
 			ctx.rect( rect.x, rect.y, rect.width, rect.height );
 			ctx.clip();
-			if ( showCursor && frame.director && frame.key !== this.layout.playbackPane ) {
+			if ( showCursor && frame.director && frame.key !== this.layout.playbackPane && this.editor.config.getKey( 'settings/overlayCursor' ) !== false ) {
 
 				const pixel = this.project( this.editor.cursor, frame );
 				if ( pixel ) drawCursor( ctx, ...pixel );

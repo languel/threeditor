@@ -6,6 +6,110 @@ import { formatCombo } from './Keymap.js?v=mesh-operations';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
 import { ViewportParameters } from './Viewport.Parameters.js?v=component-layout';
 
+// Blender-style overlay settings: which guides, text and object decorations
+// the viewport draws while overlays are on.
+const overlayGroups = [
+	[ 'Guides', [
+		[ 'settings/gridVisible', 'Grid', 'gridVisible' ],
+		[ 'settings/overlayCursor', '3D Cursor' ],
+		[ 'settings/overlayNavigation', 'Navigation Gizmo' ]
+	] ],
+	[ 'Text', [
+		[ 'settings/overlayStatistics', 'Statistics' ],
+		[ 'settings/showObjectNames', 'Object Names', 'objectNames' ]
+	] ],
+	[ 'Objects', [
+		[ 'settings/overlayExtras', 'Extras' ],
+		[ 'settings/overlayOutline', 'Outline Selected' ],
+		[ 'settings/showTransformGizmo', 'Transform Gizmo', 'showTransformGizmo' ]
+	] ]
+];
+
+function buildOverlayMenu( editor ) {
+
+	const button = new UIButton();
+	button.dom.classList.add( 'viewport-overlays-menu-button' );
+	button.dom.setAttribute( 'aria-label', 'Viewport Overlays settings' );
+	button.dom.title = 'Viewport Overlays';
+	button.dom.setAttribute( 'aria-haspopup', 'true' );
+	button.dom.setAttribute( 'aria-expanded', 'false' );
+	button.dom.innerHTML = icon( 'down' );
+
+	const menu = document.createElement( 'div' );
+	menu.className = 'transform-dropdown viewport-overlays-menu';
+	menu.setAttribute( 'popover', 'auto' );
+	menu.setAttribute( 'role', 'group' );
+	menu.setAttribute( 'aria-label', 'Viewport Overlays' );
+	const title = document.createElement( 'div' );
+	title.className = 'viewport-overlays-title';
+	title.textContent = 'Viewport Overlays';
+	menu.append( title );
+
+	const boxes = [];
+	for ( const [ heading, items ] of overlayGroups ) {
+
+		const section = document.createElement( 'div' );
+		section.className = 'viewport-overlays-heading';
+		section.textContent = heading;
+		const grid = document.createElement( 'div' );
+		grid.className = 'viewport-overlays-grid';
+		for ( const [ key, caption, kind ] of items ) {
+
+			const label = document.createElement( 'label' );
+			const box = document.createElement( 'input' );
+			box.type = 'checkbox';
+			box.onchange = () => {
+
+				if ( kind === 'objectNames' ) editor.setViewportObjectNames( box.checked );
+				else {
+
+					editor.config.setKey( key, box.checked );
+					if ( kind ) editor.signals.transformSettingsChanged.dispatch( kind );
+					editor.signals.viewportOverlaysChanged.dispatch();
+
+				}
+
+			};
+			label.append( box, document.createTextNode( caption ) );
+			grid.append( label );
+			boxes.push( [ box, key ] );
+
+		}
+		menu.append( section, grid );
+
+	}
+
+	button.onClick( () => {
+
+		if ( menu.matches( ':popover-open' ) ) { menu.hidePopover(); return; }
+		refresh();
+		menu.showPopover( { source: button.dom } );
+		const anchor = button.dom.getBoundingClientRect();
+		const { width, height } = menu.getBoundingClientRect();
+		menu.style.left = Math.max( 4, Math.min( anchor.right - width, window.innerWidth - width - 4 ) ) + 'px';
+		menu.style.top = Math.max( 4, Math.min( anchor.bottom + 4, window.innerHeight - height - 4 ) ) + 'px';
+
+	} );
+	menu.addEventListener( 'toggle', () => button.dom.setAttribute( 'aria-expanded', String( menu.matches( ':popover-open' ) ) ) );
+	document.body.append( menu );
+
+	function refresh() {
+
+		const enabled = editor.viewportOverlays;
+		for ( const [ box, key ] of boxes ) {
+
+			box.checked = editor.config.getKey( key ) !== false;
+			box.disabled = ! enabled;
+
+		}
+		menu.classList.toggle( 'overlays-off', ! enabled );
+
+	}
+
+	return { button, refresh };
+
+}
+
 function ViewportControls( editor ) {
 
 	const signals = editor.signals;
@@ -134,8 +238,17 @@ function ViewportControls( editor ) {
 	editor.keymap.listeners.add( updateOverlayHint );
 	updateOverlayHint();
 	container.add( overlays );
-	const syncOverlays = () => overlays.dom.setAttribute( 'aria-pressed', String( editor.viewportOverlays ) );
+	const overlayMenu = buildOverlayMenu( editor );
+	container.add( overlayMenu.button );
+	const syncOverlays = () => {
+
+		overlays.dom.setAttribute( 'aria-pressed', String( editor.viewportOverlays ) );
+		overlayMenu.refresh();
+
+	};
 	signals.viewportOverlaysChanged.add( syncOverlays );
+	signals.transformSettingsChanged.add( syncOverlays );
+	signals.viewportLabelsChanged.add( syncOverlays );
 	syncOverlays();
 	container.add( parameters );
 	function syncShading() {

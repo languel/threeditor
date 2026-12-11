@@ -1,14 +1,14 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=optical-area';
+import { Editor } from './Editor.js?v=overlay-menu';
 import { Keymap } from './Keymap.js?v=mesh-operations';
 import { ModalTransform } from './ModalTransform.js?v=armature-curves';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=transform-gizmos';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=pencil-cancel';
+import { Viewport } from './Viewport.js?v=overlay-menu';
 import { Toolbar } from './Toolbar.js?v=pane-navigation';
 import { Player } from './Player.js?v=movie-landmarks';
 import { Sidebar } from './Sidebar.js?v=panorama-camera';

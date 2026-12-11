@@ -16,10 +16,10 @@ import { UIPanel } from './libs/ui.js';
 import { EditorControls } from './EditorControls.js?v=unified-sync';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
-import { ViewportControls } from './Viewport.Controls.js?v=split-areas';
+import { ViewportControls } from './Viewport.Controls.js?v=overlay-menu';
 import { FlyControls } from './FlyControls.js?v=pane-navigation';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
-import { ViewportInfo } from './Viewport.Info.js?v=unified-sync';
+import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
 import { ViewportSidebar } from './Viewport.Sidebar.js?v=texture-projection';
 
 import { ViewHelper } from './Viewport.ViewHelper.js?v=viewport-tools';
@@ -35,7 +35,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=pencil-cancel';
+import { ViewportTools } from './modeling/ViewportTools.js?v=overlay-menu';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
@@ -1400,7 +1400,7 @@ function Viewport( editor ) {
 
 	function drawSelection( view, show = view === camera, host = splatHost ) {
 
-		if ( ! show || armature.mode || model.editMode && model.object && ! model.isSculpting || cleanShading( editor.viewportShading ) || ! sceneHelpers.visible ||
+		if ( ! show || editor.config.getKey( 'settings/overlayOutline' ) === false || armature.mode || model.editMode && model.object && ! model.isSculpting || cleanShading( editor.viewportShading ) || ! sceneHelpers.visible ||
 			editor.config.getKey( 'settings/selectionHighlight' ) === 'bounds' ) return;
 		const roots = selector.selection.filter( object => object !== scene && object !== camera && isVisible( object ) && hasSelectionSurface( object ) );
 		const active = editor.selected;
@@ -1560,7 +1560,8 @@ function Viewport( editor ) {
 		container.dom.dataset.cleanView = String( clean );
 		container.dom.dataset.overlays = String( overlays );
 		container.dom.dataset.shading = editor.viewportShading;
-		const showViewHelper = ! tiled && ( width >= 600 || ! editor.viewportSidebar.open ) && document.body.dataset.maximizedArea !== 'viewport' &&
+		container.dom.dataset.statistics = String( editor.config.getKey( 'settings/overlayStatistics' ) !== false );
+		const showViewHelper = editor.config.getKey( 'settings/overlayNavigation' ) !== false && ! tiled && ( width >= 600 || ! editor.viewportSidebar.open ) && document.body.dataset.maximizedArea !== 'viewport' &&
 			frames[ 0 ].camera === camera && ! clean && ! renderer.xr.isPresenting;
 		if ( viewHelperPanel ) viewHelperPanel.hidden = ! showViewHelper;
 		// Each eye needs its own asynchronous Gaussian depth order.
@@ -1644,7 +1645,12 @@ function Viewport( editor ) {
 
 				const visible = gizmo.visible;
 				gizmo.visible = showGizmo;
+				// The Extras overlay hides light, camera and other object helpers.
+				const extras = editor.config.getKey( 'settings/overlayExtras' ) === false ?
+					Object.values( editor.helpers ).filter( helper => helper.visible ) : [];
+				for ( const helper of extras ) helper.visible = false;
 				renderer.render( sceneHelpers, view );
+				for ( const helper of extras ) helper.visible = true;
 				gizmo.visible = visible;
 
 			} else if ( showModelGizmo ) renderer.render( gizmo, view );
