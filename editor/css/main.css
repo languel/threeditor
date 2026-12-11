@@ -2454,6 +2454,9 @@ body[data-ui-style="compact"] .viewport-overlays-button { border-start-end-radiu
 	color: var(--theme-text);
 }
 .viewport-overlays-menu-button svg { width: 10px; height: 10px; }
+/* Themed button rules add 10px side padding, which squeezed the arrow to nothing. */
+body #viewport button.viewport-overlays-menu-button { width: 14px; min-width: 14px; padding: 0; }
+body #viewport button.viewport-overlays-menu-button svg { flex: none; }
 .viewport-overlays-menu-button[aria-expanded="true"] { color: var(--theme-accent); }
 .viewport-overlays-menu:popover-open {
 	position: fixed;
