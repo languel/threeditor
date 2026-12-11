@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=timeline-glyphs';
+import { icon } from '../Glyphs.js?v=armature-glyph';
 
 const controls = new WeakMap();
 const fields = new WeakMap();

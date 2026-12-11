@@ -1,5 +1,5 @@
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
- snapBaseHint, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber } from './modeling/TransformGesture.js?v=armature-curves';
+ snapBaseHint, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber } from './modeling/TransformGesture.js?v=armature-glyph';
 import * as THREE from 'three';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';

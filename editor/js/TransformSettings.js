@@ -1,6 +1,6 @@
 import { placementModes } from './modeling/PlacementModes.js';
 import { shadingModes } from './ViewportShading.js?v=preview-menu';
-import { icon } from './Glyphs.js?v=editor-glyphs';
+import { icon } from './Glyphs.js?v=armature-glyph';
 import { interactionModes } from './modeling/InteractionModes.js';
 
 import { modelSnapMode, modelSnapTargets } from './modeling/ModelSnap.js?v=armature-curves';

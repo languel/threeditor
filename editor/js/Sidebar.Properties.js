@@ -1,4 +1,4 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=mesh-operations';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=armature-glyph';
 import { canModify } from './modeling/Modifiers.js?v=mesh-operations';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
@@ -6,8 +6,8 @@ import { UIPanel } from './libs/ui.js';
 import { SidebarObject } from './Sidebar.Object.js?v=userdata-editor';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=apply-transforms';
 import { SidebarMaterial } from './Sidebar.Material.js?v=material-look-layout';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=armature-curves';
-import { editableMesh } from './modeling/ModelViewport.js?v=optical-pointer';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=armature-glyph';
+import { editableMesh } from './modeling/ModelViewport.js?v=armature-glyph';
 import { canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { SidebarScript } from './Sidebar.Script.js?v=armature-curves';
@@ -21,7 +21,7 @@ function SidebarProperties( editor, sceneSettings, container ) {
 
 	container.addTab( 'sceneTab', strings.getKey( 'sidebar/scene' ), sceneSettings, 'sidebar/scene' );
 	container.addTab( 'objectTab', strings.getKey( 'sidebar/properties/object' ), new SidebarObject( editor ), 'sidebar/properties/object' );
-	container.addTab( 'armatureTab', 'Armature', new SidebarArmature( editor ) );
+	container.addTab( 'armatureTab', 'Armature', new SidebarArmature( editor ), 'sidebar/properties/armature' );
 	container.addTab( 'constraintsTab', 'Constraints', new SidebarConstraints( editor ), 'sidebar/properties/constraints' );
 	container.addTab( 'geometryTab', strings.getKey( 'sidebar/properties/geometry' ), new SidebarGeometry( editor, () => container.select( 'geometryTab' ) ), 'sidebar/properties/geometry' );
 	container.addTab( 'materialTab', strings.getKey( 'sidebar/properties/material' ), new SidebarMaterial( editor ), 'sidebar/properties/material' );

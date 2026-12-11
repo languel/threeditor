@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { drawProjectorCoverage, inspectProjectorCoverage } from './ProjectorCoverage.js?v=coverage-overlay';
-import { modelButton } from './ModelControls.js?v=coverage-overlay';
+import { drawProjectorCoverage, inspectProjectorCoverage } from './ProjectorCoverage.js?v=armature-glyph';
+import { modelButton } from './ModelControls.js?v=armature-glyph';
 
 export class ProjectorCoverageOverlay {
 

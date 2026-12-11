@@ -1,4 +1,4 @@
-import { modelButton } from './ModelControls.js?v=uv-islands';
+import { modelButton } from './ModelControls.js?v=armature-glyph';
 
 export const selectionTools2D = [
 	[ 'select', 'Select', 'toolSelect' ], [ 'box', 'Box Select', 'selectBox' ],

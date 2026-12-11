@@ -1,11 +1,11 @@
-import { icon } from '../Glyphs.js?v=transform-gizmos';
+import { icon } from '../Glyphs.js?v=armature-glyph';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=projector-shadows';
-import { editableMesh } from './ModelViewport.js?v=optical-pointer';
+import { editableMesh } from './ModelViewport.js?v=armature-glyph';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=color-sampler';
-import { openMaskEditor } from './MaskEditor.js?v=expressive-pencil';
-import { openUVEditor } from './UVEditor.js?v=texture-projection';
+import { modelButton } from './ModelControls.js?v=armature-glyph';
+import { openMaskEditor } from './MaskEditor.js?v=armature-glyph';
+import { openUVEditor } from './UVEditor.js?v=armature-glyph';
 import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=movie-landmarks';
 import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=planar-compositor';
 import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=movie-landmarks';

@@ -1,5 +1,5 @@
-import { icon } from './Glyphs.js?v=transform-gizmos';
-import { addTransformSettings } from './TransformSettings.js?v=pane-navigation';
+import { icon } from './Glyphs.js?v=armature-glyph';
+import { addTransformSettings } from './TransformSettings.js?v=armature-glyph';
 import { UIPanel, UIButton } from './libs/ui.js';
 
 function Toolbar( editor ) {

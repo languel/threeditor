@@ -1,13 +1,13 @@
-import { icon } from '../Glyphs.js?v=color-sampler';
+import { icon } from '../Glyphs.js?v=armature-glyph';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import * as THREE from 'three';
-import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=uv-sculpt';
-import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=expressive-pencil';
+import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=armature-glyph';
+import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=armature-glyph';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { createBrushColorSampler } from './BrushColorSampler.js?v=pencil-reference';
-import { modelButton, modelField } from './ModelControls.js?v=uv-anchors';
+import { createBrushColorSampler } from './BrushColorSampler.js?v=armature-glyph';
+import { modelButton, modelField } from './ModelControls.js?v=armature-glyph';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=mask-editor';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';

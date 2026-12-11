@@ -1,8 +1,8 @@
 import { UITabbedPanel } from './libs/ui.js';
-import { icon, KEY_ICONS } from './Glyphs.js?v=transform-gizmos';
+import { icon, KEY_ICONS } from './Glyphs.js?v=armature-glyph';
 
 import { SidebarScene } from './Sidebar.Scene.js?v=editor-panes';
-import { SidebarProperties } from './Sidebar.Properties.js?v=userdata-editor';
+import { SidebarProperties } from './Sidebar.Properties.js?v=armature-glyph';
 import { SidebarProject } from './Sidebar.Project.js?v=panorama-camera';
 import { SidebarSettings } from './Sidebar.Settings.js?v=menubar-edge';
 import { SidebarStreams } from './Sidebar.Streams.js';

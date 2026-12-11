@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=armature-symmetrize';
+import { icon } from '../Glyphs.js?v=armature-glyph';
 
 function labelContent( node, label, glyph ) {
 
