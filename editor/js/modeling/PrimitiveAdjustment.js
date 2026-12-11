@@ -51,14 +51,24 @@ export function PrimitiveAdjustment( editor, viewport ) {
 			const label = document.createElement( 'label' );
 			label.textContent = field.label;
 			const input = document.createElement( 'input' );
-			input.type = 'number';
-			input.className = 'Input';
-			input.min = field.min;
-			input.max = field.max;
-			input.step = field.step;
-			input.required = true;
-			input.value = operation.values[ field.id ];
-			label.append( input );
+			if ( field.type === 'boolean' ) {
+
+				input.type = 'checkbox';
+				input.checked = !! operation.values[ field.id ];
+				label.prepend( input );
+
+			} else {
+
+				input.type = 'number';
+				input.className = 'Input';
+				input.min = field.min;
+				input.max = field.max;
+				input.step = field.step;
+				input.required = true;
+				input.value = operation.values[ field.id ];
+				label.append( input );
+
+			}
 			form.append( label );
 			inputs.set( field.id, input );
 
@@ -81,7 +91,7 @@ export function PrimitiveAdjustment( editor, viewport ) {
 
 			event.preventDefault();
 			if ( operation !== current || ! available() ) { dialog.close(); return; }
-			const values = Object.fromEntries( [ ...inputs ].map( ( [ id, input ] ) => [ id, input.valueAsNumber ] ) );
+			const values = Object.fromEntries( [ ...inputs ].map( ( [ id, input ] ) => [ id, input.type === 'checkbox' ? input.checked : input.valueAsNumber ] ) );
 			try {
 
 				if ( Object.keys( values ).some( id => values[ id ] !== operation.values[ id ] ) ) {
@@ -101,7 +111,7 @@ export function PrimitiveAdjustment( editor, viewport ) {
 		};
 		dialog.replaceChildren( form );
 		dialog.showModal();
-		inputs.values().next().value?.select();
+		[ ...inputs.values() ].find( input => input.type === 'number' )?.select();
 
 	}
 

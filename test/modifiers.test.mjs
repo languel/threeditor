@@ -32,10 +32,16 @@ test( 'Modifier order is deterministic and preserves its source and UVs', () => 
 test( 'Subdivision keeps material groups and triangle area; noise does not split UV seams', () => {
 
 	const source = new THREE.BoxGeometry();
-	const result = evaluateModifiers( source, [ createModifier( 'SUBDIVIDE' ) ] );
-	assert.equal( result.attributes.position.count, 36 * 4 );
+	const simple = createModifier( 'SUBDIVIDE' ); simple.params.smooth = false;
+	const result = evaluateModifiers( source, [ simple ] );
+	assert.equal( result.index.count, 6 * 4 * 6 ); // 24 quads, two triangles each
+	assert.equal( result.userData.faceTriangles, 2 );
 	assert.equal( result.groups.length, 6 );
 	assert.equal( result.boundingBox.getSize( new THREE.Vector3() ).x, 1 );
+	const subdivide = createModifier( 'SUBDIVIDE' ); subdivide.params.level = 2;
+	const smooth = evaluateModifiers( source, [ subdivide ] );
+	assert.equal( smooth.groups.length, 6 );
+	assert.ok( smooth.boundingBox.getSize( new THREE.Vector3() ).x < 1 );
 	const noise = evaluateModifiers( source, [ createModifier( 'NOISE' ) ] );
 	const values = new Map();
 	for ( let i = 0; i < source.attributes.position.count; i ++ ) {

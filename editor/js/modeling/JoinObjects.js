@@ -8,7 +8,7 @@ import { SetMeshMaterialsCommand } from '../commands/SetMeshMaterialsCommand.js'
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { timelineData } from '../../../engine/animation/TimelineData.js';
-import { evaluateModifiers, modifierSource } from './Modifiers.js?v=planar-compositor';
+import { evaluateModifiers, modifierSource } from './Modifiers.js?v=mesh-operations';
 import { joinMeshGeometry } from './MeshJoin.js';
 
 export function canJoinMeshes( editor ) {

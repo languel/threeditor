@@ -7,7 +7,7 @@ import { MenubarFile } from './Menubar.File.js?v=panorama-camera';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=movie-landmarks';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=armature-curves';
+import { formatCombo } from './Keymap.js?v=mesh-operations';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock, toolbar } ) {
 

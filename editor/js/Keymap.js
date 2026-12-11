@@ -14,6 +14,9 @@ import { armatureOf } from '../../engine/rigging/Armature.js';
 import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=stretch-to';
 import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=stretch-to';
 import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
+import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=mesh-operations';
+
+const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };
 
 const control = /Mac|iPhone|iPad/.test( navigator.platform ) ? 'ctrl' : 'mod';
 const alignCameraShortcut = control + '+alt+numpad0';
@@ -89,6 +92,8 @@ const definitions = [
  ['selectLess','Select less','Modeling','',control+'+numpadsubtract'],
  ['invertMeshSelection','Invert element selection','Modeling','mod+i',control+'+i'],
  ['separateMesh','Separate mesh','Modeling','','p'],
+ ['meshSubdivide','Subdivide mesh','Modeling','',''], ['meshUnsubdivide','Unsubdivide mesh','Modeling','',''],
+ ['meshRemesh','Remesh mesh','Modeling','',''], ['meshDecimate','Decimate mesh','Modeling','',''],
  ['surfacePaintMode','Surface paint','Modeling','1',''], ['meshEditMode','Enter mesh edit mode','Modeling','2',''],
  ['meshSculptMode','Sculpt selected geometry','Modeling','3',''], ['topologyPen','Toggle topology pen','Modeling','6','6'],
  ['weldPoints','Weld modeling vertices','Modeling','m','m'], ['brushSmaller','Decrease brush radius','Modeling','[','['], ['brushLarger','Increase brush radius','Modeling',']',']'],
@@ -250,6 +255,7 @@ class Keymap {
   if ( id === 'localView' || id === 'localViewAlternate' ) return !!e.viewportVisibility.local || e.selector.selection.some( object => object !== e.scene && object !== e.camera && isVisible( object ) );
   if ( id === 'invertMeshSelection' ) return !! m?.canSelectTopology;
   if ( id === 'separateMesh' ) return !! m?.canSeparate;
+  if ( Object.hasOwn( meshOperationActions, id ) ) return canRunMeshOperation( e ) && ! e.viewTools?.mode && ! armature?.mode;
   if ( id === 'joinMeshes' ) return canJoinMeshes( e );
   if ( [ 'hideSelection', 'hideUnselected', 'revealHidden' ].includes( id ) ) {
 
@@ -346,6 +352,7 @@ class Keymap {
    }
    case 'maximizeArea':e.workspaceArea?.toggle();break;
    case 'joinMeshes':e.viewTools.run(()=>joinObjects(e));break;
+   case 'meshSubdivide':case 'meshUnsubdivide':case 'meshRemesh':case 'meshDecimate':if(this.actionAvailable(id))e.viewTools.run(()=>runMeshOperation(e,meshOperationActions[id]));break;
    case 'separateMesh':if(this.actionAvailable(id))e.contextMenu?.openSeparate(this.pointer);break;
    case 'invertMeshSelection':if(this.actionAvailable(id))e.modeling.invertElementSelection();break;
    case 'selectVertex':case 'selectEdge':case 'selectFace':e.modeling.setSelectionMode(id.slice(6).toLowerCase());break;

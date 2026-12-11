@@ -1,4 +1,5 @@
 import { evaluateGeometryGraph, GEOMETRY_MODIFIER } from '../nodes/GeometryNodes.js';
+import { decimateGeometry, remeshGeometry, subdivideGeometry } from './MeshOperations.js';
 
 // Stack workflow and deformation formulas adapted from ThreeGrease modifiers.
 // Sources stay separate from evaluated buffers so ordinary Three.js rendering,
@@ -9,7 +10,9 @@ export const MODIFIERS = {
 	OFFSET: { name: 'Offset', defaults: { x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, scaleX: 1, scaleY: 1, scaleZ: 1 } },
 	NOISE: { name: 'Noise', defaults: { factor: .1, scale: .5, seed: 1 } },
 	SMOOTH: { name: 'Smooth', defaults: { factor: .5, iterations: 2 } },
-	SUBDIVIDE: { name: 'Subdivide', defaults: { level: 1 } },
+	SUBDIVIDE: { name: 'Subdivide', defaults: { level: 1, smooth: true } },
+	REMESH: { name: 'Remesh', meshOnly: true, defaults: { voxelSize: .1, quads: true, smooth: 1 } },
+	DECIMATE: { name: 'Decimate', meshOnly: true, defaults: { ratio: .5 } },
 	SIMPLIFY: { name: 'Simplify curve', curveOnly: true, defaults: { factor: .01 } },
 	WAVE: { name: 'Wave', defaults: { amplitude: .2, period: 1.5, phase: 0, axis: 0 } },
 	[ GEOMETRY_MODIFIER ]: { name: 'Geometry Nodes', meshOnly: true, defaults: {} }
@@ -160,6 +163,15 @@ export function evaluateModifierStack( THREE, source, stack, mesh = true, simula
 
 				}
 				geometry = combine( THREE, copies );
+
+			} else if ( mesh && [ 'SUBDIVIDE', 'REMESH', 'DECIMATE' ].includes( mod.type ) ) {
+
+				// Polygon operations write their own normals.
+				const output = mod.type === 'SUBDIVIDE' ? subdivideGeometry( THREE, geometry, { level: THREE.MathUtils.clamp( Math.round( p.level ), 0, 6 ), smooth: p.smooth !== false } ) :
+					mod.type === 'REMESH' ? remeshGeometry( THREE, geometry, p ) : decimateGeometry( THREE, geometry, p );
+				geometry.dispose();
+				geometry = output;
+				normalsDirty = false;
 
 			} else if ( mod.type === 'SUBDIVIDE' ) {
 

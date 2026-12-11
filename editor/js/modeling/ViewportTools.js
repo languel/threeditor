@@ -8,8 +8,9 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=expressive-pencil';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=armature-curves';
+import { formatCombo } from '../Keymap.js?v=mesh-operations';
 import { modelButton, modelField } from './ModelControls.js?v=armature-symmetrize';
+import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=mesh-operations';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
@@ -510,6 +511,11 @@ export class ViewportTools {
 			if ( [ 'Topology pen', 'Polybuild (6)', 'Knife (K)', 'Sculpt brushes' ].includes( label ) ) continue;
 			const control = modelButton( this.modelOptions, label, glyph, () => { this.actionMenu.open = false; this.run( run ); } , disabled );
 			if ( pressed !== undefined ) control.setAttribute( 'aria-pressed', String( pressed ) );
+
+		}
+		if ( canRunMeshOperation( this.editor, model.object ) ) for ( const { label, glyph, run } of meshOperationActions( this.editor ) ) {
+
+			modelButton( this.modelOptions, label, glyph, () => { this.actionMenu.open = false; run(); } );
 
 		}
 		if ( sculpt ) this.buildSculptProperties( this.brushSettings, false );

@@ -33,7 +33,7 @@ import { boneAttachment } from '../../engine/rigging/BoneAttachments.js';
 import { sampleArmatureCurves } from '../../engine/nodes/ArmatureCurves.js';
 import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { addNode, connectNodes } from '../../engine/nodes/NodeGraph.js';
-import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=planar-compositor';
+import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=mesh-operations';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=movie-landmarks';

@@ -1,11 +1,12 @@
 import { originActions } from './modeling/OriginActions.js?v=poly-context';
 import { outlineActions } from './modeling/OutlineActions.js?v=pencil-layout';
-import { formatCombo } from './Keymap.js?v=armature-curves';
+import { formatCombo } from './Keymap.js?v=mesh-operations';
 import { changeParent } from './ObjectParenting.js?v=bone-attachments';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=armature-curves';
 import { boneCollectionTree } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection } from './rigging/BoneCollectionTools.js';
+import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=mesh-operations';
 
 function ContextMenu( editor, viewport ) {
 
@@ -461,6 +462,7 @@ function ContextMenu( editor, viewport ) {
 			if ( model.canInsertPrimitive ) actions.push( { label: 'Add Mesh…', section: 'Mesh operations', run: () => openAdd( position ) } );
 			actions.push( ...model.actions().map( action => ( { ...action, section: 'Mesh operations' } ) ) );
 			if ( model.canSeparate ) actions.push( { label: 'Separate…', section: 'Mesh operations', run: () => openSeparate( position ) } );
+			if ( canRunMeshOperation( editor, model.object ) ) actions.push( ...meshOperationActions( editor, 'Mesh operations' ) );
 			actions.push( { label: 'Select all', section: 'Selection', run: () => model.selectPoints( true ) },
 				{ label: 'Deselect all', section: 'Selection', run: () => model.selectPoints( false ) } );
 			for ( const id of [ 'selectLinked', 'selectMore', 'selectLess', 'invertMeshSelection' ] ) {
@@ -476,6 +478,7 @@ function ContextMenu( editor, viewport ) {
 
 		} else actions.unshift( { label: 'Add…', run: () => openAdd( position ) }, ...outlineActions( editor, editor.selected ) );
 		if ( canApplyObjectTransforms( editor ) ) actions.push( { label: 'Apply', children: applyActions() } );
+		if ( ! edit && canRunMeshOperation( editor ) && ! editor.viewTools.mode ) actions.push( { label: 'Mesh', children: meshOperationActions( editor ) } );
 		actions.push( ...originActions( editor ) );
 		if ( editor.selected ) for ( const [ value, label ] of [ [ 'bounds', 'Bounds center' ], [ 'bottom', 'Bounds bottom center' ], [ 'median', 'Median' ], [ 'active', 'Active element' ], [ 'origin', 'World origin' ], [ 'cursor', '3D Cursor' ] ] ) actions.push( {
 

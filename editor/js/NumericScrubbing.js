@@ -83,6 +83,8 @@ export function installNumericScrubbing() {
 		const step = state.step * ( event.shiftKey ? .1 : 1 );
 		const value = event.ctrlKey ? Math.round( state.raw / step ) * step : state.raw;
 		write( state, Number( Math.min( state.max, Math.max( state.min, value ) ).toFixed( state.precision ) ) );
+		// Previews can follow the drag; `change` still fires once on release.
+		state.input.dispatchEvent( new CustomEvent( 'numericscrub', { bubbles: true } ) );
 		suppressContext.until = performance.now() + 1000;
 
 	}, true );

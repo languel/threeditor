@@ -2,7 +2,7 @@ import { shadingModes } from './ViewportShading.js?v=preview-menu';
 import { icon } from './Glyphs.js?v=viewport-tools';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { hasLightView } from '../../engine/modeling/LightView.js';
-import { formatCombo } from './Keymap.js?v=armature-curves';
+import { formatCombo } from './Keymap.js?v=mesh-operations';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
 import { ViewportParameters } from './Viewport.Parameters.js?v=component-layout';
 

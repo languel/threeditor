@@ -1,5 +1,5 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=planar-compositor';
-import { canModify } from './modeling/Modifiers.js?v=planar-compositor';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=mesh-operations';
+import { canModify } from './modeling/Modifiers.js?v=mesh-operations';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 

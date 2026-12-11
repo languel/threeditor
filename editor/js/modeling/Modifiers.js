@@ -45,14 +45,16 @@ export function evaluateModifiers( source, stack, mesh = true, context ) {
 
 }
 
-export function modifierStackCommands( editor, object, stack, source = modifierSource( object ) ) {
+// `evaluated`, when given, is the stack's result for this source (a live
+// preview), so committing doesn't evaluate the stack a second time.
+export function modifierStackCommands( editor, object, stack, source = modifierSource( object ), evaluated = null ) {
 
 	const base = copyModifierGeometry( THREE, source );
 	const userData = { ...object.userData, modifiers: structuredClone( stack ), modifierBase: base.toJSON() };
 	let geometry;
 	try {
 
-		geometry = stack.length ? evaluateModifiers( base, stack, object.isMesh, { scene: editor.scene, host: object } ) : copyModifierGeometry( THREE, base );
+		geometry = evaluated && stack.length ? evaluated : stack.length ? evaluateModifiers( base, stack, object.isMesh, { scene: editor.scene, host: object } ) : copyModifierGeometry( THREE, base );
 
 	} finally {
 
@@ -66,9 +68,9 @@ export function modifierStackCommands( editor, object, stack, source = modifierS
 
 }
 
-export function setModifierStack( editor, object, stack, source = modifierSource( object ), name = 'Edit modifiers' ) {
+export function setModifierStack( editor, object, stack, source = modifierSource( object ), name = 'Edit modifiers', evaluated = null ) {
 
-	editor.execute( new MultiCmdsCommand( editor, modifierStackCommands( editor, object, stack, source ) ), name );
+	editor.execute( new MultiCmdsCommand( editor, modifierStackCommands( editor, object, stack, source, evaluated ) ), name );
 
 }
 
@@ -77,7 +79,7 @@ export function applyModifier( editor, object, index ) {
 	const stack = object.userData.modifiers || [];
 	// Bake the prefix so applying a later modifier preserves stack order.
 	const baked = evaluateModifiers( modifierSource( object ), stack.slice( 0, index + 1 ), object.isMesh, { scene: editor.scene, host: object } );
-	try { setModifierStack( editor, object, stack.slice( index + 1 ), baked, 'Apply modifiers through ' + stack[ index ].name ); }
+	try { setModifierStack( editor, object, stack.slice( index + 1 ), baked, 'Apply ' + stack[ index ].name + ( index ? ' and the modifiers above it' : '' ) ); }
 	finally { baked.dispose(); }
 
 }

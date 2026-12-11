@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=armature-curves';
+import { comboFromEvent } from '../Keymap.js?v=mesh-operations';
 
 export function bindGraphHistory( editor, panel ) {
 

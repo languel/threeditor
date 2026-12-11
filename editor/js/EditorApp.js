@@ -1,8 +1,8 @@
-import { installNumericScrubbing } from './NumericScrubbing.js?v=pencil-ribbon';
+import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=optical-area';
-import { Keymap } from './Keymap.js?v=armature-curves';
+import { Keymap } from './Keymap.js?v=mesh-operations';
 import { ModalTransform } from './ModalTransform.js?v=armature-curves';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
@@ -14,13 +14,13 @@ import { Player } from './Player.js?v=movie-landmarks';
 import { Sidebar } from './Sidebar.js?v=panorama-camera';
 import { Menubar } from './Menubar.js?v=movie-landmarks';
 import { MenuAutoHide } from './MenuAutoHide.js';
-import { ContextMenu } from './ContextMenu.js?v=armature-curves';
+import { ContextMenu } from './ContextMenu.js?v=mesh-operations';
 import { AgentAPI } from './AgentAPI.js?v=movie-landmarks';
 import { Resizer } from './Resizer.js?v=dock-split-menu';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
 import { WorkspaceEditors } from './WorkspaceEditors.js?v=compositor-viewers';
-import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=editor-panes';
+import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
 import { CodePanel } from './CodePanel.js?v=editor-panes';
 import { AnimationResizer } from './AnimationResizer.js?v=dock-split-menu';
 import { Animation } from './Animation.js?v=animation-editors';
