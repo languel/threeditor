@@ -1,7 +1,7 @@
 import { icon } from '../Glyphs.js?v=armature-glyph';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=projector-shadows';
-import { editableMesh } from './ModelViewport.js?v=armature-glyph';
+import { editableMesh } from './ModelViewport.js?v=shelf-bottom';
 import { isProjector } from '../../../engine/assets/Projector.js';
 import { modelButton } from './ModelControls.js?v=armature-glyph';
 import { openMaskEditor } from './MaskEditor.js?v=paint-brushes';

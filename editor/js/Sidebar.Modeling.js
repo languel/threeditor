@@ -5,7 +5,7 @@ import { canEditLightMask } from './modeling/LightMask.js?v=mask-editor';
 import { openMaskEditor } from './modeling/MaskEditor.js?v=paint-brushes';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=texture-projection';
-import { editableMesh } from './modeling/ModelViewport.js?v=armature-glyph';
+import { editableMesh } from './modeling/ModelViewport.js?v=shelf-bottom';
 import { modelButton, modelField } from './modeling/ModelControls.js?v=armature-glyph';
 
 function element( tag, text, parent ) {

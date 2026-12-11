@@ -238,7 +238,7 @@ export class ViewportTools {
 		summary.setAttribute( 'aria-label', 'Mesh and point operations' );
 		this.modelOptions = element( 'div', this.actionMenu );
 		this.modelOptions.className = 'viewport-model-options';
-		this.brushSettings = element( 'div', this.panel );
+		this.brushSettings = document.createElement( 'div' );
 		this.brushSettings.className = 'viewport-brush-settings';
 		editor.modeling.onToolsChange = () => this.refreshWorkspace();
 		const context = element( 'div', this.panel.parentNode );
@@ -251,7 +251,9 @@ export class ViewportTools {
 		this.pencilContext.className = 'viewport-pencil-toolbox';
 		this.pencilContext.setAttribute( 'role', 'group' );
 		this.pencilContext.setAttribute( 'aria-label', 'Drawing toolbox' );
-		this.pencilContext.hidden = true;
+		// Every tool's shelf (sculpt settings included) lives in this strip
+		// along the viewport's bottom edge; it hides itself when empty.
+		this.pencilContext.append( this.brushSettings );
 		this.pencilControls = element( 'div', this.pencilContext );
 		this.pencilControls.className = 'viewport-pencil-controls';
 		this.pencilStatus = element( 'output', this.pencilContext );
@@ -313,10 +315,11 @@ export class ViewportTools {
 
 				}
 				if ( this.mode === 'pencil' && this.pencilReference ) { this.clearPencilReference(); return; }
-				this.points = []; this.selected = -1;
-				if ( this.mode === 'pencil' ) { this.togglePencil(); return; }
-				if ( this.mode === 'paint' ) { this.setMode( '' ); return; }
-				this.editor.select( null ); this.draw();
+				if ( this.mode === 'pencil' ) { this.points = []; this.selected = -1; this.togglePencil(); return; }
+				// The first Escape drops an unfinished outline or ruler, the
+				// next leaves the tool.
+				if ( this.points.length ) { this.points = []; this.selected = -1; this.draw(); return; }
+				this.setMode( '' );
 
 			}
 			else if ( event.key === 'Enter' ) this.run( () => this.finish() );
@@ -691,15 +694,11 @@ export class ViewportTools {
 	buildOptions() {
 
 		const pencil = this.mode === 'pencil';
-		// Pencil and surface paint share the shelf along the viewport's bottom
-		// edge; other tools keep the strip under the header.
-		const bottom = pencil || this.mode === 'paint';
-		this.controls = bottom ? this.pencilControls : this.regularControls;
-		this.status = bottom ? this.pencilStatus : this.regularStatus;
+		this.controls = this.pencilControls;
+		this.status = this.pencilStatus;
 		this.regularControls.replaceChildren();
 		this.pencilControls.replaceChildren();
 		this.regularStatus.textContent = this.pencilStatus.textContent = '';
-		this.pencilContext.hidden = ! bottom;
 		const parent = this.controls;
 		this.maskLayers = this.maskSelect = this.maskButtons = this.finishButton = this.removeButton = null;
 		this.cursorFields = null;
@@ -748,7 +747,6 @@ export class ViewportTools {
 				return field;
 
 			} );
-			modelButton( parent, 'Done', 'exitTool', () => this.setMode( '' ) );
 			return;
 
 		}
@@ -842,7 +840,6 @@ export class ViewportTools {
 
 		}
 		if ( this.mode !== 'paint' && this.mode !== 'pencil' ) this.removeButton = modelButton( parent, 'Remove point', 'remove', () => this.removePoint() );
-		if ( ! bottom ) modelButton( parent, 'Done', 'exitTool', () => this.setMode( '' ) );
 		this.editor.updateToolProperties?.( true );
 
 	}

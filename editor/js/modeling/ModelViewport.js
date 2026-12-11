@@ -294,7 +294,9 @@ export class ModelViewport {
 			event.stopImmediatePropagation();
 			if ( event.key === 'Escape' ) {
 
-				this.selectPoints( false );
+				// Escape clears a point selection first, then leaves a sculpt brush.
+				if ( this.brush && this.brush !== 'freehand' && ! this.indices.length && ! this.elements?.size ) this.setBrush( '' );
+				else this.selectPoints( false );
 
 			}
 			else this.removeSelection();

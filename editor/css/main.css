@@ -4051,6 +4051,7 @@ body[data-ui-style="compact"] .workspace-tabs button span { display: none; }
 	border-block-start: 1px solid color-mix(in srgb, var(--theme-text) 16%, transparent);
 	container-type: inline-size;
 }
+.viewport-pencil-toolbox:not(:has(> .viewport-pencil-controls:not(:empty), > .viewport-brush-settings:not(:empty), > output:not(:empty))),
 .viewport-pencil-toolbox[hidden],
 body.presenting .viewport-pencil-toolbox { display: none; }
 body.translucent-panels:not(.workspace-split) #workspace-viewport #viewport .viewport-pencil-toolbox {
