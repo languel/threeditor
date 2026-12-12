@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=user-data-section-2';
+import { comboFromEvent } from '../Keymap.js?v=tool-pie';
 
 export function bindGraphHistory( editor, panel ) {
 

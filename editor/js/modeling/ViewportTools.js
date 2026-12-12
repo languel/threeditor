@@ -1,14 +1,14 @@
-import { brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown } from './PencilBrush.js?v=paint-brushes';
+import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=tool-pie';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
 import { icon } from '../Glyphs.js?v=armature-glyph';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
 import { grainOpacity } from './PencilGrain.js?v=texture-projection';
-import { TexturePaintStroke } from './TexturePaint.js?v=paint-brushes';
+import { TexturePaintStroke } from './TexturePaint.js?v=tool-pie';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=user-data-section-2';
+import { formatCombo } from '../Keymap.js?v=tool-pie';
 import { modelButton, modelField } from './ModelControls.js?v=armature-glyph';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=user-data-section-2';
 import * as THREE from 'three';
@@ -20,7 +20,7 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=user-data-section-2';
+import { openMaskEditor } from './MaskEditor.js?v=tool-pie';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=armature-curves';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
 import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?v=paint-brushes';
@@ -923,6 +923,51 @@ export class ViewportTools {
 			};
 
 		}
+
+	}
+
+	// The choices for the current tool, for the Shift+Space tool pie:
+	// [label, glyph, apply, active, disabled, brushPreset?].
+	toolPie() {
+
+		const editor = this.editor, model = editor.modeling;
+		const refreshBrush = () => {
+
+			for ( const palette of [ 'quickPencilPalette', 'detailPencilPalette', 'quickPaintPalette', 'detailPaintPalette' ] ) this[ palette ]?.refresh();
+			this.draw();
+
+		};
+		const presets = ( brush, tips, expressive ) => tips.map( tip => [ tip.name, 'brush', () => {
+
+			applyBrushTip( brush, tip, expressive );
+			refreshBrush();
+
+		}, brush.name === tip.name, false, tip ] );
+		const selection = selectionModes.map( ( [ tool, label, glyph ] ) => [ label, glyph, () => this.chooseSelectionTool( tool ),
+			! this.mode && model.selectionTool === tool ] );
+		if ( this.mode === 'pencil' ) return { label: 'Pencil brush', choices: presets( pencilBrush( editor ), pencilTips, false ) };
+		if ( this.mode === 'paint' ) return { label: 'Paint brush', choices: presets( this.brush, paintTips, true ) };
+		if ( ! this.mode && model.isSculpting ) return { label: 'Sculpt brush', choices: model.sculptBrushes.map( ( [ id, label, glyph ] ) => [ label, glyph, () => {
+
+			model.setBrush( id );
+			editor.updateToolProperties?.( true );
+
+		}, model.brush === id ] ) };
+		if ( ! this.mode && model.editMode && model.object ) return { label: 'Select', choices: [
+			...[ 'vertex', 'edge', 'face' ].map( mode => [ mode[ 0 ].toUpperCase() + mode.slice( 1 ) + ' select', mode + 'Select',
+				() => model.setSelectionMode( mode ), model.selectionMode === mode ] ),
+			...selection
+		] };
+		const transform = { translate: [ 'Move', 'move' ], rotate: [ 'Rotate', 'rotate' ], scale: [ 'Scale', 'scale' ], combined: [ 'Transform', 'transformCombined' ] };
+		return { label: 'Tool', choices: [
+			...Object.entries( transform ).map( ( [ mode, [ label, glyph ] ] ) => [ label, glyph, () => {
+
+				if ( this.mode ) this.setMode( '' );
+				editor.signals.transformModeChanged.dispatch( mode );
+
+			}, ! this.mode && editor.transformGizmoMode === mode ] ),
+			...selection
+		] };
 
 	}
 

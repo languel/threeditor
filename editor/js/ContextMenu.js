@@ -1,6 +1,6 @@
 import { originActions } from './modeling/OriginActions.js?v=user-data-section-2';
 import { outlineActions } from './modeling/OutlineActions.js?v=user-data-section-2';
-import { formatCombo } from './Keymap.js?v=user-data-section-2';
+import { formatCombo } from './Keymap.js?v=tool-pie';
 import { changeParent } from './ObjectParenting.js?v=user-data-section-2';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=user-data-section-2';
@@ -21,6 +21,29 @@ function ContextMenu( editor, viewport ) {
 	let opener = null;
 	let rightDown = null;
 	// Optical panes stop the event at the viewport to keep Director controls idle.
+	// Option+right-click, or Option+Control+click on a Mac, opens the current
+	// tool's settings. Taken in capture so the camera controls never see it.
+	let toolDown = null;
+	const toolClick = event => event.altKey && event.target === editor.renderer?.domElement &&
+		( event.button === 2 || ( event.button === 0 && event.ctrlKey ) );
+	window.addEventListener( 'pointerdown', event => {
+
+		toolDown = null;
+		if ( ! toolClick( event ) || ! editor.openToolPopover || editor.flyControls?.active || editor.modalTransform?.active ) return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		toolDown = { id: event.pointerId, button: event.button };
+
+	}, true );
+	window.addEventListener( 'pointerup', event => {
+
+		if ( toolDown?.id !== event.pointerId || toolDown.button !== event.button ) return;
+		toolDown = null;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		editor.openToolPopover( { x: event.clientX, y: event.clientY } );
+
+	}, true );
 	window.addEventListener( 'pointerdown', event => {
 
 		rightDown = event.button === 2 && event.buttons === 2 && ! event.ctrlKey && event.target === editor.renderer?.domElement ?

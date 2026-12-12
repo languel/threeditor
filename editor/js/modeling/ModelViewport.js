@@ -87,7 +87,9 @@ export class ModelViewport {
 		} );
 		viewport.addEventListener( 'pointerup', event => this.pointerEnd( event ), true );
 		viewport.addEventListener( 'pointercancel', event => this.pointerEnd( event, true ), true );
-		viewport.addEventListener( 'lostpointercapture', event => this.pointerEnd( event, true ), true );
+		// A fast release can lose capture just before its pointerup arrives; with
+		// no button held that is the end of the stroke, not a cancel.
+		viewport.addEventListener( 'lostpointercapture', event => this.pointerEnd( event, event.buttons !== 0 ), true );
 		viewport.addEventListener( 'dblclick', event => this.closeOnFirstPoint( event ), true );
 		for ( const type of [ 'mousedown', 'mouseup', 'dblclick', 'touchstart', 'touchend' ] ) viewport.addEventListener( type, event => {
 
@@ -1706,11 +1708,19 @@ export class ModelViewport {
 		}
 		if ( interactive && this.isSculpting && this.lastPointer?.target === this.editor.renderer.domElement ) {
 
+			// Outer ring: brush radius. Inner ring: brush strength, as a share of it.
 			const { left, top } = this.rect();
+			const x = this.lastPointer.clientX - left, y = this.lastPointer.clientY - top;
 			ctx.beginPath();
-			ctx.arc( this.lastPointer.clientX - left, this.lastPointer.clientY - top, this.brushRadius, 0, Math.PI * 2 );
+			ctx.arc( x, y, this.brushRadius, 0, Math.PI * 2 );
 			ctx.strokeStyle = '#ffba62';
 			ctx.lineWidth = 1;
+			ctx.stroke();
+			ctx.beginPath();
+			ctx.arc( x, y, Math.max( 2, this.brushRadius * this.brushStrength ), 0, Math.PI * 2 );
+			ctx.fillStyle = 'rgba(255, 186, 98, .12)';
+			ctx.fill();
+			ctx.strokeStyle = 'rgba(255, 186, 98, .7)';
 			ctx.stroke();
 
 		}

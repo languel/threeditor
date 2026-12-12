@@ -52,6 +52,15 @@ export const paintTips = [
 	{ name: 'Confetti', size: 14, strength: 1, hardness: 1, spacing: .7, scatter: 1.4, sizeJitter: .5, colorJitter: .6 }
 ];
 
+export { pencilTips, drawBrushSample };
+
+// Applies a preset the way the brush palette does, for pickers outside it.
+export function applyBrushTip( brush, preset, expressive = false ) {
+
+	Object.assign( brush, profileDefaults, expressive ? expressiveDefaults : {}, tipBase, preset );
+
+}
+
 export function paintBrush( extra ) {
 
 	// Descriptors, not spread, so accessors in extra stay live.

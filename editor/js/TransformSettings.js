@@ -2,6 +2,7 @@ import { placementModes } from './modeling/PlacementModes.js';
 import { shadingModes } from './ViewportShading.js?v=preview-menu';
 import { icon } from './Glyphs.js?v=armature-glyph';
 import { interactionModes } from './modeling/InteractionModes.js';
+import { drawBrushSample } from './modeling/PencilBrush.js?v=tool-pie';
 
 import { modelSnapMode, modelSnapTargets } from './modeling/ModelSnap.js?v=armature-curves';
 import { cursorSnapActions } from './modeling/CursorSnap.js?v=user-data-section-2';
@@ -24,6 +25,10 @@ export function addTransformSettings( editor, toolbar ) {
 	}, { passive: true } );
 
 	const configs = {
+		tool: {
+			get label() { return editor.viewTools.toolPie().label; },
+			choices: () => editor.viewTools.toolPie().choices
+		},
 		mode: {
 			label: 'Mode',
 			choices: () => {
@@ -132,9 +137,13 @@ export function addTransformSettings( editor, toolbar ) {
 	const buttons = new Map();
 	let opener, previousFocus;
 	let entries = [];
+	let pieHover = null, releaseHold = null;
 
 	function close() {
 
+		if ( releaseHold ) window.removeEventListener( 'keyup', releaseHold, true );
+		releaseHold = null;
+		pieHover = null;
 		dialog.close();
 		opener?.setAttribute( 'aria-expanded', 'false' );
 		if ( dialog.contains( document.activeElement ) ) {
@@ -146,7 +155,14 @@ export function addTransformSettings( editor, toolbar ) {
 
 	}
 
-	dialog.addEventListener( 'click', event => { if ( event.target === dialog ) close(); } );
+	dialog.addEventListener( 'click', event => {
+
+		if ( event.target.closest?.( '.transform-pie-choice' ) ) return;
+		// The tool pie picks the choice the pointer points toward.
+		if ( dialog.classList.contains( 'transform-tool-pie' ) && pieHover ) pieHover.click();
+		else if ( event.target === dialog || dialog.classList.contains( 'transform-tool-pie' ) ) close();
+
+	} );
 	dialog.addEventListener( 'cancel', event => { event.preventDefault(); close(); } );
 	dialog.addEventListener( 'keydown', event => {
 
@@ -176,7 +192,7 @@ export function addTransformSettings( editor, toolbar ) {
 	} );
 	signals.startPlayer.add( () => { if ( dialog.open ) close(); } );
 
-	function open( kind, dropdown = false, pane ) {
+	function open( kind, dropdown = false, pane, { hold = false } = {} ) {
 
 		if ( editor.modeling?.gesture || editor.modeling?.drag || editor.modalTransform?.active || editor.flyControls?.active || document.body.classList.contains( 'presenting' ) ) return;
 		if ( dialog.open ) return;
@@ -188,6 +204,10 @@ export function addTransformSettings( editor, toolbar ) {
 		dialog.classList.toggle( 'transform-dropdown', dropdown );
 		dialog.classList.toggle( 'transform-snap-pie', ! dropdown && [ 'snap', 'cursorSnap' ].includes( kind ) );
 		dialog.classList.toggle( 'transform-shading-pie', ! dropdown && kind === 'shading' );
+		const toolPie = ! dropdown && kind === 'tool';
+		dialog.classList.toggle( 'transform-tool-pie', toolPie );
+		dialog.style.removeProperty( 'width' );
+		dialog.style.removeProperty( 'height' );
 		dialog.setAttribute( 'aria-label', definition.label );
 		const wheel = document.createElement( 'div' );
 		wheel.className = 'transform-pie-wheel';
@@ -220,13 +240,27 @@ export function addTransformSettings( editor, toolbar ) {
 
 		}
 		const choices = definition.choices( pane );
-		entries = choices.map( ( [ label, glyph, apply, active, disabled ], index ) => {
+		if ( ! choices.length ) return;
+		// The tool pie is a ring of round buttons, wide enough that they don't touch.
+		const ring = Math.max( 72, Math.ceil( choices.length * 48 / ( 2 * Math.PI ) ) );
+		if ( toolPie ) dialog.style.width = dialog.style.height = ( 2 * ring + 64 ) + 'px';
+		entries = choices.map( ( [ label, glyph, apply, active, disabled, preset ], index ) => {
 
 			const button = document.createElement( 'button' );
 			button.type = 'button';
 			button.disabled = Boolean( disabled );
 			button.className = 'transform-pie-choice';
 			button.innerHTML = icon( glyph );
+			if ( toolPie && preset ) {
+
+				const sample = document.createElement( 'canvas' );
+				sample.width = 44;
+				sample.height = 24;
+				sample.setAttribute( 'aria-hidden', 'true' );
+				drawBrushSample( sample, { ...preset, color: preset.colorJitter > .3 ? '#d0567a' : '#d8dde6' } );
+				button.replaceChildren( sample );
+
+			}
 			const caption = document.createElement( 'span' );
 			caption.textContent = label;
 			const hint = document.createElement( 'kbd' );
@@ -236,7 +270,12 @@ export function addTransformSettings( editor, toolbar ) {
 			button.setAttribute( 'aria-label', label );
 			if ( active !== undefined ) button.setAttribute( 'aria-pressed', String( active ) );
 			const angle = index / choices.length * Math.PI * 2 - Math.PI / 2;
-			if ( ! dropdown ) {
+			if ( toolPie ) {
+
+				button.style.left = `calc(50% + ${ ( ring * Math.cos( angle ) ).toFixed( 1 ) }px)`;
+				button.style.top = `calc(50% + ${ ( ring * Math.sin( angle ) ).toFixed( 1 ) }px)`;
+
+			} else if ( ! dropdown ) {
 
 				button.style.left = ( 50 + 32 * Math.cos( angle ) ) + '%';
 				button.style.top = ( 50 + 34 * Math.sin( angle ) ) + '%';
@@ -260,6 +299,13 @@ export function addTransformSettings( editor, toolbar ) {
 
 				const focused = document.activeElement;
 				const target = hovered || ( entries.includes( focused ) ? focused : selected );
+				if ( toolPie ) {
+
+					pieHover = hovered || ( entries.includes( focused ) ? focused : null );
+					for ( const button of entries ) button.classList.toggle( 'pie-hover', button === pieHover );
+					center.textContent = pieHover?.getAttribute( 'aria-label' ) || definition.label;
+
+				}
 				if ( ! target ) {
 
 					indicator.removeAttribute( 'style' );
@@ -277,9 +323,24 @@ export function addTransformSettings( editor, toolbar ) {
 			for ( const button of entries ) {
 
 				button.addEventListener( 'pointerenter', () => { hovered = button; updateIndicator(); } );
-				button.addEventListener( 'pointerleave', () => { hovered = null; updateIndicator(); } );
+				button.addEventListener( 'pointerleave', () => { if ( ! toolPie ) { hovered = null; updateIndicator(); } } );
 
 			}
+			if ( toolPie ) {
+
+				// Point toward a choice to pick it; the middle picks nothing.
+				dialog.onpointermove = event => {
+
+					const box = wheel.getBoundingClientRect();
+					const dx = event.clientX - box.left - box.width / 2, dy = event.clientY - box.top - box.height / 2;
+					const step = Math.PI * 2 / entries.length;
+					const index = Math.round( ( ( Math.atan2( dy, dx ) + Math.PI / 2 + Math.PI * 2 ) % ( Math.PI * 2 ) ) / step ) % entries.length;
+					const next = Math.hypot( dx, dy ) < 24 || entries[ index ].disabled ? null : entries[ index ];
+					if ( next !== hovered ) { hovered = next; updateIndicator(); }
+
+				};
+
+			} else dialog.onpointermove = null;
 
 		}
 		dialog.appendChild( wheel );
@@ -305,7 +366,32 @@ export function addTransformSettings( editor, toolbar ) {
 			dialog.style.top = clamp( y, window.innerHeight, bounds.height / 2 ) + 'px';
 
 		}
-		( selected || entries[ 0 ] )?.focus( { preventScroll: true } );
+		if ( toolPie ) {
+
+			// Keep focus off the buttons so releasing Space doesn't press one.
+			wheel.tabIndex = - 1;
+			wheel.focus( { preventScroll: true } );
+			if ( hold ) {
+
+				// Hold Shift+Space, point at a choice and let go to pick it. A
+				// quick tap leaves the pie open to click or type a number.
+				const opened = performance.now();
+				releaseHold = event => {
+
+					if ( ! [ 'Shift', ' ' ].includes( event.key ) && event.code !== 'Space' ) return;
+					event.preventDefault();
+					event.stopPropagation();
+					window.removeEventListener( 'keyup', releaseHold, true );
+					releaseHold = null;
+					if ( pieHover ) pieHover.click();
+					else if ( performance.now() - opened > 350 ) close();
+
+				};
+				window.addEventListener( 'keyup', releaseHold, true );
+
+			}
+
+		} else ( selected || entries[ 0 ] )?.focus( { preventScroll: true } );
 
 	}
 
@@ -325,7 +411,7 @@ export function addTransformSettings( editor, toolbar ) {
 
 	for ( const [ kind, definition ] of Object.entries( configs ) ) {
 
-		if ( [ 'mode', 'shading', 'navigation', 'cursorSnap' ].includes( kind ) ) continue;
+		if ( [ 'tool', 'mode', 'shading', 'navigation', 'cursorSnap' ].includes( kind ) ) continue;
 
 		const button = document.createElement( 'button' );
 		button.type = 'button';
@@ -341,6 +427,6 @@ export function addTransformSettings( editor, toolbar ) {
 	}
 	refresh();
 	signals.transformSettingsChanged.add( refresh );
-	editor.openTransformPie = ( kind, pane ) => open( kind, false, pane );
+	editor.openTransformPie = ( kind, pane, options ) => open( kind, false, pane, options );
 
 }

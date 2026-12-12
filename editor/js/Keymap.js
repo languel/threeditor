@@ -78,7 +78,7 @@ const definitions = [
  ['viewportOverlays','Toggle Viewport Overlays','View','','alt+shift+z'],
  ['maximizeArea','Toggle Maximize Area','Workspace',control+'+space',control+'+space'],
  ['workspaceMode','Switch Object / Edit mode','Modeling','tab','tab'],
- ['modePie','Switch interaction mode','Modeling','shift+q','shift+q'],
+ ['modePie','Switch interaction mode','Modeling','shift+q','shift+q'], ['toolPie','Current tool menu','Modeling','shift+space','shift+space'],
  ['hideSelection','Hide selected in viewport','Visibility','','h'],
  ['hideUnselected','Hide unselected in viewport','Visibility','','shift+h'],
  ['revealHidden','Reveal hidden in viewport','Visibility','','alt+h'],
@@ -468,6 +468,7 @@ class Keymap {
    case 'objectNames':e.setViewportObjectNames(!e.config.getKey('settings/showObjectNames'));break;
    case 'workspaceMode':e.viewTools?.toggleWorkspaceMode();break;
    case 'toggleSnap':e.toggleTransformSnap?.();break;
+   case 'toolPie':e.openTransformPie?.('tool',undefined,{hold:true});break;
    case 'navigationPie':if(pane)e.openTransformPie?.('navigation',pane);break;
    case 'modePie':case 'shadingPie':case 'placementPie':case 'orientationPie':case 'gridPie':case 'snapPie':case 'cursorSnapPie':case 'pivotPie':e.openTransformPie?.(id.slice(0,-3));break;
    case 'grid':e.toggleTransformGrid?.();break;

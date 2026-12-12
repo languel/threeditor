@@ -4581,3 +4581,68 @@ body .app-dialog .app-dialog-actions .Button:hover { filter: brightness(1.15); }
 .object-user-data-open:hover { opacity: 1; background: color-mix(in srgb, var(--theme-text) 12%, transparent); }
 .object-user-data-open { flex: none; }
 .object-user-data-open svg { flex: none; width: 13px !important; height: 13px !important; }
+
+/* Shift+Space tool pie: a ring of round buttons around the pointer, the one
+   pointed at grows, and its name shows in the middle. */
+.transform-pie.transform-tool-pie::before {
+	content: '';
+	position: absolute;
+	inset: 8px;
+	border-radius: 50%;
+	background: rgb(20 20 20 / .28);
+	pointer-events: none;
+}
+.transform-tool-pie .transform-pie-indicator { display: none; }
+.transform-pie.transform-tool-pie .transform-pie-choice {
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	justify-content: center;
+	border: 1.5px solid color-mix(in srgb, var(--theme-text) 22%, transparent);
+	border-radius: 50%;
+	background: var(--pie-surface);
+	box-shadow: 0 2px 8px rgb(0 0 0 / .35);
+	transition: transform 60ms, background-color 60ms;
+}
+.transform-tool-pie .transform-pie-choice > :is(span, kbd) { display: none; }
+.transform-tool-pie .transform-pie-choice svg { width: 18px; height: 18px; }
+.transform-tool-pie .transform-pie-choice canvas { width: 32px; height: 18px; }
+.transform-pie.transform-tool-pie .transform-pie-choice[aria-pressed="true"] { border-color: var(--theme-accent); background: var(--pie-surface); }
+.transform-pie.transform-tool-pie .transform-pie-choice:is(.pie-hover, :hover, :focus-visible) {
+	transform: translate(-50%, -50%) scale(1.22);
+	background: color-mix(in srgb, var(--theme-accent) 70%, var(--pie-surface));
+	color: #fff;
+}
+.transform-pie.transform-tool-pie .transform-pie-center {
+	top: 50%;
+	transform: translate(-50%, -50%);
+	padding: 2px 8px;
+	border: 1px solid color-mix(in srgb, var(--theme-text) 18%, transparent);
+	border-radius: 10px;
+	background: var(--pie-surface);
+	text-shadow: none;
+	font-size: 12px;
+	pointer-events: none;
+}
+
+/* Option+right-click: the current tool's settings at the pointer. */
+.tool-popover {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	box-sizing: border-box;
+	width: 280px;
+	max-height: min(520px, calc(100vh - 16px));
+	overflow: auto;
+	padding: 10px 12px;
+	border: 1px solid color-mix(in srgb, var(--theme-text) 14%, transparent);
+	border-radius: 8px;
+	background: var(--theme-background);
+	color: var(--theme-text);
+	box-shadow: 0 14px 40px rgb(0 0 0 / .45);
+	font-size: 12px;
+}
+.tool-popover > strong { display: block; margin-bottom: 8px; font-size: 13px; }
+.tool-popover-choices { display: grid; gap: 2px; }
+.tool-popover-choices .Button { justify-content: flex-start; width: 100%; }
+.tool-popover-choices .Button[aria-pressed="true"] { background: color-mix(in srgb, var(--theme-accent), transparent 85%); }
