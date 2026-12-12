@@ -1687,6 +1687,9 @@ function Viewport( editor ) {
 			const view = frames[ 0 ].camera;
 			drawScene( view, splatHost, width, height, usesSceneEffects( mode ) );
 			drawGuides( frames[ 0 ] );
+			// Draw over the scene: with overlays off no guide has turned autoClear
+			// off yet, and the helper would clear the frame first.
+			renderer.autoClear = false;
 			if ( showViewHelper ) viewHelper.render( renderer );
 			renderer.autoClear = true;
 
