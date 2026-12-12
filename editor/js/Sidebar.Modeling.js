@@ -1,12 +1,12 @@
-import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=pivots-1';
+import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=ground-glyph-2';
 import { UIPanel } from './libs/ui.js';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { canEditLightMask } from './modeling/LightMask.js?v=user-data-section-2';
-import { openMaskEditor } from './modeling/MaskEditor.js?v=pivots-1';
+import { openMaskEditor } from './modeling/MaskEditor.js?v=ground-glyph-2';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=texture-projection';
-import { editableMesh } from './modeling/ModelViewport.js?v=pivots-1';
-import { modelButton, modelField } from './modeling/ModelControls.js?v=pivots-1';
+import { editableMesh } from './modeling/ModelViewport.js?v=ground-glyph-2';
+import { modelButton, modelField } from './modeling/ModelControls.js?v=ground-glyph-2';
 
 function element( tag, text, parent ) {
 

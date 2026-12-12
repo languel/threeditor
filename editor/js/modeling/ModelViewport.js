@@ -20,7 +20,7 @@ import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
-	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=pivots-1';
+	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=ground-glyph-2';
 import { createProportionalCircle, pointAdjacency, proportionalSettings, proportionalWeights, resizeProportional, selectedIslands, showProportionalCircle, weightedMatrix } from './Proportional.js?v=pivots-1';
 import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=texture-projection';
 

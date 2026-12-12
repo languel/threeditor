@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=pivots-1';
+import { icon } from './Glyphs.js?v=ground-glyph-2';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 
 export function WorkspaceTabs( editor, sidebar, sidebarDock ) {

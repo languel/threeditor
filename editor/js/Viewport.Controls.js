@@ -1,8 +1,8 @@
 import { shadingModes } from './ViewportShading.js?v=preview-menu';
-import { icon } from './Glyphs.js?v=pivots-1';
+import { icon } from './Glyphs.js?v=ground-glyph-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { hasLightView } from '../../engine/modeling/LightView.js';
-import { formatCombo } from './Keymap.js?v=pivots-1';
+import { formatCombo } from './Keymap.js?v=ground-glyph-2';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
 import { ViewportParameters } from './Viewport.Parameters.js?v=component-layout';
 

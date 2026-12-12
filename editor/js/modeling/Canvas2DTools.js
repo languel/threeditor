@@ -1,4 +1,4 @@
-import { modelButton } from './ModelControls.js?v=pivots-1';
+import { modelButton } from './ModelControls.js?v=ground-glyph-2';
 
 export const selectionTools2D = [
 	[ 'select', 'Select', 'toolSelect' ], [ 'box', 'Box Select', 'selectBox' ],

@@ -1,6 +1,6 @@
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=pivots-1';
+import { bindGraphHistory } from './GraphWorkspace.js?v=ground-glyph-2';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=addons-r1';
 import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from '../../../engine/nodes/LogicNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';

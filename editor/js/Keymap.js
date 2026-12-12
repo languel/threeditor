@@ -1,6 +1,6 @@
 import { shadingModes } from './ViewportShading.js?v=live-preview';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=pivots-1';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';

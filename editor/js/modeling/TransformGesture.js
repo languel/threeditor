@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { modelSnapMode, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
 import { meshHit, modelSurfaceNormal } from './SurfacePicking.js?v=pivots-1';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { icon } from '../Glyphs.js?v=pivots-1';
+import { icon } from '../Glyphs.js?v=ground-glyph-2';
 
 export const transformModes = new Map( [ [ 'g', 'translate' ], [ 'r', 'rotate' ], [ 's', 'scale' ] ] );
 

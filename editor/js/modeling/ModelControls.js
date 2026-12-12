@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=pivots-1';
+import { icon } from '../Glyphs.js?v=ground-glyph-2';
 
 function labelContent( node, label, glyph ) {
 

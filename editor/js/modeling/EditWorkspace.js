@@ -1,17 +1,17 @@
-import { icon } from '../Glyphs.js?v=pivots-1';
+import { icon } from '../Glyphs.js?v=ground-glyph-2';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=pivots-1';
+import { editableMesh } from './ModelViewport.js?v=ground-glyph-2';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=pivots-1';
-import { openMaskEditor } from './MaskEditor.js?v=pivots-1';
-import { openUVEditor } from './UVEditor.js?v=pivots-1';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=pivots-1';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=pivots-1';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=pivots-1';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=pivots-1';
+import { modelButton } from './ModelControls.js?v=ground-glyph-2';
+import { openMaskEditor } from './MaskEditor.js?v=ground-glyph-2';
+import { openUVEditor } from './UVEditor.js?v=ground-glyph-2';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=ground-glyph-2';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=ground-glyph-2';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=ground-glyph-2';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=ground-glyph-2';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=pivots-1';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=ground-glyph-2';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

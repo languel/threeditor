@@ -1,6 +1,6 @@
 import { finishShapeDraft, startShapeDraft, startVertexPose, supportsShapeDraft } from './modeling/BlendShapes.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=pivots-1';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIText, UIInput, UIButton, UISpan, UITextArea, UINumber, UIDiv, UIBreak } from './libs/ui.js';

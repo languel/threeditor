@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=pivots-1';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
 import { UIPanel, UIButton, UIRow, UIInput, UICheckbox, UIText } from './libs/ui.js';
 import { MathUtils } from 'three';
 
@@ -8,10 +8,10 @@ import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
 import { P5_TEMPLATE } from '../../engine/scripting/P5Sketch.js';
 import { scriptParams, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
 import { scriptParameterControl } from './ScriptParameterControl.js?v=component-layout';
-import { modelButton } from './modeling/ModelControls.js?v=pivots-1';
+import { modelButton } from './modeling/ModelControls.js?v=ground-glyph-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=pivots-1';
+import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=ground-glyph-2';
 import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
 import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';

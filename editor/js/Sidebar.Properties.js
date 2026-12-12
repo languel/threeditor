@@ -1,21 +1,21 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=pivots-1';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=ground-glyph-2';
 import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=pivots-1';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=pivots-1';
-import { SidebarMaterial } from './Sidebar.Material.js?v=pivots-1';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=pivots-1';
-import { editableMesh } from './modeling/ModelViewport.js?v=pivots-1';
+import { SidebarObject } from './Sidebar.Object.js?v=ground-glyph-2';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=ground-glyph-2';
+import { SidebarMaterial } from './Sidebar.Material.js?v=ground-glyph-2';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=ground-glyph-2';
+import { editableMesh } from './modeling/ModelViewport.js?v=ground-glyph-2';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=pivots-1';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=pivots-1';
+import { SidebarScript } from './Sidebar.Script.js?v=ground-glyph-2';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=ground-glyph-2';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=pivots-1';
-import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=pivots-1';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=ground-glyph-2';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=ground-glyph-2';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;
