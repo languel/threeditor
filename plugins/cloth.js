@@ -20,6 +20,20 @@ const PRESETS = {
 const PINS = [ 'none', 'top', 'bottom', 'left', 'right', 'ends' ];
 const HOSTED = 'https://languel.github.io/threeditor/plugins/cloth.js';
 
+// Panel buttons are glyphs in the editor's icon style (24×24 strokes in
+// currentColor); the name shows as a tooltip and is the accessible label.
+const glyph = paths => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ paths }</svg>`;
+const GLYPHS = {
+	cloth: glyph( '<path d="M4 4h16c-1 5-1 10 1 16-3-1-5 1-9 0s-6 1-8 0c2-6 2-11 0-16Z"/><path d="M9 4c0 5-1 10 0 15m6-15c0 5 1 10 0 15" opacity=".6"/>' ),
+	collider: glyph( '<path d="m3 8 9-4 9 4v9l-9 4-9-4Z"/><path d="m3 8 9 4 9-4m-9 4v9"/>' ),
+	unmark: glyph( '<path d="M6 6l12 12M18 6L6 18"/>' ),
+	simulate: glyph( '<path d="M7 5l12 7-12 7z"/>' ),
+	reset: glyph( '<path d="M4 12a8 8 0 102.4-5.7"/><path d="M4 4v4h4"/>' ),
+	bake: glyph( '<path d="M5 12.5l4.5 4.5L19 7.5"/>' ),
+	stop: glyph( '<rect x="6" y="6" width="12" height="12" rx="1"/>' )
+};
+const iconButton = ( name, className, tip ) => `<button type="button" class="Button ${ className }" title="${ tip }" aria-label="${ tip }" style="display:inline-flex;align-items:center;justify-content:center;padding:4px 7px">${ GLYPHS[ name ] }</button>`;
+
 // Where the plugin itself lives: its own URL when loaded from one, the URL the
 // host reports, or the hosted copy for plugins pasted in as source.
 function pluginBase( plugin ) {
@@ -340,22 +354,21 @@ export default {
 				element.innerHTML = `
 					<p class="cl-selection"></p>
 					<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-						<button type="button" class="Button cl-cloth" title="Simulate the selection as cloth">Cloth</button>
-						<button type="button" class="Button cl-collider" title="Cloth collides with the selection">Collider</button>
-						<button type="button" class="Button cl-none">Unmark</button>
+						${ iconButton( 'cloth', 'cl-cloth', 'Mark as cloth' ) }
+						${ iconButton( 'collider', 'cl-collider', 'Mark as collider (cloth lands on it)' ) }
+						${ iconButton( 'unmark', 'cl-none', 'Unmark' ) }
 					</div>
 					<label style="${ row }">Material <select class="cl-preset">${ Object.keys( PRESETS ).map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
 					<label style="${ row }" title="Vertices to hold in place. Ends pins where a pencil stroke starts and ends.">Pin <select class="cl-pin">${ PINS.map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
 					<label style="${ row }">Wind (m/s) <input class="cl-wind" type="number" step="0.5"></label>
 					<label style="display:flex;gap:6px;align-items:center;margin-bottom:10px"><input class="cl-floor" type="checkbox"> Floor</label>
 					<div style="display:flex;gap:6px;flex-wrap:wrap">
-						<button type="button" class="Button cl-run">Simulate</button>
-						<button type="button" class="Button cl-reset">Reset</button>
-						<button type="button" class="Button cl-bake" title="Keep the current shape (undoable)">Bake</button>
-						<button type="button" class="Button cl-stop">Stop</button>
+						${ iconButton( 'simulate', 'cl-run', 'Simulate' ) }
+						${ iconButton( 'reset', 'cl-reset', 'Reset to the start' ) }
+						${ iconButton( 'bake', 'cl-bake', 'Bake the current shape (undoable)' ) }
+						${ iconButton( 'stop', 'cl-stop', 'Stop' ) }
 					</div>
-					<p class="cl-status" role="status" style="margin-top:8px"></p>
-					<p style="margin-top:8px;opacity:.6;font-size:11px">NeDO cloth via three-drape (Apache-2.0). Needs WebGPU.</p>`;
+					<p class="cl-status" role="status" style="margin-top:8px"></p>`;
 				const $ = selector => element.querySelector( selector );
 				const status = text => { $( '.cl-status' ).textContent = text; };
 				$( '.cl-preset' ).value = settings.preset;
