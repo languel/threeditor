@@ -8,7 +8,7 @@ import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 
 import { openAssetBrowser } from '../AssetBrowser.js';
 import { loadAssetTexture } from '../assets/AssetTexture.js';
-import { isMovingAsset } from '../assets/AssetController.js?v=armature-curves';
+import { isMovingAsset } from '../assets/AssetController.js?v=user-data-section-2';
 import { ASSET_MIME } from '../assets/AssetLibrary.js';
 
 class UITexture extends UISpan {

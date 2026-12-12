@@ -1,5 +1,5 @@
 import { Command } from '../Command.js';
-import * as Commands from './Commands.js';
+import * as Commands from './Commands.js?v=user-data-section-2';
 
 class MultiCmdsCommand extends Command {
 

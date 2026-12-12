@@ -1,20 +1,20 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=armature-glyph';
-import { canModify } from './modeling/Modifiers.js?v=mesh-operations';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=user-data-section-2';
+import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=outliner-toggle';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=app-dialogs-2';
-import { SidebarMaterial } from './Sidebar.Material.js?v=outliner-toggle';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=shelf-bottom';
-import { editableMesh } from './modeling/ModelViewport.js?v=shelf-bottom';
-import { canMaskLight } from './modeling/LightMask.js?v=mask-editor';
+import { SidebarObject } from './Sidebar.Object.js?v=user-data-section-2';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=user-data-section-2';
+import { SidebarMaterial } from './Sidebar.Material.js?v=user-data-section-2';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=user-data-section-2';
+import { editableMesh } from './modeling/ModelViewport.js?v=user-data-section-2';
+import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=app-dialogs-2';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=group-selected';
+import { SidebarScript } from './Sidebar.Script.js?v=user-data-section-2';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=user-data-section-2';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=group-selected';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=user-data-section-2';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;

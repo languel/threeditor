@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=inline-rename';
+import { comboFromEvent } from '../Keymap.js?v=user-data-section-2';
 
 export function bindGraphHistory( editor, panel ) {
 

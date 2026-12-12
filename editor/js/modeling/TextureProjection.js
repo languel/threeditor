@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetMaterialCommand } from '../commands/SetMaterialCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { fitView } from '../../../engine/modeling/LightView.js';
 import { bakeTexture } from './TextureBake.js?v=texture-projection';
 import { pencilProjectionUV } from './PencilRibbon.js?v=texture-projection';

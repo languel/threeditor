@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { relativeTransform } from '../../engine/scene/ObjectParentTransform.js';
 import { MoveObjectCommand } from './commands/MoveObjectCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 

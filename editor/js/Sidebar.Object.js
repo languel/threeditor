@@ -1,19 +1,20 @@
-import { createUVWarpControls } from './modeling/UVWarpControls.js?v=ray-calibration';
+import { createUVWarpControls } from './modeling/UVWarpControls.js?v=user-data-section-2';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import { openProjectorOutput } from '../../engine/modeling/ProjectorOutput.js';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
-import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=mask-editor';
+import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
-import { UIBoolean } from './libs/ui.three.js?v=outliner-toggle';
+import { createUserDataSection } from './UserDataSection.js';
+import { UIBoolean } from './libs/ui.three.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
-import { chooseImageReference } from './assets/ReferenceAssets.js';
+import { chooseImageReference } from './assets/ReferenceAssets.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { ObjectTransformControls } from './ObjectTransformControls.js';
 
@@ -25,7 +26,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { cameraControllerScript, cameraControllerSettings, createCameraControllerScript } from './CameraControllerScript.js';
 
 function SidebarObject( editor ) {
@@ -601,68 +602,13 @@ function SidebarObject( editor ) {
 
 	container.add( objectRenderOrderRow );
 
-	// user data
+	// user data: a collapsed section at the bottom of the panel (added last).
 
-	// A collapsed row that opens a JSON code editor. Edits apply when the
-	// editor loses focus or on Ctrl/Cmd+Enter, and only while the JSON parses.
-	const objectUserDataRow = new UIRow();
-	const userDataPanel = document.createElement( 'details' );
-	userDataPanel.className = 'object-user-data';
-	const userDataSummary = document.createElement( 'summary' );
-	const userDataTitle = document.createElement( 'span' );
-	userDataTitle.textContent = strings.getKey( 'sidebar/object/userdata' );
-	const userDataCount = document.createElement( 'span' );
-	userDataCount.className = 'object-user-data-count';
-	userDataSummary.append( userDataTitle, userDataCount );
-	const userDataHost = document.createElement( 'div' );
-	userDataHost.className = 'object-user-data-editor';
-	userDataPanel.append( userDataSummary, userDataHost );
-	objectUserDataRow.dom.append( userDataPanel );
-	container.add( objectUserDataRow );
-
-	const objectUserData = ( () => {
-
-		let cm = null, textarea = null;
-		const validate = () => {
-
-			let valid = true;
-			try { JSON.parse( objectUserData.getValue() ); } catch { valid = false; }
-			userDataPanel.classList.toggle( 'invalid', ! valid );
-			return valid;
-
-		};
-		const apply = () => { if ( validate() ) update(); };
-		if ( window.CodeMirror ) {
-
-			cm = window.CodeMirror( userDataHost, { value: '{}', mode: { name: 'javascript', json: true }, theme: 'editor', lineNumbers: false, matchBrackets: true, tabSize: 2, indentUnit: 2, lineWrapping: true, viewportMargin: Infinity } );
-			cm.on( 'change', ( _, change ) => { if ( change.origin !== 'setValue' ) validate(); } );
-			cm.on( 'blur', apply );
-			cm.setOption( 'extraKeys', { 'Ctrl-Enter': apply, 'Cmd-Enter': apply } );
-
-		} else {
-
-			textarea = document.createElement( 'textarea' );
-			textarea.spellcheck = false;
-			textarea.addEventListener( 'input', validate );
-			textarea.addEventListener( 'change', apply );
-			userDataHost.append( textarea );
-
-		}
-		userDataPanel.addEventListener( 'toggle', () => { if ( userDataPanel.open ) cm?.refresh(); } );
-		return {
-			getValue: () => cm ? cm.getValue() : textarea.value,
-			setValue( value ) {
-
-				if ( cm ) { if ( ! cm.hasFocus() && cm.getValue() !== value ) cm.setValue( value ); } else if ( document.activeElement !== textarea ) textarea.value = value;
-				let keys = 0;
-				try { keys = Object.keys( JSON.parse( value ) ).length; } catch { /* shown as invalid */ }
-				userDataCount.textContent = keys ? '{ ' + keys + ' }' : '{ }';
-				validate();
-
-			}
-		};
-
-	} )();
+	const objectUserData = createUserDataSection( {
+		title: strings.getKey( 'sidebar/object/userdata' ),
+		onApply: () => update(),
+		onOpenEditor: () => editor.selected && signals.editScript.dispatch( editor.selected, 'userData:object' )
+	} );
 
 	// Export JSON
 
@@ -1154,7 +1100,7 @@ function SidebarObject( editor ) {
 
 		try {
 
-			objectUserData.setValue( JSON.stringify( object.userData, null, '  ' ) );
+			objectUserData.setValue( object.userData );
 
 		} catch ( error ) {
 
@@ -1166,6 +1112,8 @@ function SidebarObject( editor ) {
 
 
 	}
+
+	container.add( objectUserData.row );
 
 	return container;
 

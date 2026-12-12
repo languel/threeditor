@@ -4,8 +4,8 @@ import { armatureBones, armatureOf, boneRestFrames, boneRestScale } from '../../
 import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
 import { stageBoneRest } from './ArmatureRestEditing.js?v=armature-apply';
 import { combineSelection, selectionRegionIntersectsSegment } from '../modeling/MeshSelection.js';
-import { addRigBone, commitBoneRest, reparentBones, resetBonesPose } from './ArmatureTools.js?v=group-selected';
-import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './ArmatureTopology.js?v=group-selected';
+import { addRigBone, commitBoneRest, reparentBones, resetBonesPose } from './ArmatureTools.js?v=user-data-section-2';
+import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './ArmatureTopology.js?v=user-data-section-2';
 import { boneVisibleInCollections } from '../../../engine/rigging/BoneCollections.js';
 
 export class ArmatureWorkspace {

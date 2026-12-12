@@ -1,12 +1,12 @@
-import { originActions } from './modeling/OriginActions.js?v=poly-context';
-import { outlineActions } from './modeling/OutlineActions.js?v=pencil-layout';
-import { formatCombo } from './Keymap.js?v=inline-rename';
-import { changeParent } from './ObjectParenting.js?v=group-selected';
+import { originActions } from './modeling/OriginActions.js?v=user-data-section-2';
+import { outlineActions } from './modeling/OutlineActions.js?v=user-data-section-2';
+import { formatCombo } from './Keymap.js?v=user-data-section-2';
+import { changeParent } from './ObjectParenting.js?v=user-data-section-2';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=group-selected';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=user-data-section-2';
 import { boneCollectionTree } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection } from './rigging/BoneCollectionTools.js';
-import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=mesh-operations';
+import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=user-data-section-2';
 
 function ContextMenu( editor, viewport ) {
 

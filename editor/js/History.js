@@ -1,4 +1,4 @@
-import * as Commands from './commands/Commands.js?v=armature-symmetrize';
+import * as Commands from './commands/Commands.js?v=user-data-section-2';
 import { appAlert } from './AppDialog.js?v=app-dialogs-2';
 
 class History {

@@ -11,6 +11,8 @@ import { Color } from 'three';
 import { generateThreeCode, assetsToBlobs, buildSceneFromCode } from './ThreeCodeExporter.js?v=image-textures';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
+import { SetValueCommand } from './commands/SetValueCommand.js';
+import { SetGeometryValueCommand } from './commands/SetGeometryValueCommand.js?v=user-data-section-2';
 import { codeEditorSettings, setCodeEditorSettings } from './CodeEditorSettings.js';
 import { createCodeLanguageService } from './CodeLanguageService.js';
 import { modelButton } from './modeling/ModelControls.js?v=armature-glyph';
@@ -150,7 +152,7 @@ function CodePanel( editor ) {
 
 	async function transformCode( kind ) {
 
-		if ( target.kind === 'glsl' || target.kind === 'json' ) {
+		if ( target.kind === 'glsl' || target.kind === 'json' || target.kind === 'userdata' ) {
 
 			setStatus( 'Format and minimize currently support JavaScript only.', true );
 			return;
@@ -292,6 +294,11 @@ function CodePanel( editor ) {
 
 			}
 
+		} else if ( target.kind === 'userdata' ) {
+
+			const owner = { object: '', geometry: ' · Geometry', material: ' · Material' }[ target.owner ];
+			label.textContent = ( target.object.name || target.object.type ) + owner + ' / User data';
+
 		} else {
 
 			const m = target.material;
@@ -357,7 +364,7 @@ function CodePanel( editor ) {
 
 	function sourceViews( entry ) {
 
-		const owner = entry.script || entry.material;
+		const owner = entry.script || entry.holder || entry.material;
 		if ( ! documents.has( owner ) ) documents.set( owner, new Map() );
 		return documents.get( owner );
 
@@ -415,6 +422,7 @@ function CodePanel( editor ) {
 
 		if ( entry.kind === 'script' ) return entry.script.source;
 		if ( entry.kind === 'glsl' ) return entry.material[ entry.key ] || '';
+		if ( entry.kind === 'userdata' ) return JSON.stringify( entry.holder.userData ?? {}, null, '\t' );
 		const { material } = entry;
 		const uniforms = Object.fromEntries( Object.entries( material.uniforms ).map( ( [ name, uniform ] ) => [
 			name, uniform.value?.isColor ? { ...uniform, value: '#' + uniform.value.getHexString() } : uniform
@@ -455,6 +463,20 @@ function CodePanel( editor ) {
 		const kind = key === 'programInfo' ? 'json' : 'glsl';
 		showSource( { kind, object, key, slot, material: m }, kind,
 			kind === 'json' ? 'Program info: changes are saved as you type.' : 'Shader: changes are compiled as you type.' );
+	}
+
+	function userDataHolder( object, owner, slot ) {
+
+		return owner === 'geometry' ? object.geometry : owner === 'material' ? editor.getObjectMaterial( object, slot ) : object;
+
+	}
+
+	function showUserData( object, owner = 'object', slot = 0 ) {
+
+		const holder = userDataHolder( object, owner, slot );
+		if ( ! holder ) return;
+		showSource( { kind: 'userdata', object, owner, slot, holder, key: 'userData' }, 'json', 'User data: changes are saved as you type.' );
+
 	}
 
 	function browseDocuments() {
@@ -523,6 +545,7 @@ function CodePanel( editor ) {
 		if ( ! isOpen() || choosingDocument || pinned && ! force ) return;
 		if ( ! force && object && target.object === object && (
 			target.kind === 'script' ? editor.scripts[ object.uuid ]?.includes( target.script ) :
+				target.kind === 'userdata' ? userDataHolder( object, target.owner, target.slot ) === target.holder :
 				target.material && editor.getObjectMaterial( object, target.slot ) === target.material
 		) ) return;
 
@@ -586,11 +609,11 @@ function CodePanel( editor ) {
 			const errors = [];
 			clearErrors();
 
-			if ( target.kind === 'script' || target.kind === 'json' ) {
+			if ( target.kind === 'script' || target.kind === 'json' || target.kind === 'userdata' ) {
 
 				try {
 
-					if ( target.kind === 'json' ) JSON.parse( string );
+					if ( target.kind !== 'script' ) JSON.parse( string );
 					else parse( string, { ecmaVersion: 'latest', allowReturnOutsideFunction: true } );
 
 				} catch ( error ) {
@@ -668,6 +691,19 @@ function CodePanel( editor ) {
 			const { material, slot, key } = target;
 			if ( value !== material[ key ] ) editor.execute( new SetMaterialValueCommand( editor, object, key, value, slot ) );
 
+		} else if ( kind === 'userdata' ) {
+
+			const { owner, slot, holder } = target;
+			if ( userDataHolder( object, owner, slot ) !== holder ) return;
+			const json = JSON.parse( value );
+			if ( JSON.stringify( holder.userData ) !== JSON.stringify( json ) ) {
+
+				if ( owner === 'geometry' ) editor.execute( new SetGeometryValueCommand( editor, object, 'userData', json ) );
+				else if ( owner === 'material' ) editor.execute( new SetMaterialValueCommand( editor, object, 'userData', json, slot ) );
+				else editor.execute( new SetValueCommand( editor, object, 'userData', json ) );
+
+			}
+
 		} else if ( kind === 'json' ) {
 
 			const { material, slot } = target;
@@ -719,7 +755,7 @@ function CodePanel( editor ) {
 	if ( cm ) cm.addKeyMap( { 'Shift-Ctrl-Space': c => {
 
 		if ( ! codeEditorSettings( editor ).completion ) return;
-		if ( target.kind === 'glsl' ) c.showHint( { hint: shaderHint, completeSingle: false } ); else if ( target.kind !== 'json' ) c.showHint( { hint: semanticHint, completeSingle: false } );
+		if ( target.kind === 'glsl' ) c.showHint( { hint: shaderHint, completeSingle: false } ); else if ( target.kind !== 'json' && target.kind !== 'userdata' ) c.showHint( { hint: semanticHint, completeSingle: false } );
 
 	} } );
 	if ( cm ) cm.on( 'inputRead', ( c, change ) => {
@@ -1124,7 +1160,11 @@ function CodePanel( editor ) {
 	signals.editScript.add( ( object, script, materialSlot ) => {
 
 		open( { followSelection: false } );
-		if ( typeof script === 'object' ) {
+		if ( typeof script === 'string' && script.startsWith( 'userData' ) ) {
+
+			showUserData( object, script.split( ':' )[ 1 ], materialSlot );
+
+		} else if ( typeof script === 'object' ) {
 
 			if ( script.generated ) showScene( object );
 			else if ( target.script !== script || target.object !== object ) showScript( object, script );
@@ -1194,9 +1234,17 @@ function CodePanel( editor ) {
 		if ( target.kind === 'script' && target.script === script && attribute === 'source' ) syncActiveSource();
 
 	} );
+	// Keep an open user data document in step with edits made elsewhere.
+	for ( const name of [ 'objectChanged', 'geometryChanged', 'materialChanged' ] ) signals[ name ].add( () => {
+
+		if ( target.kind !== 'userdata' ) return;
+		if ( userDataHolder( target.object, target.owner, target.slot ) === target.holder ) syncActiveSource();
+		else showScene( null );
+
+	} );
 	signals.materialChanged.add( () => {
 
-		if ( ! target.material ) return;
+		if ( ! target.material || target.kind === 'userdata' ) return;
 		if ( editor.getObjectMaterial( target.object, target.slot ) === target.material ) syncActiveSource();
 		else showScene( null );
 

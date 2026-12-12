@@ -4549,3 +4549,35 @@ body .app-dialog .app-dialog-actions .Button.app-dialog-primary { background: co
 body .app-dialog .app-dialog-actions .Button.app-dialog-danger { background: color-mix(in srgb, #e5484d 55%, var(--theme-background)); color: #fff; }
 body .app-dialog .app-dialog-actions .Button { text-transform: none; }
 body .app-dialog .app-dialog-actions .Button:hover { filter: brightness(1.15); }
+
+/* The active vertical tab uses the same fill as an active button. */
+.sidebar-inspector.TabbedPanel > .Tabs[aria-orientation="vertical"] > .Tab.selected {
+	background-color: color-mix(in srgb, var(--theme-accent), transparent 85%);
+}
+
+/* User data: collapsed at the bottom of its panel, with an "open in the
+   Script Editor" button on the right of its header. */
+.user-data-row {
+	margin-top: 10px;
+	padding-top: 8px;
+	border-top: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent);
+}
+.object-user-data > summary { cursor: pointer; }
+.object-user-data-open {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--theme-text);
+	opacity: .85;
+	cursor: pointer;
+}
+.object-user-data-open:hover { opacity: 1; background: color-mix(in srgb, var(--theme-text) 12%, transparent); }
+.object-user-data-open { flex: none; }
+.object-user-data-open svg { flex: none; width: 13px !important; height: 13px !important; }

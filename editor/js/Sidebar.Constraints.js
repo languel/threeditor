@@ -8,7 +8,7 @@ import {
 	AXES, canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint,
 	stretchRotationModes, stretchVolumeModes, trackAxes
 } from '../../engine/rigging/ArmatureConstraints.js';
-import { captureStretchLength, setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=group-selected';
+import { captureStretchLength, setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=user-data-section-2';
 
 const labels = {
 	world: 'World Space', local: 'Local Space', pose: 'Pose Space',

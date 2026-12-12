@@ -3,7 +3,7 @@ import {
 	QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack
 } from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { movieSequence } from './MovieSequence.js?v=structure-solve';
 import { resolveMoviePlane, sampleMoviePlane } from '../../../engine/animation/MoviePlanes.js';

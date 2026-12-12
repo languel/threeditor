@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { canEditLightMask, addLightMaskShape } from './LightMask.js?v=mask-editor';
+import { canEditLightMask, addLightMaskShape } from './LightMask.js?v=user-data-section-2';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { isClosedOutline, meshFromOutline, faceNormal, modelGeometry, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
 import { maskFromOutline } from '../../../engine/modeling/ProjectionMask.js';

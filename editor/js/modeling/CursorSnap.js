@@ -1,6 +1,6 @@
 import { Box3, Vector3 } from 'three';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 
 export function cursorSnapActions( editor ) {

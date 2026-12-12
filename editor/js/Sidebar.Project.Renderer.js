@@ -4,7 +4,7 @@ import { installShaderGraphs } from '../../engine/nodes/ShaderGraphRuntime.js';
 import { installCompositorWebGPU } from '../../engine/nodes/CompositorWebGPU.js';
 
 import { UINumber, UIPanel, UIRow, UISelect, UIText } from './libs/ui.js';
-import { UIBoolean } from './libs/ui.three.js?v=outliner-toggle';
+import { UIBoolean } from './libs/ui.three.js?v=user-data-section-2';
 
 function SidebarProjectRenderer( editor ) {
 

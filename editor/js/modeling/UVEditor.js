@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { unwrapUVs } from 'three/addons/utils/unwrapUVs.js?v=uv-pack';
-import { modifierSource, setModifierStack } from './Modifiers.js?v=mesh-operations';
+import { modifierSource, setModifierStack } from './Modifiers.js?v=user-data-section-2';
 import { bakeTexture } from './TextureBake.js?v=texture-projection';
 import { addProjectorCoverageControl } from './ProjectorCoverage.js?v=armature-glyph';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
@@ -9,7 +9,7 @@ import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { isProjector, upgradeProjectorScript } from '../../../engine/assets/Projector.js';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import { modelButton, modelField } from './ModelControls.js?v=armature-glyph';
@@ -24,7 +24,7 @@ import { sculptNeighbors, sculptPoints } from './SculptBrush.js?v=stroke-edit';
 import { uvSelectionCorrespondence } from './UVSelectionSync.js';
 import { packExistingUVs } from './UVPack.js';
 import { layoutUV } from './UVLayout.js?v=uv-sculpt';
-import { applyTextureProjection, projectionImage } from './TextureProjection.js?v=texture-projection';
+import { applyTextureProjection, projectionImage } from './TextureProjection.js?v=user-data-section-2';
 
 export function setProjectorMapping( editor, projector, key, value ) {
 

@@ -1,20 +1,20 @@
 import { shadingModes } from './ViewportShading.js?v=live-preview';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
 import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
-import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=armature-curves';
-import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=group-selected';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=group-selected';
+import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=user-data-section-2';
+import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=user-data-section-2';
 import { armatureOf } from '../../engine/rigging/Armature.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=group-selected';
-import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=group-selected';
-import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=group-selected';
-import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=mesh-operations';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
+import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=user-data-section-2';
+import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=user-data-section-2';
 
 const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };
 

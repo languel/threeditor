@@ -1,10 +1,10 @@
 import { MathUtils, Object3D } from 'three';
 import { withoutRuntimeChildren, hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { selectionRoots } from './ObjectParenting.js?v=group-selected';
+import { selectionRoots } from './ObjectParenting.js?v=user-data-section-2';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js';
+import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js?v=user-data-section-2';
 import { timelineData } from '../../engine/animation/TimelineData.js';
 import { remapLogicObjects } from '../../engine/nodes/LogicNodes.js';
 import { GEOMETRY_MODIFIER, remapGeometryObjects } from '../../engine/nodes/GeometryNodes.js';

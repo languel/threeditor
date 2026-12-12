@@ -1,6 +1,6 @@
 import { UIButton, UICheckbox, UINumber, UIPanel, UIRow, UISelect, UIText } from './libs/ui.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=group-selected';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
 import { ikSettings, resolveIK } from '../../engine/rigging/ArmatureIK.js';
 
 export function SidebarArmatureIK( editor, run ) {

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetLightViewCommand } from './commands/SetLightViewCommand.js';
 import { applyFlyLightPose, captureLightView, restoreLightView } from '../../engine/modeling/LightView.js';

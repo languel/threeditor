@@ -1,11 +1,12 @@
-import { finishShapeDraft, startShapeDraft, startVertexPose, supportsShapeDraft } from './modeling/BlendShapes.js';
+import { finishShapeDraft, startShapeDraft, startVertexPose, supportsShapeDraft } from './modeling/BlendShapes.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIText, UIInput, UIButton, UISpan, UITextArea, UINumber, UIDiv, UIBreak } from './libs/ui.js';
+import { createUserDataSection } from './UserDataSection.js';
 
-import { SetGeometryValueCommand } from './commands/SetGeometryValueCommand.js';
+import { SetGeometryValueCommand } from './commands/SetGeometryValueCommand.js?v=user-data-section-2';
 
 import { SidebarGeometryBufferGeometry } from './Sidebar.Geometry.BufferGeometry.js';
 import { SidebarGeometryModifiers } from './Sidebar.Geometry.Modifiers.js';
@@ -22,7 +23,7 @@ const geometryPanels = {
 	DodecahedronGeometry: () => import( './Sidebar.Geometry.DodecahedronGeometry.js?v=outline-brushes' ),
 	ExtrudeGeometry: () => import( './Sidebar.Geometry.ExtrudeGeometry.js?v=outline-brushes' ),
 	IcosahedronGeometry: () => import( './Sidebar.Geometry.IcosahedronGeometry.js?v=outline-brushes' ),
-	LatheGeometry: () => import( './Sidebar.Geometry.LatheGeometry.js?v=outliner-toggle' ),
+	LatheGeometry: () => import( './Sidebar.Geometry.LatheGeometry.js?v=user-data-section-2' ),
 	OctahedronGeometry: () => import( './Sidebar.Geometry.OctahedronGeometry.js?v=outline-brushes' ),
 	PlaneGeometry: () => import( './Sidebar.Geometry.PlaneGeometry.js?v=outline-brushes' ),
 	RingGeometry: () => import( './Sidebar.Geometry.RingGeometry.js?v=outline-brushes' ),
@@ -32,7 +33,7 @@ const geometryPanels = {
 	TextGeometry: () => import( './Sidebar.Geometry.TextGeometry.js' ),
 	TorusGeometry: () => import( './Sidebar.Geometry.TorusGeometry.js?v=outline-brushes' ),
 	TorusKnotGeometry: () => import( './Sidebar.Geometry.TorusKnotGeometry.js?v=outline-brushes' ),
-	TubeGeometry: () => import( './Sidebar.Geometry.TubeGeometry.js?v=outliner-toggle' )
+	TubeGeometry: () => import( './Sidebar.Geometry.TubeGeometry.js?v=user-data-section-2' )
 };
 
 function SidebarGeometry( editor, reveal ) {
@@ -174,52 +175,20 @@ function SidebarGeometry( editor, reveal ) {
 	geometryBoundingBoxRow.add( geometryBoundingBox );
 	container.add( geometryBoundingBoxRow );
 
-	// userData
+	// userData: a collapsed section at the bottom of the panel (added last).
 
-	const geometryUserDataRow = new UIRow();
-	const geometryUserData = new UITextArea().setValue( '{}' ).setWidth( '150px' ).setHeight( '40px' ).setFontSize( '12px' ).onChange( function () {
+	const geometryUserData = createUserDataSection( {
+		title: strings.getKey( 'sidebar/geometry/userdata' ),
+		onApply( userData ) {
 
-		try {
+			const object = editor.selected;
+			if ( ! object?.geometry || JSON.stringify( object.geometry.userData ) === JSON.stringify( userData ) ) return;
+			editor.execute( new SetGeometryValueCommand( editor, object, 'userData', userData ) );
+			build();
 
-			const userData = JSON.parse( geometryUserData.getValue() );
-
-			if ( JSON.stringify( editor.selected.geometry.userData ) != JSON.stringify( userData ) ) {
-
-				editor.execute( new SetGeometryValueCommand( editor, editor.selected, 'userData', userData ) );
-
-				build();
-
-			}
-
-		} catch ( exception ) {
-
-			console.warn( exception );
-
-		}
-
+		},
+		onOpenEditor: () => editor.selected?.geometry && signals.editScript.dispatch( editor.selected, 'userData:geometry' )
 	} );
-	geometryUserData.onKeyUp( function () {
-
-		try {
-
-			JSON.parse( geometryUserData.getValue() );
-
-			geometryUserData.dom.classList.add( 'success' );
-			geometryUserData.dom.classList.remove( 'fail' );
-
-		} catch ( error ) {
-
-			geometryUserData.dom.classList.remove( 'success' );
-			geometryUserData.dom.classList.add( 'fail' );
-
-		}
-
-	} );
-
-	geometryUserDataRow.add( new UIText( strings.getKey( 'sidebar/geometry/userdata' ) ).setClass( 'Label' ) );
-	geometryUserDataRow.add( geometryUserData );
-
-	container.add( geometryUserDataRow );
 
 	// Helpers
 
@@ -390,7 +359,7 @@ function SidebarGeometry( editor, reveal ) {
 
 			helpersRow.setDisplay( geometry.hasAttribute( 'normal' ) ? '' : 'none' );
 
-			geometryUserData.setValue( JSON.stringify( geometry.userData, null, '  ' ) );
+			geometryUserData.setValue( geometry.userData );
 
 			//
 
@@ -501,6 +470,8 @@ function SidebarGeometry( editor, reveal ) {
 
 	signals.geometryChanged.add( build );
 	signals.morphTargetsUpdated.add( refreshUI );
+
+	container.add( geometryUserData.row );
 
 	return container;
 

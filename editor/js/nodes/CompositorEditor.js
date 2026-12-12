@@ -1,7 +1,7 @@
-import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=ray-calibration';
+import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=user-data-section-2';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorClipPaths, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from '../../../engine/nodes/CompositorNodes.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=inline-rename';
+import { bindGraphHistory } from './GraphWorkspace.js?v=user-data-section-2';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';

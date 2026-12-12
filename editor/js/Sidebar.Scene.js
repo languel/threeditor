@@ -2,10 +2,10 @@ import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIColor, UISelect, UIText, UINumber, UICheckbox } from './libs/ui.js';
-import { UIOutliner, UITexture } from './libs/ui.three.js?v=outliner-toggle';
+import { UIOutliner, UITexture } from './libs/ui.three.js?v=user-data-section-2';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
-import { changeParent, canParentSelection } from './ObjectParenting.js?v=group-selected';
+import { changeParent, canParentSelection } from './ObjectParenting.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { ASSET_MIME } from './assets/AssetLibrary.js';
 import { DEFAULT_POSTPROCESSING } from '../../engine/render/PostProcessing.js';

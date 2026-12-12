@@ -6,7 +6,7 @@ import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { AddScriptCommand } from '../commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
 import { isProjector, projectorScript } from '../../../engine/assets/Projector.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { mathDefinition, mathScript } from './MathObjects.js';
 import { modelScript } from './ModelBehavior.js';
 import { mediaPlane, mediaScript, movingTextureScript, webcamPlane } from './MediaObjects.js';

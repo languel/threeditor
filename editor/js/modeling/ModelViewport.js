@@ -2,13 +2,13 @@ import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js';
 import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js';
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
-import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=mesh-operations';
+import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
 import { separateMesh } from './MeshSeparation.js';
 import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints } from './SculptBrush.js?v=stroke-edit';
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
-import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
@@ -183,7 +183,7 @@ export class ModelViewport {
 		}, true );
 		signals.geometryChanged.add( object => {
 
-			if ( this.object !== object ) return;
+			if ( ! object || this.object !== object ) return;
 			this.penChain = null;
 			const wasProfile = this.data?.profile;
 			this.data = this.read( object );

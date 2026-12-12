@@ -6,12 +6,12 @@ import { projectorScript } from '../../engine/assets/Projector.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { SetGeometryCommand } from './commands/SetGeometryCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { meshPrimitives } from './modeling/MeshPrimitives.js?v=uv-sculpt';
 import { createEmpty, emptyDisplays } from './modeling/ReferenceObjects.js';
-import { addEmptyImage, chooseImageReference, chooseReferenceFile } from './assets/ReferenceAssets.js';
-import { canGroupSelection, groupSelection } from './ObjectParenting.js?v=group-selected';
-import { createRig } from './rigging/ArmatureTools.js?v=group-selected';
+import { addEmptyImage, chooseImageReference, chooseReferenceFile } from './assets/ReferenceAssets.js?v=user-data-section-2';
+import { canGroupSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
+import { createRig } from './rigging/ArmatureTools.js?v=user-data-section-2';
 
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';

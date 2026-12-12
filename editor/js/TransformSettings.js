@@ -4,7 +4,7 @@ import { icon } from './Glyphs.js?v=armature-glyph';
 import { interactionModes } from './modeling/InteractionModes.js';
 
 import { modelSnapMode, modelSnapTargets } from './modeling/ModelSnap.js?v=armature-curves';
-import { cursorSnapActions } from './modeling/CursorSnap.js';
+import { cursorSnapActions } from './modeling/CursorSnap.js?v=user-data-section-2';
 
 export function transformSnapStep( config, held = false ) {
 

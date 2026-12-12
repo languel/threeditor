@@ -2,7 +2,7 @@ import { UIButton, UINumber, UIPanel, UIRow, UIText } from './libs/ui.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { armaturePoses, findArmaturePose } from '../../engine/rigging/ArmaturePoseLibrary.js';
-import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=group-selected';
+import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
 
 export function SidebarArmaturePoses( editor, run ) {
 

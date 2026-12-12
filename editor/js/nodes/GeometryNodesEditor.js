@@ -1,9 +1,9 @@
 import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from '../../../engine/nodes/GeometryNodes.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
-import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=mesh-operations';
+import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=user-data-section-2';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=inline-rename';
+import { bindGraphHistory } from './GraphWorkspace.js?v=user-data-section-2';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';

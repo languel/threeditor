@@ -1,17 +1,17 @@
 import { icon } from '../Glyphs.js?v=armature-glyph';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { canEditLightMask } from './LightMask.js?v=projector-shadows';
-import { editableMesh } from './ModelViewport.js?v=shelf-bottom';
+import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
+import { editableMesh } from './ModelViewport.js?v=user-data-section-2';
 import { isProjector } from '../../../engine/assets/Projector.js';
 import { modelButton } from './ModelControls.js?v=armature-glyph';
-import { openMaskEditor } from './MaskEditor.js?v=paint-brushes';
-import { openUVEditor } from './UVEditor.js?v=paint-brushes';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=inline-rename';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=inline-rename';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=inline-rename';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=inline-rename';
+import { openMaskEditor } from './MaskEditor.js?v=user-data-section-2';
+import { openUVEditor } from './UVEditor.js?v=user-data-section-2';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=user-data-section-2';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=user-data-section-2';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=user-data-section-2';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=user-data-section-2';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=inline-rename';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=user-data-section-2';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

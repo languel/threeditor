@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 
 // Move the origin while compensating geometry and child positions. Work on a
 // geometry copy so shared instances retain their own geometry and UVs.

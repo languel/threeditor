@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { UIDiv, UIRow, UIText, UIInteger, UISelect, UICheckbox, UINumber } from './libs/ui.js';
-import { UIPoints3 } from './libs/ui.three.js?v=outliner-toggle';
+import { UIPoints3 } from './libs/ui.three.js?v=user-data-section-2';
 
 import { SetGeometryCommand } from './commands/SetGeometryCommand.js';
 

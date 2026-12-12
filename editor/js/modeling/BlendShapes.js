@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { RemoveObjectCommand } from '../commands/RemoveObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { vertexPoseAt, withVertexPoseKey } from '../animation/VertexPoseKeys.js';

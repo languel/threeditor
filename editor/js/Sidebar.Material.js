@@ -2,21 +2,22 @@ import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import * as THREE from 'three';
 
 import { UIButton, UIDiv, UIInput, UIPanel, UIRow, UISelect, UISpan, UIText, UITextArea } from './libs/ui.js';
+import { createUserDataSection } from './UserDataSection.js';
 
 import { createCustomShaderMaterial, createStockMaterialLook, groupLookSlots, loadStockLookBase,
 	stockMaterialLooks, upgradeStockMaterialLook } from './StockMaterialLooks.js?v=look-controls';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { SetMaterialCommand } from './commands/SetMaterialCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 
 import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=timeline-keying';
-import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=timeline-keying';
+import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=user-data-section-2';
 import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=timeline-keying';
-import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=outliner-toggle';
+import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=user-data-section-2';
 import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=timeline-keying';
 import { SidebarMaterialProgram } from './Sidebar.Material.Program.js';
-import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=material-look-layout';
+import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=user-data-section-2';
 
 function SidebarMaterial( editor ) {
 
@@ -502,32 +503,13 @@ function SidebarMaterial( editor ) {
 	const materialWireframe = new SidebarMaterialBooleanProperty( editor, 'wireframe', strings.getKey( 'sidebar/material/wireframe' ) );
 	details.add( materialWireframe );
 
-	// userData
+	// userData: a collapsed section at the bottom of the panel (added last).
 
-	const materialUserDataRow = new UIRow();
-	const materialUserData = new UITextArea().setWidth( '150px' ).setHeight( '40px' ).setFontSize( '12px' ).onChange( update );
-	materialUserData.onKeyUp( function () {
-
-		try {
-
-			JSON.parse( materialUserData.getValue() );
-
-			materialUserData.dom.classList.add( 'success' );
-			materialUserData.dom.classList.remove( 'fail' );
-
-		} catch ( error ) {
-
-			materialUserData.dom.classList.remove( 'success' );
-			materialUserData.dom.classList.add( 'fail' );
-
-		}
-
+	const materialUserData = createUserDataSection( {
+		title: strings.getKey( 'sidebar/material/userdata' ),
+		onApply: () => update(),
+		onOpenEditor: () => currentObject && signals.editScript.dispatch( currentObject, 'userData:material', currentMaterialSlot )
 	} );
-
-	materialUserDataRow.add( new UIText( strings.getKey( 'sidebar/material/userdata' ) ).setClass( 'Label' ) );
-	materialUserDataRow.add( materialUserData );
-
-	details.add( materialUserDataRow );
 
 	// Export JSON
 
@@ -760,7 +742,7 @@ function SidebarMaterial( editor ) {
 
 		try {
 
-			materialUserData.setValue( JSON.stringify( material.userData, null, '  ' ) );
+			materialUserData.setValue( material.userData );
 
 		} catch ( error ) {
 
@@ -768,8 +750,6 @@ function SidebarMaterial( editor ) {
 
 		}
 
-		materialUserData.setBorderColor( 'transparent' );
-		materialUserData.setBackgroundColor( '' );
 
 	}
 
@@ -824,6 +804,8 @@ function SidebarMaterial( editor ) {
 
 	} );
 	signals.rendererCreated.add( refreshUI );
+
+	container.add( materialUserData.row );
 
 	return container;
 

@@ -1,10 +1,10 @@
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
-import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=inline-rename';
+import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=user-data-section-2';
 import { loadMovieMedia, movieMetadata } from '../../../engine/animation/MovieMedia.js';
 import { MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
 import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
-import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=movie-landmarks';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=user-data-section-2';
 import { moviePlaneOptions, resolveMoviePlane } from '../../../engine/animation/MoviePlanes.js';
 
 export function openMovieEditor( editor ) {

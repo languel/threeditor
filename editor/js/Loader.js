@@ -13,7 +13,7 @@ import { scanFileKind, loadScanGeometry } from './assets/ScanFiles.js';
 import { markModelReference } from './modeling/ReferenceObjects.js';
 import { splatScript, splatFileType } from './assets/SplatObjects.js?v=splat-filters';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { GLTFImportDialog } from './GLTFImportDialog.js';
 
 import { unzipSync, strFromU8 } from 'three/addons/libs/fflate.module.js';
