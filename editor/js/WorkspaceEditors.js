@@ -399,8 +399,15 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 			return;
 
 		}
-		const top = Math.max( ...Array.from( headerControls, item => item.offsetTop + item.offsetHeight ) );
-		viewport.style.setProperty( '--workspace-split-header', top + 'px' );
+		// Each pane clears only the header controls that sit above it, so a
+		// tool-context row over one pane doesn't leave a gap above the other.
+		const origin = viewport.getBoundingClientRect();
+		const controls = Array.from( headerControls, item => item.getBoundingClientRect() ).filter( rect => rect.width && rect.height )
+			.map( rect => ( { left: rect.left - origin.left, right: rect.right - origin.left, bottom: rect.bottom - origin.top } ) );
+		const top = Math.max( 0, ...controls.map( item => item.bottom ) );
+		const topOver = area => Math.max( 0, ...controls.filter( item => item.right > area.x && item.left < area.x + area.width ).map( item => item.bottom ) );
+		const paneTops = layout.frames.filter( frame => frame.area && panes[ frame.key ] ).map( frame => topOver( frame.area ) );
+		viewport.style.setProperty( '--workspace-split-header', ( paneTops.length ? Math.min( ...paneTops ) : top ) + 'px' );
 		const toolArea = layout.frames.find( frame => frame.director && layout.isViewportPane( frame.key ) )?.area;
 		viewport.toggleAttribute( 'data-split-tools', !! toolArea );
 		if ( toolArea ) {
@@ -414,7 +421,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 			const area = layout.frames.find( frame => frame.key === slot.key )?.area;
 			slot.dom.hidden = ! area;
 			if ( ! area ) continue;
-			const y = Math.max( top, area.y );
+			const y = Math.max( topOver( area ), area.y );
 			Object.assign( slot.dom.style, {
 				left: area.x + 'px', top: y + 'px', width: area.width + 'px',
 				height: Math.max( 0, area.y + area.height - y ) + 'px'
