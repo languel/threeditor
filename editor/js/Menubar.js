@@ -7,7 +7,7 @@ import { MenubarFile } from './Menubar.File.js?v=plugins-4';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=app-dialogs-2';
 import { MenubarHelp } from './Menubar.Help.js';
-import { MenubarPlugins } from './Menubar.Plugins.js?v=plugins-1';
+import { MenubarPlugins } from './Menubar.Plugins.js?v=plugin-ui-2';
 import { formatCombo } from './Keymap.js?v=tool-pie';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {

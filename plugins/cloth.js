@@ -6,10 +6,19 @@
 // loads the first time something is simulated, so the plugin costs nothing
 // until then.
 //
-// Editor: Plugins → Cloth… opens a panel. Select meshes and mark them Cloth or
-// Collider, then Simulate to watch them in the viewport, and Bake to keep the
-// current shape as an undoable edit. Marked objects also simulate in Play mode
-// and in published pages. Agents get threeditor_plugin_example_cloth_*.
+// It is also the exemplar for plugin UI (docs/plugins.md):
+// - Settings live in userData: each mesh's role and cloth settings in
+//   userData.cloth or userData.clothCollider, and the scene-wide wind and
+//   gravity in the Scene's userData.clothWorld.
+// - Properties → Plugins shows them as standard property rows (FIELDS below).
+//   Wind and gravity are read every frame, so they are keyable and drivable on
+//   the Timeline; settings read only when the simulation starts are not.
+// - The Outliner marks cloth and colliders, right-click menus mark objects and
+//   run the simulation, and the tool strip gets a play/stop button.
+// - Plugins → Cloth… is the panel for the whole simulation: Simulate, Reset,
+//   Bake and Stop. Bake keeps the current shape as an undoable edit.
+// Marked objects also simulate in Play mode and published pages. Agents get
+// threeditor_plugin_example_cloth_*.
 
 const PRESETS = {
 	silk: { density: 0.08, stretchStiffness: 6, areaStiffness: 12, bendStiffness: 2e-4, friction: 0.3 },
@@ -18,6 +27,43 @@ const PRESETS = {
 	rubber: { density: 0.6, stretchStiffness: 4, areaStiffness: 8, bendStiffness: 5e-2, friction: 0.9 }
 };
 const PINS = [ 'none', 'top', 'bottom', 'left', 'right', 'ends' ];
+
+// A cloth's material: a preset, with any of these set on the mesh overriding
+// it (userData.cloth.density and so on). NeDO reads them every step, so they
+// can change, be keyed and be driven while the cloth moves. The ranges stay
+// near the presets; the network was trained on fabric, so far outside them it
+// may misbehave (three-drape stops a step that diverges).
+export const MATERIAL = [
+	{ key: 'density', label: 'Density', min: 0.01, max: 2, step: 0.01, unit: 'kg/m²', title: 'Mass per area: heavier cloth falls faster and swings less in wind' },
+	{ key: 'stretchStiffness', label: 'Stretch', min: 0.5, max: 100, step: 0.5, precision: 1, title: 'How much it resists stretching. Low is elastic, like rubber.' },
+	{ key: 'areaStiffness', label: 'Area', min: 0.5, max: 200, step: 0.5, precision: 1, title: 'How much it resists growing or shrinking in area' },
+	{ key: 'bendStiffness', label: 'Bend', min: 0, max: 0.1, step: 0.0001, precision: 4, title: 'How stiffly it folds. Silk is 0.0002, rubber 0.05.' },
+	{ key: 'friction', label: 'Friction', min: 0, max: 1.5, step: 0.01, title: 'Grip against colliders, the floor and itself' }
+];
+
+// Scene-wide solver settings in the Scene's userData.clothWorld, all read every
+// step except floor. param is the three-drape parameter; to converts.
+export const SOLVER = [
+	{ group: 'world', key: 'wind', label: 'Wind', default: 0, min: - 20, max: 20, step: 0.1, unit: 'm/s', slider: true },
+	{ group: 'world', key: 'windAngle', label: 'Wind Angle', default: 0, min: 0, max: 360, step: 1, precision: 0, unit: '°', slider: true, title: 'Degrees from +X towards +Z' },
+	{ group: 'world', key: 'windDrag', param: 'windDrag', label: 'Air Drag', default: 0.1, min: 0, max: 2, step: 0.01, slider: true, title: 'How strongly the wind pushes the cloth' },
+	{ group: 'world', key: 'gravity', label: 'Gravity', default: 9.81, min: 0, max: 20, step: 0.01, unit: 'm/s²' },
+	{ group: 'world', key: 'damping', param: 'damping', label: 'Damping', default: 0, min: 0, max: 10, step: 0.05, slider: true, title: 'Slows all motion; settles jittery cloth' },
+	{ group: 'world', key: 'floor', label: 'Floor', default: true, keyable: false, title: 'A floor under everything. Used when the simulation starts.' },
+	{ group: 'contact', key: 'contactRadius', param: 'contactRadius', label: 'Collision Radius', default: 0.002, min: 0.0005, max: 0.05, step: 0.0005, precision: 4, unit: 'm', title: 'How close cloth gets to colliders and the floor. A cloth can set its own.' },
+	{ group: 'contact', key: 'contactStiffness', param: 'contactStiffness', label: 'Contact Stiffness', default: 1000, min: 10, max: 10000, step: 10, precision: 0, title: 'How hard colliders push back' },
+	{ group: 'contact', key: 'triangleContact', param: 'triangleContact', label: 'Face Contact', default: false, title: 'Collide cloth faces as well as vertices, so sharp collider edges cannot poke through' },
+	{ group: 'contact', key: 'frictionStick', param: 'frictionStick', label: 'Sticky Friction', default: false, title: 'Carry friction across substeps, so cloth grips instead of creeping' },
+	{ group: 'contact', key: 'frictionEps', param: 'frictionEps', label: 'Friction Slip', default: 0.01, min: 0.001, max: 0.2, step: 0.001, precision: 3, title: 'How far cloth slides before friction takes full hold' },
+	{ group: 'contact', key: 'selfContact', param: 'selfContact', label: 'Self-Collision', default: true, title: 'Cloth cannot pass through itself' },
+	{ group: 'contact', key: 'selfContactRadius', param: 'selfContactRadius', label: 'Self Radius', default: 0.002, min: 0.0005, max: 0.05, step: 0.0005, precision: 4, unit: 'm', self: true },
+	{ group: 'contact', key: 'selfContactStiffness', param: 'selfContactStiffness', label: 'Self Stiffness', default: 1000, min: 10, max: 10000, step: 10, precision: 0, self: true },
+	{ group: 'solver', key: 'stepsPerSecond', param: 'dt', to: value => 1 / value, label: 'Time Step', default: 300, options: { 600: '1/600 s', 300: '1/300 s', 150: '1/150 s', 60: '1/60 s' }, title: 'Smaller steps are more accurate and slower' },
+	{ group: 'solver', key: 'maxSubsteps', label: 'Max Substeps', default: 8, min: 1, max: 32, step: 1, precision: 0, title: 'Steps per frame at most. Too few for the time step plays in slow motion.' },
+	{ group: 'solver', key: 'iterations', param: 'iterations', to: Math.round, label: 'Iterations', default: 15, min: 1, max: 50, step: 1, precision: 0, title: 'Solver passes per step: more is more accurate and slower' },
+	{ group: 'solver', key: 'velocitySmoothing', param: 'velocitySmoothing', label: 'Smoothing', default: 0, min: 0, max: 1, step: 0.01, slider: true, title: 'Blends each step’s velocity with the last, calming flicker' },
+	{ group: 'solver', key: 'adaptiveStart', param: 'adaptiveStart', label: 'Fall Start', default: false, title: 'Start each step from a guess that falls under gravity' }
+];
 const HOSTED = 'https://languel.github.io/threeditor/plugins/cloth.js';
 
 // Panel buttons are glyphs in the editor's icon style (24×24 strokes in
@@ -101,6 +147,37 @@ export function pinTest( THREE, mesh, pin = 'none', amount = 0.05 ) {
 
 }
 
+// The scene-wide settings, from the Scene's userData.clothWorld, falling back
+// to the plugin's options.
+export function worldSettings( scene, defaults = {} ) {
+
+	const world = scene?.userData?.clothWorld ?? {};
+	const settings = {};
+	for ( const { key, default: fallback } of SOLVER ) {
+
+		const preferred = defaults[ key ] ?? fallback;
+		const value = world[ key ];
+		settings[ key ] = typeof fallback === 'boolean' ? ( typeof value === 'boolean' ? value : preferred )
+			: Number.isFinite( value ) ? value : preferred;
+
+	}
+	return settings;
+
+}
+
+// A cloth's material: its preset with the mesh's own values on top.
+export function clothMaterial( userData ) {
+
+	const cloth = userData?.cloth ?? {};
+	const material = { ...( PRESETS[ cloth.preset ] ?? PRESETS.cotton ) };
+	for ( const { key } of MATERIAL ) if ( Number.isFinite( cloth[ key ] ) ) material[ key ] = cloth[ key ];
+	return material;
+
+}
+
+// Whether a cloth has its own values rather than only a preset's.
+export const customMaterial = userData => MATERIAL.some( ( { key } ) => Number.isFinite( userData?.cloth?.[ key ] ) );
+
 export function clothSettings( userData ) {
 
 	const cloth = userData?.cloth;
@@ -108,7 +185,8 @@ export function clothSettings( userData ) {
 	return {
 		preset: PRESETS[ cloth.preset ] ? cloth.preset : 'cotton',
 		pin: PINS.includes( cloth.pin ) ? cloth.pin : 'none',
-		pinAmount: Number.isFinite( cloth.pinAmount ) ? cloth.pinAmount : 0.05
+		pinAmount: Number.isFinite( cloth.pinAmount ) ? cloth.pinAmount : 0.05,
+		contactRadius: Number.isFinite( cloth.contactRadius ) ? cloth.contactRadius : undefined
 	};
 
 }
@@ -120,20 +198,19 @@ export class ClothWorld {
 
 	// library and backend are for tests: { Drape, weights } already loaded, and
 	// 'cpu' to run three-drape's reference solver without a GPU.
-	constructor( THREE, scene, { plugin, wind = 0, floor = true, gravity = 9.81, onError = console.error, library, backend = 'webgpu' } = {} ) {
+	constructor( THREE, scene, { plugin, onError = console.error, library, backend = 'webgpu', ...settings } = {} ) {
 
 		this.THREE = THREE;
 		this.library = library;
 		this.backend = backend;
 		this.scene = scene;
 		this.plugin = plugin;
-		this.wind = wind;
-		this.floor = floor;
-		this.gravity = gravity;
+		this.settings = { ...worldSettings( null ), ...settings };
 		this.onError = onError;
 		this.cloths = [];
 		this.drape = null;
 		this.running = false;
+		this.pending = null;
 		this.time = 0;
 
 	}
@@ -157,9 +234,10 @@ export class ClothWorld {
 		this.stop();
 		if ( ! cloths.length ) return 0;
 		const { Drape, weights } = this.library ?? await loadLibrary( this.plugin );
-		const drape = await Drape.create( { weights, backend: this.backend, params: { gravity: [ 0, - this.gravity, 0 ], wind: [ this.wind, 0, 0 ] } } );
+		const drape = await Drape.create( { weights, backend: this.backend, params: this.params() } );
+		drape.maxSubsteps = Math.max( 1, Math.round( this.settings.maxSubsteps ) );
 		const THREE = this.THREE;
-		if ( this.floor ) {
+		if ( this.settings.floor ) {
 
 			// The floor sits under the lowest collider, or under the cloth when
 			// nothing else is marked, so draped cloth has somewhere to land.
@@ -183,7 +261,8 @@ export class ClothWorld {
 			mesh.updateWorldMatrix( true, false );
 			try {
 
-				const cloth = await drape.addCloth( mesh, { pin: pinTest( THREE, mesh, settings.pin, settings.pinAmount ), material: { ...PRESETS[ settings.preset ] } } );
+				const cloth = await drape.addCloth( mesh, { pin: pinTest( THREE, mesh, settings.pin, settings.pinAmount ), material: clothMaterial( mesh.userData ) } );
+				cloth.contactRadius = settings.contactRadius;
 				this.cloths.push( { mesh, original, geometry, cloth } );
 
 			} catch ( error ) {
@@ -201,11 +280,48 @@ export class ClothWorld {
 
 	}
 
+	// three-drape's parameters from the settings. Wind blows horizontally,
+	// windAngle degrees from +X towards +Z.
+	params( settings = this.settings ) {
+
+		const angle = settings.windAngle * Math.PI / 180;
+		const params = {
+			wind: [ settings.wind * Math.cos( angle ), 0, settings.wind * Math.sin( angle ) ],
+			gravity: [ 0, - settings.gravity, 0 ]
+		};
+		for ( const { key, param, to } of SOLVER ) if ( param ) params[ param ] = to ? to( settings[ key ] ) : settings[ key ];
+		return params;
+
+	}
+
+	// Change settings while running: the scene's (keyed or driven) and each
+	// cloth's material, read again from its mesh.
+	setParams( settings = {} ) {
+
+		this.settings = { ...this.settings, ...settings };
+		if ( ! this.drape ) return;
+		Object.assign( this.drape.params, this.params() );
+		this.drape.maxSubsteps = Math.max( 1, Math.round( this.settings.maxSubsteps ) );
+		for ( const { mesh, cloth } of this.cloths ) {
+
+			cloth.material = clothMaterial( mesh.userData );
+			cloth.contactRadius = clothSettings( mesh.userData )?.contactRadius;
+
+		}
+
+	}
+
 	step( seconds = 1 / 60 ) {
 
 		if ( ! this.running ) return;
 		this.time += seconds;
-		return this.drape.step( Math.min( seconds, 1 / 20 ) );
+		// A step that is still reading results off the GPU when the world stops
+		// fails because stop() frees the buffers; that failure is expected.
+		const drape = this.drape;
+		const step = this.pending = Promise.resolve( drape.step( Math.min( seconds, 1 / 20 ) ) )
+			.catch( error => { if ( this.drape === drape ) throw error; } )
+			.finally( () => { if ( this.pending === step ) this.pending = null; } );
+		return step;
 
 	}
 
@@ -235,15 +351,21 @@ export class ClothWorld {
 	stop() {
 
 		this.running = false;
-		for ( const { mesh, original, geometry } of this.cloths.splice( 0 ) ) {
+		for ( const { mesh, original, geometry, cloth } of this.cloths.splice( 0 ) ) {
 
+			// three-drape writes into whatever geometry the mesh holds, so a step
+			// still in flight must not write into the restored original.
+			cloth.write = () => {};
 			if ( mesh.geometry === geometry ) mesh.geometry = original;
 			geometry.dispose();
 
 		}
-		this.drape?.dispose();
+		// Free the GPU buffers once any step in flight has finished with them.
+		const { drape, pending } = this;
 		this.drape = null;
+		this.pending = null;
 		this.time = 0;
+		if ( drape ) pending ? pending.finally( () => drape.dispose() ) : drape.dispose();
 
 	}
 
@@ -263,10 +385,13 @@ export default {
 		floor: { type: 'boolean', default: true, label: 'Floor' }
 	},
 
-	editor( { editor, THREE, commands, execute, selection, notify, addPanel, addCommand, addTool, on, onCleanup, plugin, options: defaults } ) {
+	editor( ctx ) {
 
-		const settings = { ...defaults };
-		const world = new ClothWorld( THREE, editor.scene, { plugin, wind: settings.wind, floor: settings.floor, onError: notify } );
+		const { editor, THREE, commands, execute, selection, notify, addPanel, addCommand, addTool, on, onCleanup, plugin, options: defaults } = ctx;
+		const refresh = () => ctx.refresh?.();
+
+		const settings = { ...defaults }; // material and pin for meshes marked from the panel
+		const world = new ClothWorld( THREE, editor.scene, { plugin, onError: notify } );
 		let frame = 0, last = 0, pending = false;
 		let refreshPanel = () => {};
 
@@ -285,13 +410,16 @@ export default {
 			if ( ! meshes.length ) throw new Error( 'Select one or more meshes or pencil strokes' );
 			for ( const mesh of meshes ) setUserData( mesh, userData => {
 
+				// Marking keeps a mesh's settings if it already has that role.
+				const cloth = clothSettings( userData ), collider = userData.clothCollider;
 				delete userData.cloth;
 				delete userData.clothCollider;
-				if ( role === 'cloth' ) userData.cloth = { preset: settings.preset, pin: settings.pin, pinAmount: 0.05 };
-				if ( role === 'collider' ) userData.clothCollider = { margin: 0.01 };
+				if ( role === 'cloth' ) userData.cloth = cloth ?? { preset: settings.preset, pin: settings.pin, pinAmount: 0.05 };
+				if ( role === 'collider' ) userData.clothCollider = collider ?? { margin: 0.01 };
 
 			}, role === 'none' ? 'Unmark cloth' : `Mark as ${ role }` );
 			refreshPanel();
+			refresh();
 			return meshes.map( mesh => mesh.uuid );
 
 		}
@@ -303,22 +431,32 @@ export default {
 			last = now;
 			if ( pending ) return;
 			pending = true;
+			// Read every frame, so keyed or driven wind and gravity take effect.
+			world.setParams( worldSettings( editor.scene, defaults ) );
 			Promise.resolve( world.step( seconds ) ).then( redraw, error => { stop(); notify( `Cloth stopped: ${ error.message }` ); } ).finally( () => { pending = false; } );
 
 		}
 
-		async function simulate() {
+		// One start at a time: a second click while NeDO loads waits for the first.
+		let starting = null;
+		function simulate() {
 
-			if ( world.running ) return world.cloths.length;
-			if ( ! navigator.gpu ) throw new Error( 'Cloth needs WebGPU. Try a recent Chrome or Edge.' );
-			world.wind = settings.wind;
-			world.floor = settings.floor;
-			const count = await world.start();
-			if ( ! count ) throw new Error( 'Mark at least one mesh as cloth first' );
-			last = 0;
-			frame = requestAnimationFrame( loop );
-			refreshPanel();
-			return count;
+			if ( world.running ) return Promise.resolve( world.cloths.length );
+			if ( starting ) return starting;
+			if ( ! navigator.gpu ) return Promise.reject( new Error( 'Cloth needs WebGPU. Try a recent Chrome or Edge.' ) );
+			world.settings = worldSettings( editor.scene, defaults );
+			starting = world.start().then( count => {
+
+				if ( ! count ) throw new Error( 'Mark at least one mesh as cloth first' );
+				cancelAnimationFrame( frame );
+				last = 0;
+				frame = requestAnimationFrame( loop );
+				refreshPanel();
+				refresh();
+				return count;
+
+			} ).finally( () => { starting = null; } );
+			return starting;
 
 		}
 
@@ -328,6 +466,7 @@ export default {
 			world.stop();
 			redraw();
 			refreshPanel();
+			refresh();
 
 		}
 
@@ -346,6 +485,98 @@ export default {
 		addCommand( { id: 'simulate', label: 'Simulate Cloth', run: () => simulate().then( count => notify( `Simulating ${ count } cloth${ count === 1 ? '' : 's' }` ), error => notify( error.message ) ) } );
 		addCommand( { id: 'bake', label: 'Bake Cloth', run: () => { try { notify( `Baked ${ bake() }` ); } catch ( error ) { notify( error.message ); } } } );
 
+		// What is what: a glyph after each cloth and collider in the Outliner.
+		const roleOf = object => clothSettings( object.userData ) ? 'cloth' : isMesh( object ) && object.userData.clothCollider ? 'collider' : 'none';
+		ctx.addBadge?.( { id: 'cloth', glyph: GLYPHS.cloth, match: object => roleOf( object ) === 'cloth',
+			title: object => { const { preset, pin } = clothSettings( object.userData ); return `Cloth: ${ customMaterial( object.userData ) ? 'custom' : preset }, pinned ${ pin }`; } } );
+		ctx.addBadge?.( { id: 'collider', glyph: GLYPHS.collider, match: object => roleOf( object ) === 'collider', title: 'Cloth collider' } );
+
+		// Settings as property rows in Properties → Plugins, built like the
+		// editor's own. A field with a path edits userData through an undoable
+		// command; keyable fields get a key diamond and can be driven.
+		const role = {
+			label: 'Role', options: { cloth: 'Cloth', collider: 'Collider', none: 'None' }, default: 'none',
+			title: 'Cloth is simulated; cloth lands on colliders',
+			get: object => roleOf( object ),
+			set: ( object, value ) => { if ( world.running ) notify( 'Stop the simulation to change roles' ); else mark( [ object ], value ); }
+		};
+		const isCloth = object => roleOf( object ) === 'cloth';
+		const startOnly = 'Used when the simulation starts';
+		const title = name => name.replace( /^./, c => c.toUpperCase() );
+
+		// Material: a preset, or Custom once any value below is the mesh's own.
+		// Picking a preset clears those; Custom keeps the values shown.
+		const material = {
+			label: 'Material', options: { ...Object.fromEntries( Object.keys( PRESETS ).map( name => [ name, title( name ) ] ) ), custom: 'Custom' },
+			default: 'cotton', visible: isCloth, title: 'A preset fills in the values below. Change any of them for a custom material.',
+			get: object => customMaterial( object.userData ) ? 'custom' : clothSettings( object.userData ).preset,
+			set: ( object, value ) => setUserData( object, userData => {
+
+				const cloth = { ...userData.cloth };
+				const resolved = clothMaterial( userData );
+				for ( const { key } of MATERIAL ) {
+
+					if ( value === 'custom' ) cloth[ key ] = resolved[ key ];
+					else delete cloth[ key ];
+
+				}
+				if ( value !== 'custom' ) cloth.preset = value;
+				userData.cloth = cloth;
+
+			}, value === 'custom' ? 'Custom cloth material' : 'Cloth material' )
+		};
+		// Material values are read every step, so they can be keyed and driven.
+		const materialFields = MATERIAL.map( ( { key, ...spec } ) => ( {
+			...spec, path: `cloth.${ key }`, type: 'number', slider: true, visible: isCloth,
+			default: object => clothMaterial( object.userData )[ key ]
+		} ) );
+		ctx.addObjectSection?.( {
+			id: 'mesh', title: 'Cloth', match: isMesh,
+			fields: [
+				role,
+				material,
+				...materialFields,
+				{ path: 'cloth.contactRadius', label: 'Collision Radius', type: 'number', min: 0.0005, max: 0.05, step: 0.0005, precision: 4, unit: 'm', visible: isCloth,
+					default: () => worldSettings( editor.scene, defaults ).contactRadius, title: 'How close this cloth gets to colliders. Starts at the scene\'s Collision Radius.' },
+				{ path: 'cloth.pin', label: 'Pin', options: PINS, default: 'none', keyable: false, visible: isCloth,
+					title: 'Vertices held in place. Ends holds where a pencil stroke starts and ends. ' + startOnly },
+				{ path: 'cloth.pinAmount', label: 'Pin Amount', default: 0.05, min: 0.01, max: 0.5, step: 0.01, slider: true, keyable: false,
+					visible: object => isCloth( object ) && clothSettings( object.userData ).pin !== 'none', title: 'How much of the mesh the pin holds. ' + startOnly },
+				{ path: 'clothCollider.margin', label: 'Margin', default: 0.01, min: 0, max: 0.2, step: 0.005, precision: 3, unit: 'm', keyable: false,
+					visible: object => roleOf( object ) === 'collider', title: 'How far cloth stays from the surface. ' + startOnly }
+			]
+		} );
+
+		// The Scene's settings, from the SOLVER table, in three sections.
+		const selfContact = scene => worldSettings( scene, defaults ).selfContact;
+		const worldFields = group => SOLVER.filter( entry => entry.group === group ).map( ( { key, group: _, param: __, to: ___, self, default: fallback, ...spec } ) => ( {
+			...spec, path: `clothWorld.${ key }`, default: defaults[ key ] ?? fallback, ...( self ? { visible: selfContact } : {} )
+		} ) );
+		for ( const [ group, heading ] of [ [ 'world', 'Cloth World' ], [ 'contact', 'Cloth Contact' ], [ 'solver', 'Cloth Solver' ] ] ) {
+
+			ctx.addObjectSection?.( { id: group, title: heading, match: object => object.isScene, fields: worldFields( group ) } );
+
+		}
+
+		// Right-click a selection to mark it, or to run the simulation.
+		const meshesIn = objects => objects.filter( isMesh );
+		const marked = () => { const { cloths, colliders } = ClothWorld.marked( editor.scene ); return cloths.length + colliders.length; };
+		const report = promise => Promise.resolve( promise ).then( count => count && notify( `Simulating ${ count } cloth${ count === 1 ? '' : 's' }` ) );
+		ctx.addContextMenuItem?.( { label: 'Mark as Cloth', match: objects => ! world.running && meshesIn( objects ).some( object => roleOf( object ) !== 'cloth' ), run: objects => mark( objects, 'cloth' ) } );
+		ctx.addContextMenuItem?.( { label: 'Mark as Cloth Collider', match: objects => ! world.running && meshesIn( objects ).some( object => roleOf( object ) !== 'collider' ), run: objects => mark( objects, 'collider' ) } );
+		ctx.addContextMenuItem?.( { label: 'Unmark Cloth', match: objects => ! world.running && meshesIn( objects ).some( object => roleOf( object ) !== 'none' ), run: objects => mark( objects, 'none' ) } );
+		ctx.addContextMenuItem?.( { label: 'Simulate Cloth', match: () => ! world.running && marked() > 0, run: () => report( simulate() ) } );
+		ctx.addContextMenuItem?.( { label: 'Stop Cloth', match: () => world.running, run: stop } );
+
+		// A play/stop button in the viewport's tool strip while the scene has cloth.
+		ctx.addToolbarButton?.( {
+			id: 'run', title: 'Simulate cloth', glyph: GLYPHS.cloth,
+			visible: () => world.running || ClothWorld.marked( editor.scene ).cloths.length > 0,
+			pressed: () => world.running,
+			run: () => world.running ? stop() : report( simulate() )
+		} );
+		on( 'objectChanged', ( object, attribute ) => { if ( attribute === 'userData' ) refresh(); } );
+
 		addPanel( {
 			title: 'Cloth',
 			render( element ) {
@@ -358,10 +589,9 @@ export default {
 						${ iconButton( 'collider', 'cl-collider', 'Mark as collider (cloth lands on it)' ) }
 						${ iconButton( 'unmark', 'cl-none', 'Unmark' ) }
 					</div>
-					<label style="${ row }">Material <select class="cl-preset">${ Object.keys( PRESETS ).map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
-					<label style="${ row }" title="Vertices to hold in place. Ends pins where a pencil stroke starts and ends.">Pin <select class="cl-pin">${ PINS.map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
-					<label style="${ row }">Wind (m/s) <input class="cl-wind" type="number" step="0.5"></label>
-					<label style="display:flex;gap:6px;align-items:center;margin-bottom:10px"><input class="cl-floor" type="checkbox"> Floor</label>
+					<label style="${ row }" title="For meshes you mark as cloth from here. Change a marked mesh in Properties → Plugins.">New cloth material <select class="cl-preset">${ Object.keys( PRESETS ).map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
+					<label style="${ row }" title="For meshes you mark as cloth from here. Ends pins where a pencil stroke starts and ends.">New cloth pin <select class="cl-pin">${ PINS.map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
+					<p style="opacity:.7">Wind, contact and solver settings: select the Scene, then Properties → Plugins.</p>
 					<div style="display:flex;gap:6px;flex-wrap:wrap">
 						${ iconButton( 'simulate', 'cl-run', 'Simulate' ) }
 						${ iconButton( 'reset', 'cl-reset', 'Reset to the start' ) }
@@ -373,29 +603,9 @@ export default {
 				const status = text => { $( '.cl-status' ).textContent = text; };
 				$( '.cl-preset' ).value = settings.preset;
 				$( '.cl-pin' ).value = settings.pin;
-				$( '.cl-wind' ).value = settings.wind;
-				$( '.cl-floor' ).checked = settings.floor;
 
-				// Changing material or pin updates the selected cloths too.
-				const restyle = key => event => {
-
-					settings[ key ] = event.target.value;
-					for ( const mesh of selection().filter( object => clothSettings( object.userData ) ) ) {
-
-						setUserData( mesh, userData => { userData.cloth = { ...userData.cloth, [ key ]: settings[ key ] }; }, 'Change cloth' );
-
-					}
-
-				};
-				$( '.cl-preset' ).onchange = restyle( 'preset' );
-				$( '.cl-pin' ).onchange = restyle( 'pin' );
-				$( '.cl-wind' ).onchange = event => {
-
-					settings.wind = Number( event.target.value ) || 0;
-					if ( world.drape ) world.drape.params.wind = [ settings.wind, 0, 0 ];
-
-				};
-				$( '.cl-floor' ).onchange = event => { settings.floor = event.target.checked; };
+				$( '.cl-preset' ).onchange = event => { settings.preset = event.target.value; };
+				$( '.cl-pin' ).onchange = event => { settings.pin = event.target.value; };
 
 				refreshPanel = () => {
 
@@ -405,13 +615,6 @@ export default {
 					$( '.cl-selection' ).textContent = meshes.length
 						? `${ meshes.length } selected (${ [ ...new Set( roles ) ].join( ', ' ) }). Scene: ${ cloths.length } cloth, ${ colliders.length } collider.`
 						: `Select meshes or pencil strokes. Scene: ${ cloths.length } cloth, ${ colliders.length } collider.`;
-					const current = meshes.map( mesh => clothSettings( mesh.userData ) ).find( Boolean );
-					if ( current ) {
-
-						$( '.cl-preset' ).value = current.preset;
-						$( '.cl-pin' ).value = current.pin;
-
-					}
 					for ( const name of [ '.cl-cloth', '.cl-collider', '.cl-none' ] ) $( name ).disabled = ! meshes.length || world.running;
 					$( '.cl-run' ).disabled = world.running || ! cloths.length;
 					for ( const name of [ '.cl-reset', '.cl-bake', '.cl-stop' ] ) $( name ).disabled = ! world.running;
@@ -461,11 +664,11 @@ export default {
 
 		addTool( {
 			name: 'simulate',
-			description: 'Start, reset, stop or bake the cloth simulation in the editor. Bake keeps the current shape as an undoable edit.',
+			description: 'Start, reset, stop or bake the cloth simulation in the editor. Bake keeps the current shape as an undoable edit. wind sets the Scene\'s wind in m/s.',
 			inputSchema: { type: 'object', properties: { action: { type: 'string', enum: [ 'start', 'reset', 'stop', 'bake', 'status' ] }, wind: { type: 'number' } }, required: [ 'action' ] },
 			run: async ( { action, wind } ) => {
 
-				if ( wind !== undefined ) settings.wind = wind;
+				if ( wind !== undefined ) setUserData( editor.scene, userData => { userData.clothWorld = { ...userData.clothWorld, wind }; }, 'Set cloth wind' );
 				if ( action === 'start' ) return { simulating: await simulate() };
 				if ( action === 'reset' ) world.reset();
 				if ( action === 'stop' ) stop();
@@ -487,7 +690,7 @@ export default {
 			return;
 
 		}
-		const world = new ClothWorld( THREE, scene, { plugin, wind: options.wind, floor: options.floor } );
+		const world = new ClothWorld( THREE, scene, { plugin, ...worldSettings( scene, options ) } );
 		let pending = false;
 		return {
 			start: () => world.start().catch( error => console.error( `Cloth: ${ error.message }` ) ),
@@ -495,6 +698,7 @@ export default {
 
 				if ( pending || ! world.running ) return;
 				pending = true;
+				world.setParams( worldSettings( scene, options ) ); // keyed settings and materials
 				Promise.resolve( world.step( delta > 0 ? delta : 1 / 60 ) ).catch( console.error ).finally( () => { pending = false; } );
 
 			},

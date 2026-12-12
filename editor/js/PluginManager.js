@@ -1,5 +1,5 @@
 import { appAlert, appConfirm, appPrompt } from './AppDialog.js?v=app-dialogs-2';
-import { pluginTemplate } from './PluginTemplate.js?v=plugins-1';
+import { pluginTemplate } from './PluginTemplate.js?v=plugin-ui-2';
 
 // Plugins → Plugin Manager: install, switch on, configure, reload and remove plugins.
 

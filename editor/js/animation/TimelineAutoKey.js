@@ -1,5 +1,5 @@
 import { DEFAULT_POSTPROCESSING } from '../../../engine/render/PostProcessing.js';
-import { availableTargets, readValue } from '../../../engine/animation/TimelineBindings.js';
+import { availableTargets, readUserData, readValue } from '../../../engine/animation/TimelineBindings.js';
 import { scriptParams, scriptParamValue } from '../../../engine/scripting/ScriptParams.js';
 import { targetId } from '../../../engine/animation/TimelineData.js';
 
@@ -28,7 +28,7 @@ function encoded( value ) {
 function collect( editor, command ) {
 
 	if ( command.type === 'MultiCmdsCommand' ) return command.cmdArray.flatMap( item => collect( editor, item ) );
-	const { type, attributeName, object, oldValue, newValue, property, script } = command;
+	const { type, attributeName, object, oldValue, newValue } = command;
 	if ( type === 'SetTextureParametersCommand' ) {
 
 		const selected = editor.selected;
@@ -45,32 +45,50 @@ function collect( editor, command ) {
 	// Scene userData is also used by timeline commands and unrelated scene settings.
 	if ( type === 'SetValueCommand' && attributeName === 'userData' ) {
 
-		if ( oldValue?.armatureBendPose !== newValue?.armatureBendPose ) {
-
-			const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'boneBend' );
-			const offset = ( data, target ) => data?.armatureBendPose?.[ target.property ] ?? 0;
-			return changed( targets, target => offset( oldValue, target ), target => offset( newValue, target ) );
-
-		}
-		if ( ! object.isScene && oldValue?.armatureConstraints !== newValue?.armatureConstraints ) {
-
-			const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'constraint' );
-			const influence = ( data, target ) => {
-
-				const entry = data?.armatureConstraints?.find?.( entry => entry?.id === target.constraintId );
-				return entry ? entry.influence ?? 1 : undefined;
-
-			};
-			return changed( targets, target => influence( oldValue, target ), target => influence( newValue, target ) );
-
-		}
-		if ( ! object.isScene || oldValue?.postprocessing === newValue?.postprocessing ) return [];
-		const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'effect' );
-		const effect = ( data, target ) => data?.postprocessing?.[ target.property ] ?? DEFAULT_POSTPROCESSING[ target.property ];
-		return changed( targets, target => effect( oldValue, target ), target => effect( newValue, target ) );
+		// Plugin fields (kind 'userData') changed by the same command.
+		const fields = availableTargets( object, editor.scripts ).filter( target => target.kind === 'userData' );
+		const field = ( data, target ) => readValue( readUserData( data, target.property.split( '.' ) ) );
+		return [ ...changed( fields, target => field( oldValue, target ), target => field( newValue, target ) ), ...builtIn( editor, command ) ];
 
 	}
+	return properties( editor, command );
 
+}
+
+// The editor's own values kept in userData.
+function builtIn( editor, command ) {
+
+	const { object, oldValue, newValue } = command;
+	if ( oldValue?.armatureBendPose !== newValue?.armatureBendPose ) {
+
+		const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'boneBend' );
+		const offset = ( data, target ) => data?.armatureBendPose?.[ target.property ] ?? 0;
+		return changed( targets, target => offset( oldValue, target ), target => offset( newValue, target ) );
+
+	}
+	if ( ! object.isScene && oldValue?.armatureConstraints !== newValue?.armatureConstraints ) {
+
+		const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'constraint' );
+		const influence = ( data, target ) => {
+
+			const entry = data?.armatureConstraints?.find?.( entry => entry?.id === target.constraintId );
+			return entry ? entry.influence ?? 1 : undefined;
+
+		};
+		return changed( targets, target => influence( oldValue, target ), target => influence( newValue, target ) );
+
+	}
+	if ( ! object.isScene || oldValue?.postprocessing === newValue?.postprocessing ) return [];
+	const targets = availableTargets( object, editor.scripts ).filter( target => target.kind === 'effect' );
+	const effect = ( data, target ) => data?.postprocessing?.[ target.property ] ?? DEFAULT_POSTPROCESSING[ target.property ];
+	return changed( targets, target => effect( oldValue, target ), target => effect( newValue, target ) );
+
+
+}
+
+function properties( editor, command ) {
+
+	const { type, attributeName, object, oldValue, newValue, property, script } = command;
 	const candidates = availableTargets( object, editor.scripts );
 	if ( type === 'SetScriptValueCommand' ) {
 

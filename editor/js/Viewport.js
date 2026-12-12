@@ -35,7 +35,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=tool-pie';
+import { ViewportTools } from './modeling/ViewportTools.js?v=plugin-ui-1';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';

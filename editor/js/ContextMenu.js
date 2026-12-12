@@ -503,6 +503,7 @@ function ContextMenu( editor, viewport ) {
 		if ( canApplyObjectTransforms( editor ) ) actions.push( { label: 'Apply', children: applyActions() } );
 		if ( ! edit && canRunMeshOperation( editor ) && ! editor.viewTools.mode ) actions.push( { label: 'Mesh', children: meshOperationActions( editor ) } );
 		actions.push( ...originActions( editor ) );
+		if ( ! edit && editor.selected ) actions.push( ...editor.plugins?.contextActions( [ ...editor.selector.selection ] ) ?? [] );
 		if ( editor.selected ) for ( const [ value, label ] of [ [ 'bounds', 'Bounds center' ], [ 'bottom', 'Bounds bottom center' ], [ 'median', 'Median' ], [ 'active', 'Active element' ], [ 'origin', 'World origin' ], [ 'cursor', '3D Cursor' ] ] ) actions.push( {
 
 			label: 'Pivot: ' + label, section: 'Transform pivot', run: () => {

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import * as Commands from './commands/Commands.js?v=user-data-section-2';
 import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
 import { defaultOptions, importPlugin, pluginEntry, PLUGIN_API_VERSION } from '../../engine/core/Plugins.js';
+import { registerUserDataTargets } from '../../engine/animation/TimelineBindings.js';
+import { fieldDefault, keyableField } from './PluginFields.js?v=plugin-ui-3';
 
 // Editor plugins. A plugin is one ES module (see docs/plugins.md):
 //
@@ -353,6 +355,47 @@ export class PluginHost {
 
 			},
 
+			// A section in the Properties panel's Plugins tab, shown while the
+			// selected object (or the Scene) matches. fields (an array, or a
+			// function of the object) become standard property rows bound to
+			// userData paths, keyable on the Timeline; see PluginFields.js.
+			// render( element, object, ui ) may add more, with ui.field( field )
+			// for more rows, and return a cleanup function or { update( object ),
+			// dispose() } to refresh in place instead of being rebuilt.
+			addObjectSection: ( { id = 'section', title, match, fields, render } ) => {
+
+				const label = title || entry.name;
+				const remove = contribute( { kind: 'section', id: `${ entry.id }.${ id }`, label, match, fields, render } );
+				const unregister = registerUserDataTargets( object => {
+
+					if ( ! match?.( object ) ) return [];
+					const list = ( typeof fields === 'function' ? fields( object ) : fields ) || [];
+					return list.filter( field => keyableField( field ) && ( field.visible?.( object ) ?? true ) )
+						.map( field => ( { property: field.path, label: `${ label } · ${ field.label }`, default: fieldDefault( field, object ) } ) );
+
+				} );
+				return cleanup( () => { remove(); unregister(); } );
+
+			},
+
+			// A small glyph after an object's name in the Outliner, for objects
+			// that match. glyph is an SVG or text; title may be a function of the object.
+			addBadge: ( { id = 'badge', glyph, title = entry.name, match } ) =>
+				contribute( { kind: 'badge', id: `${ entry.id }.${ id }`, label: entry.name, glyph, title, match } ),
+
+			// An item in the right-click menu of the viewport and the Outliner. It
+			// shows when match( objects ) is true for the selection (all of it).
+			addContextMenuItem: ( { label, section = entry.name, match = () => true, run } ) =>
+				contribute( { kind: 'contextMenu', label, section, match, run } ),
+
+			// A button in the viewport's tool strip. visible() and pressed() are
+			// read again whenever the plugin calls refresh().
+			addToolbarButton: ( { id = 'button', title, glyph, run, visible = () => true, pressed } ) =>
+				contribute( { kind: 'toolbar', id: `${ entry.id }.${ id }`, label: title || entry.name, glyph, run, visible, pressed } ),
+
+			// Redraw the plugin's sections, badges and buttons after its state changed.
+			refresh: () => host.changed(),
+
 			// A tool for page scripts and agents (window.threeditor and WebMCP). The
 			// full name is threeditor_plugin_<plugin>_<name>.
 			addTool: ( { name, description, inputSchema = { type: 'object', properties: {} }, run, readOnly = false } ) => {
@@ -363,6 +406,33 @@ export class PluginHost {
 
 			}
 		};
+
+	}
+
+	// Context menu actions plugins added for these objects (ctx.addContextMenuItem).
+	contextActions( objects ) {
+
+		const actions = [];
+		for ( const item of this.contributions ) {
+
+			if ( item.kind !== 'contextMenu' ) continue;
+			try {
+
+				if ( item.match( objects ) ) actions.push( { label: item.label, section: item.section, run: () => {
+
+					try { const result = item.run( objects ); if ( result?.catch ) result.catch( error => this.notify( error.message ) ); }
+					catch ( error ) { this.notify( error.message ); }
+
+				} } );
+
+			} catch ( error ) {
+
+				console.warn( `Plugin menu item ${ item.label }:`, error );
+
+			}
+
+		}
+		return actions;
 
 	}
 
@@ -403,6 +473,28 @@ export class PluginHost {
 
 	}
 
+	// A plugin installed from this site's own files (plugins/*.js) is updated
+	// with the editor, so a saved copy of its code is replaced by the current
+	// file. If the saved copy was allowed to run, so is the update. Other
+	// plugins, and any fetch that fails (offline), keep their saved code.
+	async freshSource( source, url ) {
+
+		if ( source === undefined || ! url ) return source;
+		try {
+
+			if ( new URL( url, document.baseURI ).origin !== location.origin ) return source;
+			const latest = await fetchText( url );
+			if ( latest !== source && this.trusted( source ) ) this.trust( latest );
+			return latest;
+
+		} catch {
+
+			return source;
+
+		}
+
+	}
+
 	// Start the browser's plugins once at startup.
 	async loadUser() {
 
@@ -410,7 +502,7 @@ export class PluginHost {
 
 			try {
 
-				const entry = pluginEntry( raw );
+				const entry = pluginEntry( { ...raw, source: await this.freshSource( raw.source, raw.url ) } );
 				const record = { entry, scope: 'browser', status: 'inactive' };
 				this.records.set( entry.id, record );
 				await this.activate( record );
@@ -444,6 +536,7 @@ export class PluginHost {
 				if ( url && base && ! handle ) url = new URL( url, base ).href;
 				// Fetch url-only plugins now, so they wait for permission like any other code.
 				if ( source === undefined && url ) source = await fetchText( url );
+				else if ( ! handle && ! base ) source = await this.freshSource( source, url );
 				const entry = pluginEntry( { ...raw, url, source } );
 				if ( this.records.has( entry.id ) ) continue; // a browser plugin of the same id wins
 				const record = { entry, scope: 'project', status: 'inactive', handle, folder: handle ? raw.url : undefined };

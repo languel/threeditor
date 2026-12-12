@@ -54,6 +54,11 @@ The module can import `three` and `three/addons/…` through the page's import m
 | `addCommand( { id, label, run, binding? } )` | A command in the palette, the keymap, and the Plugins menu. |
 | `addMenuItem( { label, run } )` | An entry in the Plugins menu. |
 | `addPanel( { title, render( element ), width? } )` | A floating panel, opened from the Plugins menu. `render` may return a cleanup function. Editor shortcuts keep working while it is open. |
+| `addObjectSection( { id?, title, match( object ), fields?, render?( element, object, ui ) } )` | A section in Properties → Plugins (the puzzle-piece tab), shown while the selected object, or the Scene, matches. `fields` become standard property rows (see [Plugin UI](#plugin-ui)). `render` may add anything else, with `ui.field( field )` for more rows, and may return a cleanup function or `{ update( object ), dispose? }`. |
+| `addBadge( { id?, glyph, title, match( object ) } )` | A glyph after the name of each matching object in the Outliner, so people can see which objects your plugin uses. `glyph` is SVG or text; `title` may be a function of the object. |
+| `addContextMenuItem( { label, section?, match( objects ), run( objects ) } )` | An item in the right-click menu of the viewport and the Outliner, shown when `match` returns true for the selection. Items are grouped under the plugin's name unless you give `section`. |
+| `addToolbarButton( { id?, title, glyph, run, visible?(), pressed?() } )` | A button at the end of the viewport's tool strip. `visible` and `pressed` are checked again whenever the plugin calls `refresh()`. |
+| `refresh()` | Redraw the plugin's sections, badges and buttons after its own state changed. Edits to `userData` through `execute` already redraw them. |
 | `addTool( { name, description, inputSchema, run, readOnly? } )` | A tool for `window.threeditor` and WebMCP, named `threeditor_plugin_<id>_<name>`. |
 | `on( signalName, handler )` | Listen to an editor signal until the plugin turns off. |
 | `notify( message )` | A short message at the bottom of the window. |
@@ -61,6 +66,26 @@ The module can import `three` and `three/addons/…` through the page's import m
 | `plugin`, `apiVersion` | `{ id, name, version, scope, url }`, and the plugin API version (1). `url` is the absolute address the plugin was installed from, if any. Use it to load files that sit next to the plugin, because a project stores the plugin's source and runs it from a blob URL, where `import.meta.url` can't resolve relative paths. |
 
 Change the scene through commands so that Undo works. To keep data with objects, write `userData` with `SetValueCommand`. The data saves with the project and reaches the runtime.
+
+## Plugin UI
+
+Follow this pattern so a plugin looks and behaves like the rest of the editor. `npm run create-plugin` and Plugin Manager → New Plugin start from it, and [`plugins/cloth.js`](../plugins/cloth.js) is the full example.
+
+1. **Keep settings in `userData`.** Per-object settings go in the object's `userData` (`userData.spin`, `userData.cloth`); settings for the whole scene go in the Scene's (`userData.clothWorld`). Change them with `execute( new commands.SetValueCommand( editor, object, 'userData', next ) )` so they undo, save with the project, and reach `runtime()`. Plugin `options` are only for defaults and preferences.
+2. **Show them as fields.** Give `addObjectSection` a `fields` list. Each field becomes a row like the editor's own Object, Material and script parameter rows: a label, a key diamond, and a control chosen from the field:
+
+   | Field | Control |
+   | --- | --- |
+   | `default` is a number | A drag number, with `min`, `max`, `step`, `precision` and `unit`. Add `slider: true` (with `min` and `max`) for a slider beside it. |
+   | `default` is `true` or `false` | A switch. |
+   | `options: [ values ]` or `{ value: label }` | A dropdown. |
+   | `default` is a string | A text field. |
+
+   `path` (such as `'spin.speed'`) is where the value lives in `userData`. `get( object )` and `set( object, value )` replace it for values kept another way, such as a role that adds or removes a whole block. `visible( object )` hides a row that doesn't apply, and `title` is its tooltip.
+3. **Make live values keyable.** A field with a `path` gets a key diamond, so it can be keyed, recorded and driven on the Timeline like any property (target kind `userData`). Do this only for values your plugin reads every frame. Mark settings it reads once, such as when a simulation starts, with `keyable: false`.
+4. **Show what is what.** `addBadge` marks the objects your plugin uses in the Outliner. `addContextMenuItem` adds and removes the behaviour from the right-click menus. `addToolbarButton` is for one action people repeat, like play/stop.
+5. **Keep panels for the whole plugin.** An `addPanel` panel is for actions that aren't about one object (Simulate, Bake, Stop). Per-object settings belong in the section, not the panel.
+6. **Read the settings in `runtime()`.** Read them every frame, so keyed and driven values play in Play mode and published pages.
 
 ## Runtime API
 
@@ -172,7 +197,14 @@ Tools that plugins add with `ctx.addTool` register with WebMCP while the plugin 
 
 [`plugins/cloth.js`](../plugins/cloth.js) simulates any mesh or pencil stroke as cloth. It uses [three-drape](https://github.com/serdarozturk/three-drape), a WebGPU port of NeDO, the Neural Deformable Optimizer, in which a small trained network solves each implicit cloth step. It shows how a plugin can bring a large library with it.
 
-- **Editor:** the **Cloth…** panel marks the selection as **Cloth** (with a material preset and pins) or as a **Collider**, and stores the choice in `userData.cloth` or `userData.clothCollider`. **Simulate** runs every marked cloth in the viewport, **Reset** restarts it, and **Bake** keeps the current shape as an undoable `SetGeometryCommand`. Agents get `threeditor_plugin_example_cloth_mark` and `threeditor_plugin_example_cloth_simulate`.
+- **Editor:** each mesh's role (cloth, collider or neither) and its settings live in `userData.cloth` or `userData.clothCollider`. The plugin shows them in every place the API offers:
+  - **Properties → Plugins:** a Cloth section for the selected mesh. It sets the role, and for cloth a material preset (silk, cotton, denim, rubber) with its density, stretch, area and bend stiffness and friction, its own collision radius, the pin and pin amount; for a collider, its margin. Changing a value makes the material Custom; picking a preset again clears the mesh's own values. With the Scene selected, three sections set the rest of three-drape: Cloth World (wind, wind angle, air drag, gravity, damping, floor), Cloth Contact (collision radius and stiffness, face contact, sticky friction, friction slip, self-collision and its radius and stiffness) and Cloth Solver (time step, max substeps, iterations, smoothing, fall start). NeDO reads all of these every step, so they change while the cloth moves and can be keyed and driven. Pin, pin amount, margin and floor apply when the simulation starts. The ranges stay near the presets, since the network was trained on fabric.
+  - **Outliner:** a cloth or collider glyph after each marked object's name, with its settings as a tooltip.
+  - **Right-click menus:** Mark as Cloth, Mark as Cloth Collider, Unmark Cloth, and Simulate or Stop Cloth.
+  - **Tool strip:** a play/stop button while the scene has cloth.
+  - **Cloth… panel (Plugins menu):** the whole-simulation actions: Simulate, Reset, Bake and Stop, plus buttons to mark the selection, with the material and pin those get.
+
+  **Bake** keeps the current shape as an undoable `SetGeometryCommand`. Agents get `threeditor_plugin_example_cloth_mark` and `threeditor_plugin_example_cloth_simulate`.
 - **Runtime:** marked cloth simulates in Play mode and published pages, and returns to its authored shape on Stop. The simulation writes into a private copy of each geometry.
 - **Pins:** `top`, `bottom`, `left` and `right` hold a band of vertices along that side of the bounding box. `ends` holds the first and last vertices of the position list, which are where a pencil stroke starts and ends.
 - **Library:** `plugins/vendor/three-drape/` holds the solver as one ES module and its weights (118 KB), loaded the first time something is simulated. They are found next to the plugin's own address, or on the hosted site when the plugin was pasted in as source.

@@ -216,7 +216,7 @@ A target names what a track animates: `{ kind, object, property }`, where `objec
 | `constraint` | `constraintId` | Constraint influence |
 | `boneBend` | — | Bendy bone settings |
 
-`availableTargets( object, scripts )` lists the targets for an object. `timelineBinding( engine.timeline.context, target )` returns `{ read, write }` for one.
+`availableTargets( object, scripts )` lists the targets for an object. `timelineBinding( engine.timeline.context, target )` returns `{ read, write }` for one. A `userData` target, `{ object, kind: 'userData', property: 'cloth.pinAmount' }`, keys one number, boolean or string inside `object.userData` and replaces `userData` immutably when it writes. `registerUserDataTargets( object => [ { property, label, default } ] )` offers such targets for an object (plugin fields do this) and returns a function that removes them.
 
 ## Rules for engine code
 

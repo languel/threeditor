@@ -15,6 +15,7 @@ import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=user-
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
 import { SidebarConstraints } from './Sidebar.Constraints.js?v=user-data-section-2';
+import { SidebarPluginSections } from './Sidebar.PluginSections.js?v=plugin-ui-2';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;
@@ -30,6 +31,8 @@ function SidebarProperties( editor, sceneSettings, container ) {
 	container.addTab( 'modelingTab', 'Modeling', new SidebarModeling( editor ), 'sidebar/properties/modeling' );
 	container.addTab( 'modifiersTab', 'Modifiers', new SidebarModifiers( editor ), 'sidebar/properties/modifiers' );
 	container.addTab( 'animationsTab', 'Animations', new SidebarAnimationClips( editor ), 'sidebar/properties/animations' );
+	const pluginSections = new SidebarPluginSections( editor, () => toggleTabs( editor.selected ) );
+	container.addTab( 'pluginsTab', 'Plugins', pluginSections, 'sidebar/properties/plugins' );
 	const toolPanel = new UIPanel().addClass( 'active-tool-properties' );
 	toolPanel.dom.setAttribute( 'role', 'region' );
 	toolPanel.dom.setAttribute( 'aria-label', 'Tool properties' );
@@ -62,6 +65,7 @@ function SidebarProperties( editor, sceneSettings, container ) {
 			modelingTab: !! object && ( !! object.geometry?.userData.modeling || editableMesh( object ) || canMaskLight( object ) ),
 			modifiersTab: !! object && canModify( object ),
 			animationsTab: !! object?.animations.length,
+			pluginsTab: pluginSections.hasSections( object ),
 			toolTab: !! editor.viewTools.toolPropertiesMode
 		};
 		for ( const tab of properties.tabs ) tab.setHidden( ! visible[ tab.dom.id ] );

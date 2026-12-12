@@ -1,9 +1,9 @@
 import { UITabbedPanel } from './libs/ui.js';
 import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
-import { icon, KEY_ICONS } from './Glyphs.js?v=armature-glyph';
+import { icon, KEY_ICONS } from './Glyphs.js?v=plugin-ui-1';
 
-import { SidebarScene } from './Sidebar.Scene.js?v=user-data-section-2';
-import { SidebarProperties } from './Sidebar.Properties.js?v=brush-rings';
+import { SidebarScene } from './Sidebar.Scene.js?v=plugin-ui-1';
+import { SidebarProperties } from './Sidebar.Properties.js?v=plugin-ui-2';
 import { SidebarProject } from './Sidebar.Project.js?v=plugins-1';
 import { SidebarSettings } from './Sidebar.Settings.js?v=tool-pie';
 import { SidebarStreams } from './Sidebar.Streams.js?v=user-data-section-2';

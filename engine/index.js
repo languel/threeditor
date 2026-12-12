@@ -16,7 +16,7 @@ export { applyPresentation, presentationSettings, PRESENTATION_MODES } from './p
 // Timeline
 export { TimelineRuntime } from './animation/TimelineRuntime.js';
 export { timelineData, timelineEnd, valueAt, putKey, targetId } from './animation/TimelineData.js';
-export { timelineBinding, availableTargets } from './animation/TimelineBindings.js';
+export { timelineBinding, availableTargets, registerUserDataTargets, readUserData, writeUserData } from './animation/TimelineBindings.js';
 
 // Camera, streams and input
 export { createCameraController } from './camera/CameraController.js';

@@ -183,6 +183,48 @@ export class ViewportTools {
 		this.transformTools.setAttribute( 'role', 'group' );
 		this.transformTools.setAttribute( 'aria-label', 'Transform tools' );
 		this.toolButtons.get( 'cursor' ).after( this.transformTools );
+		// Buttons plugins add (ctx.addToolbarButton), at the end of the strip.
+		this.pluginTools = element( 'div', strip );
+		this.pluginTools.className = 'viewport-plugin-tools';
+		this.pluginTools.setAttribute( 'role', 'group' );
+		this.pluginTools.setAttribute( 'aria-label', 'Plugin tools' );
+		const drawPluginTools = () => {
+
+			const buttons = [];
+			for ( const item of editor.plugins?.contributions ?? [] ) {
+
+				if ( item.kind !== 'toolbar' ) continue;
+				try {
+
+					if ( ! item.visible() ) continue;
+					const button = document.createElement( 'button' );
+					button.type = 'button';
+					button.title = `${ item.label } (${ item.pluginName })`;
+					button.setAttribute( 'aria-label', item.label );
+					button.innerHTML = /^\s*<svg[\s>]/i.test( item.glyph ?? '' ) ? item.glyph : '';
+					if ( ! button.innerHTML ) button.textContent = item.glyph || item.label.slice( 0, 2 );
+					if ( item.pressed ) button.setAttribute( 'aria-pressed', String( !! item.pressed() ) );
+					button.onclick = () => {
+
+						try { const result = item.run(); if ( result?.catch ) result.catch( error => editor.plugins.notify( error.message ) ); }
+						catch ( error ) { editor.plugins.notify( error.message ); }
+
+					};
+					buttons.push( button );
+
+				} catch ( error ) {
+
+					console.warn( `Plugin button ${ item.label }:`, error );
+
+				}
+
+			}
+			this.pluginTools.replaceChildren( ...buttons );
+			this.pluginTools.hidden = ! buttons.length;
+
+		};
+		editor.plugins?.listeners.add( drawPluginTools );
+		drawPluginTools();
 		const selectTool = this.toolButtons.get( '' );
 		selectTool.classList.add( 'viewport-selection-trigger' );
 		selectTool.setAttribute( 'aria-haspopup', 'true' );

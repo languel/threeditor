@@ -1780,6 +1780,7 @@ body.presenting #player:has( > .presentation-exit.always-visible ) > .viewport-p
 .viewport-parameter-list .Select, .viewport-parameter-list .Input { max-width: 108px; box-sizing: border-box; }
 .viewport-parameter-label { flex: 0 1 38%; min-width: 0; }
 .script-parameter-row > .script-param-slider-group,
+.plugin-field > .script-param-slider-group,
 .viewport-parameter-group .script-param-slider-group {
 	display: flex;
 	flex: 1;
@@ -3611,6 +3612,18 @@ body .viewport-tool-panel .Button.model-control-button[aria-pressed="true"] {
 .modifier-param input[type=number] { width: 80px; min-width: 0; }
 
 .viewport-transform-tools { display: grid; gap: 3px; }
+.viewport-plugin-tools { display: grid; gap: 3px; border-top: 1px solid var(--theme-surface); padding-top: 5px; }
+.viewport-plugin-tools[hidden] { display: none; }
+.viewport-plugin-tools button { display: grid; place-items: center; min-height: 30px; }
+.plugin-badge { display: inline-flex; vertical-align: -2px; opacity: .8; }
+.plugin-badge svg { width: 13px; height: 13px; }
+.plugin-section { margin-bottom: 8px; }
+.plugin-section > summary { cursor: pointer; color: var(--theme-text); margin-bottom: 6px; }
+.plugin-section-body { display: grid; gap: 6px; }
+.plugin-field { display: flex; align-items: center; min-width: 0; }
+.plugin-field > .Label { flex: none; }
+.plugin-field > .script-param-slider-group { max-width: 180px; }
+.plugin-field > .script-param-slider-group > .Input { flex-basis: 72px; }
 .viewport-transform-tools button { display: grid; place-items: center; min-height: 30px; }
 .viewport-selection-trigger { position: relative; }
 .viewport-selection-trigger::after {

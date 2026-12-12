@@ -1,6 +1,6 @@
 import { UIPanel, UIRow, UIHorizontalRule } from './libs/ui.js';
 import { appAlert } from './AppDialog.js?v=app-dialogs-2';
-import { openPluginManager } from './PluginManager.js?v=plugins-1';
+import { openPluginManager } from './PluginManager.js?v=plugin-ui-2';
 
 // Plugins menu: the manager, the project folder, and whatever the active
 // plugins contribute (commands, panels, menu items).
@@ -41,7 +41,7 @@ function MenubarPlugins( editor ) {
 		const folder = editor.projectFolder;
 		item( 'Open Project Folder…', () => folder.open() );
 		item( folder.handle ? `Save to “${ folder.name }”` : 'Save to Project Folder…', () => folder.handle ? folder.save().then( () => editor.plugins.notify( `Saved to ${ folder.name }` ) ) : folder.open() );
-		const contributions = [ ...editor.plugins.contributions ];
+		const contributions = [ ...editor.plugins.contributions ].filter( contribution => [ 'menu', 'command', 'panel' ].includes( contribution.kind ) );
 		if ( ! contributions.length ) return;
 		options.add( new UIHorizontalRule() );
 		for ( const contribution of contributions.sort( ( a, b ) => a.pluginName.localeCompare( b.pluginName ) || a.label.localeCompare( b.label ) ) ) {

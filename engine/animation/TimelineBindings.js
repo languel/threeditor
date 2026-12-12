@@ -90,6 +90,58 @@ function addProperties( items, source, target, prefix = '', keys ) {
 
 }
 
+// userData targets: { object, kind: 'userData', property: 'cloth.pinAmount' }
+// key or drive one number, boolean or string inside object.userData, such as
+// a field a plugin shows. Writes replace userData immutably, so undo snapshots
+// of the old userData stay intact. Providers say which paths an object offers.
+const userDataProviders = new Set();
+
+export function registerUserDataTargets( provider ) {
+
+	userDataProviders.add( provider );
+	return () => userDataProviders.delete( provider );
+
+}
+
+function userDataPath( property ) {
+
+	const path = String( property ).split( '.' );
+	return path.every( key => key && ! reserved.has( key ) ) ? path : null;
+
+}
+
+export function readUserData( userData, path ) {
+
+	let value = userData;
+	for ( const key of path ) value = value != null && typeof value === 'object' && Object.hasOwn( value, key ) ? value[ key ] : undefined;
+	return value;
+
+}
+
+// The value a provider gives a path the object doesn't store yet.
+function userDataDefault( object, property ) {
+
+	for ( const provider of userDataProviders ) {
+
+		try {
+
+			const found = ( provider( object ) || [] ).find( item => item.property === property );
+			if ( found && found.default !== undefined ) return found.default;
+
+		} catch { /* a failing provider offers nothing */ }
+
+	}
+
+}
+
+export function writeUserData( userData, path, value ) {
+
+	const [ key, ...rest ] = path;
+	const owner = userData != null && typeof userData === 'object' ? userData : {};
+	return { ...owner, [ key ]: rest.length ? writeUserData( owner[ key ], rest, value ) : value };
+
+}
+
 export function discreteTarget( target ) {
 
 	return discrete.has( target.property ) && target.kind !== 'script' && target.kind !== 'uniform';
@@ -148,6 +200,24 @@ export function availableTargets( object, scripts ) {
 
 		const label = Object.keys( object.morphTargetDictionary || {} ).find( name => object.morphTargetDictionary[ name ] === index );
 		items.push( { object: id, kind: 'morph', property: String( index ), label: 'Morph · ' + ( label || index + 1 ) } );
+
+	}
+	for ( const provider of userDataProviders ) {
+
+		try {
+
+			for ( const { property, label } of provider( object ) || [] ) {
+
+				const path = userDataPath( property );
+				if ( path && readValue( readUserData( object.userData, path ) ?? userDataDefault( object, property ) ) !== undefined ) items.push( { object: id, kind: 'userData', property, label } );
+
+			}
+
+		} catch ( error ) {
+
+			console.warn( 'userData targets:', error );
+
+		}
 
 	}
 	return items;
@@ -212,6 +282,28 @@ export function timelineBinding( context, target ) {
 
 	};
 
+	if ( kind === 'userData' ) {
+
+		// A path the object doesn't store yet reads as its provider's default,
+		// and keys played back in Play mode create it.
+		const path = userDataPath( property );
+		if ( ! path ) return;
+		const fallback = userDataDefault( object, property );
+		const current = () => readUserData( object.userData, path ) ?? fallback;
+		if ( readValue( current() ) === undefined && userDataProviders.size ) return;
+		return {
+			read: () => readValue( current() ),
+			write: value => {
+
+				const current = readUserData( object.userData, path ) ?? fallback;
+				const next = typeof current === 'number' ? Number( value ) : typeof current === 'boolean' ? !! value : value;
+				if ( readValue( next ) === undefined || Object.is( current, next ) ) return;
+				object.userData = writeUserData( object.userData, path, next );
+
+			}
+		};
+
+	}
 	if ( kind === 'morph' ) {
 
 		if ( ! Number.isFinite( object.morphTargetInfluences?.[ property ] ) ) return;
