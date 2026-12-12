@@ -1,21 +1,21 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=stroke-brushes';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=glyph-pies';
 import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=stroke-brushes';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=stroke-brushes';
-import { SidebarMaterial } from './Sidebar.Material.js?v=stroke-brushes';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=stroke-brushes-2';
-import { editableMesh } from './modeling/ModelViewport.js?v=stroke-brushes-2';
+import { SidebarObject } from './Sidebar.Object.js?v=glyph-pies';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=glyph-pies';
+import { SidebarMaterial } from './Sidebar.Material.js?v=glyph-pies';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=glyph-pies';
+import { editableMesh } from './modeling/ModelViewport.js?v=glyph-pies';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=stroke-brushes';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=stroke-brushes';
+import { SidebarScript } from './Sidebar.Script.js?v=snap-pie-key';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=glyph-pies';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=stroke-brushes';
-import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=stroke-brushes';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=glyph-pies';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=glyph-pies';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;

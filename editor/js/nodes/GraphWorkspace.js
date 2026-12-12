@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=stroke-brushes';
+import { comboFromEvent } from '../Keymap.js?v=snap-pie-key';
 
 export function bindGraphHistory( editor, panel ) {
 

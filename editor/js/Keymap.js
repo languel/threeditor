@@ -1,6 +1,6 @@
 import { shadingModes } from './ViewportShading.js?v=live-preview';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=stroke-brushes';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=glyph-pies';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
@@ -104,8 +104,8 @@ const definitions = [
  ['joinMeshes','Join meshes','Edit','',control+'+j'],
  ['objectNames','Toggle object names','View','shift+l','alt+shift+l'],
  ['toggleSnap','Toggle magnet snapping','Transform','shift+tab','shift+tab'], ['orientationPie','Open orientation menu','Transform',',',','],
- ['placementPie','Open placement menu','Transform','alt+,','alt+,'],
- ['gridPie','Open grid menu','View','shift+g','shift+g'], ['snapPie','Open snap target menu','View','shift+s','alt+shift+s'], ['cursorSnapPie','Snap selection and 3D Cursor','View','','shift+s'], ['pivotPie','Open pivot menu','View','.','.'],
+ ['placementPie','Open placement menu','Transform','shift+,','shift+,'],
+ ['gridPie','Open grid menu','View','shift+g','shift+g'], ['snapPie','Open snap target menu','View','shift+.','shift+.'], ['cursorSnapPie','Snap selection and 3D Cursor','View','','shift+s'], ['pivotPie','Open pivot menu','View','.','.'],
  ['grid','Toggle grid','Transform','alt+g','alt+g'], ['cameraHelpers','Toggle camera helpers','View','',''], ['lightHelpers','Toggle light helpers','View','',''], ['skeletonHelpers','Toggle skeleton helpers','View','',''],
  ['timelineInsertKey','Insert timeline keyframe','Animation','i','i'],
  ['animationPlayReverse','Play animation in reverse','Animation','',control+'+shift+space'],
@@ -126,6 +126,7 @@ function comboFromEvent( event ) {
  else if ( event.code === 'BracketLeft' ) key = '[';
  else if ( event.code === 'BracketRight' ) key = ']';
  else if ( event.code === 'Comma' ) key = ',';
+ else if ( event.code === 'Period' ) key = '.';
  else if ( event.altKey && event.code?.startsWith( 'Key' ) ) key = event.code.slice( 3 ).toLowerCase();
  else if ( key === ' ' ) key = 'space';
  const mod = /Mac|iPhone|iPad/.test( navigator.platform ) ? event.metaKey : event.ctrlKey;

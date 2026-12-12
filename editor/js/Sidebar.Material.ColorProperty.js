@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=stroke-brushes';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=glyph-pies';
 import { UIColor, UINumber, UIRow, UIText } from './libs/ui.js';
 import { SetMaterialColorCommand } from './commands/SetMaterialColorCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';

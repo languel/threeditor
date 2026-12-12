@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=stroke-brushes';
+import { icon } from '../Glyphs.js?v=glyph-pies';
 
 function labelContent( node, label, glyph ) {
 

@@ -221,6 +221,8 @@ const ICONS = {
 	redo: svg( '<path d="M15 7l5 5-5 5"/><path d="M20 12H9a5 5 0 000 10h2"/>' ),
 	up: svg( '<path d="M6 14l6-6 6 6"/>' ),
 	down: svg( '<path d="M6 10l6 6 6-6"/>' ),
+	left: svg( '<path d="M14 6l-6 6 6 6"/>' ),
+	right: svg( '<path d="M10 6l6 6-6 6"/>' ),
 	film: svg( '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4"/>' ),
 	layers: svg( '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>' ),
 	note: svg( '<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4"/>' ),

@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=stroke-brushes';
+import { icon } from './Glyphs.js?v=glyph-pies';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 
 export function WorkspaceTabs( editor, sidebar, sidebarDock ) {
@@ -38,13 +38,13 @@ export function WorkspaceTabs( editor, sidebar, sidebarDock ) {
 		} ],
 		[ 'Modeling', 'meshBuild', () => show3D( 'edit' ) ],
 		[ 'Sculpting', 'sculptTool', () => show3D( 'sculpt' ) ],
-		[ 'UV Editing', 'toolGrid', () => {
+		[ 'UV Editing', 'editorUV', () => {
 
 			view.setWorkspaceMode( 'edit' );
 			flat.open( 'uv' );
 
 		} ],
-		[ 'Image & Vector', 'pathDraw', () => flat.open( 'image' ) ],
+		[ 'Image & Vector', 'editorImage', () => flat.open( 'image' ) ],
 		[ 'Paint', 'surfaceBrush', () => show3D( 'paint' ) ],
 		[ 'Geometry Nodes', 'editorNodes', () => {
 
@@ -65,14 +65,14 @@ export function WorkspaceTabs( editor, sidebar, sidebarDock ) {
 			flat.open( 'shader' );
 
 		} ],
-		[ 'Animation', 'play', () => {
+		[ 'Animation', 'editorTimeline', () => {
 
 			show3D( 'object' );
 			editor.timeline.reveal();
 			editor.signals.animationPanelResized.dispatch( Math.min( 240, Math.round( window.innerHeight * .3 ) ) );
 
 		} ],
-		[ 'Scripting', 'code', () => flat.open( 'script' ) ],
+		[ 'Scripting', 'editorScript', () => flat.open( 'script' ) ],
 		[ 'Logic Nodes', 'editorLogicNodes', () => {
 
 			view.setWorkspaceMode( 'object' );

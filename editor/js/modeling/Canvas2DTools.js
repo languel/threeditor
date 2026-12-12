@@ -1,4 +1,4 @@
-import { modelButton } from './ModelControls.js?v=stroke-brushes';
+import { modelButton } from './ModelControls.js?v=glyph-pies';
 
 export const selectionTools2D = [
 	[ 'select', 'Select', 'toolSelect' ], [ 'box', 'Box Select', 'selectBox' ],

@@ -1,4 +1,4 @@
-import { atStations, resampleStations, sculptNeighbors, sculptPoints, simplifyStations } from './SculptBrush.js?v=stroke-brushes-2';
+import { atStations, resampleStations, sculptNeighbors, sculptPoints, simplifyStations } from './SculptBrush.js?v=resample-curve';
 import { closestPointOnSegment, interpolatePoint, segmentCount } from './Contour.js';
 
 // One pass of a brush over a 2D outline (points in pixels), with the same brushes and modifiers as

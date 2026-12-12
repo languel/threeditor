@@ -1,15 +1,15 @@
-import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=stroke-brushes';
+import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=glyph-pies';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
-import { icon } from '../Glyphs.js?v=stroke-brushes';
+import { icon } from '../Glyphs.js?v=glyph-pies';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
 import { grainOpacity } from './PencilGrain.js?v=texture-projection';
-import { TexturePaintStroke } from './TexturePaint.js?v=stroke-brushes';
+import { TexturePaintStroke } from './TexturePaint.js?v=glyph-pies';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=stroke-brushes';
-import { modelButton, modelField } from './ModelControls.js?v=stroke-brushes';
+import { formatCombo } from '../Keymap.js?v=snap-pie-key';
+import { modelButton, modelField } from './ModelControls.js?v=glyph-pies';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=user-data-section-2';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
@@ -20,7 +20,7 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=stroke-brushes-2';
+import { openMaskEditor } from './MaskEditor.js?v=glyph-pies';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from '../TransformOptions.js?v=pivots-1';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
@@ -29,7 +29,7 @@ import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
 import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=user-data-section-2';
-import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=stroke-brushes';
+import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=glyph-pies';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
 
@@ -156,17 +156,28 @@ export class ViewportTools {
 
 			const control = element( 'button', strip );
 			control.type = 'button';
-			control.onclick = mode === 'pencil' ? () => this.togglePencil() : mode ? () => this.setMode( mode ) : () => this.openSelectionMenu();
+			control.onclick = mode === 'pencil' ? () => this.togglePencil() : mode ? () => this.setMode( mode ) : () => this.selectOrOpenMenu();
 			control.innerHTML = icon( glyph );
 			control.title = mode === 'cursor' ? label + ' (Shift+right-click)' : label;
 			control.setAttribute( 'aria-label', label );
 			return [ mode, control ];
 
 		} ) );
+		// Sculpt as a tool inside Edit mode, beside Pencil, so moving points and brushing are one click apart.
+		// The Sculpt entry in the mode menu stays as its own mode.
+		this.sculptButton = modelButton( strip, 'Sculpt brush · in Edit Mode', 'sculptTool', () => this.run( () => this.toggleSculptTool() ) );
+		this.toolButtons.get( 'pencil' ).after( this.sculptButton );
 		this.geometryTools = element( 'div', this.panel.parentNode );
 		this.geometryTools.className = 'viewport-geometry-tools';
 		this.geometryTools.setAttribute( 'role', 'group' );
 		this.geometryTools.setAttribute( 'aria-label', 'Viewport Toolbar' );
+		// A clicked tool button gives up focus, as the mode menu does, so Space and Shift+Space reach the
+		// keymap (tool pie, playback) instead of pressing the button again. Keyboard activation keeps focus.
+		this.geometryTools.addEventListener( 'click', event => {
+
+			if ( event.detail ) event.target.closest?.( 'button' )?.blur();
+
+		} );
 		this.restoreToolbar = modelButton( this.panel.parentNode, 'Show Viewport Toolbar', 'panel', () => this.toggleToolbar() );
 		this.restoreToolbar.classList.add( 'viewport-restore-toolbar' );
 		const updateToolbarHint = () => {
@@ -272,7 +283,6 @@ export class ViewportTools {
 		this.penButton = modelButton( this.primary, 'Polybuild (6)', 'topologyPen', () => this.run( () => editor.modeling.togglePen() ) );
 		this.knifeButton = modelButton( this.primary, 'Knife (K)', 'knifeTool', () => this.run( () => editor.modeling.toggleKnife() ) );
 		this.penButton.title = 'Polybuild / Topology pen (6)';
-		this.sculptButton = modelButton( this.primary, 'Sculpt brushes', 'sculptTool', () => this.run( () => editor.modeling.setBrush( editor.modeling.brush && editor.modeling.brush !== 'freehand' ? '' : 'grab' ) ) );
 		this.actionMenu = element( 'details', this.panel );
 		this.actionMenu.className = 'model-action-menu';
 		const summary = element( 'summary', this.actionMenu );
@@ -469,6 +479,7 @@ export class ViewportTools {
 		if ( this.mode ) this.setMode( '' );
 		const needsEdit = mode === 'edit' || mode === 'sculpt';
 		if ( model.editMode !== needsEdit ) model.setMode( needsEdit ? 'edit' : 'object' );
+		model.brushTool = false;
 		if ( mode === 'sculpt' ) model.setBrush( 'grab' );
 		else if ( model.brush ) model.setBrush( '' );
 		this.refreshWorkspace();
@@ -478,6 +489,38 @@ export class ViewportTools {
 	toggleWorkspaceMode() {
 
 		this.setWorkspaceMode( this.editor.modeling.editMode || this.armature.editing ? 'object' : 'edit' );
+
+	}
+
+	// Back to selecting in one click while a brush, pen or knife is on; otherwise choose a selection tool.
+	selectOrOpenMenu() {
+
+		const model = this.editor.modeling;
+		if ( ! this.mode && model.editMode && ( model.brush || model.pen || model.knife ) && ! model.adding ) {
+
+			this.run( () => model.setSelectionTool( model.selectionTool ) );
+			return;
+
+		}
+		this.openSelectionMenu();
+
+	}
+
+	toggleSculptTool() {
+
+		const model = this.editor.modeling;
+		if ( ! this.mode && model.editMode && model.brush && model.brush !== 'freehand' ) {
+
+			model.setBrush( '' );
+			return;
+
+		}
+		if ( this.mode ) this.setMode( '' );
+		if ( ! model.editMode ) model.setMode( 'edit' );
+		model.brushTool = true;
+		model.setBrush( model.sculptBrushes.some( ( [ id ] ) => id === model.lastBrush ) ? model.lastBrush : 'grab' );
+		if ( ! model.brush ) model.brushTool = false;
+		this.refreshWorkspace();
 
 	}
 
@@ -529,7 +572,7 @@ export class ViewportTools {
 			else if ( option.value === 'weights' ) option.disabled = ! this.editor.selected?.userData.armatureBinding;
 
 		}
-		this.modeSelect.value = this.armature.mode || ( this.mode === 'weights' ? 'weights' : this.mode === 'paint' || this.pencilFromPaint ? 'paint' : edit && model.brush && model.brush !== 'freehand' ? 'sculpt' : edit ? 'edit' : 'object' );
+		this.modeSelect.value = this.armature.mode || ( this.mode === 'weights' ? 'weights' : this.mode === 'paint' || this.pencilFromPaint ? 'paint' : edit && model.brush && model.brush !== 'freehand' && ! model.brushTool ? 'sculpt' : edit ? 'edit' : 'object' );
 		this.modeSelect.title = this.modeSelect.selectedOptions[ 0 ].textContent;
 		this.toolButtons.get( 'path' ).hidden = ! edit;
 		this.creation.hidden = this.primary.hidden = ! edit || !! this.mode;
@@ -553,7 +596,8 @@ export class ViewportTools {
 		this.penButton.setAttribute( 'aria-pressed', String( ! this.mode && pen ) );
 		this.sculptButton.setAttribute( 'aria-pressed', String( ! this.mode && Boolean( sculpt ) ) );
 		this.penButton.disabled = ! model.canEdit() || ! model.data?.faces?.length;
-		this.sculptButton.disabled = ! model.canEdit() || ! model.data?.points.length;
+		this.sculptButton.hidden = !! this.armature.mode;
+		this.sculptButton.disabled = edit ? ! model.canEdit() || ! model.data?.points.length : ! this.editor.selected;
 		this.editor.viewportSidebar?.refresh();
 		this.editor.primitiveAdjustment?.refresh();
 		this.editor.updateToolProperties?.();

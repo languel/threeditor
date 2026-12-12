@@ -1,8 +1,8 @@
 import { placementModes } from './modeling/PlacementModes.js?v=placement-glyphs';
 import { shadingModes } from './ViewportShading.js?v=preview-menu';
-import { icon } from './Glyphs.js?v=stroke-brushes';
+import { icon } from './Glyphs.js?v=glyph-pies';
 import { interactionModes } from './modeling/InteractionModes.js';
-import { drawBrushSample } from './modeling/PencilBrush.js?v=stroke-brushes';
+import { drawBrushSample } from './modeling/PencilBrush.js?v=glyph-pies';
 
 import { modelSnapMode, modelSnapTargets, snapBases, snapIndividualTargets } from './modeling/ModelSnap.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from './TransformOptions.js?v=pivots-1';
@@ -43,16 +43,16 @@ export function addTransformSettings( editor, toolbar ) {
 			}
 		},
 		navigation: {
-			label: 'View navigation',
+			label: 'View navigation', short: 'View',
 			choices: pane => [
 				[ 'Top', 'up', 'viewTop' ], [ 'Frame Selected', 'frame', 'focus' ],
-				[ 'Right', 'objectMode', 'viewRight' ], [ 'Back', 'objectMode', 'viewBack' ],
-				[ 'Bottom', 'down', 'viewBottom' ], [ 'Front', 'objectMode', 'viewFront' ],
-				[ 'Left', 'objectMode', 'viewLeft' ], [ 'Camera', 'camera', 'viewCamera' ]
+				[ 'Right', 'right', 'viewRight' ], [ 'Back', '#Back', 'viewBack' ],
+				[ 'Bottom', 'down', 'viewBottom' ], [ 'Front', '#Front', 'viewFront' ],
+				[ 'Left', 'left', 'viewLeft' ], [ 'Camera', 'camera', 'viewCamera' ]
 			].map( ( [ label, glyph, action ] ) => [ label, glyph, () => editor.keymap.run( action, pane ) ] )
 		},
 		shading: {
-			label: 'Viewport shading',
+			label: 'Viewport shading', short: 'Shading',
 			choices: () => [ 'preview', 'solid', 'materials', 'wireframe' ].map( mode => {
 
 				const [ , label, glyph ] = shadingModes.find( ( [ value ] ) => value === mode );
@@ -69,7 +69,7 @@ export function addTransformSettings( editor, toolbar ) {
 			label: 'Grid', glyph: 'toolGrid',
 			choices: () => [
 				[ config.getKey( 'settings/gridVisible' ) ? 'Hide grid' : 'Show grid', 'toolGrid', () => change( 'gridVisible', ! config.getKey( 'settings/gridVisible' ) ) ],
-				... [ .1, .5, 1, 5 ].map( step => [ step + ' units', 'toolGrid', () => {
+				... [ .1, .5, 1, 5 ].map( step => [ step + ' units', '#' + step, () => {
 
 					config.setKey( 'settings/gridVisible', true );
 					change( 'gridStep', step );
@@ -91,17 +91,17 @@ export function addTransformSettings( editor, toolbar ) {
 			choices: () => cursorSnapActions( editor )
 		},
 		orientation: {
-			label: 'Transform Orientations', glyph: 'orientGlobal', menu: true,
+			label: 'Transform Orientations', short: 'Orientation', glyph: 'orientGlobal', menu: true,
 			choices: () => transformOrientations.map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'transformOrientation', value ),
 				( config.getKey( 'settings/transformOrientation' ) || 'global' ) === value ] )
 		},
 		pivot: {
-			label: 'Transform Pivot Point', glyph: 'pivotMedian',
+			label: 'Transform Pivot Point', short: 'Pivot', glyph: 'pivotMedian',
 			choices: () => [ ...transformPivots, ...extraTransformPivots ].map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'transformPivot', value ),
 				( config.getKey( 'settings/transformPivot' ) || 'median' ) === value, false, null, value === extraTransformPivots[ 0 ][ 0 ] ] )
 		},
 		proportional: {
-			label: 'Proportional Editing Falloff', glyph: 'falloffSmooth', toggle: 'proportional',
+			label: 'Proportional Editing Falloff', short: 'Falloff', glyph: 'falloffSmooth', toggle: 'proportional',
 			choices: () => proportionalFalloffs.map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'proportionalFalloff', value ),
 				( config.getKey( 'settings/proportionalFalloff' ) || 'smooth' ) === value ] ),
 			panel: host => {
@@ -359,7 +359,8 @@ export function addTransformSettings( editor, toolbar ) {
 		dialog.classList.toggle( 'transform-dropdown', dropdown );
 		dialog.classList.toggle( 'transform-snap-pie', ! dropdown && [ 'snap', 'cursorSnap' ].includes( kind ) );
 		dialog.classList.toggle( 'transform-shading-pie', ! dropdown && kind === 'shading' );
-		const toolPie = ! dropdown && kind === 'tool';
+		// Every pie is a ring of round glyph buttons; the name of the one pointed at shows in the middle.
+		const toolPie = ! dropdown;
 		dialog.classList.toggle( 'transform-tool-pie', toolPie );
 		dialog.style.removeProperty( 'width' );
 		dialog.style.removeProperty( 'height' );
@@ -384,7 +385,9 @@ export function addTransformSettings( editor, toolbar ) {
 		}
 		center.className = 'transform-pie-center';
 		center.textContent = navigationCamera ? ( navigationCamera.isOrthographicCamera ? 'Orthographic' : 'Perspective' ) :
-			kind === 'snap' ? ( config.getKey( 'settings/transformSnap' ) == null ? 'Snap off' : 'Snap on' ) : definition.label;
+			kind === 'snap' ? ( config.getKey( 'settings/transformSnap' ) == null ? 'Snap off' : 'Snap on' ) :
+			! dropdown && definition.short || definition.label; // pies show a short title in the middle
+		const centerLabel = center.textContent;
 		if ( ! dropdown || kind === 'snap' ) wheel.appendChild( center );
 		const indicator = document.createElement( 'span' );
 		if ( ! dropdown ) {
@@ -448,7 +451,10 @@ export function addTransformSettings( editor, toolbar ) {
 			button.type = 'button';
 			button.disabled = Boolean( disabled );
 			button.className = 'transform-pie-choice';
-			button.innerHTML = icon( glyph );
+			// '#text' is a short word for a choice with no glyph of its own (grid sizes, front and back views).
+			// Dropdowns already show the name, so they use the menu's glyph there instead.
+			button.innerHTML = ! glyph?.startsWith?.( '#' ) ? icon( glyph ) :
+				dropdown ? icon( definition.glyph ) : `<b class="transform-pie-text">${ glyph.slice( 1 ) }</b>`;
 			if ( toolPie && preset ) {
 
 				const sample = document.createElement( 'canvas' );
@@ -501,7 +507,7 @@ export function addTransformSettings( editor, toolbar ) {
 
 					pieHover = hovered || ( entries.includes( focused ) ? focused : null );
 					for ( const button of entries ) button.classList.toggle( 'pie-hover', button === pieHover );
-					center.textContent = pieHover?.getAttribute( 'aria-label' ) || definition.label;
+					center.textContent = pieHover?.getAttribute( 'aria-label' ) || centerLabel;
 
 				}
 				if ( ! target ) {
@@ -563,7 +569,7 @@ export function addTransformSettings( editor, toolbar ) {
 			// Keep focus off the buttons so releasing Space doesn't press one.
 			wheel.tabIndex = - 1;
 			wheel.focus( { preventScroll: true } );
-			if ( hold ) {
+			if ( hold && kind === 'tool' ) {
 
 				// Hold Shift+Space, point at a choice and let go to pick it. A
 				// quick tap leaves the pie open to click or type a number.
@@ -622,7 +628,9 @@ export function addTransformSettings( editor, toolbar ) {
 
 			const definition = configs[ kind ];
 			const selected = definition.choices().find( choice => choice[ 3 ] );
-			button.innerHTML = icon( selected?.[ 1 ] || definition.glyph );
+			// A choice shown as a short word in the pie ('#0.5') keeps the menu's own glyph in the header.
+			const glyph = selected?.[ 1 ];
+			button.innerHTML = icon( glyph && ! glyph.startsWith( '#' ) ? glyph : definition.glyph );
 			if ( definition.toggle || definition.menu || kind === 'pivot' ) button.insertAdjacentHTML( 'beforeend', icon( 'down' ) );
 			button.title = selected ? definition.label + ' · ' + selected[ 0 ] : definition.label;
 
@@ -630,8 +638,8 @@ export function addTransformSettings( editor, toolbar ) {
 
 	}
 
-	// Blender's header order: orientation, pivot, snapping, proportional editing.
-	for ( const kind of [ 'placement', 'grid', 'orientation', 'pivot', 'snap', 'proportional' ] ) {
+	// Blender's header order: orientation, pivot, snapping, proportional editing; Placement first, Grid beside Snap.
+	for ( const kind of [ 'placement', 'orientation', 'pivot', 'snap', 'grid', 'proportional' ] ) {
 
 		const definition = configs[ kind ];
 		const button = document.createElement( 'button' );

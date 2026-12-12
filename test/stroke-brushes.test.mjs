@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { atStations, resampleStations, sculptModifiers, simplifyStations } from '../editor/js/modeling/SculptBrush.js';
+import * as THREE from 'three';
+import { atStations, curvePoint, resampleStations, sculptModifiers, simplifyStations } from '../editor/js/modeling/SculptBrush.js';
 
 const line = Array.from( { length: 21 }, ( _, i ) => [ i * 10, 0 ] );
 
@@ -39,5 +40,25 @@ test( 'Cmd gives the opposite brush, or runs the brush backwards; Shift smooths;
 	assert.deepEqual( sculptModifiers( 'push', { metaKey: true } ), { tool: 'push', invert: 1 } );
 	assert.deepEqual( sculptModifiers( 'pinch', { altKey: true } ), { tool: 'pinch', invert: 1 } );
 	assert.equal( sculptModifiers( 'push', { shiftKey: true } ).tool, 'smooth' );
+
+} );
+
+test( 'Resample on a smooth curve puts new points on the curve three.js draws', () => {
+
+	const points = [ [ 0, 0, 0 ], [ 4, 3, 0 ], [ 9, 1, 2 ], [ 12, 6, 0 ], [ 6, 9, 1 ] ];
+	for ( const closed of [ false, true ] ) {
+
+		const curve = new THREE.CatmullRomCurve3( points.map( point => new THREE.Vector3( ...point ) ), closed );
+		const segments = closed ? points.length : points.length - 1;
+		for ( const [ index, u ] of [ [ 0, .3 ], [ 2, .5 ], [ segments - 1, .8 ] ] ) {
+
+			const expected = curve.getPoint( ( index + u ) / segments ).toArray();
+			curvePoint( points, index, u, closed ).forEach( ( value, axis ) => assert.ok( Math.abs( value - expected[ axis ] ) < 1e-9 ) );
+
+		}
+
+	}
+	const { points: next } = atStations( points, [ { index: 1, fraction: 0 }, { index: 1, fraction: .5 } ], null, { closed: false } );
+	assert.deepEqual( next[ 1 ], curvePoint( points, 1, .5, false ) );
 
 } );

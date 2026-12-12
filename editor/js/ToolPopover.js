@@ -2,7 +2,7 @@
 // Option+Control+click in the viewport). Brush tools show their full settings
 // panel; other tools list their choices.
 
-import { modelButton } from './modeling/ModelControls.js?v=stroke-brushes';
+import { modelButton } from './modeling/ModelControls.js?v=glyph-pies';
 
 export function addToolPopover( editor ) {
 

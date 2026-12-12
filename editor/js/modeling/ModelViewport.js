@@ -4,7 +4,7 @@ import { elementKey, selectionCandidates, applySelection, connectedSelection, ed
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
 import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
 import { separateMesh } from './MeshSeparation.js';
-import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=stroke-brushes-2';
+import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=resample-curve';
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=user-data-section-2';
@@ -20,7 +20,7 @@ import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
-	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=stroke-brushes';
+	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=glyph-pies';
 import { createProportionalCircle, pointAdjacency, proportionalSettings, proportionalWeights, resizeProportional, selectedIslands, showProportionalCircle, weightedMatrix } from './Proportional.js?v=pivots-1';
 import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=texture-projection';
 
@@ -1047,6 +1047,9 @@ export class ModelViewport {
 			brush && ! this.sculptBrushes.some( ( [ id ] ) => id === brush ) ) ) return;
 		this.pen = false;
 		this.brush = brush;
+		// The Sculpt tool in Edit mode (brushTool) remembers its brush; Sculpt mode starts on Grab.
+		if ( brush && brush !== 'freehand' ) this.lastBrush = brush;
+		else this.brushTool = false;
 		this.adding = false;
 		this.changed();
 		this.render();
@@ -2816,10 +2819,21 @@ export class ModelViewport {
 
 		}
 		if ( index < 0 ) return;
-		const normal = camera.getWorldDirection( new THREE.Vector3() );
+		// Curves move in the Placement plane: Object plane keeps a curve in its own plane, Ground plane moves it
+		// parallel to the ground, View plane (and the Surface options) move it freely. Shapes and profiles stay
+		// flat, since their fill needs a flat outline. Meshes move in the view plane. An edge-on plane falls back
+		// to the view plane.
+		const view = camera.getWorldDirection( new THREE.Vector3() );
+		const curve = ! data.faces && ! data.vertices;
+		const keepFlat = data.kind === 'shape' || Boolean( data.profile );
+		const placement = keepFlat ? 'object' : curve ? this.placement : 'view';
+		let normal = placement === 'object' ? new THREE.Vector3( 0, 0, 1 ).applyNormalMatrix( new THREE.Matrix3().getNormalMatrix( object.matrixWorld ) ) :
+			placement === 'ground' ? new THREE.Vector3( 0, 1, 0 ) : view;
+		if ( Math.abs( normal.dot( view ) ) < .15 ) normal = view;
 		const origin = object.localToWorld( new THREE.Vector3( ...data.points[ index ] ) );
 		const plane = new THREE.Plane().setFromNormalAndCoplanarPoint( normal, origin );
-		return { object, data, source: object.geometry, pixels, plane, neighbors: sculptNeighbors( data, source ), normals: this.sculptNormals( data, source ) };
+		const flat = keepFlat || placement === 'object' && Boolean( data.planar );
+		return { object, data, source: object.geometry, pixels, plane, flat, neighbors: sculptNeighbors( data, source ), normals: this.sculptNormals( data, source ) };
 
 	}
 
@@ -2844,7 +2858,7 @@ export class ModelViewport {
 				resampleStations( pixels, cursor, this.brushRadius, strength, closed );
 			if ( ! stations ) return;
 			const brush = target.draft?.pencilBrush || data.pencilBrush;
-			const next = atStations( points, stations, brush && pencilSamples( { points, pencilBrush: brush } ) );
+			const next = atStations( points, stations, brush && pencilSamples( { points, pencilBrush: brush } ), data.smooth && { closed } );
 			this.preview( target, next.points, brush && { ...brush, samples: next.samples } );
 			target.neighbors = sculptNeighbors( target.draft, target.source );
 			target.normals = this.sculptNormals( target.draft, target.source );
@@ -2898,8 +2912,10 @@ export class ModelViewport {
 		const next = sculptPoints( points, pixels, grab ? stroke.cursor : cursor, this.brushRadius, strength,
 			{ tool, move: movement, neighbors: target.neighbors, normals: target.normals } );
 		if ( ! next.some( ( point, i ) => point !== points[ i ] ) ) return;
-		if ( ( data.kind === 'shape' || data.planar || data.profile ) ) for ( const [ index, point ] of next.entries() ) if ( point !== points[ index ] ) point[ 2 ] = 0;
+		if ( target.flat ) for ( const [ index, point ] of next.entries() ) if ( point !== points[ index ] ) point[ 2 ] = 0;
 		this.preview( target, next );
+		// A flat path sculpted out of its plane is no longer flat.
+		if ( data.planar && ! target.flat && target.draft ) target.draft.planar = false;
 
 	}
 

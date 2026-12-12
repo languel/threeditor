@@ -1,20 +1,20 @@
-import { curveBrushes, sculptModifiers, sculptOppositeLabel } from './SculptBrush.js?v=stroke-brushes-2';
-import { icon } from '../Glyphs.js?v=stroke-brushes';
+import { curveBrushes, sculptModifiers, sculptOppositeLabel } from './SculptBrush.js?v=resample-curve';
+import { icon } from '../Glyphs.js?v=glyph-pies';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import * as THREE from 'three';
-import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=stroke-brushes';
-import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=stroke-brushes';
+import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=glyph-pies';
+import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=glyph-pies';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { createBrushColorSampler } from './BrushColorSampler.js?v=stroke-brushes';
-import { modelButton, modelField } from './ModelControls.js?v=stroke-brushes';
+import { createBrushColorSampler } from './BrushColorSampler.js?v=glyph-pies';
+import { modelButton, modelField } from './ModelControls.js?v=glyph-pies';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { sculptMask } from './MaskSculpt.js?v=stroke-brushes-2';
+import { sculptMask } from './MaskSculpt.js?v=resample-curve';
 import { closestPointOnSegment, fitDrawingContour, insertContourPoint, segmentCount } from './Contour.js';
 
 // Grab needs a 3D view's hit testing; every other curve brush works on 2D outlines.

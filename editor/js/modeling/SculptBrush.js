@@ -123,14 +123,47 @@ export function resampleStations( pixels, cursor, radius, strength, closed, dens
 const mix = ( a, b, t ) => Array.isArray( a ) ? a.map( ( value, i ) => value + ( b[ i ] - value ) * t ) : a + ( b - a ) * t;
 
 // Points (and samples, if given) at the stations.
-export function atStations( points, stations, samples ) {
+// A point on the centripetal Catmull-Rom spline three.js draws for smooth outlines (CatmullRomCurve3,
+// as in ModelGeometry.outlinePoints): segment index at fraction u, so new points sit on the drawn curve.
+export function curvePoint( points, index, u, closed ) {
+
+	const n = points.length;
+	const get = i => {
+
+		if ( closed ) return points[ ( ( i % n ) + n ) % n ];
+		if ( i < 0 ) return points[ 0 ].map( ( value, axis ) => 2 * value - points[ 1 ][ axis ] );
+		if ( i >= n ) return points[ n - 1 ].map( ( value, axis ) => 2 * value - points[ n - 2 ][ axis ] );
+		return points[ i ];
+
+	};
+	const p0 = get( index - 1 ), p1 = get( index ), p2 = get( index + 1 ), p3 = get( index + 2 );
+	const span = ( a, b ) => Math.pow( a.reduce( ( sum, value, axis ) => sum + ( value - b[ axis ] ) ** 2, 0 ), .25 );
+	let dt0 = span( p0, p1 ), dt1 = span( p1, p2 ), dt2 = span( p2, p3 );
+	if ( dt1 < 1e-4 ) dt1 = 1;
+	if ( dt0 < 1e-4 ) dt0 = dt1;
+	if ( dt2 < 1e-4 ) dt2 = dt1;
+	return p1.map( ( x1, axis ) => {
+
+		const x0 = p0[ axis ], x2 = p2[ axis ], x3 = p3[ axis ];
+		const t1 = ( ( x1 - x0 ) / dt0 - ( x2 - x0 ) / ( dt0 + dt1 ) + ( x2 - x1 ) / dt1 ) * dt1;
+		const t2 = ( ( x2 - x1 ) / dt1 - ( x3 - x1 ) / ( dt1 + dt2 ) + ( x3 - x2 ) / dt2 ) * dt1;
+		const c2 = - 3 * x1 + 3 * x2 - 2 * t1 - t2, c3 = 2 * x1 - 2 * x2 + t1 + t2;
+		return x1 + t1 * u + c2 * u * u + c3 * u * u * u;
+
+	} );
+
+}
+
+// curve: { closed } to place new points on the smooth curve rather than the straight segment.
+export function atStations( points, stations, samples, curve = null ) {
 
 	const at = ( list, { index, fraction }, blend ) => {
 
 		const a = list[ index ];
 		if ( ! fraction ) return blend ? { ...a } : a.slice();
 		const b = list[ ( index + 1 ) % list.length ];
-		return blend ? blend( a, b, fraction ) : mix( a, b, fraction );
+		if ( blend ) return blend( a, b, fraction );
+		return curve && list.length > 2 ? curvePoint( list, index, fraction, curve.closed ) : mix( a, b, fraction );
 
 	};
 	const blendSample = ( a, b, t ) => ( { ...a, radius: mix( a.radius, b.radius, t ), opacity: mix( a.opacity ?? 1, b.opacity ?? 1, t ) } );

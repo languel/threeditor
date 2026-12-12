@@ -1,17 +1,17 @@
-import { icon } from '../Glyphs.js?v=stroke-brushes';
+import { icon } from '../Glyphs.js?v=glyph-pies';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=stroke-brushes-2';
+import { editableMesh } from './ModelViewport.js?v=glyph-pies';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=stroke-brushes';
-import { openMaskEditor } from './MaskEditor.js?v=stroke-brushes-2';
-import { openUVEditor } from './UVEditor.js?v=stroke-brushes-2';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=stroke-brushes';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=stroke-brushes';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=stroke-brushes';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=stroke-brushes';
+import { modelButton } from './ModelControls.js?v=glyph-pies';
+import { openMaskEditor } from './MaskEditor.js?v=glyph-pies';
+import { openUVEditor } from './UVEditor.js?v=glyph-pies';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=snap-pie-key';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=snap-pie-key';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=snap-pie-key';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=snap-pie-key';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=stroke-brushes';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=snap-pie-key';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 
