@@ -2,7 +2,7 @@
 // Option+Control+click in the viewport). Brush tools show their full settings
 // panel; other tools list their choices.
 
-import { modelButton } from './modeling/ModelControls.js?v=addons-r1';
+import { modelButton } from './modeling/ModelControls.js?v=pivots-1';
 
 export function addToolPopover( editor ) {
 

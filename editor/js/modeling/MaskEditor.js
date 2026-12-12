@@ -1,13 +1,13 @@
-import { icon } from '../Glyphs.js?v=addons-r1';
+import { icon } from '../Glyphs.js?v=pivots-1';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import * as THREE from 'three';
-import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=addons-r1';
-import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=addons-r1';
+import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=pivots-1';
+import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=pivots-1';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { createBrushColorSampler } from './BrushColorSampler.js?v=addons-r1';
-import { modelButton, modelField } from './ModelControls.js?v=addons-r1';
+import { createBrushColorSampler } from './BrushColorSampler.js?v=pivots-1';
+import { modelButton, modelField } from './ModelControls.js?v=pivots-1';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';

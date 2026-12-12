@@ -1,5 +1,5 @@
 import { UIPanel } from './libs/ui.js';
-import { comboFromEvent, formatCombo } from './Keymap.js?v=tool-pie';
+import { comboFromEvent, formatCombo } from './Keymap.js?v=pivots-1';
 
 function SidebarSettingsShortcuts( editor ) {
  const panel=new UIPanel();const keymap=editor.keymap;

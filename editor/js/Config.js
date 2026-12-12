@@ -57,7 +57,21 @@ function Config( persist = true ) {
 		'settings/transformSnapTarget': 'grid',
 		'settings/transformOrientation': 'global',
 		'settings/timelineAutoKey': false,
-		'settings/transformPivot': 'auto',
+		'settings/transformPivot': 'median',
+		'settings/snapBase': 'closest',
+		'settings/snapIndividual': null,
+		'settings/snapAbsolute': false,
+		'settings/snapAlignRotation': false,
+		'settings/snapBackface': false,
+		'settings/snapExcludeUnselectable': true,
+		'settings/snapAffect': [ 'translate' ],
+		'settings/snapRotationIncrement': 5,
+		'settings/snapRotationPrecision': 1,
+		'settings/proportional': false,
+		'settings/proportionalFalloff': 'smooth',
+		'settings/proportionalSize': 1,
+		'settings/proportionalConnected': false,
+		'settings/proportionalProjected': false,
 		'settings/emulateThreeButtonMouse': true,
 		'settings/emulateNumpad': true,
 		'settings/viewportXRay': false,
@@ -103,6 +117,15 @@ function Config( persist = true ) {
 
 			if ( data[ old ] !== undefined && data[ key ] === undefined ) storage[ key ] = data[ old ];
 			delete storage[ old ];
+
+		}
+		// The automatic pivot became Blender's default, Median Point.
+		if ( storage[ 'settings/transformPivot' ] === 'auto' ) storage[ 'settings/transformPivot' ] = 'median';
+		for ( const key of [ 'settings/transformSnap', 'settings/transformSnapTarget' ] ) {
+
+			if ( storage[ key ] !== 'faceNearest' ) continue;
+			storage[ key ] = 'face';
+			storage[ 'settings/snapIndividual' ] = 'faceNearest';
 
 		}
 

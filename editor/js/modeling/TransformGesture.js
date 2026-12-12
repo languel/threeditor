@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import { modelSnapMode, snapMeshFeature } from './ModelSnap.js?v=armature-curves';
-import { icon } from '../Glyphs.js?v=addons-r1';
+import { modelSnapMode, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
+import { meshHit, modelSurfaceNormal } from './SurfacePicking.js?v=pivots-1';
+import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
+import { icon } from '../Glyphs.js?v=pivots-1';
 
 export const transformModes = new Map( [ [ 'g', 'translate' ], [ 'r', 'rotate' ], [ 's', 'scale' ] ] );
 
@@ -59,9 +61,86 @@ function transformRay( editor, frame, event ) {
 
 }
 
+// The snapping popover's options, read once per update.
+export function snapOptions( config ) {
+
+	const affect = config.getKey( 'settings/snapAffect' );
+	return {
+		base: config.getKey( 'settings/snapBase' ) || 'closest',
+		individual: config.getKey( 'settings/snapIndividual' ) || null,
+		absolute: config.getKey( 'settings/snapAbsolute' ) === true,
+		align: config.getKey( 'settings/snapAlignRotation' ) === true,
+		backface: config.getKey( 'settings/snapBackface' ) === true,
+		exclude: config.getKey( 'settings/snapExcludeUnselectable' ) !== false,
+		affect: new Set( Array.isArray( affect ) ? affect : [ 'translate' ] ),
+		angle: THREE.MathUtils.degToRad( Number( config.getKey( 'settings/snapRotationIncrement' ) ) || 5 ),
+		fineAngle: THREE.MathUtils.degToRad( Number( config.getKey( 'settings/snapRotationPrecision' ) ) || 1 )
+	};
+
+}
+
+// Increment snapping measured from the world origin, as Grid does.
+export function absoluteSnap( mode, options ) {
+
+	return mode === 'grid' || mode === 'increment' && options.absolute;
+
+}
+
+export function snapAllows( editor, allows ) {
+
+	const exclude = editor.config.getKey( 'settings/snapExcludeUnselectable' ) !== false;
+	return ( object, hit ) => allows?.( object, hit ) !== false && ! ( exclude && hasRestriction( object, 'unselectable' ) );
+
+}
+
 export function transformFeature( editor, frame, event, mode, reference, allows ) {
 
-	return snapMeshFeature( { ...transformRay( editor, frame, event ), mode, reference, allows } );
+	return snapMeshFeature( { ...transformRay( editor, frame, event ), mode, reference, allows: snapAllows( editor, allows ),
+		backface: editor.config.getKey( 'settings/snapBackface' ) === true } );
+
+}
+
+// The surface normal under the pointer, for Align Rotation to Target.
+export function transformSurfaceNormal( editor, frame, event, allows ) {
+
+	const params = transformRay( editor, frame, event );
+	const hit = meshHit( params.ray, params.scene, null, snapAllows( editor, allows ) );
+	return hit && modelSurfaceNormal( hit, params.ray );
+
+}
+
+// Face Project and Face Nearest: a point moved onto the nearest surface along
+// the view ray, or to the closest surface point under it.
+export function individualSnap( editor, frame, point, kind, allows ) {
+
+	const camera = frame.camera;
+	const ray = new THREE.Raycaster();
+	const origin = camera.getWorldPosition( new THREE.Vector3() );
+	if ( camera.isOrthographicCamera ) {
+
+		const direction = camera.getWorldDirection( new THREE.Vector3() );
+		ray.set( point.clone().addScaledVector( direction, - camera.far / 2 ), direction );
+
+	} else ray.set( origin, point.clone().sub( origin ).normalize() );
+	const hit = meshHit( ray, editor.scene, null, snapAllows( editor, allows ) );
+	if ( ! hit ) return null;
+	if ( kind !== 'faceNearest' || ! hit.face ) return hit.point;
+	const positions = hit.object.geometry.attributes.position;
+	const corners = [ hit.face.a, hit.face.b, hit.face.c ].map( index => new THREE.Vector3().fromBufferAttribute( positions, index ).applyMatrix4( hit.object.matrixWorld ) );
+	return new THREE.Triangle( ...corners ).closestPointToPoint( point, new THREE.Vector3() );
+
+}
+
+// Snap Base: the point of the moving selection that lands on the target.
+export function snapBasePoint( base, { closest = [], center, median, active }, target ) {
+
+	if ( base === 'center' ) return center;
+	if ( base === 'median' ) return median || center;
+	if ( base === 'active' ) return active || center;
+	if ( ! target || ! closest.length ) return center;
+	let best = closest[ 0 ];
+	for ( const point of closest ) if ( point.distanceToSquared( target ) < best.distanceToSquared( target ) ) best = point;
+	return best;
 
 }
 

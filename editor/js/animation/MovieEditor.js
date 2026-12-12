@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
-import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=tool-pie';
+import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=pivots-1';
 import { loadMovieMedia, movieMetadata } from '../../../engine/animation/MovieMedia.js';
 import { MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
 import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';

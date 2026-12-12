@@ -1,14 +1,17 @@
 import * as THREE from 'three';
 import { isVisible } from '../../../engine/scene/ObjectRestrictions.js';
-import { meshHit, modelSurfaceHit } from './SurfacePicking.js?v=armature-curves';
+import { meshHit, modelSurfaceHit } from './SurfacePicking.js?v=pivots-1';
 
+// Blender's snap targets, in its order; Face Project and Face Nearest move
+// each selected element on its own.
 export const modelSnapTargets = [
-	[ 'increment', 'Increment', 'toolSnap' ], [ 'grid', 'Grid', 'toolGrid' ],
-	[ 'vertex', 'Vertex', 'snapVertex' ], [ 'edge', 'Edge', 'snapEdge' ],
-	[ 'edgeCenter', 'Edge midpoint', 'snapMidpoint' ], [ 'edgePerpendicular', 'Edge perpendicular', 'snapPerpendicular' ],
-	[ 'face', 'Face project', 'snapFace' ], [ 'faceCenter', 'Face center', 'snapFaceCenter' ],
-	[ 'faceNearest', 'Face nearest', 'snapFace' ], [ 'object', 'Object origin', 'pivotActive' ]
+	[ 'increment', 'Increment', 'snapIncrement' ], [ 'grid', 'Grid', 'snapGrid' ], [ 'object', 'Origin', 'snapOrigin' ],
+	[ 'vertex', 'Vertex', 'snapVertex' ], [ 'edge', 'Edge', 'snapEdge' ], [ 'face', 'Face', 'snapFace' ],
+	[ 'volume', 'Volume', 'snapVolume' ], [ 'edgeCenter', 'Edge Center', 'snapMidpoint' ],
+	[ 'edgePerpendicular', 'Edge Perpendicular', 'snapPerpendicular' ], [ 'faceCenter', 'Face Center', 'snapFaceCenter' ]
 ];
+export const snapIndividualTargets = [ [ 'faceProject', 'Face Project', 'snapFaceProject' ], [ 'faceNearest', 'Face Nearest', 'snapFaceNearest' ] ];
+export const snapBases = [ [ 'closest', 'Closest' ], [ 'center', 'Center' ], [ 'median', 'Median' ], [ 'active', 'Active' ] ];
 
 export function modelSnapMode( config, held = false ) {
 
@@ -36,7 +39,11 @@ function screenPoint( point, camera, rect ) {
 }
 
 // Measure feature proximity in pixels so zooming does not change the pick tolerance.
-export function snapMeshFeature( { mode, ray, scene, object, camera, rect, cursor, reference, points = [], excluded = [], allows } ) {
+export function snapMeshFeature( { mode, ray, scene, object, camera, rect, cursor, reference, points = [], excluded = [], allows: filter, backface = false } ) {
+
+	// Backface culling skips faces turned away from the view.
+	const allows = ! backface ? filter : ( candidate, hit ) => filter?.( candidate, hit ) !== false &&
+		! ( hit?.face && hit.face.normal.clone().transformDirection( candidate.matrixWorld ).dot( ray.ray.direction ) > 0 );
 
 	if ( mode === 'object' ) {
 
@@ -55,6 +62,7 @@ export function snapMeshFeature( { mode, ray, scene, object, camera, rect, curso
 
 	const hit = mode === 'face' || mode === 'vertex' ? modelSurfaceHit( ray, scene, object, camera, rect, allows ) : meshHit( ray, scene, object, allows );
 	if ( mode === 'face' ) return hit?.point;
+	if ( mode === 'volume' ) return hit && volumeCenter( hit, ray.ray );
 	const candidates = [];
 	if ( hit && ! hit.face && mode === 'vertex' ) candidates.push( { point: hit.point } );
 	else if ( hit?.face ) {
@@ -99,5 +107,17 @@ export function snapMeshFeature( { mode, ray, scene, object, camera, rect, curso
 
 	}
 	return result;
+
+}
+
+// Volume snapping uses the middle of the ray's path through the hit object.
+function volumeCenter( hit, ray ) {
+
+	const object = hit.object;
+	if ( ! object.geometry.boundingSphere ) object.geometry.computeBoundingSphere();
+	const reach = 2 * object.geometry.boundingSphere.radius * object.matrixWorld.getMaxScaleOnAxis() + 1;
+	const back = new THREE.Raycaster( hit.point.clone().addScaledVector( ray.direction, reach ), ray.direction.clone().negate() );
+	const exit = back.intersectObject( object, false ).find( candidate => candidate.distance < reach - 1e-6 );
+	return exit ? hit.point.clone().add( exit.point ).multiplyScalar( .5 ) : hit.point.clone();
 
 }

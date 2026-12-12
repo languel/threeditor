@@ -3,7 +3,7 @@ import { NodeGraphEditor } from './NodeGraphEditor.js?v=addons-r1';
 import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=user-data-section-2';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=tool-pie';
+import { bindGraphHistory } from './GraphWorkspace.js?v=pivots-1';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';

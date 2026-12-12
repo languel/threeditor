@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 import { UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=addons-r1';
+import { icon } from './Glyphs.js?v=pivots-1';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=addons-r1';
 import { SetValueCommand } from './commands/SetValueCommand.js';
@@ -8,7 +8,7 @@ import { availableTargets, authoredParam, discreteTarget, timelineBinding } from
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { clipSceneTime, clipSourceTime, editTimelineClip, putKey, targetId, timelineData, timelineEnd } from '../../engine/animation/TimelineData.js';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=pivots-1';
 
 import { createCurveView } from './animation/AnimationCurveView.js';
 import { compileExpression } from '../../engine/nodes/MathExpression.js';

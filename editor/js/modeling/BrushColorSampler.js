@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=addons-r1';
+import { pencilBrush } from './PencilBrush.js?v=pivots-1';
 
 export function createBrushColorSampler( editor ) {
 

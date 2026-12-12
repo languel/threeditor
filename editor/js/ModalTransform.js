@@ -1,5 +1,6 @@
-import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
- snapBaseHint, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber } from './modeling/TransformGesture.js?v=addons-r1';
+import { absoluteSnap, automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, individualSnap, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
+ snapBaseHint, snapBasePoint, snapOptions, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber, transformSurfaceNormal } from './modeling/TransformGesture.js?v=pivots-1';
+import { ProportionalObjects, createProportionalCircle, resizeProportional, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import * as THREE from 'three';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
@@ -10,7 +11,9 @@ import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 
 function ModalTransform( editor ) {
  let mode=null,states=[],originals=[],objects=[],selection=[],axis=null,plane=false,local=false,numeric='',precision=false,x=0,y=0,startX=0,startY=0,lastX=0,lastY=0,commitPreview=null;
- let pointer, trackball, auto, snapBase, pickingBase, restEdit;
+ let pointer, trackball, auto, snapBase, pickingBase, restEdit, bases;
+ const proportional=new ProportionalObjects(editor);
+ let circle;
  const notice=document.createElement('div');notice.className='navigation-notice';notice.hidden=true;
  let marker, transformPointer;
  function movingSnapBase(){
@@ -27,6 +30,8 @@ function ModalTransform( editor ) {
   if(!marker)return;
   showSnapBase(marker,editor.viewLayout.navigation,mode&&!pickingBase?movingSnapBase():null);
   showTransformPointer(transformPointer,editor.viewLayout,pickingBase?null:mode,pointer);
+  circle ||= createProportionalCircle(document.getElementById('viewport'));
+  showProportionalCircle(circle,editor,editor.viewLayout.navigation,mode&&!restEdit&&states[0]?states[0].o.getWorldPosition(new THREE.Vector3()):null);
 
  }
  editor.signals.sceneRendered.add(updateMarker);
@@ -37,17 +42,27 @@ function ModalTransform( editor ) {
   const locked = axis && ( plane ? 'XYZ'.replace( axis.toUpperCase(), '' ) + ' plane' : axis.toUpperCase() + ' axis' );
   const constraint = constraintHint( auto, locked && locked + ( local ? ' (local)' : '' ) );
   const base = snapBaseHint( pickingBase, snapBase, mode === 'translate' );
-  notice.textContent = [ name, constraint, numeric, base, transformHints ].filter( Boolean ).join( ' · ' );
+  const size = editor.config.getKey( 'settings/proportional' ) && ! restEdit ? 'Proportional size ' + Number( editor.config.getKey( 'settings/proportionalSize' ) ).toFixed( 2 ) + ' · wheel or Page Up/Down resize' : '';
+  notice.textContent = [ name, constraint, numeric, base, size, transformHints ].filter( Boolean ).join( ' · ' );
   updateMarker();
 
  }
  function rebase(){
 
-  const usePivot=!restEdit && mode!=='translate' && editor.config.getKey('settings/transformPivot')!=='auto' &&
+  const usePivot=!restEdit && mode!=='translate' && editor.config.getKey('settings/transformPivot')!=='individual' &&
    editor.selector.usesGroupPivot() && selection.length===editor.selector.selection.length;
-  if(usePivot)editor.selector.updateGroup();
+  if(!restEdit&&objects.length)editor.selector.updateGroup();
   states=(usePivot?[editor.selector.group]:objects).map(snapshot);
   startX=lastX;startY=lastY;x=0;y=0;numeric='';
+  // Snap Base candidates: the transform center, the median and active origins, and each object's bounds corners.
+  const origins=objects.map(o=>o.getWorldPosition(new THREE.Vector3()));
+  const median=origins.reduce((sum,point)=>sum.add(point),new THREE.Vector3()).divideScalar(Math.max(1,origins.length));
+  const closest=[...origins];
+  if(!restEdit)for(const o of objects){const box=new THREE.Box3().setFromObject(o,true);if(box.isEmpty())continue;for(let i=0;i<8;i++)closest.push(new THREE.Vector3(i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z));}
+  const center=editor.selector.usesGroupPivot()?editor.selector.group.position.clone():origins[0]||median;
+  const active=editor.selected&&objects.includes(editor.selected)?editor.selected.getWorldPosition(new THREE.Vector3()):null;
+  bases={closest,center,median,active};
+  if(!restEdit)proportional.begin(objects,states[0].o);
 
  }
  function start(next,commit=null){
@@ -75,10 +90,18 @@ function ModalTransform( editor ) {
   const cam=frame.camera;cam.updateWorldMatrix(true,false);const q=cam.getWorldQuaternion(new THREE.Quaternion());
   const viewRight=new THREE.Vector3(1,0,0).applyQuaternion(q),viewUp=new THREE.Vector3(0,1,0).applyQuaternion(q);
   const axes={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
-  const snapMode=modalSnapMode(editor.config,pointer?.ctrlKey);
+  const options=snapOptions(editor.config);
+  const snapActive=modalSnapMode(editor.config,pointer?.ctrlKey);
+  const snapMode=mode==='translate'&&!options.affect.has('translate')?null:snapActive;
   const snap=snapMode==='grid'||snapMode==='increment'?editor.config.getKey('settings/gridStep'):Number.isFinite(snapMode)?snapMode:null;
   const selected = object => ( restEdit ? selection : objects ).some( root => root === object || isAncestor( root, object ) );
   const quantize=(value,step)=>numeric===''&&step?Math.round(value/step)*step:value;
+  const inFrame=pointer&&layout.at(pointer.clientX,pointer.clientY)===frame;
+  // Geometry snapping finds one target, and the Snap Base point of the selection moves onto it.
+  const feature=snapActive&&snap===null&&!Number.isFinite(snapActive)&&numeric===''&&inFrame&&(mode!=='translate'||options.affect.has('translate'))&&
+   (mode==='translate'||options.affect.has(mode))?transformFeature(editor,frame,pointer,snapActive,snapBase||bases.center,object=>!selected(object)):null;
+  const featureBase=feature&&(snapBase||snapBasePoint(options.base,bases,feature));
+  const normalAt=feature&&mode==='translate'&&options.align&&!restEdit?transformSurfaceNormal(editor,frame,pointer,object=>!selected(object)):null;
   for(const state of states){const o=state.o;
    if(mode==='translate'){
     const distance=Math.max(0.1,cam.getWorldPosition(new THREE.Vector3()).distanceTo(o.getWorldPosition(new THREE.Vector3())));const factor=distance*0.002;
@@ -96,23 +119,35 @@ function ModalTransform( editor ) {
     if(numeric===''){
      const anchor=snapBase||pivot;
      if(snap){
+      const absolute=absoluteSnap(snapMode,options);
       if(dir&&!plane){
-       const origin=snapMode==='grid'?anchor.dot(dir):0;
+       const origin=absolute?anchor.dot(dir):0;
        offset.copy(dir).multiplyScalar(quantize(origin+offset.dot(dir),snap)-origin);
       }else{
-       const origin=snapMode==='grid'?anchor:new THREE.Vector3();
+       const origin=absolute?anchor:new THREE.Vector3();
        offset.set(quantize(origin.x+offset.x,snap)-origin.x,quantize(origin.y+offset.y,snap)-origin.y,quantize(origin.z+offset.z,snap)-origin.z);
        if(dir)offset.addScaledVector(dir,-offset.dot(dir));
       }
-     }else if(snapMode&&pointer&&layout.at(pointer.clientX,pointer.clientY)===frame){
-      const hit=transformFeature(editor,frame,pointer,snapMode,anchor,object=>!selected(object));
-      if(hit){
-       offset.copy(hit).sub(anchor);
-       if(dir){const along=offset.dot(dir);if(plane)offset.addScaledVector(dir,-along);else offset.copy(dir).multiplyScalar(along);}
-      }
+     }else if(feature){
+      offset.copy(feature).sub(featureBase);
+      if(dir){const along=offset.dot(dir);if(plane)offset.addScaledVector(dir,-along);else offset.copy(dir).multiplyScalar(along);}
      }
     }
     o.position.copy(state.position);if(o.parent){const base=o.parent.localToWorld(state.position.clone());o.position.copy(o.parent.worldToLocal(base.add(offset)));}else o.position.add(offset);
+    // Face Project and Face Nearest place each object on its own.
+    if(snapMode&&options.individual&&numeric===''&&!restEdit){
+     o.updateMatrixWorld(true);
+     const placed=individualSnap(editor,frame,o.getWorldPosition(new THREE.Vector3()),options.individual,object=>!selected(object));
+     if(placed)o.position.copy(o.parent?o.parent.worldToLocal(placed):placed);
+    }
+    o.rotation.copy(state.rotation);
+    if(normalAt){
+     const world=o.getWorldQuaternion(new THREE.Quaternion());
+     const up=new THREE.Vector3(0,1,0).applyQuaternion(world);
+     const turn=new THREE.Quaternion().setFromUnitVectors(up,normalAt);
+     const parent=o.parent?.getWorldQuaternion(new THREE.Quaternion())||new THREE.Quaternion();
+     o.quaternion.copy(parent.invert().multiply(turn.multiply(world)));
+    }
    }else if(mode==='rotate'){
     const value=numeric!==''&&Number.isFinite(Number(numeric))?THREE.MathUtils.degToRad(Number(numeric)):x*0.01*(precision?0.1:1);
     o.rotation.copy(state.rotation);
@@ -120,13 +155,29 @@ function ModalTransform( editor ) {
     const parent = o.parent?.getWorldQuaternion( new THREE.Quaternion() ) || new THREE.Quaternion();
     const normal = axis ? axes[axis].clone() : cam.getWorldDirection(new THREE.Vector3()).negate();
     if(axis&&local)normal.applyQuaternion(o.quaternion).applyQuaternion(parent);
+    let angle=quantize(value,snap!==null?(precision?options.fineAngle:options.angle):null);
+    if(feature&&numeric===''){
+     // Turn the snap base toward the target around the pivot.
+     const center=o.getWorldPosition(new THREE.Vector3());
+     const from=featureBase.clone().sub(center),to=feature.clone().sub(center);
+     from.addScaledVector(normal,-from.dot(normal));to.addScaledVector(normal,-to.dot(normal));
+     if(from.lengthSq()>1e-10&&to.lengthSq()>1e-10)angle=Math.atan2(from.clone().cross(to).dot(normal),from.dot(to));
+    }
     const delta=trackball?trackballDelta(cam,x*fine,y*fine):
-     new THREE.Quaternion().setFromAxisAngle(normal,quantize(value,snap?Math.PI/12:null));
+     new THREE.Quaternion().setFromAxisAngle(normal,angle);
     o.quaternion.premultiply(delta.premultiply(parent.clone().invert()).multiply(parent));
    }
-   else {o.scale.copy(state.scale);const raw=numeric!==''&&Number.isFinite(Number(numeric))?Number(numeric):1+x*0.01*(precision?0.1:1);const f=quantize(raw,snap ? .1 : null);if(axis){for(const component of ['x','y','z'])if((component===axis)!==plane)o.scale[component]*=f;}else o.scale.multiplyScalar(f);}
+   else {o.scale.copy(state.scale);let raw=numeric!==''&&Number.isFinite(Number(numeric))?Number(numeric):1+x*0.01*(precision?0.1:1);
+    if(feature&&numeric===''){
+     // Scale so the snap base reaches the target's distance from the pivot.
+     const center=o.getWorldPosition(new THREE.Vector3());
+     const reach=featureBase.distanceTo(center);
+     if(reach>1e-6)raw=feature.distanceTo(center)/reach;
+    }
+    const f=quantize(raw,snap!==null ? .1 : null);if(axis){for(const component of ['x','y','z'])if((component===axis)!==plane)o.scale[component]*=f;}else o.scale.multiplyScalar(f);}
    o.updateMatrixWorld(true);editor.signals.objectChanged.dispatch(o);
   }
+  if(!restEdit){proportional.update(mode,cam);for(const state of proportional.states)editor.signals.objectChanged.dispatch(state.object);}
  }
  function finish(accept){
   if(!mode)return;
@@ -142,6 +193,8 @@ function ModalTransform( editor ) {
    }
    if(!accept){state.o.updateMatrixWorld(true);editor.signals.objectChanged.dispatch(state.o);}
   }
+  if(!editing)commands.push(...proportional.finish(accept,(key,object,value,old)=>new fields[key](editor,object,value,old)));
+  if(circle)circle.hidden=true;
   mode=null;restEdit=false;states=[];originals=[];objects=[];selection=[];notice.hidden=true;marker.hidden=true;transformPointer.hidden=true;editor.controls.enabled=!editor.flyControls?.active;
   const commit=commitPreview;commitPreview=null;
   if(editing)editor.viewTools.armature.finish(accept);
@@ -186,6 +239,9 @@ function ModalTransform( editor ) {
   if(key==='alt'){
    if(!e.repeat&&!pickingBase&&!auto)auto=startConstraintDrag({clientX:lastX,clientY:lastY,shiftKey:e.shiftKey},mode);
    label();return;
+  }
+  if((key==='pageup'||key==='pagedown')&&editor.config.getKey('settings/proportional')&&!restEdit){
+   resizeProportional(editor,key==='pageup');label();update();updateMarker();return;
   }
   if(key==='escape'||key==='enter'){
    if(pickingBase){pickingBase=false;label();return;}
@@ -254,6 +310,11 @@ function ModalTransform( editor ) {
   if(accept)finish(true);else label();
  },true);
  window.addEventListener('contextmenu',e=>{if(mode)e.preventDefault();},true);
+ window.addEventListener('wheel',e=>{
+  if(!mode||restEdit||!editor.config.getKey('settings/proportional'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  resizeProportional(editor,e.deltaY<0);label();update();updateMarker();
+ },{capture:true,passive:false});
  return {start,cancel:()=>finish(false),get active(){return mode!==null;}};
 }
 export { ModalTransform };

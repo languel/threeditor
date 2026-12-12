@@ -1,6 +1,7 @@
+import { extraTransformPivots, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { originActions } from './modeling/OriginActions.js?v=user-data-section-2';
 import { outlineActions } from './modeling/OutlineActions.js?v=user-data-section-2';
-import { formatCombo } from './Keymap.js?v=tool-pie';
+import { formatCombo } from './Keymap.js?v=pivots-1';
 import { changeParent } from './ObjectParenting.js?v=user-data-section-2';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=user-data-section-2';
@@ -504,7 +505,7 @@ function ContextMenu( editor, viewport ) {
 		if ( ! edit && canRunMeshOperation( editor ) && ! editor.viewTools.mode ) actions.push( { label: 'Mesh', children: meshOperationActions( editor ) } );
 		actions.push( ...originActions( editor ) );
 		if ( ! edit && editor.selected ) actions.push( ...editor.addons?.contextActions( [ ...editor.selector.selection ] ) ?? [] );
-		if ( editor.selected ) for ( const [ value, label ] of [ [ 'bounds', 'Bounds center' ], [ 'bottom', 'Bounds bottom center' ], [ 'median', 'Median' ], [ 'active', 'Active element' ], [ 'origin', 'World origin' ], [ 'cursor', '3D Cursor' ] ] ) actions.push( {
+		if ( editor.selected ) for ( const [ value, label ] of [ ...transformPivots, ...extraTransformPivots ] ) actions.push( {
 
 			label: 'Pivot: ' + label, section: 'Transform pivot', run: () => {
 

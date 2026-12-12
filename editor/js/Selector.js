@@ -16,6 +16,11 @@ const _vector = new THREE.Vector3();
 const _deltaMatrix = new THREE.Matrix4();
 const _objectMatrix = new THREE.Matrix4();
 const _parentMatrixInverse = new THREE.Matrix4();
+const _linear = new THREE.Matrix4();
+const _individualMatrix = new THREE.Matrix4();
+const _groupStart = new THREE.Vector3();
+const _translation = new THREE.Vector3();
+const _origin = new THREE.Vector3();
 
 class Selector {
 
@@ -352,7 +357,7 @@ class Selector {
 		if ( pivot === 'cursor' ) group.position.copy( this.editor.cursor );
 		else if ( pivot === 'origin' ) group.position.set( 0, 0, 0 );
 		else if ( pivot === 'active' ) this.selection.at( -1 ).getWorldPosition( group.position );
-		else if ( pivot === 'median' ) {
+		else if ( pivot === 'median' || pivot === 'individual' || pivot === 'auto' ) {
 
 			group.position.set( 0, 0, 0 );
 			for ( const object of this.selection ) group.position.add( object.getWorldPosition( _vector ) );
@@ -387,13 +392,29 @@ class Selector {
 		_deltaMatrix.multiplyMatrices( group.matrixWorld, this._groupMatrixWorldInverse );
 
 		const states = this._memberStates;
+		// Individual Origins: each object turns and scales about its own origin
+		// while the gizmo's movement applies to all.
+		const individual = this.editor.config.getKey( 'settings/transformPivot' ) === 'individual';
+		if ( individual ) {
+
+			_groupStart.setFromMatrixPosition( this._groupMatrixWorldInverse.clone().invert() );
+			_translation.copy( _groupStart ).applyMatrix4( _deltaMatrix ).sub( _groupStart );
+			_linear.copy( _deltaMatrix ).setPosition( 0, 0, 0 );
+
+		}
 
 		for ( let i = 0; i < states.length; i ++ ) {
 
 			const object = states[ i ].object;
 			const parent = object.parent;
 
-			_objectMatrix.multiplyMatrices( _deltaMatrix, states[ i ].matrixWorld );
+			if ( individual ) {
+
+				_origin.setFromMatrixPosition( states[ i ].matrixWorld );
+				_objectMatrix.makeTranslation( _origin.x + _translation.x, _origin.y + _translation.y, _origin.z + _translation.z )
+					.multiply( _linear ).multiply( _individualMatrix.makeTranslation( - _origin.x, - _origin.y, - _origin.z ) ).multiply( states[ i ].matrixWorld );
+
+			} else _objectMatrix.multiplyMatrices( _deltaMatrix, states[ i ].matrixWorld );
 			_parentMatrixInverse.copy( parent.matrixWorld ).invert();
 			_objectMatrix.premultiply( _parentMatrixInverse );
 			_objectMatrix.decompose( object.position, object.quaternion, object.scale );

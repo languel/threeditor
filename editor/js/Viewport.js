@@ -1,6 +1,8 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=addons-r1';
-import { transformSnapStep } from './TransformSettings.js?v=addons-r1';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=pivots-1';
+import { transformSnapStep } from './TransformSettings.js?v=pivots-2';
+import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
+import { snapOptions } from './modeling/TransformGesture.js?v=pivots-1';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
@@ -16,11 +18,12 @@ import { UIPanel } from './libs/ui.js';
 import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
-import { ViewportControls } from './Viewport.Controls.js?v=addons-r1';
+import { ViewportOrigins } from './Viewport.Origins.js?v=pivots-1';
+import { ViewportControls } from './Viewport.Controls.js?v=pivots-1';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
-import { ViewportSidebar } from './Viewport.Sidebar.js?v=addons-r1';
+import { ViewportSidebar } from './Viewport.Sidebar.js?v=pivots-1';
 
 import { ViewHelper } from './Viewport.ViewHelper.js?v=viewport-tools';
 import { XR } from './Viewport.XR.js';
@@ -35,15 +38,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=addons-r1';
+import { ViewportTools } from './modeling/ViewportTools.js?v=pivots-1';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
-import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js';
+import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=pivots-1';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from '../../engine/modeling/LightView.js';
 import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
 import { resolveUVWarp } from '../../engine/modeling/UVWarp.js';
 import { activeCameraLens } from '../../engine/modeling/CameraLens.js';
-import { ModelViewport } from './modeling/ModelViewport.js?v=addons-r1';
+import { ModelViewport } from './modeling/ModelViewport.js?v=pivots-1';
 import { PostProcessingHost } from '../../engine/render/PostProcessing.js';
 import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
@@ -238,7 +241,10 @@ function Viewport( editor ) {
 	const model = editor.modeling;
 	const armature = editor.viewTools.armature;
 	sceneHelpers.add( model.proxy );
+	const origins = new ViewportOrigins( editor, sceneHelpers );
 	let gizmoDrag, cancelGizmoDrag = false;
+	const proportional = new ProportionalObjects( editor );
+	let proportionalCircle;
 	const gizmoAllowed = () => editor.config.getKey( 'settings/showTransformGizmo' ) !== false &&
 		editor.viewportShading !== 'preview' && ! editor.viewTools.mode && ! editor.modalTransform.active &&
 		! editor.flyControls?.active && ! editor.editWorkspace.exclusive && ! model.gesture?.modal && ! model.pen && ! model.knife;
@@ -257,7 +263,8 @@ function Viewport( editor ) {
 		else if ( ! candidate && transformControls.object ) transformControls.detach();
 		transformControls.enabled = Boolean( candidate ) && gizmoAllowed();
 		transformControls.getHelper().visible = transformControls.enabled;
-		transformControls.setSpace( model.object || editor.config.getKey( 'settings/transformOrientation' ) === 'local' ? 'local' : 'world' );
+		// Object Mode has no per-axis Gimbal or Normal gizmo; both follow the object, as Local does.
+		transformControls.setSpace( model.object || [ 'local', 'gimbal', 'normal' ].includes( editor.config.getKey( 'settings/transformOrientation' ) ) ? 'local' : 'world' );
 		setControlSnap( false );
 
 	}
@@ -353,8 +360,9 @@ function Viewport( editor ) {
 		snapHeld = held && ( !! model.object || ! ground );
 		groundHeld = ! model.object && held && ground;
 		const step = transformSnapStep( editor.config, snapHeld ) ?? translationSnap;
-		transformControls.setTranslationSnap( model.object || groundHeld ? null : step );
-		transformControls.setRotationSnap( step && ! groundHeld ? Math.PI / 12 : null );
+		const options = snapOptions( editor.config );
+		transformControls.setTranslationSnap( model.object || groundHeld || ! options.affect.has( 'translate' ) ? null : step );
+		transformControls.setRotationSnap( step && ! groundHeld ? ( ground ? options.fineAngle : options.angle ) : null );
 		transformControls.setScaleSnap( step && ! groundHeld ? 0.1 : null );
 
 	}
@@ -424,6 +432,12 @@ function Viewport( editor ) {
 
 			dropToGround();
 			signals.objectChanged.dispatch( transformControls.object );
+			if ( proportional.reference ) {
+
+				proportional.update( transformControls.mode, layout.navigation?.camera );
+				for ( const state of proportional.states ) signals.objectChanged.dispatch( state.object );
+
+			}
 
 		}
 
@@ -444,6 +458,7 @@ function Viewport( editor ) {
 
 		}
 		const objects = ( object === selector.group ) ? selector.selection : [ object ];
+		proportional.begin( objects, object );
 
 		objectStatesOnDown = objects.map( ( object ) => ( {
 			object: object,
@@ -511,6 +526,8 @@ function Viewport( editor ) {
 
 			}
 
+			commands.push( ...proportional.finish( ! cancelGizmoDrag, ( key, object, value, old ) =>
+				new { position: SetPositionCommand, rotation: SetRotationCommand, scale: SetScaleCommand }[ key ]( editor, object, value, old ) ) );
 			if ( commands.length === 1 ) {
 
 				editor.execute( commands[ 0 ] );
@@ -528,6 +545,15 @@ function Viewport( editor ) {
 	} );
 
 	sceneHelpers.add( transformControls.getHelper() );
+	// The proportional size circle follows a gizmo drag.
+	signals.sceneRendered.add( () => {
+
+		proportionalCircle ||= createProportionalCircle( container.dom );
+		const object = transformControls.object;
+		const active = transformControls.dragging && object && ( proportional.reference || object === model.proxy );
+		showProportionalCircle( proportionalCircle, editor, layout.navigation, active ? object.getWorldPosition( new THREE.Vector3() ) : null );
+
+	} );
 
 	//
 
@@ -1561,6 +1587,7 @@ function Viewport( editor ) {
 	function render() {
 
 		if ( renderer === null ) return;
+		origins.update( renderer );
 		const helper = transformControls.getHelper();
 		const candidate = transformControls.object;
 		if ( helper.visible && candidate?.parent ) {

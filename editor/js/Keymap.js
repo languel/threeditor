@@ -1,6 +1,6 @@
 import { shadingModes } from './ViewportShading.js?v=live-preview';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=pivots-1';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
@@ -30,6 +30,7 @@ const definitions = [
  ['save','Save project','File','mod+s','mod+s'],
  ['translate','Move / grab','Transform','w','g'], ['rotate','Rotate','Transform','e','r'], ['scale','Scale','Transform','r','s'],
  ['applyTransforms','Apply Transforms…','Transform','',control+'+a'],
+ ['proportional','Toggle Proportional Editing','Transform','','o'], ['proportionalFalloff','Cycle Proportional Falloff','Transform','','shift+o'],
  ['addMenu','Open Add menu','Workspace','','shift+a'], ['contextMenu','Open object context menu','Workspace','',''],
  ['addComponent','Add Component','Workspace','',''],
  ['palette','Open command palette','Workspace','f3','f3'], ['paletteAlternate','Open command palette (alternate)','Workspace','mod+k','mod+k'],
@@ -331,6 +332,8 @@ class Keymap {
    case 'viewportSidebar':e.viewportSidebar?.toggle();break;
    case 'viewportToolbar':e.viewTools?.toggleToolbar();break;
    case 'viewportOverlays':e.toggleViewportOverlays();break;
+   case 'proportional':e.toggleProportional?.();break;
+   case 'proportionalFalloff':e.cycleProportionalFalloff?.();break;
    case 'addComponent':if(this.actionAvailable(id))e.openComponentPicker?.();break;
    case 'poseMode':if(this.actionAvailable(id))e.viewTools.setWorkspaceMode(e.viewTools.armature.mode==='pose'?'object':'pose');break;
    case 'extrudeBone':if(this.actionAvailable(id))e.viewTools.run(()=>e.viewTools.armature.extrude());break;

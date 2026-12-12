@@ -1,4 +1,4 @@
-import { formatCombo } from './Keymap.js?v=tool-pie';
+import { formatCombo } from './Keymap.js?v=pivots-1';
 
 // A Blender-style status bar along the bottom of the window. While a mode
 // such as fly navigation or a modal transform is running, it shows that

@@ -2812,6 +2812,26 @@ body.translucent-panels:not(.workspace-split) .viewport-visibility-controls {
 
 #toolbar .transform-setting { padding: 0 5px; }
 #toolbar .transform-setting:first-of-type { margin-left: 2px; }
+/* Blender's header controls: a glyph and a chevron; a toggle joined to its menu. */
+#toolbar .transform-setting-menu { display: inline-flex; align-items: center; gap: 2px; padding: 0 3px 0 5px; }
+#toolbar .transform-setting-menu > svg:last-child { width: 9px; height: 9px; opacity: .7; }
+#toolbar .transform-setting-pair { display: inline-flex; align-items: stretch; }
+#toolbar .transform-setting-pair > .Button { margin-left: 0; margin-right: 0; }
+#toolbar .transform-setting-pair > .Button:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; padding: 0 4px; }
+#toolbar .transform-setting-pair > .Button:last-child { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#toolbar .transform-toggle[aria-pressed="true"] {
+	color: var(--theme-accent);
+	background: color-mix(in srgb, var(--theme-accent), transparent 84%);
+}
+.proportional-circle {
+	position: absolute;
+	z-index: 11;
+	border: 1px dashed color-mix(in srgb, #fff, transparent 25%);
+	border-radius: 50%;
+	transform: translate(-50%, -50%);
+	box-shadow: 0 0 0 1px #0006;
+	pointer-events: none;
+}
 .transform-pie {
 	position: fixed;
 	inset: auto;
@@ -3212,6 +3232,36 @@ body[data-ui-style="compact"] .modeling-coordinates .model-control-label { displ
 	width: 100%;
 	text-align: start;
 }
+/* Popovers: titled lists, segmented choices, checkboxes and fields, as in Blender's header popovers. */
+.transform-panel-dialog { min-width: min(232px, calc(100vw - 8px)); padding: 6px 8px 8px; }
+.transform-panel { display: grid; gap: 4px; font-size: 12px; }
+.transform-panel-title, .transform-panel-heading { color: color-mix(in srgb, var(--theme-text), transparent 40%); font-size: 11px; }
+.transform-panel-title { padding: 2px 2px 4px; border-bottom: 1px solid var(--theme-surface); margin-bottom: 2px; }
+.transform-dropdown .transform-pie-wheel > .transform-panel-title { margin: 0 0 2px; }
+.transform-panel-heading { margin-top: 4px; }
+.transform-panel-divider { width: 100%; border: 0; border-top: 1px solid var(--theme-surface); margin: 3px 0; }
+.transform-panel-list { display: grid; gap: 1px; padding: 1px; border-radius: 4px; background: var(--theme-surface); }
+dialog.transform-pie .transform-panel-list .transform-pie-choice {
+	position: static; transform: none; width: 100%; display: flex; align-items: center; gap: 6px;
+	padding: 3px 6px; border: 0; border-radius: 3px; text-align: start; color: var(--theme-text);
+	background: var(--theme-background); cursor: pointer;
+}
+dialog.transform-pie .transform-panel-list .transform-pie-choice:is(:hover, :focus-visible) { outline: 0; background: color-mix(in srgb, var(--theme-background), var(--theme-text) 12%); }
+dialog.transform-pie .transform-panel-list .transform-pie-choice[aria-pressed="true"] { background: color-mix(in srgb, var(--theme-accent), transparent 70%); }
+.transform-panel-segments { display: flex; gap: 1px; padding: 1px; border-radius: 4px; background: var(--theme-surface); }
+dialog.transform-pie .transform-panel-segments > button {
+	flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 0;
+	padding: 3px 6px; border: 0; border-radius: 3px; color: var(--theme-text); background: var(--theme-background); cursor: pointer; white-space: nowrap;
+}
+dialog.transform-pie .transform-panel-segments > button:is(:hover, :focus-visible) { outline: 0; background: color-mix(in srgb, var(--theme-background), var(--theme-text) 12%); }
+dialog.transform-pie .transform-panel-segments > button[aria-pressed="true"] { background: color-mix(in srgb, var(--theme-accent), transparent 70%); }
+.transform-panel-options { display: grid; gap: 3px; margin-top: 6px; }
+.transform-panel-check { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.transform-panel-check input { margin: 0; }
+.transform-panel-number { display: flex; align-items: center; gap: 6px; }
+.transform-panel-number input { flex: 1; min-width: 0; width: 64px; text-align: end; }
+.transform-panel > .transform-panel-number { margin-top: 4px; justify-content: space-between; }
+.transform-panel-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 /* Dropdown rows mark hover and the current choice with a fill, like the editor menus. */
 .transform-dropdown .transform-pie-choice { border-color: transparent; outline: 0; white-space: normal; }
 .transform-dropdown .transform-pie-choice:is(:hover, :focus-visible) { border-color: transparent; background: color-mix(in srgb, var(--theme-background), var(--theme-text) 12%); }

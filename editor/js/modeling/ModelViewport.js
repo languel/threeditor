@@ -12,15 +12,16 @@ import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-se
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { modelSurfaceHit, modelSurfaceNormal, paintSurfaces } from './SurfacePicking.js?v=armature-curves';
+import { modelSurfaceHit, modelSurfaceNormal, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { interpolatePoint, segmentCount } from './Contour.js';
 import { joinMeshGeometry } from './MeshJoin.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
-import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=armature-curves';
+import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
-	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber } from './TransformGesture.js?v=addons-r1';
+	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=pivots-1';
+import { createProportionalCircle, pointAdjacency, proportionalSettings, proportionalWeights, resizeProportional, selectedIslands, showProportionalCircle, weightedMatrix } from './Proportional.js?v=pivots-1';
 import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=texture-projection';
 
 
@@ -105,7 +106,26 @@ export class ModelViewport {
 		}
 		this.snapBaseMarker = createSnapBaseMarker( viewport );
 		this.transformPointer = createTransformPointer( viewport );
-		signals.sceneRendered.add( () => { this.draw(); this.refreshSnapBaseMarker(); this.refreshTransformPointer(); } );
+		this.proportionalCircle = createProportionalCircle( viewport );
+		signals.sceneRendered.add( () => {
+
+			this.draw();
+			this.refreshSnapBaseMarker();
+			this.refreshTransformPointer();
+			showProportionalCircle( this.proportionalCircle, editor, this.frame, this.gesture?.modal && ! this.gesture.extrusion ? this.proxy.position : null );
+
+		} );
+		// Wheel or Page Up/Down resize proportional editing during G/R/S.
+		window.addEventListener( 'wheel', event => {
+
+			if ( ! this.gesture?.modal || this.gesture.extrusion || ! editor.config.getKey( 'settings/proportional' ) ) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			resizeProportional( editor, event.deltaY < 0 );
+			this.labelModal();
+			this.updateModal( this.modalPointer( event ) );
+
+		}, { capture: true, passive: false } );
 		signals.transformSettingsChanged.add( () => { if ( this.object && ! this.gesture ) this.changed(); } );
 		signals.cursorChanged.add( () => {
 
@@ -1193,7 +1213,7 @@ export class ModelViewport {
 		}
 		const orientation = config.getKey( 'settings/transformOrientation' );
 		const rotation = this.proxy.quaternion.identity();
-		if ( orientation === 'local' ) object.getWorldQuaternion( rotation );
+		if ( orientation === 'local' || orientation === 'gimbal' ) object.getWorldQuaternion( rotation );
 		if ( orientation === 'parent' ) object.parent?.getWorldQuaternion( rotation );
 		if ( orientation === 'view' ) this.frame?.camera.getWorldQuaternion( rotation );
 		if ( orientation === 'normal' ) {
@@ -1237,7 +1257,29 @@ export class ModelViewport {
 		this.proxy.updateMatrix();
 		this.gesture = { mode, modal, pointer, origin: this.proxy.position.clone(), rotation: this.proxy.quaternion.clone(),
 			inverse: this.proxy.matrix.clone().invert(), selected: new Set( this.indices ), axis: '', numeric: '' };
+		this.gestureBases();
 		return true;
+
+	}
+
+	// Snap Base candidates: the pivot, the median and the active point, and every selected point.
+	gestureBases() {
+
+		const state = this.gesture;
+		const closest = this.indices.map( index => this.object.localToWorld( new THREE.Vector3( ...( state.basePoints || this.data.points )[ index ] ) ) );
+		const median = closest.reduce( ( sum, point ) => sum.add( point ), new THREE.Vector3() ).divideScalar( Math.max( 1, closest.length ) );
+		state.bases = { closest, center: state.origin.clone(), median, active: closest.at( -1 ) };
+
+	}
+
+	// A snap target under the pointer and the selection's point that lands on it.
+	featureSnap( pointer, state ) {
+
+		const config = this.editor.config;
+		const mode = state.modal ? modalSnapMode( config, pointer.ctrlKey ) : modelSnapMode( config, pointer.ctrlKey );
+		if ( ! mode || mode === 'grid' || mode === 'increment' || Number.isFinite( mode ) || state.numeric ) return null;
+		const target = transformFeature( this.editor, this.frame, pointer, mode, state.origin, object => object !== this.object );
+		return target && { target, base: state.snapBase || snapBasePoint( snapOptions( config ).base, state.bases, target ) };
 
 	}
 
@@ -1249,9 +1291,12 @@ export class ModelViewport {
 
 			const axes = [ 'X', 'Y', 'Z' ].filter( name => ( axis || 'XYZ' ).includes( name ) )
 				.map( name => new THREE.Vector3().setComponent( 'XYZ'.indexOf( name ), 1 ).applyQuaternion( state.rotation ) );
-			if ( axes.length && ! state.numeric ) {
+			const options = snapOptions( this.editor.config );
+			if ( ! options.affect.has( 'translate' ) ) state.snap = null;
+			else if ( axes.length && ! state.numeric ) {
 
-				const base = state.snapBase || state.origin;
+				const feature = ! state.snapBase && options.base !== 'center' && this.featureSnap( pointer, state );
+				const base = state.snapBase || ( feature ? feature.base : state.origin );
 				const offset = base.clone().sub( state.origin );
 				const target = this.snapPoint( this.proxy.position.clone().add( offset ), base, pointer, axes, state );
 				this.proxy.position.copy( target ).sub( offset );
@@ -1262,10 +1307,36 @@ export class ModelViewport {
 		}
 		this.proxy.updateMatrix();
 		const delta = new THREE.Matrix4().multiplyMatrices( this.proxy.matrix, state.inverse );
-		const points = ( state.basePoints || this.data.points ).map( ( point, index ) => {
+		const base = state.basePoints || this.data.points;
+		const config = this.editor.config;
+		// Individual Origins turns and scales each connected group of points about its own center.
+		const islands = config.getKey( 'settings/transformPivot' ) === 'individual' && state.mode !== 'translate' ? this.gestureIslands( state, base ) : null;
+		const settings = proportionalSettings( config );
+		const weights = settings ? this.gestureWeights( state, base, settings ) : null;
+		const shift = state.origin.clone().applyMatrix4( delta ).sub( state.origin );
+		const linear = delta.clone().setPosition( 0, 0, 0 );
+		const options = snapOptions( config );
+		const snapping = state.mode === 'translate' && options.individual && ! state.numeric && options.affect.has( 'translate' ) &&
+			( state.modal ? modalSnapMode( config, pointer?.ctrlKey ) : modelSnapMode( config, pointer?.ctrlKey ) );
+		const points = base.map( ( point, index ) => {
 
-			if ( ! state.selected.has( index ) ) return point;
-			const world = this.object.localToWorld( new THREE.Vector3( ...point ) ).applyMatrix4( delta );
+			const weight = state.selected.has( index ) ? 1 : weights?.get( index );
+			if ( ! weight ) return point;
+			const world = this.object.localToWorld( new THREE.Vector3( ...point ) );
+			if ( weight < 1 ) world.applyMatrix4( weightedMatrix( delta, state.origin, weight, state.mode ) );
+			else if ( islands?.has( index ) ) {
+
+				const center = islands.get( index );
+				world.sub( center ).applyMatrix4( linear ).add( center ).add( shift );
+
+			} else world.applyMatrix4( delta );
+			// Face Project and Face Nearest move each selected point onto other surfaces.
+			if ( snapping && weight === 1 && this.frame ) {
+
+				const placed = individualSnap( this.editor, this.frame, world, options.individual, object => object !== this.object );
+				if ( placed ) world.copy( placed );
+
+			}
 			const local = this.object.worldToLocal( world );
 			if ( this.planar ) local.z = 0;
 			return local.toArray();
@@ -1273,6 +1344,35 @@ export class ModelViewport {
 		} );
 		this.preview( state, points );
 		this.render();
+
+	}
+
+	gestureIslands( state, base ) {
+
+		if ( state.islands?.base === base ) return state.islands.centers;
+		const centers = new Map();
+		for ( const island of selectedIslands( state.selected, pointAdjacency( this.data ) ) ) {
+
+			const center = new THREE.Vector3();
+			for ( const index of island ) center.add( this.object.localToWorld( new THREE.Vector3( ...base[ index ] ) ) );
+			center.divideScalar( island.length );
+			for ( const index of island ) centers.set( index, center );
+
+		}
+		state.islands = { base, centers };
+		return centers;
+
+	}
+
+	gestureWeights( state, base, settings ) {
+
+		const camera = this.frame?.camera;
+		const key = [ settings.size, settings.falloff, settings.connected, settings.projected, settings.projected && camera?.matrixWorld.elements.join() ].join( ' ' );
+		if ( state.weights?.base === base && state.weights.key === key ) return state.weights.values;
+		const world = base.map( point => this.object.localToWorld( new THREE.Vector3( ...point ) ) );
+		const values = proportionalWeights( world, state.selected, settings, { adjacency: settings.connected ? pointAdjacency( this.data ) : null, camera } );
+		state.weights = { base, key, values };
+		return values;
 
 	}
 
@@ -1359,7 +1459,9 @@ export class ModelViewport {
 		const base = snapBaseHint( state.pickingBase, state.snapBase, mode === 'translate' );
 		const constraint = constraintHint( state.auto, axis && axis + ( axis.length === 1 ? ' axis' : ' plane' ) );
 		this.refreshSnapBaseMarker();
-		this.notice.textContent = [ name, constraint, numeric, base, this.planar ? transformHints.replace( 'R twice trackball · ', '' ) : transformHints ].filter( Boolean ).join( ' · ' );
+		const settings = proportionalSettings( this.editor.config );
+		const size = settings && 'Proportional size ' + settings.size.toFixed( 2 ) + ' · wheel or Page Up/Down resize';
+		this.notice.textContent = [ name, constraint, numeric, base, size, this.planar ? transformHints.replace( 'R twice trackball · ', '' ) : transformHints ].filter( Boolean ).join( ' · ' );
 
 	}
 
@@ -1402,6 +1504,7 @@ export class ModelViewport {
 		state.inverse.copy( this.proxy.matrix ).invert();
 		state.pointer = pointer;
 		state.numeric = '';
+		this.gestureBases();
 
 	}
 
@@ -1439,6 +1542,14 @@ export class ModelViewport {
 
 			if ( ! state.extrusion && ! event.repeat && ! state.pickingBase && ! state.auto ) state.auto = startConstraintDrag( pointer, state.mode );
 			this.labelModal();
+			return;
+
+		}
+		if ( ( key === 'pageup' || key === 'pagedown' ) && ! state.extrusion && this.editor.config.getKey( 'settings/proportional' ) ) {
+
+			resizeProportional( this.editor, key === 'pageup' );
+			this.labelModal();
+			this.updateModal( pointer );
 			return;
 
 		}
@@ -1513,6 +1624,8 @@ export class ModelViewport {
 			.applyQuaternion( state.rotation ) : null;
 		const snap = modalSnapMode( this.editor.config, pointer.ctrlKey );
 		const step = Number.isFinite( snap ) || snap === 'grid' || snap === 'increment';
+		const options = snapOptions( this.editor.config );
+		const feature = state.mode !== 'translate' && options.affect.has( state.mode ) && ! state.trackball ? this.featureSnap( pointer, state ) : null;
 		const nearest = ( value, increment ) => step ? Math.round( value / increment ) * increment : value;
 		this.proxy.position.copy( state.origin );
 		this.proxy.quaternion.copy( state.rotation );
@@ -1540,15 +1653,26 @@ export class ModelViewport {
 
 		} else if ( state.mode === 'rotate' ) {
 
-			const angle = Number.isFinite( value ) ? THREE.MathUtils.degToRad( value ) : nearest( dx * 0.01, Math.PI / 12 );
+			let angle = Number.isFinite( value ) ? THREE.MathUtils.degToRad( value ) : nearest( dx * 0.01, pointer.shiftKey ? options.fineAngle : options.angle );
 			const normal = axis || ( this.planar ? new THREE.Vector3( 0, 0, 1 ).applyNormalMatrix(
 				new THREE.Matrix3().getNormalMatrix( this.object.matrixWorld ) ) : view.negate() );
+			if ( feature ) {
+
+				// Turn the snap base toward the target around the pivot.
+				const from = feature.base.clone().sub( state.origin ), to = feature.target.clone().sub( state.origin );
+				from.addScaledVector( normal, - from.dot( normal ) );
+				to.addScaledVector( normal, - to.dot( normal ) );
+				if ( from.lengthSq() > 1e-10 && to.lengthSq() > 1e-10 ) angle = Math.atan2( from.clone().cross( to ).dot( normal ), from.dot( to ) );
+
+			}
 			const delta = state.trackball ? trackballDelta( this.frame.camera, dx, -dy ) : new THREE.Quaternion().setFromAxisAngle( normal, angle );
 			this.proxy.quaternion.premultiply( delta );
 
 		} else {
 
-			const factor = Number.isFinite( value ) ? value : nearest( 1 + ( dx + dy ) * 0.01, 0.1 );
+			let factor = Number.isFinite( value ) ? value : nearest( 1 + ( dx + dy ) * 0.01, 0.1 );
+			const reach = feature?.base.distanceTo( state.origin );
+			if ( reach > 1e-6 ) factor = feature.target.distanceTo( state.origin ) / reach;
 			for ( const component of 'XYZ' ) if ( ! state.axis || state.axis.includes( component ) ) this.proxy.scale[ component.toLowerCase() ] = factor;
 
 		}
@@ -1918,8 +2042,9 @@ export class ModelViewport {
 
 			if ( ! point ) return null;
 			const step = Number.isFinite( mode ) ? mode : config.getKey( 'settings/gridStep' );
-			const origin = mode === 'grid' ? reference.clone() : reference;
-			if ( mode === 'grid' ) for ( const axis of axes ) origin.addScaledVector( axis, - reference.dot( axis ) );
+			const absolute = absoluteSnap( mode, snapOptions( config ) );
+			const origin = absolute ? reference.clone() : reference;
+			if ( absolute ) for ( const axis of axes ) origin.addScaledVector( axis, - reference.dot( axis ) );
 			const result = snapIncrement( point, origin, axes, step );
 			state.snap = result;
 			return result;
@@ -1929,7 +2054,8 @@ export class ModelViewport {
 		const cursor = new THREE.Vector2( event.clientX - rect.left, event.clientY - rect.top );
 		this.ray.setFromCamera( new THREE.Vector2( cursor.x * 2 / rect.width - 1, 1 - cursor.y * 2 / rect.height ), camera );
 		const result = snapMeshFeature( { mode, ray: this.ray, scene: this.editor.scene, object: this.object, camera, rect, cursor,
-			reference, points: this.data.points, excluded: this.adding ? [] : this.indices } );
+			reference, points: this.data.points, excluded: this.adding ? [] : this.indices, backface: config.getKey( 'settings/snapBackface' ) === true,
+			allows: config.getKey( 'settings/snapExcludeUnselectable' ) !== false ? candidate => ! hasRestriction( candidate, 'unselectable' ) : undefined } );
 		state.snap = null;
 		if ( ! result ) return point;
 		const delta = result.sub( reference );

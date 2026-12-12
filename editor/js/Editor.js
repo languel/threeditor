@@ -11,7 +11,7 @@ import { upgradeModelScript } from './assets/ModelBehavior.js';
 import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
-import { Config } from './Config.js?v=addons-r1';
+import { Config } from './Config.js?v=pivots-1';
 import { Loader } from './Loader.js?v=user-data-section-2';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
@@ -21,7 +21,7 @@ import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';
 import { History as _History } from './History.js?v=user-data-section-2';
 import { Strings } from './Strings.js';
 import { Storage as _Storage } from './Storage.js';
-import { Selector } from './Selector.js?v=optical-area';
+import { Selector } from './Selector.js?v=pivots-1';
 import { serializeScript } from '../../engine/scripting/ScriptParams.js';
 
 var _DEFAULT_CAMERA = new THREE.PerspectiveCamera( 50, 1, 0.001, 1e10 );

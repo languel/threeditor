@@ -20,7 +20,7 @@ export function meshHit( ray, scene, exclude, allows ) {
 
 			const object = hit.object;
 			return object.isMesh && ! object.isInstancedMesh && object !== exclude && hit.face &&
-				! object.userData.runtimeOnly && ! object.userData.surfaceMark && isVisible( object ) && allows?.( object ) !== false;
+				! object.userData.runtimeOnly && ! object.userData.surfaceMark && isVisible( object ) && allows?.( object, hit ) !== false;
 
 		} );
 		return posedHit( hit );
@@ -77,7 +77,7 @@ function sampleSurface( ray, scene, exclude, camera, rect, allows ) {
 	scene.updateMatrixWorld( true );
 	const { triangles, scans, receivers } = paintSurfaces( scene, allows );
 	const mesh = ray.intersectObjects( triangles.filter( object => object !== exclude && ! object.isInstancedMesh &&
-		( object.userData.modelReference?.kind !== 'image' || object.material.map ) ), false ).find( hit => hit.face );
+		( object.userData.modelReference?.kind !== 'image' || object.material.map ) ), false ).find( hit => hit.face && allows?.( hit.object, hit ) !== false );
 	let closest = mesh;
 	const position = new THREE.Vector3(), projected = new THREE.Vector3(), sample = new THREE.Vector3();
 	const pixel = 8;

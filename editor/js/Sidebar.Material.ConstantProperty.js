@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=pivots-1';
 import { UIRow, UISelect, UIText } from './libs/ui.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 

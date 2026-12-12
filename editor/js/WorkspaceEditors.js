@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=addons-r1';
+import { icon } from './Glyphs.js?v=pivots-1';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 
 const groups = [

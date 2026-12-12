@@ -18,7 +18,7 @@ These are the rules the editor's interface follows. Use them when you change the
 ## Layout
 
 - **Menubar:** File, Edit, Add, View, Render, Help. It holds actions on the whole project and the app, not settings.
-- **Viewport header and toolbar:** the current mode, the view, and the transform settings (placement, snapping, orientation, pivot) as glyph dropdowns.
+- **Viewport header and toolbar:** the current mode, the view, and the transform settings (placement, grid, then Blender's orientation, pivot, snapping and proportional editing) as glyph dropdowns. A toggle sits joined to its dropdown, as the magnet does to the snap target.
 - **Tool strip** on the left of the viewport: the tools, then add-on tool buttons at the end.
 - **Viewport sidebar** (**N**) on the right of the viewport: settings for what you are doing in the viewport. See below.
 - **Outliner and Properties** in the right dock: the scene's structure, and the selected object's data. Add-on sections for an object appear under **Properties → Add-ons**.

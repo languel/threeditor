@@ -3,7 +3,7 @@ import * as Commands from './commands/Commands.js?v=user-data-section-2';
 import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
 import { currentAddonURL, defaultOptions, importAddon, addonEntry, ADDON_API_VERSION } from '../../engine/core/Addons.js';
 import { registerUserDataTargets } from '../../engine/animation/TimelineBindings.js';
-import { fieldDefault, keyableField, addonFieldRow } from './AddonFields.js?v=addons-r1';
+import { fieldDefault, keyableField, addonFieldRow } from './AddonFields.js?v=pivots-1';
 
 // Editor add-ons. An add-on is one ES module (see docs/addons.md):
 //

@@ -6,7 +6,7 @@ import { UISpan } from './libs/ui.js';
 import { isImageAsset } from './ProjectAssets.js';
 import { AssetLibrary, ASSET_MIME, fileKind, folderPath } from './assets/AssetLibrary.js';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=user-data-section-2';
+import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=pivots-1';
 import { loadCatalog, mediathequeBase, search, facet, creditLine, state } from './assets/Mediatheque.js';
 import { textureEntries } from './AssetBrowser.js';
 import { appConfirm, appPrompt } from './AppDialog.js?v=app-dialogs-2';

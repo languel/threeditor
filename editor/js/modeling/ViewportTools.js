@@ -1,15 +1,15 @@
-import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=addons-r1';
+import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=pivots-1';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
-import { icon } from '../Glyphs.js?v=addons-r1';
+import { icon } from '../Glyphs.js?v=pivots-1';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
 import { grainOpacity } from './PencilGrain.js?v=texture-projection';
-import { TexturePaintStroke } from './TexturePaint.js?v=addons-r1';
+import { TexturePaintStroke } from './TexturePaint.js?v=pivots-1';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=tool-pie';
-import { modelButton, modelField } from './ModelControls.js?v=addons-r1';
+import { formatCombo } from '../Keymap.js?v=pivots-1';
+import { modelButton, modelField } from './ModelControls.js?v=pivots-1';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=user-data-section-2';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
@@ -20,15 +20,16 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=addons-r1';
-import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=armature-curves';
+import { openMaskEditor } from './MaskEditor.js?v=pivots-1';
+import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
+import { extraTransformPivots, transformOrientations, transformPivots } from '../TransformOptions.js?v=pivots-1';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
 import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?v=paint-brushes';
 import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
 import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=user-data-section-2';
-import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=user-data-section-2';
+import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=pivots-1';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
 
@@ -1059,11 +1060,10 @@ export class ViewportTools {
 			() => model.selectionTool, tool => this.chooseSelectionTool( tool ) );
 		if ( model.editMode && model.object ) choice( 'Selection', [ 'set', 'extend', 'subtract', 'toggle', 'intersect' ].map( value => [ value, value[ 0 ].toUpperCase() + value.slice( 1 ), 'selectOperation' ] ),
 			() => model.selectionOperation, value => { model.selectionOperation = value; model.changed(); } );
-		choice( 'Orientation', [ [ 'global', 'Global', 'orientGlobal' ], [ 'local', 'Local', 'orientLocal' ], [ 'normal', 'Normal', 'orientNormal' ], [ 'view', 'View', 'preview' ], [ 'parent', 'Parent', 'orientParent' ] ],
+		choice( 'Orientation', transformOrientations,
 			() => config.getKey( 'settings/transformOrientation' ) || 'global', value => change( 'transformOrientation', value ) );
-		choice( 'Pivot', [ [ 'auto', 'Default', 'toolSelect' ], [ 'bounds', 'Bounds center', 'pivotBox' ], [ 'bottom', 'Bounds bottom', 'pivotBottom' ],
-			[ 'median', 'Median', 'pivotMedian' ], [ 'active', 'Active', 'pivotActive' ], [ 'origin', 'World origin', 'orientGlobal' ], [ 'cursor', '3D Cursor', 'pivotOrigin' ] ],
-		() => config.getKey( 'settings/transformPivot' ) || 'auto', value => change( 'transformPivot', value ) );
+		choice( 'Pivot', [ ...transformPivots, ...extraTransformPivots ],
+			() => config.getKey( 'settings/transformPivot' ) || 'median', value => change( 'transformPivot', value ) );
 		const snapping = modelField( host, 'Snapping', 'magnet', 'checkbox', config.getKey( 'settings/transformSnap' ) != null );
 		snapping.onchange = () => { if ( snapping.checked !== ( config.getKey( 'settings/transformSnap' ) != null ) ) editor.toggleTransformSnap?.(); };
 		refreshers.push( () => { snapping.checked = config.getKey( 'settings/transformSnap' ) != null; } );

@@ -1,10 +1,12 @@
 import { placementModes } from './modeling/PlacementModes.js';
 import { shadingModes } from './ViewportShading.js?v=preview-menu';
-import { icon } from './Glyphs.js?v=addons-r1';
+import { icon } from './Glyphs.js?v=pivots-1';
 import { interactionModes } from './modeling/InteractionModes.js';
-import { drawBrushSample } from './modeling/PencilBrush.js?v=addons-r1';
+import { drawBrushSample } from './modeling/PencilBrush.js?v=pivots-1';
 
-import { modelSnapMode, modelSnapTargets } from './modeling/ModelSnap.js?v=armature-curves';
+import { modelSnapMode, modelSnapTargets, snapBases, snapIndividualTargets } from './modeling/ModelSnap.js?v=pivots-1';
+import { extraTransformPivots, transformOrientations, transformPivots } from './TransformOptions.js?v=pivots-1';
+import { proportionalFalloffs } from './modeling/Proportional.js?v=pivots-1';
 import { cursorSnapActions } from './modeling/CursorSnap.js?v=user-data-section-2';
 
 export function transformSnapStep( config, held = false ) {
@@ -81,7 +83,7 @@ export function addTransformSettings( editor, toolbar ) {
 				label, glyph, () => {
 					config.setKey( 'settings/transformSnapTarget', value );
 					change( 'transformSnap', value );
-				}, config.getKey( 'settings/transformSnap' ) === value
+				}, ( config.getKey( 'settings/transformSnap' ) ?? config.getKey( 'settings/transformSnapTarget' ) ?? 'grid' ) === value
 			] )
 		},
 		cursorSnap: {
@@ -89,23 +91,175 @@ export function addTransformSettings( editor, toolbar ) {
 			choices: () => cursorSnapActions( editor )
 		},
 		orientation: {
-			label: 'Transform orientation', glyph: 'orientGlobal',
-			choices: () => [
-				[ 'global', 'Global', 'orientGlobal' ], [ 'local', 'Local', 'orientLocal' ],
-				[ 'normal', 'Normal', 'orientNormal' ], [ 'view', 'View', 'preview' ],
-				[ 'parent', 'Parent', 'orientParent' ]
-			].map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'transformOrientation', value ),
+			label: 'Transform Orientations', glyph: 'orientGlobal', menu: true,
+			choices: () => transformOrientations.map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'transformOrientation', value ),
 				( config.getKey( 'settings/transformOrientation' ) || 'global' ) === value ] )
 		},
 		pivot: {
-			label: 'Transform pivot', glyph: 'pivotBox',
-			choices: () => [
-				[ 'auto', 'Default', 'toolSelect' ], [ 'bounds', 'Bounds center', 'pivotBox' ], [ 'bottom', 'Bounds bottom center', 'pivotBottom' ],
-				[ 'median', editor.modeling?.object ? 'Median point' : 'Median origins', 'pivotMedian' ], [ 'active', editor.modeling?.object ? 'Active point' : 'Active origin', 'pivotActive' ],
-				[ 'origin', 'World origin', 'orientGlobal' ], [ 'cursor', '3D Cursor', 'pivotOrigin' ]
-			].map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'transformPivot', value ), config.getKey( 'settings/transformPivot' ) === value ] )
+			label: 'Transform Pivot Point', glyph: 'pivotMedian',
+			choices: () => [ ...transformPivots, ...extraTransformPivots ].map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'transformPivot', value ),
+				( config.getKey( 'settings/transformPivot' ) || 'median' ) === value, false, null, value === extraTransformPivots[ 0 ][ 0 ] ] )
+		},
+		proportional: {
+			label: 'Proportional Editing Falloff', glyph: 'falloffSmooth', toggle: 'proportional',
+			choices: () => proportionalFalloffs.map( ( [ value, label, glyph ] ) => [ label, glyph, () => change( 'proportionalFalloff', value ),
+				( config.getKey( 'settings/proportionalFalloff' ) || 'smooth' ) === value ] ),
+			panel: host => {
+
+				list( host, proportionalFalloffs, 'proportionalFalloff', 'smooth' );
+				number( host, 'Proportional Size', 'proportionalSize', { min: .001, step: .1, unit: ' m' } );
+				if ( editor.modeling?.editMode ) {
+
+					check( host, 'Connected Only', 'proportionalConnected' );
+					check( host, 'Projected from View', 'proportionalProjected' );
+
+				}
+
+			}
 		}
 	};
+	configs.snap.label = 'Snapping';
+	configs.snap.toggle = 'snap';
+	configs.snap.panel = host => {
+
+		const snapOn = config.getKey( 'settings/transformSnap' );
+		const target = snapOn ?? config.getKey( 'settings/transformSnapTarget' ) ?? 'grid';
+		heading( host, 'Snap Base' );
+		segmented( host, snapBases, () => [ config.getKey( 'settings/snapBase' ) || 'closest' ], value => change( 'snapBase', value ) );
+		heading( host, 'Snap Target' );
+		rows( host, modelSnapTargets, value => value === target, value => {
+
+			config.setKey( 'settings/transformSnapTarget', value );
+			change( 'transformSnap', snapOn == null ? null : value );
+
+		} );
+		heading( host, 'Snap Target for Individual Elements' );
+		rows( host, snapIndividualTargets, value => config.getKey( 'settings/snapIndividual' ) === value,
+			value => change( 'snapIndividual', config.getKey( 'settings/snapIndividual' ) === value ? null : value ) );
+		const options = document.createElement( 'div' );
+		options.className = 'transform-panel-options';
+		host.append( options );
+		check( options, 'Absolute Increment Snap', 'snapAbsolute' );
+		check( options, 'Align Rotation to Target', 'snapAlignRotation' );
+		check( options, 'Backface Culling', 'snapBackface' );
+		heading( host, 'Target Selection' );
+		segmented( host, [ [ 'exclude', 'Exclude Non-Selectable', 'toolSelect' ] ], () => config.getKey( 'settings/snapExcludeUnselectable' ) !== false ? [ 'exclude' ] : [],
+			() => change( 'snapExcludeUnselectable', config.getKey( 'settings/snapExcludeUnselectable' ) === false ) );
+		heading( host, 'Affect' );
+		const affected = () => { const value = config.getKey( 'settings/snapAffect' ); return Array.isArray( value ) ? value : [ 'translate' ]; };
+		segmented( host, [ [ 'translate', 'Move' ], [ 'rotate', 'Rotate' ], [ 'scale', 'Scale' ] ], affected, value => {
+
+			const current = new Set( affected() );
+			if ( current.has( value ) ) current.delete( value ); else current.add( value );
+			change( 'snapAffect', [ 'translate', 'rotate', 'scale' ].filter( item => current.has( item ) ) );
+
+		} );
+		heading( host, 'Rotation Increment' );
+		const pair = document.createElement( 'div' );
+		pair.className = 'transform-panel-pair';
+		host.append( pair );
+		number( pair, 'Rotation Increment', 'snapRotationIncrement', { min: .01, max: 180, step: 1, unit: '°', bare: true } );
+		number( pair, 'Rotation Increment Precision', 'snapRotationPrecision', { min: .01, max: 180, step: 1, unit: '°', bare: true } );
+
+	};
+
+	// Popover parts, drawn like Blender's header popovers in our style.
+	function heading( host, text ) {
+
+		const title = document.createElement( 'div' );
+		title.className = 'transform-panel-heading';
+		title.textContent = text;
+		host.append( title );
+
+	}
+
+	function rows( host, options, active, apply ) {
+
+		const group = document.createElement( 'div' );
+		group.className = 'transform-panel-list';
+		for ( const [ value, label, glyph ] of options ) {
+
+			const button = document.createElement( 'button' );
+			button.type = 'button';
+			button.className = 'transform-pie-choice';
+			button.innerHTML = icon( glyph );
+			const caption = document.createElement( 'span' );
+			caption.textContent = label;
+			button.append( caption );
+			button.setAttribute( 'aria-pressed', String( active( value ) ) );
+			button.onclick = () => { apply( value ); redraw(); };
+			group.append( button );
+
+		}
+		host.append( group );
+
+	}
+
+	function list( host, options, key, fallback ) {
+
+		rows( host, options, value => ( config.getKey( 'settings/' + key ) || fallback ) === value, value => change( key, value ) );
+
+	}
+
+	function segmented( host, options, active, apply ) {
+
+		const group = document.createElement( 'div' );
+		group.className = 'transform-panel-segments';
+		group.setAttribute( 'role', 'group' );
+		for ( const [ value, label, glyph ] of options ) {
+
+			const button = document.createElement( 'button' );
+			button.type = 'button';
+			button.innerHTML = glyph ? icon( glyph ) : '';
+			button.append( label );
+			button.setAttribute( 'aria-pressed', String( active().includes( value ) ) );
+			button.onclick = () => { apply( value ); redraw(); };
+			group.append( button );
+
+		}
+		host.append( group );
+
+	}
+
+	function check( host, label, key ) {
+
+		const row = document.createElement( 'label' );
+		row.className = 'transform-panel-check';
+		const input = document.createElement( 'input' );
+		input.type = 'checkbox';
+		input.checked = config.getKey( 'settings/' + key ) === true;
+		input.onchange = () => change( key, input.checked );
+		row.append( input, label );
+		host.append( row );
+
+	}
+
+	function number( host, label, key, { min, max, step, unit, bare = false } ) {
+
+		const row = document.createElement( 'label' );
+		row.className = 'transform-panel-number';
+		const input = document.createElement( 'input' );
+		input.type = 'number';
+		input.min = min;
+		if ( max !== undefined ) input.max = max;
+		input.step = step;
+		input.value = String( Number( config.getKey( 'settings/' + key ) ) );
+		input.setAttribute( 'aria-label', label );
+		input.onchange = () => {
+
+			const value = Number( input.value );
+			if ( Number.isFinite( value ) && value >= min ) change( key, max === undefined ? value : Math.min( max, value ) );
+
+		};
+		const suffix = document.createElement( 'span' );
+		suffix.textContent = unit;
+		if ( ! bare ) row.append( label );
+		row.append( input, suffix );
+		host.append( row );
+
+	}
+
+	let redraw = () => {};
 
 	function change( key, value ) {
 
@@ -173,6 +327,7 @@ export function addTransformSettings( editor, toolbar ) {
 			return;
 
 		}
+		if ( event.target.matches?.( 'input' ) ) return;
 		const index = [ ...'1234567890' ].indexOf( event.key );
 		if ( entries[ index ] ) {
 
@@ -239,13 +394,56 @@ export function addTransformSettings( editor, toolbar ) {
 			wheel.appendChild( indicator );
 
 		}
+		if ( dropdown && definition.panel ) {
+
+			// Popovers with more than a list: snapping and proportional editing.
+			const panel = document.createElement( 'div' );
+			panel.className = 'transform-panel';
+			redraw = () => {
+
+				panel.replaceChildren();
+				const title = document.createElement( 'div' );
+				title.className = 'transform-panel-title';
+				title.textContent = definition.label;
+				if ( kind !== 'snap' ) panel.append( title );
+				definition.panel( panel );
+				entries = [ ...panel.querySelectorAll( '.transform-pie-choice' ) ];
+				refresh();
+
+			};
+			redraw();
+			dialog.classList.add( 'transform-panel-dialog' );
+			dialog.appendChild( panel );
+			dialog.showModal();
+			place( dialog.getBoundingClientRect() );
+			( panel.querySelector( '[aria-pressed="true"]' ) || panel.querySelector( 'button, input' ) )?.focus( { preventScroll: true } );
+			return;
+
+		}
+		dialog.classList.remove( 'transform-panel-dialog' );
+		redraw = () => {};
 		const choices = definition.choices( pane );
 		if ( ! choices.length ) return;
+		if ( dropdown ) {
+
+			const title = document.createElement( 'div' );
+			title.className = 'transform-panel-title';
+			title.textContent = definition.label;
+			wheel.appendChild( title );
+
+		}
 		// The tool pie is a ring of round buttons, wide enough that they don't touch.
 		const ring = Math.max( 72, Math.ceil( choices.length * 48 / ( 2 * Math.PI ) ) );
 		if ( toolPie ) dialog.style.width = dialog.style.height = ( 2 * ring + 64 ) + 'px';
-		entries = choices.map( ( [ label, glyph, apply, active, disabled, preset ], index ) => {
+		entries = choices.map( ( [ label, glyph, apply, active, disabled, preset, divider ], index ) => {
 
+			if ( dropdown && divider ) {
+
+				const line = document.createElement( 'hr' );
+				line.className = 'transform-panel-divider';
+				wheel.appendChild( line );
+
+			}
 			const button = document.createElement( 'button' );
 			button.type = 'button';
 			button.disabled = Boolean( disabled );
@@ -346,14 +544,8 @@ export function addTransformSettings( editor, toolbar ) {
 		dialog.appendChild( wheel );
 		dialog.showModal();
 		const bounds = dialog.getBoundingClientRect();
-		if ( dropdown ) {
-
-			const anchor = opener.getBoundingClientRect();
-			dialog.style.left = Math.max( 4, Math.min( anchor.left, window.innerWidth - bounds.width - 4 ) ) + 'px';
-			dialog.style.top = ( anchor.bottom + bounds.height + 4 <= window.innerHeight ? anchor.bottom + 4 :
-				Math.max( 4, anchor.top - bounds.height - 4 ) ) + 'px';
-
-		} else {
+		if ( dropdown ) place( bounds );
+		else {
 
 			const layout = editor.viewLayout;
 			const frame = kind === 'navigation' && layout.frames.find( frame => frame.key === pane );
@@ -395,34 +587,70 @@ export function addTransformSettings( editor, toolbar ) {
 
 	}
 
+	// Dropdowns open under their button, or above it near the bottom of the window.
+	function place( bounds ) {
+
+		const anchor = ( opener?.closest( '.transform-setting-pair' ) || opener ).getBoundingClientRect();
+		dialog.style.left = Math.max( 4, Math.min( anchor.left, window.innerWidth - bounds.width - 4 ) ) + 'px';
+		dialog.style.top = ( anchor.bottom + bounds.height + 4 <= window.innerHeight ? anchor.bottom + 4 :
+			Math.max( 4, anchor.top - bounds.height - 4 ) ) + 'px';
+
+	}
+
+	const proportionalToggle = document.createElement( 'button' );
+	proportionalToggle.type = 'button';
+	proportionalToggle.className = 'Button transform-setting transform-toggle';
+	proportionalToggle.innerHTML = icon( 'proportional' );
+	proportionalToggle.setAttribute( 'aria-label', 'Proportional Editing (O)' );
+	proportionalToggle.title = 'Proportional Editing (O)';
+	editor.toggleProportional = () => change( 'proportional', ! config.getKey( 'settings/proportional' ) );
+	editor.cycleProportionalFalloff = () => {
+
+		const current = proportionalFalloffs.findIndex( ( [ value ] ) => value === ( config.getKey( 'settings/proportionalFalloff' ) || 'smooth' ) );
+		change( 'proportionalFalloff', proportionalFalloffs[ ( current + 1 ) % proportionalFalloffs.length ][ 0 ] );
+
+	};
+	proportionalToggle.onclick = editor.toggleProportional;
+	magnet.classList.add( 'transform-toggle' );
+	const toggles = { snap: magnet, proportional: proportionalToggle };
+
 	function refresh() {
 
 		magnet.setAttribute( 'aria-pressed', String( config.getKey( 'settings/transformSnap' ) != null ) );
+		proportionalToggle.setAttribute( 'aria-pressed', String( config.getKey( 'settings/proportional' ) === true ) );
 		for ( const [ kind, button ] of buttons ) {
 
 			const definition = configs[ kind ];
 			const selected = definition.choices().find( choice => choice[ 3 ] );
 			button.innerHTML = icon( selected?.[ 1 ] || definition.glyph );
+			if ( definition.toggle || definition.menu || kind === 'pivot' ) button.insertAdjacentHTML( 'beforeend', icon( 'down' ) );
 			button.title = selected ? definition.label + ' · ' + selected[ 0 ] : definition.label;
 
 		}
 
 	}
 
-	for ( const [ kind, definition ] of Object.entries( configs ) ) {
+	// Blender's header order: orientation, pivot, snapping, proportional editing.
+	for ( const kind of [ 'placement', 'grid', 'orientation', 'pivot', 'snap', 'proportional' ] ) {
 
-		if ( [ 'tool', 'mode', 'shading', 'navigation', 'cursorSnap' ].includes( kind ) ) continue;
-
+		const definition = configs[ kind ];
 		const button = document.createElement( 'button' );
 		button.type = 'button';
 		button.className = 'Button transform-setting';
+		if ( definition.toggle || definition.menu || kind === 'pivot' ) button.classList.add( 'transform-setting-menu' );
 		button.setAttribute( 'aria-label', definition.label );
 		button.setAttribute( 'aria-haspopup', 'dialog' );
 		button.setAttribute( 'aria-expanded', 'false' );
 		button.onclick = () => open( kind, true );
 		buttons.set( kind, button );
-		if ( kind === 'snap' ) toolbar.appendChild( magnet );
-		toolbar.appendChild( button );
+		if ( definition.toggle ) {
+
+			const pair = document.createElement( 'span' );
+			pair.className = 'transform-setting-pair';
+			pair.append( toggles[ definition.toggle ], button );
+			toolbar.appendChild( pair );
+
+		} else toolbar.appendChild( button );
 
 	}
 	refresh();

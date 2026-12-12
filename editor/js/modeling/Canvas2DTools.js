@@ -1,4 +1,4 @@
-import { modelButton } from './ModelControls.js?v=addons-r1';
+import { modelButton } from './ModelControls.js?v=pivots-1';
 
 export const selectionTools2D = [
 	[ 'select', 'Select', 'toolSelect' ], [ 'box', 'Box Select', 'selectBox' ],

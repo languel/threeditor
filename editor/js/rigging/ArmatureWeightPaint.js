@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { modelButton, modelField } from '../modeling/ModelControls.js';
+import { modelButton, modelField } from '../modeling/ModelControls.js?v=pivots-1';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureVertexWeights } from '../../../engine/rigging/ArmatureDeformation.js';
 import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
