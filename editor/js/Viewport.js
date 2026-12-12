@@ -1499,6 +1499,29 @@ function Viewport( editor ) {
 	let viewToolMode;
 	const authoredGizmo = { object: new THREE.Matrix4(), parent: new THREE.Matrix4() };
 
+	const depthOnly = new THREE.MeshBasicMaterial( { colorWrite: false } );
+	function writeSceneDepth( view ) {
+
+		const { background, overrideMaterial } = scene;
+		const autoClear = renderer.autoClear;
+		scene.background = null;
+		scene.overrideMaterial = depthOnly;
+		try {
+
+			renderer.autoClear = false;
+			renderer.clearDepth();
+			renderer.render( scene, view );
+
+		} finally {
+
+			scene.background = background;
+			scene.overrideMaterial = overrideMaterial;
+			renderer.autoClear = autoClear;
+
+		}
+
+	}
+
 	function drawScene( view, host, width, height, post, editorView = true, pane ) {
 
 		const visibility = editorView ? withViewportObjects : withEnabledObjects;
@@ -1526,6 +1549,10 @@ function Viewport( editor ) {
 
 			} else if ( post ) postHost.render( renderer, scene, view, width, height, raster, queueSplatRender, compositorFrame );
 			else raster();
+			// Post-processing draws the scene off screen, so the canvas depth no
+			// longer matches it; write the scene's depth so guides drawn next
+			// (grid, gizmos) are hidden behind objects as in Solid.
+			if ( post && editorView && editor.viewportOverlays && ! cleanShading( editor.viewportShading ) ) writeSceneDepth( view );
 
 		} ), queueSplatRender ), editorView && editor.viewportOverlays && ! cleanShading( editor.viewportShading ) );
 

@@ -8,7 +8,7 @@ import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=addons-r1';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=overlays-1';
+import { Viewport } from './Viewport.js?v=overlays-2';
 import { Toolbar } from './Toolbar.js?v=addons-r1';
 import { Player } from './Player.js?v=addons-2';
 import { Sidebar } from './Sidebar.js?v=addons-r1';
