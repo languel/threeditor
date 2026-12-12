@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Engine embed · draw in the air</title>
+	<style>
+		* { box-sizing: border-box; }
+		body { margin: 0; overflow: hidden; background: #11131a; color: #eef0f6; font: 14px system-ui, sans-serif; }
+		canvas { display: block; }
+		header { position: fixed; top: 22px; left: 24px; pointer-events: none; }
+		header p { font-size: 11px; letter-spacing: .19em; text-transform: uppercase; margin: 0 0 8px; opacity: .7; }
+		h1 { font-size: clamp(22px,3.4vw,32px); font-weight: 500; letter-spacing: -.03em; margin: 0; }
+		aside { position: fixed; top: 22px; right: 22px; width: 268px; display: grid; gap: 10px; padding: 14px; border-radius: 10px; background: #1b1f2be8; border: 1px solid #ffffff1f; }
+		aside h2 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 0; }
+		#feed { width: 100%; aspect-ratio: 4 / 3; border-radius: 6px; background: #0b0d12; }
+		[hidden] { display: none !important; }
+		.row { display: flex; gap: 8px; flex-wrap: wrap; }
+		button { color: inherit; background: #2a3042; border: 1px solid #ffffff2a; border-radius: 6px; padding: 7px 11px; font: inherit; cursor: pointer; }
+		button:hover:not(:disabled) { background: #39425c; }
+		button:disabled { opacity: .45; cursor: default; }
+		meter { width: 100%; height: 10px; }
+		select { width: 100%; color: inherit; background: #2a3042; border: 1px solid #ffffff2a; border-radius: 6px; padding: 6px; font: inherit; }
+		label { display: grid; gap: 4px; font-size: 12px; }
+		.row label { display: flex; align-items: center; gap: 6px; }
+		fieldset { margin: 0; padding: 8px; border: 1px solid #ffffff1f; border-radius: 6px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; }
+		fieldset label { display: flex; gap: 6px; align-items: center; }
+		legend { font-size: 11px; opacity: .8; padding: 0 4px; }
+		.credit { font-size: 10px; line-height: 1.35; opacity: .6; margin: -4px 0 0; }
+		.credit:empty { display: none; }
+		aside { max-height: calc(100vh - 44px); overflow: auto; }
+		.status, .hint { font-size: 12px; opacity: .85; margin: 0; line-height: 1.45; }
+		kbd { font: 11px ui-monospace, monospace; padding: 1px 4px; border: 1px solid #ffffff40; border-radius: 3px; }
+		#error { position: fixed; inset: 30%; color: #ffb4a8; }
+	</style>
+	<script type="importmap">{"imports":{"three":"../../build/three.module.js","three/webgpu":"../../build/three.webgpu.js","three/addons/":"../../examples/jsm/"}}</script>
+</head>
+<body>
+	<header><p>threeditor engine · host app</p><h1>Draw in the air</h1></header>
+	<aside data-player-controls aria-label="Drawing controls">
+		<div class="row">
+			<label>Mode <select id="mode">
+				<option value="pinch">Pinch to draw (hand)</option>
+				<option value="trails">Body trails (pose)</option>
+			</select></label>
+		</div>
+		<label>Source <select id="source">
+			<option value="preview">Preview (no camera)</option>
+			<option value="camera">Webcam</option>
+			<option value="file">Video file…</option>
+			<optgroup label="Mediathèque" hidden></optgroup>
+		</select></label>
+		<input id="picker" type="file" accept="video/*" hidden>
+		<canvas id="feed" width="320" height="240" aria-label="Video with the landmarks MediaPipe found"></canvas>
+		<p class="credit" id="credit"></p>
+		<label class="hint" id="pinchRow">Pinch <meter id="pinch" min="0" max="1.2" low="0.25" high="0.4" optimum="0" value="1"></meter></label>
+		<fieldset id="joints" hidden><legend>Joints that draw</legend></fieldset>
+		<div class="row" id="trailRow" hidden>
+			<label>Trail <input id="trail" type="range" min="20" max="400" value="120"></label>
+			<label><input id="paint" type="checkbox"> Keep painting</label>
+		</div>
+		<div class="row">
+			<button id="undo">Undo</button>
+			<button id="clear">Clear</button>
+			<button id="save">Save for threeditor</button>
+		</div>
+		<p class="hint">Drag to orbit. <kbd>Z</kbd> undo · <kbd>C</kbd> clear</p>
+		<p class="status" id="status" aria-live="polite">Loading…</p>
+	</aside>
+	<p id="error" role="alert" hidden></p>
+	<script type="module" src="./main.js"></script>
+</body>
+</html>

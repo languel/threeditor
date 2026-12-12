@@ -29,4 +29,5 @@ For a smaller example, start with **A spinning cube** under **File → Examples 
 - [Scripting, animation, devices, and publishing](docs/interactive-scenes.md) covers scripts, the timeline, inputs, and export formats.
 - [Plugins and projects](docs/plugins.md) covers extending threeditor with plugins, keeping a project in a folder, and presenting it as an app, installation, or experience. Try the [Shrinkwrap plugin](plugins/shrinkwrap.js).
 - [Engine](engine/ENGINE.md) covers running, recording, and playing back scenes inside your own three.js app. Try the [embed demo](https://languel.github.io/threeditor/demos/engine-embed/).
+- [Draw in the air](demos/air-draw/README.md) is a step-by-step tutorial for students. It builds a page on the engine that draws in 3D from MediaPipe hand or body tracking, by pinching or with Ghostcatching-style joint trails, and tests with films from the Mediathèque. [Try it](https://languel.github.io/threeditor/demos/air-draw/).
 - [Developer setup](docs/development.md) covers running locally and maintaining the editor.

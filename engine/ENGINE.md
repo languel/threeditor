@@ -39,7 +39,7 @@ In Node, run `node --import ./tools/node/import-map.mjs` to resolve the same nam
 | `Player` | You place an editor project in part of a page and control playback. | The container and its size. |
 | `Engine` | You already have a three.js app and want scripts, a timeline, recording, or streams. | The renderer, camera, scene, and loop. |
 
-The [embed demo](../demos/engine-embed/) shows `Engine` inside a host app. It loads an editor project into the host's scene, attaches a host script, and records camera moves into timeline clips. The [Fox demo](../demos/fox-follow/) uses `Player`.
+The [embed demo](../demos/engine-embed/) shows `Engine` inside a host app. It loads an editor project into the host's scene, attaches a host script, and records camera moves into timeline clips. [Draw in the air](../demos/air-draw/README.md) is a tutorial that uses `MediaStreams` for webcam or video input with MediaPipe hand and pose tracking, and attaches a drawing script with `engine.addScript`. The [Fox demo](../demos/fox-follow/) uses `Player`.
 
 ## Engine
 
@@ -100,6 +100,7 @@ Read `engine.time` (seconds since `start`), `engine.playing`, and `engine.durati
 - `engine.use( system )` adds a system. A system is an object with any of `start( engine )`, `update( engine, time, delta )`, `seek( engine, time )`, `stop( engine )`, and `dispose( engine )`. Systems run after scripts. `use()` returns a function that removes the system.
 - `engine.setCameraController( engine.camera, { mode, target, follow } )` attaches a camera controller. The modes are `orbit`, `fly`, `firstPerson`, and `thirdPerson`. To drive a camera from your own loop, call `createCameraController( camera, element, options )` and its `update( delta )` yourself.
 - `engine.streams` is a `StreamRouter`. `publish( topic, value )` sets a value, `subscribe( topic, fn )` listens for one, `emit( name, detail )` sends an event, and `on( name, fn )` listens for events (`'*'` for all). Input arrives as the topics `input.key.<code>` and `input.pointer` and as the `keydown`, `pointerdown`, and other events. Logic graphs read and write the same bus.
+- `new MediaStreams( engine.streams )` feeds a webcam or video file onto the bus. Call `await media.start( video, { camera: true } )` or `{ file }`, then `await media.track( 'hand' | 'pose' | 'face' | 'holistic' )`, and `media.tick( performance.now() )` every frame. It publishes `video.frame` and MediaPipe results such as `vision.hand.landmarks`, `vision.pose.landmarks`, and per-point `vision.pose.16.x`. Use a new `<video>` element for each file.
 
 ## Scripts
 

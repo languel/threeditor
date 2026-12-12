@@ -21,6 +21,7 @@ export { timelineBinding, availableTargets } from './animation/TimelineBindings.
 // Camera, streams and input
 export { createCameraController } from './camera/CameraController.js';
 export { StreamRouter } from './streams/StreamRouter.js';
+export { MediaStreams } from './streams/MediaStreams.js';
 
 // Scripts
 export { scriptParams } from './scripting/ScriptParams.js';
