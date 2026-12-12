@@ -14,8 +14,8 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-sec
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=stmap-images';
-import { exportEditorHtml } from './EditorHtml.js?v=shelf-bottom';
+import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=plugins-4';
+import { exportEditorHtml } from './EditorHtml.js?v=plugins-4';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=user-data-section-2';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from '../../engine/rigging/ArmatureConstraints.js';
@@ -838,9 +838,74 @@ function AgentAPI( editor ) {
   else if(schema.type==='string'&&typeof value!=='string'||schema.type==='boolean'&&typeof value!=='boolean'||schema.type==='number'&&(typeof value!=='number'||!Number.isFinite(value))||schema.type==='integer'&&!Number.isInteger(value))throw new Error(path+' has an invalid type');
   if(schema.enum&&!schema.enum.includes(value))throw new Error(path+' has an invalid value');if(schema.minimum!==undefined&&value<schema.minimum||schema.maximum!==undefined&&value>schema.maximum)throw new Error(path+' is out of range');
  }
+ add( 'plugin_list', 'List installed plugins with their scope (project or browser), status, options and whether they have editor and runtime parts.', {}, [], () => editor.plugins.list(), true );
+ add( 'plugin_install', 'Install a plugin module from JavaScript source or a URL. Project plugins are saved with the project and run in Play mode and published pages; browser plugins are editor tools for every project. Replaces a plugin with the same id.', {
+  source: { type: 'string', description: 'ES module source. Its default export has id, name, version, and editor() and/or runtime().' },
+  url: { type: 'string', description: 'Module URL, fetched once and watched on request.' },
+  scope: { type: 'string', enum: [ 'project', 'browser' ] },
+  enabled: { type: 'boolean' },
+  options: { type: 'object' }
+ }, [], a => {
+  if ( ( a.source === undefined ) === ( a.url === undefined ) ) throw new Error( 'Give exactly one of source or url' );
+  return editor.plugins.install( a );
+ } );
+ add( 'plugin_update', 'Turn a plugin on or off, change its options, move it between project and browser scope, reload it from its URL or file, or watch that file for changes.', {
+  id: str, enabled: { type: 'boolean' }, options: { type: 'object' }, scope: { type: 'string', enum: [ 'project', 'browser' ] },
+  reload: { type: 'boolean' }, watch: { type: 'boolean' }, allow: { type: 'boolean', description: 'Run a project plugin that is waiting for permission.' }
+ }, [ 'id' ], async ( { id, reload, watch, allow, ...changes } ) => {
+  let result = Object.keys( changes ).length ? await editor.plugins.update( id, changes ) : editor.plugins.describe( editor.plugins.get( id ) );
+  if ( allow ) result = await editor.plugins.allow( id );
+  if ( reload ) result = await editor.plugins.reload( id );
+  if ( watch !== undefined ) result = editor.plugins.watch( id, watch );
+  return result;
+ } );
+ add( 'plugin_remove', 'Remove a plugin and everything it added to the editor.', { id: str }, [ 'id' ], ( { id } ) => editor.plugins.remove( id ) );
+ add( 'plugin_source', 'Read the source of an installed plugin.', { id: str }, [ 'id' ], ( { id } ) => ( { id, source: editor.plugins.get( id ).entry.source ?? '' } ), true );
+ add( 'presentation_get', 'Read how published pages present the project: page, app, installation or experience, and its overrides.', {}, [],
+  () => editor.config.getKey( 'project/presentation' ) || { mode: 'page' }, true );
+ add( 'presentation_set', 'Set how published pages present the project. mode is page, app (installable), installation (fullscreen, hidden cursor, wake lock, reload on error) or experience (click to start). Other fields override the mode defaults.', {
+  mode: { type: 'string', enum: [ 'page', 'app', 'installation', 'experience' ] },
+  startOverlay: { type: 'boolean' }, startLabel: str, fullscreen: { type: 'boolean' }, fullscreenKey: { type: 'boolean' },
+  hideCursor: { type: 'number', minimum: 0, description: 'Seconds before the cursor hides; 0 never.' },
+  wakeLock: { type: 'boolean' }, idleRestart: { type: 'number', minimum: 0, description: 'Seconds without input before restarting; 0 never.' },
+  reloadEvery: { type: 'number', minimum: 0, description: 'Minutes between page reloads; 0 never.' },
+  reloadOnError: { type: 'boolean' }, contextMenu: { type: 'boolean' }
+ }, [ 'mode' ], a => { editor.config.setKey( 'project/presentation', a ); return a; } );
+ add( 'project_folder', 'Report the open project folder, or save the project to it (app.json, plugins/, assets/, index.html). Opening a folder needs a user gesture in the editor.', {
+  save: { type: 'boolean' }
+ }, [], async ( { save } ) => {
+  const folder = editor.projectFolder;
+  if ( save ) return folder.save();
+  return { supported: folder.supported, open: !! folder.handle, name: folder.name };
+ } );
  async function call(name,args={}){await editor.startupReady;const tool=tools.find(t=>t.name===name);if(!tool)throw new Error('Unknown tool: '+name);validate(args,tool.inputSchema,'arguments');return await tool.run(args);}
- const api={list:()=>tools.map(({name,description,inputSchema,readOnly})=>({name,description,inputSchema,readOnly})),call,webmcp:{status:'initializing',error:'',count:0}};
- async function register(){const mc=document.modelContext||navigator.modelContext;if(!mc?.registerTool){api.webmcp.status='unsupported';return;}const controller=new AbortController();try{for(const t of tools)await mc.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.readOnly},execute:async args=>{try{const result=await call(t.name,args||{});if(t.name==='threeditor_render'){const data=result.dataUrl.split(',')[1];return {content:[{type:'image',data,mimeType:'image/png'},{type:'text',text:JSON.stringify({width:result.width,height:result.height})}]};}return {content:[{type:'text',text:JSON.stringify(result)}]};}catch(e){return {isError:true,content:[{type:'text',text:e.message}]};}}},{signal:controller.signal});api.webmcp.status='registered';api.webmcp.count=tools.length;}catch(e){controller.abort();api.webmcp.status='error';api.webmcp.error=e.message;}}
+ const describeTool=({name,description,inputSchema,readOnly})=>({name,description,inputSchema,readOnly});
+ const api={list:()=>tools.map(describeTool),call,webmcp:{status:'initializing',error:'',count:0}};
+ const modelContext=()=>document.modelContext||navigator.modelContext;
+ const registrations=new Map(); // tool name -> AbortController
+ async function registerTool(t){
+  const mc=modelContext();if(!mc?.registerTool||api.webmcp.status==='unsupported')return;
+  const controller=new AbortController();registrations.set(t.name,controller);
+  await mc.registerTool({name:t.name,description:t.description,inputSchema:t.inputSchema,annotations:{readOnlyHint:t.readOnly},execute:async args=>{try{const result=await call(t.name,args||{});if(t.name==='threeditor_render'){const data=result.dataUrl.split(',')[1];return {content:[{type:'image',data,mimeType:'image/png'},{type:'text',text:JSON.stringify({width:result.width,height:result.height})}]};}return {content:[{type:'text',text:JSON.stringify(result??null)}]};}catch(e){return {isError:true,content:[{type:'text',text:e.message}]};}}},{signal:controller.signal});
+  api.webmcp.count=registrations.size;
+ }
+ function unregisterTool(name){
+  const controller=registrations.get(name);if(!controller)return;
+  registrations.delete(name);controller.abort();
+  try{modelContext()?.unregisterTool?.(name);}catch{}
+  api.webmcp.count=registrations.size;
+ }
+ async function register(){if(!modelContext()?.registerTool){api.webmcp.status='unsupported';return;}try{for(const t of tools)await registerTool(t);api.webmcp.status='registered';}catch(e){for(const name of [...registrations.keys()])unregisterTool(name);api.webmcp.status='error';api.webmcp.error=e.message;}}
+ // Plugins add tools at any time. Returns a function that removes the tool.
+ api.addTool=({name,description='',inputSchema={type:'object',properties:{}},run,readOnly=false})=>{
+  if(!/^[a-zA-Z0-9_-]{1,64}$/.test(name))throw new Error('Tool names use letters, digits, _ and -, up to 64 characters');
+  if(typeof run!=='function')throw new Error('A tool needs run( args )');
+  if(tools.some(t=>t.name===name))throw new Error('A tool named '+name+' already exists');
+  const tool={name,description,inputSchema:{type:'object',properties:{},...inputSchema},run,readOnly};tools.push(tool);
+  if(api.webmcp.status==='registered')registerTool(tool).catch(e=>console.warn('WebMCP:',e));
+  return ()=>{const at=tools.indexOf(tool);if(at!==-1)tools.splice(at,1);unregisterTool(name);};
+ };
+ api.plugins=editor.plugins;
  api.ready=Promise.all([register(),editor.startupReady]);return api;
 }
 export { AgentAPI };

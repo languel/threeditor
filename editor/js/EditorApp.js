@@ -1,7 +1,7 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=user-data-section-2';
+import { Editor } from './Editor.js?v=plugins-4';
 import { Keymap } from './Keymap.js?v=tool-pie';
 import { ModalTransform } from './ModalTransform.js?v=user-data-section-2';
 import { P5Preview } from './P5Preview.js';
@@ -10,14 +10,16 @@ import { applyGlyphMode } from './Glyphs.js?v=armature-glyph';
 import { applyUIConsistency } from './UIConsistency.js';
 import { Viewport } from './Viewport.js?v=brush-rings';
 import { Toolbar } from './Toolbar.js?v=tool-pie';
-import { Player } from './Player.js?v=app-dialogs-2';
-import { Sidebar } from './Sidebar.js?v=brush-rings';
-import { Menubar } from './Menubar.js?v=tool-pie';
+import { Player } from './Player.js?v=plugins-2';
+import { Sidebar } from './Sidebar.js?v=plugins-1';
+import { Menubar } from './Menubar.js?v=plugins-4';
 import { StatusBar } from './StatusBar.js?v=tool-pie';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=tool-pie';
 import { ContextMenu } from './ContextMenu.js?v=tool-pie';
-import { AgentAPI } from './AgentAPI.js?v=tool-pie';
+import { AgentAPI } from './AgentAPI.js?v=plugins-4';
+import { PluginHost } from './Plugins.js?v=plugins-4';
+import { ProjectFolder } from './ProjectFolder.js?v=plugins-4';
 import { Resizer } from './Resizer.js?v=statusbar';
 import { PanelDock } from './PanelDock.js?v=statusbar';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
@@ -59,6 +61,8 @@ async function startEditor( portable = null ) {
 
 	let isLoadingFromHash = false;
 	const editor = new Editor( portable !== null );
+	editor.plugins = new PluginHost( editor );
+	editor.projectFolder = new ProjectFolder( editor );
 	let finishStartup;
 	editor.startupReady = new Promise( resolve => { finishStartup = resolve; } );
 	editor.portable = portable;
@@ -152,6 +156,7 @@ async function startEditor( portable = null ) {
 	editor.contextMenu = new ContextMenu( editor, viewport.dom );
 	addToolPopover( editor );
 	window.threeditor = AgentAPI( editor );
+	editor.plugins.loadUser();
 
 	//
 
@@ -347,7 +352,7 @@ async function startEditor( portable = null ) {
 			loader.load( file, async function ( text ) {
 
 				editor.clear();
-				try { await editor.fromJSON( JSON.parse( text ) ); } finally { finishStartup(); }
+				try { await editor.fromJSON( JSON.parse( text ), { pluginBase: new URL( file, location.href ).href } ); } finally { finishStartup(); }
 
 			}, undefined, () => finishStartup() );
 

@@ -24,6 +24,8 @@ export function parseProject( json, { resourcePath = '', manager } = {} ) {
 		camera: main?.isCamera ? main : director,
 		director,
 		scripts: json.scripts || {},
+		plugins: ( json.plugins || [] ).map( plugin => plugin.url && ! plugin.source && resourcePath ?
+			{ ...plugin, url: new URL( plugin.url, resourcePath ).href } : plugin ),
 		settings: json.project || {},
 		timeline: timelineData( scene ),
 		cameraTarget: json.mainCameraTarget || json.viewportTarget || json.controls?.center,

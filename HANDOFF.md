@@ -15,6 +15,14 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 - Engine modules import only `engine/` files and host packages, without `?v=` cache keys. `test/engine-boundary.test.mjs` enforces this. Editor modules import the engine, never the reverse.
 - The [embed demo](demos/engine-embed/) runs an editor project inside a host three.js app and records camera moves.
 
+## Plugins, project folders and presentation
+
+- `engine/core/Plugins.js` loads the runtime half of plugins. `Engine.load( { plugins } )` starts them, and a reload or `dispose` stops them. `Player` and `playApp` pass `json.plugins` through, and `parseProject` returns them. `engine/player/Presentation.js` implements the page, app, installation, and experience modes for `playApp`.
+- `editor/js/Plugins.js` (`editor.plugins`) holds plugins in **project** scope, which serializes into the project JSON as `plugins` with their source, and in **browser** scope, stored in `settings/plugins`. It activates the editor halves and supplies `ctx`, and it removes their contributions on deactivate. It also handles reload and watch. Plugins that arrive with a project wait for permission, using source hashes in `settings/trustedPlugins`. `PluginManager.js` and `Menubar.Plugins.js` provide the UI, and `AgentAPI.js` provides the `threeditor_plugin_*` tools and `addTool` for plugin tools, which register with WebMCP live.
+- `editor/js/ProjectFolder.js` opens and saves a folder (app.json, plugins/, assets/, index.html) through the File System Access API. `#file=` URLs resolve plugin paths against the project file. Publishing packages plugin imports, and app, installation, and experience modes add `manifest.webmanifest` and `icon.png` to the playable ZIP.
+- `plugins/shrinkwrap.js` is the reference plugin and end-to-end test. Engine modules have no cache keys, so after changing `engine/` a browser that cached the old file may need a hard reload.
+- Docs: [docs/plugins.md](docs/plugins.md). Tools: `tools/create-plugin.mjs`, `tools/create-project.mjs`, and `tools/serve.mjs`.
+
 ## Current workspace
 
 - **Split View** uses the shared menu from the viewport button, the viewport divider, and the bottom and right dock dividers. The two split panes have independent editor-type pickers. Script Window and the 2D editors open in a split and share one live editing pane. Types and swaps are session state. The project stores the camera split, orientation, and ratio.

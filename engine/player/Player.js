@@ -74,9 +74,10 @@ async function createRenderer( project ) {
 //   player.play();
 export class Player {
 
-	constructor( { importModule, prepareScript, streams = new StreamRouter() } = {} ) {
+	constructor( { importModule, prepareScript, streams = new StreamRouter(), resolvePlugin } = {} ) {
 
 		this.importModule = importModule;
+		this.resolvePlugin = resolvePlugin; // relative plugin url => absolute url
 		this.prepareScript = prepareScript;
 		this.streams = streams;
 		this.dom = document.createElement( 'div' );
@@ -153,7 +154,7 @@ export class Player {
 			follow: scene.getObjectByProperty( 'uuid', camera.userData.threeditor?.cameraFollow )
 		} : null;
 
-		await Promise.all( [ engine.load( { scene, camera, scripts: json.scripts || {} } ), images ] );
+		await Promise.all( [ engine.load( { scene, camera, scripts: json.scripts || {}, plugins: json.plugins || [], resolvePlugin: this.resolvePlugin } ), images ] );
 
 	}
 

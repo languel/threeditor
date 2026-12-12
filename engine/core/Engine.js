@@ -14,6 +14,7 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js';
 import { withArmaturePose } from '../rigging/ArmaturePose.js';
 import { withEnabledObjects } from '../scene/ObjectRestrictions.js';
 import { ScriptHost } from './ScriptHost.js';
+import { loadRuntimePlugins } from './Plugins.js';
 
 const ignoredInput = event => event.target?.closest?.( '[data-player-controls]' );
 
@@ -105,8 +106,12 @@ export class Engine {
 	}
 
 	// Prepare physics and compile scripts. scene/camera default to the current ones.
-	async load( { scene = this.scene, camera = this.camera, scripts = {}, physics = true } = {} ) {
+	// plugins are runtime plugin entries (see Plugins.js); resolvePlugin turns
+	// a relative plugin url into an absolute one.
+	async load( { scene = this.scene, camera = this.camera, scripts = {}, physics = true, plugins = [], resolvePlugin } = {} ) {
 
+		this.plugins?.dispose();
+		this.plugins = null;
 		this.scriptSources = scripts;
 		if ( camera !== this.camera ) this.setCamera( camera );
 		this.setScene( scene );
@@ -127,6 +132,13 @@ export class Engine {
 		};
 		this.scripts.load( scripts, { player: this.player, renderer: this.renderer, scene, camera: this.camera } );
 		this.scripts.dispatch( 'init' );
+		if ( plugins.length ) {
+
+			const runtime = await loadRuntimePlugins( this, plugins, { resolve: resolvePlugin } );
+			if ( this.scene !== scene ) runtime.dispose();
+			else this.plugins = runtime;
+
+		}
 
 	}
 
@@ -440,6 +452,8 @@ export class Engine {
 	dispose() {
 
 		this.stop();
+		this.plugins?.dispose();
+		this.plugins = null;
 		for ( const system of [ ...this.systems ] ) system.dispose?.( this );
 		this.systems.length = 0;
 		this.timeline?.clear();

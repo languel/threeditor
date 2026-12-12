@@ -11,7 +11,7 @@ import { upgradeModelScript } from './assets/ModelBehavior.js';
 import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
-import { Config } from './Config.js?v=ground-axes';
+import { Config } from './Config.js?v=plugins-1';
 import { Loader } from './Loader.js?v=user-data-section-2';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
@@ -930,6 +930,8 @@ Editor.prototype = {
 		this.compositorViewer = undefined;
 		releaseSceneGeometry( this.scene );
 		this.userProjectPath = '';
+		this.plugins?.clearProject();
+		this.config.setKey( 'project/presentation', { mode: 'page' } );
 		this.cursor.set( 0, 0, 0 );
 		this.viewportVisibility.hidden.clear();
 		this.viewportVisibility.local = null;
@@ -986,7 +988,9 @@ Editor.prototype = {
 
 	//
 
-	fromJSON: async function ( json ) {
+	// options.pluginFiles( path ) supplies plugin files from a project folder;
+	// options.pluginBase resolves relative plugin urls of a project opened by URL.
+	fromJSON: async function ( json, options = {} ) {
 
 		this.compositorViewer = undefined;
 		const loader = new THREE.ObjectLoader();
@@ -1067,7 +1071,9 @@ Editor.prototype = {
 		if ( json.mainCameraTarget && this.mainCameraSource.isCamera ) this.controls.getCenter( this.mainCameraSource ).fromArray( json.mainCameraTarget );
 		if ( json.viewportTarget ) this.controls.getCenter( this.viewportCamera ).fromArray( json.viewportTarget );
 		this.config.setKey( 'project/title', json.project?.title || '' );
+		this.config.setKey( 'project/presentation', json.project?.presentation || { mode: 'page' } );
 		this.userProjectPath = json.project?.libraryPath || '';
+		await this.plugins?.loadProject( json.plugins || [], { files: options.pluginFiles, base: options.pluginBase } );
 		this.signals.projectLoaded.dispatch( json );
 
 	},
@@ -1115,8 +1121,10 @@ Editor.prototype = {
 				shadowType: this.config.getKey( 'project/renderer/shadowType' ),
 				toneMapping: this.config.getKey( 'project/renderer/toneMapping' ),
 				cameraController: cameraControllerSettings( this, mainCameraSource ).mode || 'none',
-				toneMappingExposure: this.config.getKey( 'project/renderer/toneMappingExposure' )
+				toneMappingExposure: this.config.getKey( 'project/renderer/toneMappingExposure' ),
+				presentation: this.config.getKey( 'project/presentation' ) || { mode: 'page' }
 			},
+			plugins: this.plugins?.toJSON() ?? [],
 			camera: director.toJSON(),
 			cursor: ( local?.cursor || this.cursor ).toArray(),
 			viewportHidden: [ ...this.viewportVisibility.hidden ],

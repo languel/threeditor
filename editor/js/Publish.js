@@ -400,6 +400,15 @@ async function collectPlayableProject( editor ) {
 
 	}
 
+	// Project plugins publish with their source inside app.json; follow their
+	// imports so the modules they use are packaged and mapped too.
+	for ( const plugin of app.plugins || [] ) {
+
+		if ( plugin.enabled === false || typeof plugin.source !== 'string' ) continue;
+		await project.inspect( plugin.source, `plugins/${ plugin.id }.js` );
+
+	}
+
 	await project.moduleFile( 'three', 'index.html' );
 	await project.moduleFile( './engine/player/bootstrap.js', 'index.html' );
 	await project.copy( 'engine/vendor/acorn/LICENSE', 'engine/vendor/acorn/LICENSE' );
@@ -417,7 +426,7 @@ async function exportPlayableScene( editor ) {
 	const template = await ( await read( new URL( 'engine/player/index.html', root ) ) ).text();
 	const editButton = editor.config.getKey( 'project/editable' ) ? `
 			const edit = document.createElement( 'a' );
-			edit.href = 'https://threejs.org/editor/#file=' + new URL( 'app.json', location.href ).href;
+			edit.href = 'https://languel.github.io/threeditor/#file=' + new URL( 'app.json', location.href ).href;
 			edit.style.cssText = 'position:absolute;bottom:20px;right:20px;padding:10px 16px;color:#fff;border:1px solid #fff;border-radius:20px;text-decoration:none';
 			edit.target = '_blank';
 			edit.textContent = 'EDIT';
@@ -426,10 +435,46 @@ async function exportPlayableScene( editor ) {
 		.replace( '<!-- title -->', () => escapeHTML( title ) )
 		.replace( '<!-- importmap -->', () => JSON.stringify( { imports: project.imports } ) )
 		.replace( '/* edit button */', () => editButton );
-	project.files.set( 'index.html', strToU8( html ) );
+	const manifest = webAppManifest( editor, title );
+	project.files.set( 'index.html', strToU8( manifest ? html.replace( '</head>', '\t<link rel="manifest" href="manifest.webmanifest">\n\t\t<meta name="theme-color" content="#000000">\n\t</head>' ) : html ) );
+	if ( manifest ) {
+
+		project.files.set( 'manifest.webmanifest', strToU8( JSON.stringify( manifest.json, null, '\t' ) ) );
+		if ( manifest.icon ) project.files.set( 'icon.png', manifest.icon );
+
+	}
 	project.files.set( 'app.json', strToU8( JSON.stringify( app ) ) );
 	project.files.set( 'README.txt', strToU8( instructions ) );
 	return { zip: await project.finish(), filename: title + '.zip' };
+
+}
+
+// App, installation and experience pages get a web app manifest so browsers
+// can install them and open them in their own window (or fullscreen).
+function webAppManifest( editor, title ) {
+
+	const mode = editor.config.getKey( 'project/presentation' )?.mode || 'page';
+	if ( mode === 'page' ) return null;
+	let icon = null;
+	const source = editor.renderer?.domElement;
+	if ( source?.width ) {
+
+		const canvas = document.createElement( 'canvas' );
+		canvas.width = canvas.height = 512;
+		const size = Math.min( source.width, source.height );
+		canvas.getContext( '2d' ).drawImage( source, ( source.width - size ) / 2, ( source.height - size ) / 2, size, size, 0, 0, 512, 512 );
+		const binary = atob( canvas.toDataURL( 'image/png' ).split( ',' )[ 1 ] );
+		icon = Uint8Array.from( binary, c => c.charCodeAt( 0 ) );
+
+	}
+	return {
+		icon,
+		json: {
+			name: title, short_name: title.slice( 0, 12 ), start_url: './', scope: './',
+			display: mode === 'app' ? 'standalone' : 'fullscreen', background_color: '#000000', theme_color: '#000000',
+			icons: icon ? [ { src: 'icon.png', sizes: '512x512', type: 'image/png', purpose: 'any' } ] : []
+		}
+	};
 
 }
 

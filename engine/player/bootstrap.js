@@ -3,13 +3,16 @@ import { ColorEnvironment } from 'three/addons/environments/ColorEnvironment.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Player } from './Player.js';
 import { mountPlayerStreams } from '../streams/PlayerStreams.js';
+import { applyPresentation } from './Presentation.js';
 
 // Play an editor App export full-window (or inside options.container) and
 // return the Player. Published pages call this from index.html.
-async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true } = {} ) {
+// presentation overrides json.project.presentation (see Presentation.js);
+// resolvePlugin resolves relative plugin urls (default: against the page).
+async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true, presentation = json.project?.presentation, resolvePlugin } = {} ) {
 
 	window.THREE ??= THREE; // for modules that scripts import themselves
-	const player = new Player( { importModule } );
+	const player = new Player( { importModule, resolvePlugin } );
 	await player.load( json );
 	const scene = player.getScene();
 	const renderer = player.getRenderer();
@@ -29,6 +32,11 @@ async function playApp( json, importModule, { container = document.body, fullWin
 	resize();
 	container.appendChild( player.dom );
 	if ( controls ) mountPlayerStreams( container, scene, player.streams );
+	player.presentation = applyPresentation( presentation, {
+		container, title: json.project?.title || '',
+		restart: () => { player.stop(); player.play(); }
+	} );
+	await player.presentation.started;
 	player.play();
 	if ( fullWindow ) window.addEventListener( 'resize', resize );
 	else new ResizeObserver( resize ).observe( container );

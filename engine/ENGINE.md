@@ -4,7 +4,7 @@ The engine runs, records, and plays back interactive three.js scenes. It is the 
 
 This file is the whole contract for host projects. You don't need to read the editor's source to use the engine.
 
-**Contents:** [Set up](#set-up) · [Choose a mode](#choose-a-mode) · [Engine](#engine) · [Scripts](#scripts) · [Recording and playback](#recording-and-playback) · [Player](#player) · [Projects and the timeline](#projects-and-the-timeline) · [Rules for engine code](#rules-for-engine-code)
+**Contents:** [Set up](#set-up) · [Choose a mode](#choose-a-mode) · [Engine](#engine) · [Scripts](#scripts) · [Plugins](#plugins) · [Recording and playback](#recording-and-playback) · [Player](#player) · [Presentation](#presentation) · [Projects and the timeline](#projects-and-the-timeline) · [Rules for engine code](#rules-for-engine-code)
 
 ## Set up
 
@@ -51,7 +51,7 @@ const project = await loadProject( './scene.json' ); // an editor export, option
 world.add( project.scene );
 
 const engine = new Engine( { scene: project.scene, camera, renderer } );
-await engine.load( { scripts: project.scripts } );
+await engine.load( { scripts: project.scripts, plugins: project.plugins } );
 engine.start();
 
 const clock = new THREE.Clock();
@@ -83,7 +83,7 @@ renderer.setAnimationLoop( () => {
 
 | Call | Effect |
 | --- | --- |
-| `await load( { scene?, camera?, scripts?, physics? } )` | Prepares rig physics, compiles scripts, and runs each script's `init`. |
+| `await load( { scene?, camera?, scripts?, physics?, plugins?, resolvePlugin? } )` | Prepares rig physics, compiles scripts, runs each script's `init`, then starts the runtime part of each plugin. A new `load` or `dispose` stops the previous plugins. |
 | `start()` | Binds input, runs `start`, starts logic graphs and systems. Resets `time` to 0. |
 | `update( delta )` | Advances `time` by `delta` seconds. Runs the timeline, physics, simulation, `update` scripts, logic, streams, the camera controller, and systems, in that order. |
 | `seek( time )` | Evaluates the scene at an absolute time. Use it for scrubbing or offline renders. |
@@ -125,6 +125,23 @@ Scripts receive these names:
 Handlers are `init`, `start`, `update`, `stop`, `keydown`, `keyup`, `pointerdown`, `pointerup`, and `pointermove`. `update` receives `{ time, delta }` in milliseconds. A script can also define `setParameters( next )` to respond when parameters change.
 
 Project JSON stores scripts as `scripts: { [objectUuid]: [ { name, source, enabled?, parameters? } ] }`. `engine.load( { scripts } )` attaches each one to the object with that UUID, or to `engine.camera` if the UUID matches it. Scripts whose objects are missing are skipped with a warning.
+
+## Plugins
+
+A project's `plugins` list holds ES modules that extend the engine. Each entry is `{ id, name?, version?, source?, url?, options?, enabled? }`. `source` holds the module text, so a saved project needs nothing else. `url` is where the module came from, or where to load it when there is no `source`. Relative URLs resolve against the page, or against the project when it comes from `loadProject`. Pass `resolvePlugin( url )` to resolve them yourself.
+
+A plugin's `runtime( ctx )` receives `{ engine, THREE, options, plugin, scene, camera, renderer, streams, player }`. It returns nothing, a cleanup function, or a system for `engine.use()`. If one plugin fails, the engine logs the failure in `engine.plugins.errors` and keeps going. `engine.plugins.loaded` lists the plugins that started.
+
+```js
+import { loadRuntimePlugins } from './threeditor/engine/index.js';
+
+// Plugins outside a project, such as your own app's modules.
+const plugins = await loadRuntimePlugins( engine, [ { id: 'my.wrap', url: './shrinkwrap.js' } ] );
+// ...
+plugins.dispose();
+```
+
+[docs/plugins.md](../docs/plugins.md) covers the whole format, including the editor half of a plugin.
 
 ## Recording and playback
 
@@ -168,6 +185,10 @@ player.play();
 
 `player.engine` is the `Engine` underneath, so recorders, systems, and `addScript` work the same way. `player.render( time )` and `await player.renderPrepared( time )` draw a single frame for video export. `playApp( json, importModule?, { container?, controls? } )` does all of this for a full page and returns the player.
 
+## Presentation
+
+`playApp` presents a page in one of four modes from `json.project.presentation`. The modes are `page`, `app`, `installation` (fullscreen, hidden cursor, wake lock, reload on error, optional idle restart), and `experience` (a start screen that unlocks sound). Pass `{ presentation }` to override the mode, or call `applyPresentation( settings, { container, title, restart } )` in your own page. It returns `{ options, started, dispose }`, and `started` resolves after the start screen. `presentationSettings( settings )` merges a mode's defaults with overrides. [docs/plugins.md](../docs/plugins.md#presentation-modes) lists every setting.
+
 ## Projects and the timeline
 
 `parseProject( json, { resourcePath? } )` and `await loadProject( url )` turn an editor export into three.js objects without a renderer. They return:
@@ -175,7 +196,7 @@ player.play();
 - `scene`, the parsed scene
 - `camera`, the project's main camera, or the director if none is set
 - `director`, the editor's view camera
-- `scripts`, `settings`, `timeline`, and `cameraTarget`
+- `scripts`, `plugins`, `settings`, `timeline`, and `cameraTarget`
 - `source`, a private copy of the JSON for saving changes
 
 The timeline lives in `scene.userData.timeline` as `{ fps, clips }`. A clip is `{ id, name, start, duration, tracks, fadeIn?, fadeOut?, influence?, layer? }`. A track is `{ target, keys }`, and a key is `{ time, value, interpolation }`. Interpolation is `linear`, `ease`, `bezier`, or `hold`. Key times are relative to the clip.

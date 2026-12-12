@@ -282,7 +282,8 @@ function Player( editor ) {
 
 	} );
 
-	return { dom: container.dom, present };
+	// playback is the engine Player that runs Play mode (player.engine is its Engine).
+	return { dom: container.dom, present, playback: player };
 
 }
 

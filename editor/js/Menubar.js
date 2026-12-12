@@ -3,10 +3,11 @@ import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=user-data-section-2';
 import { MenubarEdit } from './Menubar.Edit.js?v=tool-pie';
-import { MenubarFile } from './Menubar.File.js?v=app-dialogs-2';
+import { MenubarFile } from './Menubar.File.js?v=plugins-4';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=app-dialogs-2';
 import { MenubarHelp } from './Menubar.Help.js';
+import { MenubarPlugins } from './Menubar.Plugins.js?v=plugins-1';
 import { formatCombo } from './Keymap.js?v=tool-pie';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
@@ -21,6 +22,7 @@ function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 	menus.add( new MenubarAdd( editor ) );
 	menus.add( new MenubarView( editor ) );
 	menus.add( new MenubarRender( editor ) );
+	menus.add( new MenubarPlugins( editor ) );
 
 	menus.add( new MenubarHelp( editor ) );
 	container.dom.append( WorkspaceTabs( editor, sidebar, sidebarDock ) );

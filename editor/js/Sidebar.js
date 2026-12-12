@@ -4,7 +4,7 @@ import { icon, KEY_ICONS } from './Glyphs.js?v=armature-glyph';
 
 import { SidebarScene } from './Sidebar.Scene.js?v=user-data-section-2';
 import { SidebarProperties } from './Sidebar.Properties.js?v=brush-rings';
-import { SidebarProject } from './Sidebar.Project.js?v=user-data-section-2';
+import { SidebarProject } from './Sidebar.Project.js?v=plugins-1';
 import { SidebarSettings } from './Sidebar.Settings.js?v=tool-pie';
 import { SidebarStreams } from './Sidebar.Streams.js?v=user-data-section-2';
 import { SidebarAssets } from './Sidebar.Assets.js?v=user-data-section-2';

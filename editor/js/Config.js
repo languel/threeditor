@@ -15,6 +15,9 @@ function Config( persist = true ) {
 		'project/title': '',
 		'project/editable': false,
 		'project/presentationEditVisible': false,
+		'project/presentation': { mode: 'page' },
+		'settings/plugins': [],
+		'settings/trustedPlugins': [],
 		'project/vr': false,
 
 		'project/camera': 'perspective',

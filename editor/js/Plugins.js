@@ -1,0 +1,588 @@
+import * as THREE from 'three';
+import * as Commands from './commands/Commands.js?v=user-data-section-2';
+import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
+import { defaultOptions, importPlugin, pluginEntry, PLUGIN_API_VERSION } from '../../engine/core/Plugins.js';
+
+// Editor plugins. A plugin is one ES module (see docs/plugins.md):
+//
+//   export default {
+//     id: 'example.shrinkwrap', name: 'Shrinkwrap', version: '1.0.0',
+//     options: { offset: { type: 'number', default: 0 } },
+//     editor( ctx ) { ... },   // runs in the editor while the plugin is on
+//     runtime( ctx ) { ... }   // runs in Play mode, published pages and engine hosts
+//   };
+//
+// Plugins live in one of two scopes. "project" plugins are saved inside the
+// project, travel with it and publish with it. "browser" plugins are editor
+// tools kept in this browser's settings, for every project. Only project
+// plugins have a runtime part that runs.
+
+const USER_KEY = 'settings/plugins';
+const TRUST_KEY = 'settings/trustedPlugins';
+
+export function hashSource( text = '' ) {
+
+	let hash = 0x811c9dc5;
+	for ( let i = 0; i < text.length; i ++ ) hash = Math.imul( hash ^ text.charCodeAt( i ), 0x01000193 );
+	return ( hash >>> 0 ).toString( 16 ).padStart( 8, '0' );
+
+}
+
+const toolName = text => String( text ).toLowerCase().replace( /[^a-z0-9_]+/g, '_' ).replace( /^_+|_+$/g, '' );
+
+export class PluginHost {
+
+	constructor( editor ) {
+
+		this.editor = editor;
+		this.records = new Map(); // id -> record
+		this.listeners = new Set();
+		this.contributions = new Set(); // menu items, commands and panels for the Plugins menu
+		this.watchTimer = null;
+		this.apiVersion = PLUGIN_API_VERSION;
+
+	}
+
+	// --- Listing ---------------------------------------------------------------
+
+	list() {
+
+		return [ ...this.records.values() ].map( record => this.describe( record ) );
+
+	}
+
+	describe( { entry, scope, status, error, definition, watch, folder } ) {
+
+		return {
+			id: entry.id, name: definition?.name ?? entry.name, version: definition?.version ?? entry.version,
+			description: definition?.description ?? '', scope, status, error: error || '',
+			enabled: entry.enabled, url: entry.url || '', folder: folder || '', watching: !! watch,
+			editor: typeof definition?.editor === 'function', runtime: typeof definition?.runtime === 'function',
+			options: entry.options, optionSpecs: definition?.options ?? {}
+		};
+
+	}
+
+	get( id ) {
+
+		const record = this.records.get( id );
+		if ( ! record ) throw new Error( 'No plugin with id ' + id );
+		return record;
+
+	}
+
+	changed() {
+
+		for ( const listener of this.listeners ) listener();
+
+	}
+
+	// --- Install and remove -------------------------------------------------------
+
+	// Add a plugin from module text or a URL. The module is imported once to
+	// learn its id, name and version. Returns the description.
+	async install( { source, url, folder, handle, options = {}, enabled = true, scope = 'project' } = {} ) {
+
+		if ( source === undefined ) {
+
+			if ( ! url ) throw new Error( 'Give source or url' );
+			source = await fetchText( url );
+
+		}
+		const probe = await importPlugin( { id: 'probe', source } );
+		const id = probe.id;
+		if ( ! id ) throw new Error( 'The plugin must export an id' );
+		if ( this.records.has( id ) ) await this.remove( id );
+		const entry = pluginEntry( { id, name: probe.name, version: probe.version, source, url, options, enabled } );
+		const record = { entry, scope: scope === 'browser' ? 'browser' : 'project', status: 'inactive', folder, handle };
+		this.records.set( id, record );
+		this.trust( source );
+		await this.activate( record );
+		this.persist();
+		this.changed();
+		return this.describe( record );
+
+	}
+
+	async remove( id ) {
+
+		const record = this.get( id );
+		this.deactivate( record );
+		this.records.delete( id );
+		this.persist();
+		this.changed();
+		return { removed: id };
+
+	}
+
+	async update( id, { enabled, options, scope } = {} ) {
+
+		const record = this.get( id );
+		if ( scope !== undefined ) record.scope = scope === 'browser' ? 'browser' : 'project';
+		if ( options !== undefined ) record.entry.options = { ...options };
+		if ( enabled !== undefined ) record.entry.enabled = !! enabled;
+		await this.activate( record );
+		this.persist();
+		this.changed();
+		return this.describe( record );
+
+	}
+
+	// Fetch the plugin again from its file or URL and restart it.
+	async reload( id ) {
+
+		const record = this.get( id );
+		const source = record.handle ? await ( await record.handle.getFile() ).text() :
+			record.entry.url ? await fetchText( record.entry.url ) : record.entry.source;
+		record.entry.source = source;
+		this.trust( source );
+		await this.activate( record );
+		this.persist();
+		this.changed();
+		return this.describe( record );
+
+	}
+
+	// Poll the plugin's file or URL every second and reload it when it changes.
+	watch( id, on = true ) {
+
+		const record = this.get( id );
+		if ( ! record.entry.url && ! record.handle ) throw new Error( 'Only plugins loaded from a file or URL can be watched' );
+		record.watch = on ? { last: record.entry.source } : null;
+		this.scheduleWatch();
+		this.changed();
+		return this.describe( record );
+
+	}
+
+	scheduleWatch() {
+
+		const watched = [ ...this.records.values() ].some( record => record.watch );
+		if ( watched && ! this.watchTimer ) this.watchTimer = setInterval( () => this.poll(), 1000 );
+		if ( ! watched && this.watchTimer ) {
+
+			clearInterval( this.watchTimer );
+			this.watchTimer = null;
+
+		}
+
+	}
+
+	async poll() {
+
+		if ( this.polling ) return;
+		this.polling = true;
+		try {
+
+			for ( const record of this.records.values() ) {
+
+				if ( ! record.watch ) continue;
+				try {
+
+					const text = record.handle ? await ( await record.handle.getFile() ).text() : await fetchText( record.entry.url );
+					if ( text === record.watch.last ) continue;
+					record.watch.last = text;
+					await this.reload( record.entry.id );
+					this.notify( `Reloaded plugin ${ record.entry.name }` );
+
+				} catch ( error ) {
+
+					record.error = error.message;
+					this.changed();
+
+				}
+
+			}
+
+		} finally {
+
+			this.polling = false;
+
+		}
+
+	}
+
+	// --- Trust -----------------------------------------------------------------------
+
+	// Plugins added in this browser are trusted. Plugins that arrive inside an
+	// opened project are not, until the user agrees to run them.
+	trusted( source ) {
+
+		return ( this.editor.config.getKey( TRUST_KEY ) || [] ).includes( hashSource( source ) );
+
+	}
+
+	trust( source ) {
+
+		const list = this.editor.config.getKey( TRUST_KEY ) || [];
+		const hash = hashSource( source );
+		if ( ! list.includes( hash ) ) this.editor.config.setKey( TRUST_KEY, [ ...list, hash ].slice( - 200 ) );
+
+	}
+
+	async allow( id ) {
+
+		const record = this.get( id );
+		this.trust( record.entry.source );
+		await this.activate( record );
+		this.changed();
+		return this.describe( record );
+
+	}
+
+	// --- Activation -------------------------------------------------------------------
+
+	async activate( record ) {
+
+		this.deactivate( record );
+		record.error = '';
+		const { entry } = record;
+		if ( ! entry.enabled ) {
+
+			record.status = 'disabled';
+			return;
+
+		}
+		if ( entry.source !== undefined && ! this.trusted( entry.source ) ) {
+
+			record.status = 'untrusted';
+			return;
+
+		}
+		try {
+
+			const definition = record.definition = await importPlugin( entry );
+			if ( definition.id && definition.id !== entry.id ) throw new Error( `The module's id is ${ definition.id }, not ${ entry.id }` );
+			entry.name = definition.name || entry.name;
+			entry.version = definition.version || entry.version;
+			record.cleanups = [];
+			if ( typeof definition.editor === 'function' ) {
+
+				const result = await definition.editor( this.context( record ) );
+				if ( typeof result === 'function' ) record.cleanups.push( result );
+
+			}
+			record.status = 'active';
+
+		} catch ( error ) {
+
+			this.deactivate( record );
+			record.status = 'error';
+			record.error = error.message;
+			console.error( `Plugin ${ entry.id }:`, error );
+
+		}
+
+	}
+
+	deactivate( record ) {
+
+		for ( const cleanup of ( record.cleanups || [] ).splice( 0 ).reverse() ) {
+
+			try { cleanup(); } catch ( error ) { console.error( error ); }
+
+		}
+		if ( record.status === 'active' ) record.status = 'inactive';
+		this.changed();
+
+	}
+
+	// What a plugin's editor( ctx ) receives.
+	context( record ) {
+
+		const editor = this.editor;
+		const host = this;
+		const { entry } = record;
+		const cleanup = fn => { record.cleanups.push( fn ); return fn; };
+		const contribute = item => {
+
+			const contribution = { plugin: entry.id, pluginName: entry.name, ...item };
+			host.contributions.add( contribution );
+			host.changed();
+			return cleanup( () => { host.contributions.delete( contribution ); host.changed(); } );
+
+		};
+
+		return {
+			editor, THREE, commands: Commands, signals: editor.signals,
+			plugin: { id: entry.id, name: entry.name, version: entry.version, scope: record.scope },
+			apiVersion: PLUGIN_API_VERSION,
+			get options() { return { ...defaultOptions( record.definition ), ...entry.options }; },
+			setOptions: async options => { await host.update( entry.id, { options: { ...entry.options, ...options } } ); },
+
+			selection: () => [ ...( editor.selector?.selection ?? ( editor.selected ? [ editor.selected ] : [] ) ) ],
+			execute: ( command, label ) => editor.execute( command, label ),
+			notify: message => host.notify( message ),
+			onCleanup: cleanup,
+			on: ( signal, handler ) => {
+
+				editor.signals[ signal ].add( handler );
+				return cleanup( () => editor.signals[ signal ].remove( handler ) );
+
+			},
+
+			// A Plugins menu entry.
+			addMenuItem: ( { label, run } ) => contribute( { kind: 'menu', label, run } ),
+
+			// A command in the command palette and keymap, also listed in the Plugins menu.
+			addCommand: ( { id, label, run, binding = '', category = 'Plugins' } ) => {
+
+				const action = { id: `plugin.${ entry.id }.${ id }`, label, category, defaults: { basic: binding, blender: binding }, run };
+				editor.keymap.register( action );
+				editor.keymap.changed();
+				const remove = contribute( { kind: 'command', label, run, action: action.id } );
+				return cleanup( () => {
+
+					remove();
+					const at = editor.keymap.actions.indexOf( action );
+					if ( at !== - 1 ) editor.keymap.actions.splice( at, 1 );
+					editor.keymap.changed();
+
+				} );
+
+			},
+
+			// A floating panel opened from the Plugins menu. render( element ) fills
+			// it and may return a cleanup function.
+			addPanel: ( { id = 'panel', title, render, width = 300 } ) => {
+
+				const panel = new PluginPanel( `${ entry.id }.${ id }`, title || entry.name, render, width );
+				const remove = contribute( { kind: 'panel', label: title || entry.name, run: () => panel.open() } );
+				cleanup( () => { remove(); panel.close(); } );
+				return panel;
+
+			},
+
+			// A tool for page scripts and agents (window.threeditor and WebMCP). The
+			// full name is threeditor_plugin_<plugin>_<name>.
+			addTool: ( { name, description, inputSchema = { type: 'object', properties: {} }, run, readOnly = false } ) => {
+
+				const full = `threeditor_plugin_${ toolName( entry.id ) }_${ toolName( name ) }`.slice( 0, 64 );
+				const remove = window.threeditor?.addTool?.( { name: full, description: `[${ entry.name }] ${ description }`, inputSchema, run, readOnly } );
+				return cleanup( () => remove?.() );
+
+			}
+		};
+
+	}
+
+	notify( message ) {
+
+		console.info( message );
+		const toast = document.createElement( 'div' );
+		toast.className = 'plugin-toast';
+		toast.setAttribute( 'role', 'status' );
+		toast.textContent = message;
+		document.body.append( toast );
+		setTimeout( () => toast.remove(), 2600 );
+
+	}
+
+	// --- Persistence ---------------------------------------------------------------------
+
+	serializeEntry( { entry, folder } ) {
+
+		// A plugin from a project folder keeps its file path as url. ProjectFolder
+		// drops the source when it writes app.json, because the file holds it.
+		if ( folder ) return { id: entry.id, name: entry.name, version: entry.version, source: entry.source, url: folder, options: entry.options, enabled: entry.enabled };
+		return { id: entry.id, name: entry.name, version: entry.version, source: entry.source, url: entry.url, options: entry.options, enabled: entry.enabled };
+
+	}
+
+	// Project plugins, for Editor.toJSON().
+	toJSON() {
+
+		return [ ...this.records.values() ].filter( record => record.scope === 'project' ).map( record => this.serializeEntry( record ) );
+
+	}
+
+	persist() {
+
+		const user = [ ...this.records.values() ].filter( record => record.scope === 'browser' ).map( record => this.serializeEntry( record ) );
+		this.editor.config.setKey( USER_KEY, user );
+
+	}
+
+	// Start the browser's plugins once at startup.
+	async loadUser() {
+
+		for ( const raw of this.editor.config.getKey( USER_KEY ) || [] ) {
+
+			try {
+
+				const entry = pluginEntry( raw );
+				const record = { entry, scope: 'browser', status: 'inactive' };
+				this.records.set( entry.id, record );
+				await this.activate( record );
+
+			} catch ( error ) {
+
+				console.error( 'Plugin:', error );
+
+			}
+
+		}
+		this.changed();
+
+	}
+
+	// Replace the project plugins with a loaded project's. files( path ) can
+	// return the source of a plugin saved by path in a project folder; base
+	// resolves relative plugin urls (a project opened from a URL).
+	async loadProject( list = [], { files, base } = {} ) {
+
+		this.clearProject();
+		const untrusted = [];
+		for ( const raw of list ) {
+
+			try {
+
+				let source = raw.source;
+				let handle;
+				let url = raw.url;
+				if ( source === undefined && files && url ) ( { source, handle } = await files( url ) ?? {} );
+				if ( url && base && ! handle ) url = new URL( url, base ).href;
+				// Fetch url-only plugins now, so they wait for permission like any other code.
+				if ( source === undefined && url ) source = await fetchText( url );
+				const entry = pluginEntry( { ...raw, url, source } );
+				if ( this.records.has( entry.id ) ) continue; // a browser plugin of the same id wins
+				const record = { entry, scope: 'project', status: 'inactive', handle, folder: handle ? raw.url : undefined };
+				this.records.set( entry.id, record );
+				await this.activate( record );
+				if ( record.status === 'untrusted' ) untrusted.push( record );
+
+			} catch ( error ) {
+
+				console.error( 'Plugin:', error );
+
+			}
+
+		}
+		this.changed();
+		if ( untrusted.length ) this.askTrust( untrusted );
+
+	}
+
+	async askTrust( records ) {
+
+		const names = records.map( record => record.entry.name ).join( ', ' );
+		const ok = await appConfirm( `This project includes plugins that run code in the editor: ${ names }. Turn them on? You can do it later under Plugins → Plugin Manager.`,
+			{ title: 'Run project plugins?', ok: 'Turn On', cancel: 'Not Now' } );
+		if ( ! ok ) return;
+		for ( const record of records ) if ( this.records.get( record.entry.id ) === record ) await this.allow( record.entry.id );
+
+	}
+
+	clearProject() {
+
+		for ( const [ id, record ] of this.records ) {
+
+			if ( record.scope !== 'project' ) continue;
+			this.deactivate( record );
+			this.records.delete( id );
+
+		}
+		this.scheduleWatch();
+		this.changed();
+
+	}
+
+}
+
+async function fetchText( url ) {
+
+	const response = await fetch( new URL( url, document.baseURI ), { cache: 'no-store' } );
+	if ( ! response.ok ) throw new Error( `Could not load ${ url } (HTTP ${ response.status })` );
+	return response.text();
+
+}
+
+// A small floating window for plugin UI. Not a <dialog>, so editor shortcuts keep working.
+class PluginPanel {
+
+	constructor( id, title, render, width ) {
+
+		this.id = id;
+		this.title = title;
+		this.render = render;
+		this.width = width;
+		this.dom = null;
+		this.dispose = null;
+
+	}
+
+	open() {
+
+		if ( this.dom ) {
+
+			this.dom.querySelector( '.plugin-panel-body' )?.focus();
+			return this;
+
+		}
+		const dom = this.dom = document.createElement( 'section' );
+		dom.className = 'plugin-panel';
+		dom.style.width = this.width + 'px';
+		dom.setAttribute( 'aria-label', this.title );
+		const bar = document.createElement( 'header' );
+		const heading = document.createElement( 'h2' );
+		heading.textContent = this.title;
+		const close = document.createElement( 'button' );
+		close.type = 'button';
+		close.className = 'plugin-panel-close';
+		close.setAttribute( 'aria-label', 'Close ' + this.title );
+		close.textContent = '×';
+		close.onclick = () => this.close();
+		bar.append( heading, close );
+		const body = document.createElement( 'div' );
+		body.className = 'plugin-panel-body';
+		body.tabIndex = - 1;
+		dom.append( bar, body );
+		document.body.append( dom );
+		dragBy( bar, dom );
+		try {
+
+			const result = this.render( body );
+			if ( typeof result === 'function' ) this.dispose = result;
+
+		} catch ( error ) {
+
+			body.textContent = error.message;
+
+		}
+		return this;
+
+	}
+
+	close() {
+
+		this.dispose?.();
+		this.dispose = null;
+		this.dom?.remove();
+		this.dom = null;
+
+	}
+
+}
+
+function dragBy( handle, element ) {
+
+	handle.addEventListener( 'pointerdown', event => {
+
+		if ( event.target.closest( 'button' ) ) return;
+		const rect = element.getBoundingClientRect();
+		const dx = event.clientX - rect.left, dy = event.clientY - rect.top;
+		handle.setPointerCapture( event.pointerId );
+		const move = next => {
+
+			element.style.left = Math.max( 0, Math.min( innerWidth - 60, next.clientX - dx ) ) + 'px';
+			element.style.top = Math.max( 0, Math.min( innerHeight - 30, next.clientY - dy ) ) + 'px';
+			element.style.right = 'auto';
+
+		};
+		const up = () => { handle.removeEventListener( 'pointermove', move ); handle.removeEventListener( 'pointerup', up ); };
+		handle.addEventListener( 'pointermove', move );
+		handle.addEventListener( 'pointerup', up );
+
+	} );
+
+}

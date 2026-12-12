@@ -1,4 +1,4 @@
-import { UIButton, UICheckbox, UIPanel, UIInput, UIRow, UIText } from './libs/ui.js';
+import { UIButton, UICheckbox, UIPanel, UIInput, UINumber, UIRow, UISelect, UIText } from './libs/ui.js';
 
 function SidebarProjectApp( editor ) {
 
@@ -52,6 +52,54 @@ function SidebarProjectApp( editor ) {
 	editIconLabel.append( editIcon.dom, ' ' + strings.getKey( 'sidebar/project/app/edit-icon' ) );
 	editIconRow.dom.appendChild( editIconLabel );
 	container.add( editIconRow );
+
+	// Presentation: how published pages run (engine/player/Presentation.js).
+
+	const presentationHelp = {
+		page: 'A normal web page.',
+		app: 'Installable from the browser as a standalone app. F toggles fullscreen.',
+		installation: 'Unattended: fullscreen on first touch, hidden cursor, screen kept on, reload after errors.',
+		experience: 'Shows a start screen; playback and sound begin on the first click.'
+	};
+	const presentation = () => ( { mode: 'page', ...( config.getKey( 'project/presentation' ) || {} ) } );
+	const setPresentation = changes => config.setKey( 'project/presentation', { ...presentation(), ...changes } );
+	const modeRow = new UIRow();
+	const mode = new UISelect().setWidth( '150px' ).setOptions( { page: 'Page', app: 'App', installation: 'Installation', experience: 'Experience' } )
+		.onChange( () => { setPresentation( { mode: mode.getValue() } ); refreshPresentation(); } );
+	modeRow.add( new UIText( 'Presentation' ).setClass( 'Label' ) );
+	modeRow.add( mode );
+	container.add( modeRow );
+	const modeHelp = new UIText( '' ).setClass( 'presentation-help' );
+	const helpRow = new UIRow();
+	helpRow.add( modeHelp );
+	container.add( helpRow );
+	const secondsRow = ( label, key, title ) => {
+
+		const row = new UIRow();
+		const input = new UINumber( 0 ).setWidth( '60px' ).setRange( 0, 86400 ).setPrecision( 0 ).onChange( () => setPresentation( { [ key ]: input.getValue() } ) );
+		input.dom.title = title;
+		row.add( new UIText( label ).setClass( 'Label' ), input );
+		container.add( row );
+		return { row, input };
+
+	};
+	const idle = secondsRow( 'Idle restart (s)', 'idleRestart', 'Restart from the top after this many seconds without input. 0 turns it off.' );
+	const cursor = secondsRow( 'Hide cursor (s)', 'hideCursor', 'Hide the pointer after this many seconds without movement. 0 never hides it.' );
+	function refreshPresentation() {
+
+		const value = presentation();
+		mode.setValue( value.mode );
+		modeHelp.setValue( presentationHelp[ value.mode ] || '' );
+		const unattended = value.mode === 'installation' || value.mode === 'experience';
+		idle.row.setDisplay( unattended ? '' : 'none' );
+		cursor.row.setDisplay( unattended ? '' : 'none' );
+		idle.input.setValue( value.idleRestart ?? 0 );
+		cursor.input.setValue( value.hideCursor ?? ( value.mode === 'installation' ? 3 : 0 ) );
+
+	}
+	signals.projectLoaded?.add( refreshPresentation );
+	signals.editorCleared?.add( refreshPresentation );
+	refreshPresentation();
 
 	// Play/Stop
 

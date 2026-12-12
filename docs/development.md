@@ -20,6 +20,18 @@ The editor exposes `window.threeditor.list()` for tool descriptions and `await w
 
 For example, `await threeditor.call('threeditor_object_create', { type: 'box', name: 'Test' })` creates an undoable object; `threeditor_state`, `threeditor_code_get`, `threeditor_code_apply`, and `threeditor_render` support code/render tests. Render returns a PNG data URL; WebMCP returns an image content block. Use `threeditor_asset_store` and `threeditor_asset_import_gltf` for base64 GLB/glTF files, `threeditor_script_set` for object scripts, and `threeditor_export` for base64 packaged ZIP/HTML output. `threeditor_commands`/`threeditor_command` expose editor menu actions, while `threeditor_ui_list`/`threeditor_ui_action` expose ordinary interactive controls. UI references can become stale when a panel redraws; list them again. Applying code executes the Scene contents section and replaces the scene objects, as the Script Window does. Project JSON does not itself contain the original source asset files; use the asset tools or editable HTML for those.
 
+Plugins add their own tools while they are on: `threeditor.addTool( { name, description, inputSchema, run, readOnly } )` returns a function that removes the tool, and registration with WebMCP follows. `threeditor_plugin_*`, `threeditor_presentation_*` and `threeditor_project_folder` manage plugins, presentation modes and project folders. See [Plugins and projects](plugins.md).
+
+## Plugins and project tools
+
+```sh
+node tools/create-plugin.mjs studio.my-plugin            # plugins/my-plugin.js from the template
+node tools/create-project.mjs ../my-show --mode installation  # a standalone project folder
+node tools/serve.mjs . --port 8000                        # static server with CORS and no caching
+```
+
+`tools/serve.mjs` lets the hosted editor load plugins from `http://localhost` and makes **Watch** see every save. The plugin template lives in `editor/js/PluginTemplate.js` and the standalone page in `editor/js/StandalonePage.js`. Both stay free of DOM and editor imports, so the CLI tools share them. `plugins/` holds example plugins that ship with the site. `test/plugins.test.mjs` runs them, the template, and a scaffolded project through the engine.
+
 ## Maintenance
 
 The playback runtime lives in `engine/` and is documented in [ENGINE.md](../engine/ENGINE.md). Run `npm test` to run every test in Node. A resolver hook mirrors the editor's import map.
