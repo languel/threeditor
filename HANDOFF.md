@@ -22,6 +22,7 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 - `editor/js/ProjectFolder.js` opens and saves a folder (app.json, plugins/, assets/, index.html) through the File System Access API. `#file=` URLs resolve plugin paths against the project file. Publishing packages plugin imports, and app, installation, and experience modes add `manifest.webmanifest` and `icon.png` to the playable ZIP.
 - `plugins/shrinkwrap.js` is the reference plugin and end-to-end test. Engine modules have no cache keys, so after changing `engine/` a browser that cached the old file may need a hard reload.
 - Docs: [docs/plugins.md](docs/plugins.md). Tools: `tools/create-plugin.mjs`, `tools/create-project.mjs`, and `tools/serve.mjs`.
+- `plugins/cloth.js` simulates marked meshes and pencil strokes as cloth with NeDO through three-drape, vendored in `plugins/vendor/three-drape/` (Apache-2.0; see its README to rebuild). It needs WebGPU. Plugin contexts carry `plugin.url` so blob-loaded plugins can find files next to them.
 - `demos/air-draw/` is a student tutorial and engine-embed demo. It uses `MediaStreams`, now exported from `engine/index.js`, for webcam, file, or Mediathèque clip input with MediaPipe hand and pose tracking. It has pinch drawing and Ghostcatching-style joint trails. `hand.js` and `pose.js` are pure and tested in `test/air-draw.test.mjs`. `pinch-pen.editor.js` is the editor-script version, and the test runs it in the engine.
 
 ## Current workspace

@@ -58,7 +58,7 @@ The module can import `three` and `three/addons/…` through the page's import m
 | `on( signalName, handler )` | Listen to an editor signal until the plugin turns off. |
 | `notify( message )` | A short message at the bottom of the window. |
 | `onCleanup( fn )` | Run `fn` when the plugin turns off. |
-| `plugin`, `apiVersion` | `{ id, name, version, scope }`, and the plugin API version (1). |
+| `plugin`, `apiVersion` | `{ id, name, version, scope, url }`, and the plugin API version (1). `url` is the absolute address the plugin was installed from, if any. Use it to load files that sit next to the plugin, because a project stores the plugin's source and runs it from a blob URL, where `import.meta.url` can't resolve relative paths. |
 
 Change the scene through commands so that Undo works. To keep data with objects, write `userData` with `SetValueCommand`. The data saves with the project and reaches the runtime.
 
@@ -167,3 +167,15 @@ Tools that plugins add with `ctx.addTool` register with WebMCP while the plugin 
 - **Modes:** `nearest` moves each vertex to the closest surface point. `project` casts along the vertex normal in both directions and falls back to nearest. `offset` lifts vertices off the surface and `strength` blends from the rest shape.
 
 `test/plugins.test.mjs` runs it through the engine with no browser.
+
+## Example: Cloth
+
+[`plugins/cloth.js`](../plugins/cloth.js) simulates any mesh or pencil stroke as cloth. It uses [three-drape](https://github.com/serdarozturk/three-drape), a WebGPU port of NeDO, the Neural Deformable Optimizer, in which a small trained network solves each implicit cloth step. It shows how a plugin can bring a large library with it.
+
+- **Editor:** the **Cloth…** panel marks the selection as **Cloth** (with a material preset and pins) or as a **Collider**, and stores the choice in `userData.cloth` or `userData.clothCollider`. **Simulate** runs every marked cloth in the viewport, **Reset** restarts it, and **Bake** keeps the current shape as an undoable `SetGeometryCommand`. Agents get `threeditor_plugin_example_cloth_mark` and `threeditor_plugin_example_cloth_simulate`.
+- **Runtime:** marked cloth simulates in Play mode and published pages, and returns to its authored shape on Stop. The simulation writes into a private copy of each geometry.
+- **Pins:** `top`, `bottom`, `left` and `right` hold a band of vertices along that side of the bounding box. `ends` holds the first and last vertices of the position list, which are where a pencil stroke starts and ends.
+- **Library:** `plugins/vendor/three-drape/` holds the solver as one ES module and its weights (118 KB), loaded the first time something is simulated. They are found next to the plugin's own address, or on the hosted site when the plugin was pasted in as source.
+- **Limits:** it needs WebGPU, so it works in recent Chrome and Edge. Without WebGPU the cloth stays still. Units are metres and gravity is 9.81, so scale large scenes down or expect slow motion. Each cloth's start shape is its rest shape, so a crumpled mesh keeps its folds.
+
+`test/cloth.test.mjs` drops a sheet onto a box with three-drape's CPU solver.

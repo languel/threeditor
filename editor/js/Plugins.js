@@ -305,7 +305,7 @@ export class PluginHost {
 
 		return {
 			editor, THREE, commands: Commands, signals: editor.signals,
-			plugin: { id: entry.id, name: entry.name, version: entry.version, scope: record.scope },
+			plugin: { id: entry.id, name: entry.name, version: entry.version, scope: record.scope, url: entry.url && new URL( entry.url, document.baseURI ).href },
 			apiVersion: PLUGIN_API_VERSION,
 			get options() { return { ...defaultOptions( record.definition ), ...entry.options }; },
 			setOptions: async options => { await host.update( entry.id, { options: { ...entry.options, ...options } } ); },
