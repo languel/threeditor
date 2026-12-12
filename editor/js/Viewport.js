@@ -18,7 +18,7 @@ import { UIPanel } from './libs/ui.js';
 import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
-import { ViewportOrigins } from './Viewport.Origins.js?v=pivots-1';
+import { ViewportOrigins } from './Viewport.Origins.js?v=origin-dot';
 import { ViewportControls } from './Viewport.Controls.js?v=pivots-1';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';

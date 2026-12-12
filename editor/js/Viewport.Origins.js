@@ -4,6 +4,8 @@ import { ACTIVE_OUTLINE, SELECTED_OUTLINE } from './Viewport.SelectionOutline.js
 // Blender's overlays for the selection: a dot at each selected object's
 // origin, brighter for the active one, and a ring at the transform pivot.
 
+const DOT = 4;
+
 function sprite( draw ) {
 
 	const canvas = document.createElement( 'canvas' );
@@ -18,13 +20,9 @@ function sprite( draw ) {
 
 const dot = sprite( context => {
 
-	context.fillStyle = '#000';
-	context.beginPath();
-	context.arc( 32, 32, 30, 0, Math.PI * 2 );
-	context.fill();
 	context.fillStyle = '#fff';
 	context.beginPath();
-	context.arc( 32, 32, 20, 0, Math.PI * 2 );
+	context.arc( 32, 32, 31, 0, Math.PI * 2 );
 	context.fill();
 
 } );
@@ -63,7 +61,8 @@ export class ViewportOrigins {
 	constructor( editor, helpers ) {
 
 		this.editor = editor;
-		this.origins = points( dot, 9 );
+		// As wide as the selection outline.
+		this.origins = points( dot, DOT );
 		this.pivot = points( ring, 18 );
 		this.pivot.name = 'Transform pivot';
 		helpers.add( this.origins, this.pivot );
@@ -74,7 +73,7 @@ export class ViewportOrigins {
 
 		const editor = this.editor, model = editor.modeling;
 		const ratio = renderer?.getPixelRatio() || 1;
-		this.origins.material.size = 9 * ratio;
+		this.origins.material.size = DOT * ratio;
 		this.pivot.material.size = 18 * ratio;
 		const show = editor.config.getKey( 'settings/overlayExtras' ) !== false && ! editor.viewTools?.armature?.mode;
 		const positions = [], colors = [];
