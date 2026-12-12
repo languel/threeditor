@@ -1,7 +1,7 @@
-import { modelButton, modelField } from './ModelControls.js?v=armature-glyph';
+import { modelButton, modelField } from './ModelControls.js?v=addons-r1';
 import { grainOpacity, grainTileSize } from './PencilGrain.js?v=texture-projection';
 import { StrokeSampler } from './StrokeSampler.js';
-import { icon } from '../Glyphs.js?v=armature-glyph';
+import { icon } from '../Glyphs.js?v=addons-r1';
 
 // Size, strength and tip hardness from ThreeGrease's natural-media set.
 const tips = [

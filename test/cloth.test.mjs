@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import plugin, { ClothWorld, clothMaterial, clothSettings, customMaterial, isMesh, pinTest, worldSettings } from '../plugins/cloth.js';
-import { Drape, parseWeights } from '../plugins/vendor/three-drape/drape.module.js';
+import addon, { ClothWorld, clothMaterial, clothSettings, customMaterial, isMesh, pinTest, worldSettings } from '../addons/cloth.js';
+import { Drape, parseWeights } from '../addons/vendor/three-drape/drape.module.js';
 
-const bytes = await readFile( new URL( '../plugins/vendor/three-drape/nedo-48.bin', import.meta.url ) );
+const bytes = await readFile( new URL( '../addons/vendor/three-drape/nedo-48.bin', import.meta.url ) );
 const library = { Drape, weights: parseWeights( bytes.buffer.slice( bytes.byteOffset, bytes.byteOffset + bytes.byteLength ) ) };
 
 function sheet( size = 1, segments = 6, y = 2 ) {
@@ -19,12 +19,12 @@ function sheet( size = 1, segments = 6, y = 2 ) {
 
 }
 
-test( 'the cloth plugin declares its options and both halves', () => {
+test( 'the cloth add-on declares its options and both halves', () => {
 
-	assert.equal( plugin.id, 'example.cloth' );
-	assert.equal( typeof plugin.editor, 'function' );
-	assert.equal( typeof plugin.runtime, 'function' );
-	assert.deepEqual( Object.keys( plugin.options ), [ 'preset', 'pin', 'wind', 'floor' ] );
+	assert.equal( addon.id, 'example.cloth' );
+	assert.equal( typeof addon.editor, 'function' );
+	assert.equal( typeof addon.runtime, 'function' );
+	assert.deepEqual( Object.keys( addon.options ), [ 'preset', 'pin', 'wind', 'floor' ] );
 
 } );
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// A static server for developing plugins and project folders.
+// A static server for developing add-ons and project folders.
 //
 //   node tools/serve.mjs [folder] [--port 8000]
 //
 // Unlike python3 -m http.server it sends CORS headers, so the hosted editor
-// (https://languel.github.io/threeditor/) can load plugins from
+// (https://languel.github.io/threeditor/) can load add-ons from
 // http://localhost, and it disables caching, so Reload and Watch always get
 // the file you just saved.
 

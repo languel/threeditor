@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { modelSnapMode, snapMeshFeature } from './ModelSnap.js?v=armature-curves';
-import { icon } from '../Glyphs.js?v=armature-glyph';
+import { icon } from '../Glyphs.js?v=addons-r1';
 
 export const transformModes = new Map( [ [ 'g', 'translate' ], [ 'r', 'rotate' ], [ 's', 'scale' ] ] );
 

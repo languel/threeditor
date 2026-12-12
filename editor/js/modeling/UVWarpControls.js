@@ -5,7 +5,7 @@ import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { openProjectorCalibration } from './ProjectorCalibration.js?v=ray-calibration';
-import { openUVWarpEditor } from './UVWarpEditor.js?v=warp-editor';
+import { openUVWarpEditor } from './UVWarpEditor.js?v=addons-r1';
 import { parseBourkeUVWarp, resolveUVWarp, validateUVWarp } from '../../../engine/modeling/UVWarp.js';
 
 export function uvWarpOptions( scene, value ) {

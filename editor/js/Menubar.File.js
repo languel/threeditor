@@ -3,6 +3,7 @@ import { PropertyBinding } from 'three';
 import { createExampleLibrary } from './ExampleLibrary.js?v=example-open';
 import { openAssetBrowser } from './AssetBrowser.js';
 import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
+import { openAddonManager } from './AddonManager.js?v=addons-r2';
 
 function MenubarFile( editor ) {
 
@@ -24,31 +25,9 @@ function MenubarFile( editor ) {
 	options.setClass( 'options' );
 	container.add( options );
 
-	// New Project
+	// New: an empty scene, after asking.
 
-	const newProjectSubmenuTitle = new UIRow().setTextContent( strings.getKey( 'menubar/file/new' ) ).addClass( 'option' ).addClass( 'submenu-title' );
-	newProjectSubmenuTitle.onMouseOver( function () {
-
-		const { top, right } = this.dom.getBoundingClientRect();
-		const { paddingTop } = getComputedStyle( this.dom );
-		newProjectSubmenu.setLeft( right + 'px' );
-		newProjectSubmenu.setTop( top - parseFloat( paddingTop ) + 'px' );
-		newProjectSubmenu.setDisplay( 'block' );
-
-	} );
-	newProjectSubmenuTitle.onMouseOut( function () {
-
-		newProjectSubmenu.setDisplay( 'none' );
-
-	} );
-	options.add( newProjectSubmenuTitle );
-
-	const newProjectSubmenu = new UIPanel().setPosition( 'fixed' ).addClass( 'options' ).setDisplay( 'none' );
-	newProjectSubmenuTitle.add( newProjectSubmenu );
-
-	// New Project / Empty
-
-	let option = new UIRow().setTextContent( strings.getKey( 'menubar/file/new/empty' ) ).setClass( 'option' );
+	let option = new UIRow().setTextContent( strings.getKey( 'menubar/file/new' ) ).setClass( 'option' );
 	option.onClick( async function () {
 
 		if ( await appConfirm( strings.getKey( 'prompt/file/open' ), { title: 'New empty scene', ok: 'Clear scene', danger: true } ) ) {
@@ -58,7 +37,7 @@ function MenubarFile( editor ) {
 		}
 
 	} );
-	newProjectSubmenu.add( option );
+	options.add( option );
 
 	// Examples are folders, including the browser's named User projects.
 
@@ -172,6 +151,34 @@ function MenubarFile( editor ) {
 		.onClick( exampleLibrary.save );
 
 	options.add( option );
+
+	// The project folder on disk, and the add-ons that live in it.
+
+	options.add( new UIHorizontalRule() );
+	const folderRow = ( label, run ) => {
+
+		const row = new UIRow().setClass( 'option' ).setTextContent( label );
+		row.onClick( async () => {
+
+			try { await run(); } catch ( error ) { console.error( error ); appAlert( error.message, 'Project folder' ); }
+
+		} );
+		options.add( row );
+		return row;
+
+	};
+	const folder = editor.projectFolder;
+	folderRow( 'Open Project…', () => folder.open() ).dom.title = 'Open a project folder on disk';
+	const saveFolder = folderRow( '', () => folder.handle ? folder.save().then( () => editor.addons.notify( `Saved to ${ folder.name }` ) ) : folder.open() );
+	const nameSaveFolder = () => {
+
+		saveFolder.setTextContent( 'Save to Project' + ( folder.handle ? '' : '…' ) );
+		saveFolder.dom.title = folder.handle ? `Save into the folder “${ folder.name }”` : 'Save into a project folder on disk';
+
+	};
+	folder.listeners.add( nameSaveFolder );
+	nameSaveFolder();
+	folderRow( 'Add-on Manager…', () => openAddonManager( editor ) );
 
 	//
 
@@ -500,14 +507,14 @@ function MenubarFile( editor ) {
 		publishOption( 'Source project (.zip)', async function () {
 
 			const { code, blobs } = await editor.codePanel.getPublishInputs();
-			const { exportThreeArchive } = await import( './Publish.js?v=plugins-4' );
+			const { exportThreeArchive } = await import( './Publish.js?v=addons-r1' );
 			editor.utils.save( await exportThreeArchive( code, blobs ), 'three-scene.zip' );
 
 		} );
 
 		publishOption( 'Playable scene (.zip)', async function () {
 
-			const { exportPlayableScene } = await import( './Publish.js?v=plugins-4' );
+			const { exportPlayableScene } = await import( './Publish.js?v=addons-r1' );
 			const { zip, filename } = await exportPlayableScene( editor );
 			editor.utils.save( zip, filename );
 
@@ -515,7 +522,7 @@ function MenubarFile( editor ) {
 
 		publishOption( 'Playable HTML (esbuild)', async function () {
 
-			const { exportPlayableHtml } = await import( './Publish.js?v=plugins-4' );
+			const { exportPlayableHtml } = await import( './Publish.js?v=addons-r1' );
 			editor.utils.save( await exportPlayableHtml( editor ), 'three-scene-playable.html' );
 
 		} );
@@ -525,7 +532,7 @@ function MenubarFile( editor ) {
 	publishOption( 'Editable HTML (esbuild)', async function () {
 
 		const html = editor.portable ? await editor.portable.save( editor ) :
-			await ( await import( './EditorHtml.js?v=plugins-4' ) ).exportEditorHtml( editor );
+			await ( await import( './EditorHtml.js?v=addons-r1' ) ).exportEditorHtml( editor );
 		editor.utils.save( html, 'three-scene-editable.html' );
 
 	} );

@@ -1,33 +1,33 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=plugins-4';
+import { Editor } from './Editor.js?v=addons-r1';
 import { Keymap } from './Keymap.js?v=tool-pie';
-import { ModalTransform } from './ModalTransform.js?v=user-data-section-2';
+import { ModalTransform } from './ModalTransform.js?v=addons-r1';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
-import { applyGlyphMode } from './Glyphs.js?v=plugin-ui-1';
+import { applyGlyphMode } from './Glyphs.js?v=addons-r1';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=plugin-ui-1';
-import { Toolbar } from './Toolbar.js?v=tool-pie';
-import { Player } from './Player.js?v=plugins-2';
-import { Sidebar } from './Sidebar.js?v=plugin-ui-3';
-import { Menubar } from './Menubar.js?v=plugin-ui-2';
+import { Viewport } from './Viewport.js?v=addons-r1';
+import { Toolbar } from './Toolbar.js?v=addons-r1';
+import { Player } from './Player.js?v=addons-2';
+import { Sidebar } from './Sidebar.js?v=addons-r1';
+import { Menubar } from './Menubar.js?v=addons-r2';
 import { StatusBar } from './StatusBar.js?v=tool-pie';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
-import { addToolPopover } from './ToolPopover.js?v=tool-pie';
-import { ContextMenu } from './ContextMenu.js?v=plugin-ui-1';
-import { AgentAPI } from './AgentAPI.js?v=plugins-4';
-import { PluginHost } from './Plugins.js?v=plugin-ui-2';
-import { ProjectFolder } from './ProjectFolder.js?v=plugins-4';
+import { addToolPopover } from './ToolPopover.js?v=addons-r1';
+import { ContextMenu } from './ContextMenu.js?v=addons-r1';
+import { AgentAPI } from './AgentAPI.js?v=addons-r1';
+import { AddonHost } from './Addons.js?v=addons-r1';
+import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
 import { PanelDock } from './PanelDock.js?v=statusbar';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
-import { WorkspaceEditors } from './WorkspaceEditors.js?v=split-pane-top';
+import { WorkspaceEditors } from './WorkspaceEditors.js?v=addons-r1';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
-import { CodePanel } from './CodePanel.js?v=user-data-section-2';
+import { CodePanel } from './CodePanel.js?v=addons-r1';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=plugin-ui-2';
+import { Animation } from './Animation.js?v=addons-r1';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -61,7 +61,8 @@ async function startEditor( portable = null ) {
 
 	let isLoadingFromHash = false;
 	const editor = new Editor( portable !== null );
-	editor.plugins = new PluginHost( editor );
+	editor.addons = new AddonHost( editor );
+	Object.defineProperty( editor, 'plugins', { get: () => editor.addons } ); // the name before add-ons
 	editor.projectFolder = new ProjectFolder( editor );
 	let finishStartup;
 	editor.startupReady = new Promise( resolve => { finishStartup = resolve; } );
@@ -156,7 +157,7 @@ async function startEditor( portable = null ) {
 	editor.contextMenu = new ContextMenu( editor, viewport.dom );
 	addToolPopover( editor );
 	window.threeditor = AgentAPI( editor );
-	editor.plugins.loadUser();
+	editor.addons.loadUser();
 
 	//
 
@@ -352,7 +353,7 @@ async function startEditor( portable = null ) {
 			loader.load( file, async function ( text ) {
 
 				editor.clear();
-				try { await editor.fromJSON( JSON.parse( text ), { pluginBase: new URL( file, location.href ).href } ); } finally { finishStartup(); }
+				try { await editor.fromJSON( JSON.parse( text ), { addonBase: new URL( file, location.href ).href } ); } finally { finishStartup(); }
 
 			}, undefined, () => finishStartup() );
 

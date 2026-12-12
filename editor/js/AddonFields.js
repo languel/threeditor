@@ -3,7 +3,7 @@ import { addTimelineKey } from './animation/TimelineKeyControl.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readUserData, writeUserData } from '../../engine/animation/TimelineBindings.js';
 
-// Property rows for plugin sections, built like the editor's own (script
+// Property rows for add-on sections, built like the editor's own (script
 // parameters, Object and Material properties): a label, a key diamond, and a
 // control chosen from the field's type.
 //
@@ -15,7 +15,7 @@ import { readUserData, writeUserData } from '../../engine/animation/TimelineBind
 // The value lives at path inside object.userData and changes through an
 // undoable SetValueCommand. Numbers, switches and choices with a path can be
 // keyed and driven on the Timeline (kind 'userData'), unless keyable is false;
-// make a field keyable only when the plugin reads it while it runs. get and
+// make a field keyable only when the add-on reads it while it runs. get and
 // set replace the path for values kept elsewhere; such fields are not keyable.
 // default may be a function of the object, such as a preset's value; then give
 // type ('number', 'switch', 'choice' or 'text').
@@ -60,9 +60,9 @@ function choices( options ) {
 
 }
 
-export function pluginFieldRow( editor, field, getObject, keyLabel = field.label ) {
+export function addonFieldRow( editor, field, getObject, keyLabel = field.label ) {
 
-	const row = new UIRow().addClass( 'plugin-field' );
+	const row = new UIRow().addClass( 'addon-field' );
 	const caption = new UIText( field.label ).setClass( 'Label' );
 	if ( field.title ) caption.dom.title = field.title;
 	row.add( caption );

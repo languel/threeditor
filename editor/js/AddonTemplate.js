@@ -1,18 +1,18 @@
-// Source for a new plugin. Used by Plugin Manager → New Plugin and by
-// tools/create-plugin.mjs, so keep it free of DOM and editor imports.
+// Source for a new add-on. Used by Add-on Manager → New Add-on and by
+// tools/create-addon.mjs, so keep it free of DOM and editor imports.
 //
-// It follows the plugin UI pattern (docs/plugins.md, "Plugin UI"); the Cloth
-// plugin (plugins/cloth.js) is the larger example of the same pattern.
+// It follows the add-on UI pattern (docs/addons.md, "Add-on UI"); the Cloth
+// add-on (addons/cloth.js) is the larger example of the same pattern.
 
-export function pluginTemplate( { id = 'my.plugin', name = 'My plugin' } = {} ) {
+export function addonTemplate( { id = 'my.addon', name = 'My addon' } = {} ) {
 
 	const quote = JSON.stringify;
-	return `// ${ name } — a threeditor plugin. See docs/plugins.md, "Plugin UI".
+	return `// ${ name } — a threeditor add-on. See docs/addons.md, "Add-on UI".
 //
-// The pattern, which plugins/cloth.js follows too:
+// The pattern, which addons/cloth.js follows too:
 // - Settings live in userData (here userData.spin), changed with undoable
 //   commands, so they save with the project and undo like any edit.
-// - Properties → Plugins shows them as rows built like the editor's own, from
+// - Properties → Add-ons shows them as rows built like the editor's own, from
 //   the fields list. Fields read every frame at runtime are keyable: they get
 //   a key diamond and can be driven on the Timeline.
 // - A badge marks the objects in the Outliner, and right-click menus add or
@@ -40,7 +40,7 @@ export default {
 	id: ${ quote( id ) },
 	name: ${ quote( name ) },
 	version: '0.1.0',
-	description: 'Spins objects in Play mode. A starting point for your own plugin.',
+	description: 'Spins objects in Play mode. A starting point for your own add-on.',
 
 	options: {
 		speed: { type: 'number', default: 1, min: 0, max: 10, step: 0.1, label: 'Default turns per second' }
@@ -60,7 +60,7 @@ export default {
 		};
 		const start = object => setSpin( object, { speed: options.speed, axis: 'y' } );
 
-		// Properties → Plugins. A field with a path edits that value in userData;
+		// Properties → Add-ons. A field with a path edits that value in userData;
 		// get and set handle values kept another way, like this on/off switch.
 		// keyable: false marks settings your runtime reads only once.
 		ctx.addObjectSection( {
@@ -77,7 +77,7 @@ export default {
 		ctx.addContextMenuItem( { label: 'Spin', match: objects => objects.some( object => ! spinning( object ) ), run: objects => objects.filter( object => ! spinning( object ) ).forEach( start ) } );
 		ctx.addContextMenuItem( { label: 'Stop Spinning', match: objects => objects.some( spinning ), run: objects => objects.filter( spinning ).forEach( object => setSpin( object, null ) ) } );
 
-		// A tool for agents and page scripts: threeditor_plugin_<id>_spinning.
+		// A tool for agents and page scripts: threeditor_addon_<id>_spinning.
 		ctx.addTool( {
 			name: 'spinning', description: 'List the objects that spin, with their settings.', readOnly: true,
 			run: () => {

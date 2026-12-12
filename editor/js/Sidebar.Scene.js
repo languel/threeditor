@@ -308,18 +308,18 @@ function SidebarScene( editor, revealScene ) {
 		}
 
 		if ( object === editor.mainCameraSource ) html += ' <span class="main-camera-glyph" title="Main camera for Play and export" aria-label="Main camera">★</span>';
-		html += pluginBadges( object );
+		html += addonBadges( object );
 		html += getScript( object.uuid );
 
 		return html;
 
 	}
 
-	// Glyphs plugins add after a name (ctx.addBadge), such as Cloth's cloth and collider marks.
-	function pluginBadges( object ) {
+	// Glyphs add-ons add after a name (ctx.addBadge), such as Cloth's cloth and collider marks.
+	function addonBadges( object ) {
 
 		let html = '';
-		for ( const badge of editor.plugins?.contributions ?? [] ) {
+		for ( const badge of editor.addons?.contributions ?? [] ) {
 
 			if ( badge.kind !== 'badge' ) continue;
 			try {
@@ -327,11 +327,11 @@ function SidebarScene( editor, revealScene ) {
 				if ( ! badge.match?.( object ) ) continue;
 				const title = escapeHTML( String( typeof badge.title === 'function' ? badge.title( object ) : badge.title ) );
 				const glyph = /^\s*<svg[\s>]/i.test( badge.glyph ?? '' ) ? badge.glyph : escapeHTML( String( badge.glyph ?? '•' ) );
-				html += ` <span class="plugin-badge" title="${ title }" aria-label="${ title }">${ glyph }</span>`;
+				html += ` <span class="addon-badge" title="${ title }" aria-label="${ title }">${ glyph }</span>`;
 
 			} catch ( error ) {
 
-				console.warn( `Plugin badge ${ badge.label }:`, error );
+				console.warn( `Add-on badge ${ badge.label }:`, error );
 
 			}
 
@@ -369,7 +369,7 @@ function SidebarScene( editor, revealScene ) {
 			{ label: 'New Empty', section: 'Add', run: () => add( false ) },
 			{ label: 'Set Parent · Keep Transform', section: 'Hierarchy', disabled: ! canParentSelection( editor, false ), run: () => changeParent( editor, false, 'keepWorld' ) },
 			{ label: 'Clear Parent · Keep Transform', section: 'Hierarchy', disabled: ! canParentSelection( editor, true ), run: () => changeParent( editor, true, 'keepWorld' ) },
-			...( object !== editor.scene ? editor.plugins?.contextActions( [ ...editor.selector.selection ] ) ?? [] : [] )
+			...( object !== editor.scene ? editor.addons?.contextActions( [ ...editor.selector.selection ] ) ?? [] : [] )
 		], { x: event.clientX, y: event.clientY } );
 
 	}
@@ -942,7 +942,7 @@ function SidebarScene( editor, revealScene ) {
 	signals.cameraResetted.add( refreshUI );
 	signals.projectLoaded.add( refreshUI );
 	signals.viewportVisibilityChanged.add( refreshUI );
-	editor.plugins?.listeners.add( refreshUI );
+	editor.addons?.listeners.add( refreshUI );
 
 	signals.objectChanged.add( function ( object, attribute ) {
 

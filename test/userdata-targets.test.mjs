@@ -20,7 +20,7 @@ test( 'userData targets key a value inside userData without touching the old obj
 
 } );
 
-test( 'plugins offer userData targets with defaults for values not stored yet', () => {
+test( 'addons offer userData targets with defaults for values not stored yet', () => {
 
 	const scene = new THREE.Scene();
 	const remove = registerUserDataTargets( object => object.isScene ? [ { property: 'clothWorld.wind', label: 'Cloth World · Wind', default: 0 } ] : [] );
@@ -44,7 +44,7 @@ test( 'plugins offer userData targets with defaults for values not stored yet', 
 
 } );
 
-test( 'editing a plugin field auto-keys it like a built-in property', async () => {
+test( 'editing an add-on field auto-keys it like a built-in property', async () => {
 
 	const { autoKeySamples } = await import( '../editor/js/animation/TimelineAutoKey.js' );
 	const scene = new THREE.Scene();
@@ -58,6 +58,23 @@ test( 'editing a plugin field auto-keys it like a built-in property', async () =
 	} finally {
 
 		remove();
+
+	}
+
+} );
+
+test( 'a path offered by two providers is one target', () => {
+
+	const scene = new THREE.Scene();
+	const offer = object => object.isScene ? [ { property: 'clothWorld.wind', label: 'Wind', default: 0 } ] : [];
+	const removers = [ registerUserDataTargets( offer ), registerUserDataTargets( object => offer( object ) ) ];
+	try {
+
+		assert.equal( availableTargets( scene, {} ).filter( item => item.kind === 'userData' ).length, 1 );
+
+	} finally {
+
+		removers.forEach( remove => remove() );
 
 	}
 

@@ -92,7 +92,7 @@ function addProperties( items, source, target, prefix = '', keys ) {
 
 // userData targets: { object, kind: 'userData', property: 'cloth.pinAmount' }
 // key or drive one number, boolean or string inside object.userData, such as
-// a field a plugin shows. Writes replace userData immutably, so undo snapshots
+// a field an add-on shows. Writes replace userData immutably, so undo snapshots
 // of the old userData stay intact. Providers say which paths an object offers.
 const userDataProviders = new Set();
 
@@ -202,6 +202,7 @@ export function availableTargets( object, scripts ) {
 		items.push( { object: id, kind: 'morph', property: String( index ), label: 'Morph · ' + ( label || index + 1 ) } );
 
 	}
+	const offered = new Set(); // a path offered twice (a section and a panel) is one target
 	for ( const provider of userDataProviders ) {
 
 		try {
@@ -209,6 +210,8 @@ export function availableTargets( object, scripts ) {
 			for ( const { property, label } of provider( object ) || [] ) {
 
 				const path = userDataPath( property );
+				if ( offered.has( property ) ) continue;
+				offered.add( property );
 				if ( path && readValue( readUserData( object.userData, path ) ?? userDataDefault( object, property ) ) !== undefined ) items.push( { object: id, kind: 'userData', property, label } );
 
 			}

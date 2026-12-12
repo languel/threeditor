@@ -400,12 +400,12 @@ async function collectPlayableProject( editor ) {
 
 	}
 
-	// Project plugins publish with their source inside app.json; follow their
+	// Project add-ons publish with their source inside app.json; follow their
 	// imports so the modules they use are packaged and mapped too.
-	for ( const plugin of app.plugins || [] ) {
+	for ( const addon of app.addons || [] ) {
 
-		if ( plugin.enabled === false || typeof plugin.source !== 'string' ) continue;
-		await project.inspect( plugin.source, `plugins/${ plugin.id }.js` );
+		if ( addon.enabled === false || typeof addon.source !== 'string' ) continue;
+		await project.inspect( addon.source, `addons/${ addon.id }.js` );
 
 	}
 

@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=tool-pie';
+import { pencilBrush } from './PencilBrush.js?v=addons-r1';
 
 export function createBrushColorSampler( editor ) {
 

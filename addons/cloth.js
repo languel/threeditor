@@ -1,24 +1,24 @@
-// Cloth — a threeditor plugin that simulates any mesh or pencil stroke as cloth
+// Cloth — a threeditor add-on that simulates any mesh or pencil stroke as cloth
 // with NeDO, the Neural Deformable Optimizer, running on WebGPU.
 //
 // The solver is three-drape (https://github.com/serdarozturk/three-drape,
 // Apache-2.0), bundled in vendor/three-drape/ with its pretrained weights. It
-// loads the first time something is simulated, so the plugin costs nothing
+// loads the first time something is simulated, so the add-on costs nothing
 // until then.
 //
-// It is also the exemplar for plugin UI (docs/plugins.md):
+// It is also the exemplar for add-on UI (docs/addons.md):
 // - Settings live in userData: each mesh's role and cloth settings in
 //   userData.cloth or userData.clothCollider, and the scene-wide wind and
 //   gravity in the Scene's userData.clothWorld.
-// - Properties → Plugins shows them as standard property rows (FIELDS below).
+// - Properties → Add-ons shows them as standard property rows (FIELDS below).
 //   Wind and gravity are read every frame, so they are keyable and drivable on
 //   the Timeline; settings read only when the simulation starts are not.
 // - The Outliner marks cloth and colliders, right-click menus mark objects and
 //   run the simulation, and the tool strip gets a play/stop button.
-// - Plugins → Cloth… is the panel for the whole simulation: Simulate, Reset,
+// - The Cloth tab in the viewport sidebar (N) is the panel for the whole simulation: Simulate, Reset,
 //   Bake and Stop. Bake keeps the current shape as an undoable edit.
 // Marked objects also simulate in Play mode and published pages. Agents get
-// threeditor_plugin_example_cloth_*.
+// threeditor_addon_example_cloth_*.
 
 const PRESETS = {
 	silk: { density: 0.08, stretchStiffness: 6, areaStiffness: 12, bendStiffness: 2e-4, friction: 0.3 },
@@ -64,7 +64,7 @@ export const SOLVER = [
 	{ group: 'solver', key: 'velocitySmoothing', param: 'velocitySmoothing', label: 'Smoothing', default: 0, min: 0, max: 1, step: 0.01, slider: true, title: 'Blends each step’s velocity with the last, calming flicker' },
 	{ group: 'solver', key: 'adaptiveStart', param: 'adaptiveStart', label: 'Fall Start', default: false, title: 'Start each step from a guess that falls under gravity' }
 ];
-const HOSTED = 'https://languel.github.io/threeditor/plugins/cloth.js';
+const HOSTED = 'https://languel.github.io/threeditor/addons/cloth.js';
 
 // Panel buttons are glyphs in the editor's icon style (24×24 strokes in
 // currentColor); the name shows as a tooltip and is the accessible label.
@@ -80,16 +80,16 @@ const GLYPHS = {
 };
 const iconButton = ( name, className, tip ) => `<button type="button" class="Button ${ className }" title="${ tip }" aria-label="${ tip }" style="display:inline-flex;align-items:center;justify-content:center;padding:4px 7px">${ GLYPHS[ name ] }</button>`;
 
-// Where the plugin itself lives: its own URL when loaded from one, the URL the
-// host reports, or the hosted copy for plugins pasted in as source.
-function pluginBase( plugin ) {
+// Where the add-on itself lives: its own URL when loaded from one, the URL the
+// host reports, or the hosted copy for add-ons pasted in as source.
+function addonBase( addon ) {
 
 	const own = import.meta.url;
 	if ( /^https?:|^file:/.test( own ) ) return own;
 	const page = typeof document !== 'undefined' ? document.baseURI : globalThis.location?.href;
-	if ( plugin?.url ) {
+	if ( addon?.url ) {
 
-		try { return new URL( plugin.url, page ).href; } catch { /* fall through to the hosted copy */ }
+		try { return new URL( addon.url, page ).href; } catch { /* fall through to the hosted copy */ }
 
 	}
 	return HOSTED;
@@ -97,11 +97,11 @@ function pluginBase( plugin ) {
 }
 
 let library = null;
-function loadLibrary( plugin ) {
+function loadLibrary( addon ) {
 
 	library ??= ( async () => {
 
-		const base = pluginBase( plugin );
+		const base = addonBase( addon );
 		const module = await import( /* @vite-ignore */ new URL( 'vendor/three-drape/drape.module.js', base ).href );
 		const response = await fetch( new URL( 'vendor/three-drape/nedo-48.bin', base ) );
 		if ( ! response.ok ) throw new Error( `Could not load the cloth network (${ response.status })` );
@@ -148,7 +148,7 @@ export function pinTest( THREE, mesh, pin = 'none', amount = 0.05 ) {
 }
 
 // The scene-wide settings, from the Scene's userData.clothWorld, falling back
-// to the plugin's options.
+// to the add-on's options.
 export function worldSettings( scene, defaults = {} ) {
 
 	const world = scene?.userData?.clothWorld ?? {};
@@ -198,13 +198,13 @@ export class ClothWorld {
 
 	// library and backend are for tests: { Drape, weights } already loaded, and
 	// 'cpu' to run three-drape's reference solver without a GPU.
-	constructor( THREE, scene, { plugin, onError = console.error, library, backend = 'webgpu', ...settings } = {} ) {
+	constructor( THREE, scene, { addon, onError = console.error, library, backend = 'webgpu', ...settings } = {} ) {
 
 		this.THREE = THREE;
 		this.library = library;
 		this.backend = backend;
 		this.scene = scene;
-		this.plugin = plugin;
+		this.addon = addon;
 		this.settings = { ...worldSettings( null ), ...settings };
 		this.onError = onError;
 		this.cloths = [];
@@ -233,7 +233,7 @@ export class ClothWorld {
 
 		this.stop();
 		if ( ! cloths.length ) return 0;
-		const { Drape, weights } = this.library ?? await loadLibrary( this.plugin );
+		const { Drape, weights } = this.library ?? await loadLibrary( this.addon );
 		const drape = await Drape.create( { weights, backend: this.backend, params: this.params() } );
 		drape.maxSubsteps = Math.max( 1, Math.round( this.settings.maxSubsteps ) );
 		const THREE = this.THREE;
@@ -387,13 +387,14 @@ export default {
 
 	editor( ctx ) {
 
-		const { editor, THREE, commands, execute, selection, notify, addPanel, addCommand, addTool, on, onCleanup, plugin, options: defaults } = ctx;
+		const { editor, THREE, commands, execute, selection, notify, addPanel, addCommand, addTool, on, onCleanup, addon, options: defaults } = ctx;
 		const refresh = () => ctx.refresh?.();
 
 		const settings = { ...defaults }; // material and pin for meshes marked from the panel
-		const world = new ClothWorld( THREE, editor.scene, { plugin, onError: notify } );
+		const world = new ClothWorld( THREE, editor.scene, { addon, onError: notify } );
 		let frame = 0, last = 0, pending = false;
-		let refreshPanel = () => {};
+		const refreshers = new Set(); // panels to update when the simulation starts or stops
+		const refreshPanel = () => refreshers.forEach( update => update() );
 
 		const redraw = () => editor.signals.selectionAppearanceChanged.dispatch();
 		const setUserData = ( object, change, label ) => {
@@ -491,7 +492,7 @@ export default {
 			title: object => { const { preset, pin } = clothSettings( object.userData ); return `Cloth: ${ customMaterial( object.userData ) ? 'custom' : preset }, pinned ${ pin }`; } } );
 		ctx.addBadge?.( { id: 'collider', glyph: GLYPHS.collider, match: object => roleOf( object ) === 'collider', title: 'Cloth collider' } );
 
-		// Settings as property rows in Properties → Plugins, built like the
+		// Settings as property rows in Properties → Add-ons, built like the
 		// editor's own. A field with a path edits userData through an undoable
 		// command; keyable fields get a key diamond and can be driven.
 		const role = {
@@ -530,10 +531,7 @@ export default {
 			...spec, path: `cloth.${ key }`, type: 'number', slider: true, visible: isCloth,
 			default: object => clothMaterial( object.userData )[ key ]
 		} ) );
-		ctx.addObjectSection?.( {
-			id: 'mesh', title: 'Cloth', match: isMesh,
-			fields: [
-				role,
+		const meshFields = [
 				material,
 				...materialFields,
 				{ path: 'cloth.contactRadius', label: 'Collision Radius', type: 'number', min: 0.0005, max: 0.05, step: 0.0005, precision: 4, unit: 'm', visible: isCloth,
@@ -544,8 +542,8 @@ export default {
 					visible: object => isCloth( object ) && clothSettings( object.userData ).pin !== 'none', title: 'How much of the mesh the pin holds. ' + startOnly },
 				{ path: 'clothCollider.margin', label: 'Margin', default: 0.01, min: 0, max: 0.2, step: 0.005, precision: 3, unit: 'm', keyable: false,
 					visible: object => roleOf( object ) === 'collider', title: 'How far cloth stays from the surface. ' + startOnly }
-			]
-		} );
+		];
+		ctx.addObjectSection?.( { id: 'mesh', title: 'Cloth', match: isMesh, fields: [ role, ...meshFields ] } );
 
 		// The Scene's settings, from the SOLVER table, in three sections.
 		const selfContact = scene => worldSettings( scene, defaults ).selfContact;
@@ -577,68 +575,107 @@ export default {
 		} );
 		on( 'objectChanged', ( object, attribute ) => { if ( attribute === 'userData' ) refresh(); } );
 
+		// The Cloth tab in the viewport sidebar (N), laid out like a Blender
+		// add-on: the selected object's role and settings, the simulation, and
+		// the scene's settings, with the rarely changed ones collapsed.
+		const activeMesh = () => isMesh( editor.selected ) ? editor.selected : null;
+		const roleText = { cloth: 'Cloth', collider: 'Collider', none: 'Not simulated' };
 		addPanel( {
-			title: 'Cloth',
-			render( element ) {
+			id: 'object', title: 'Selected Object', tab: 'Cloth',
+			render( element, ui ) {
 
-				const row = 'display:grid;gap:2px;margin-bottom:6px';
-				element.innerHTML = `
-					<p class="cl-selection"></p>
-					<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-						${ iconButton( 'cloth', 'cl-cloth', 'Mark as cloth' ) }
-						${ iconButton( 'collider', 'cl-collider', 'Mark as collider (cloth lands on it)' ) }
-						${ iconButton( 'unmark', 'cl-none', 'Unmark' ) }
-					</div>
-					<label style="${ row }" title="For meshes you mark as cloth from here. Change a marked mesh in Properties → Plugins.">New cloth material <select class="cl-preset">${ Object.keys( PRESETS ).map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
-					<label style="${ row }" title="For meshes you mark as cloth from here. Ends pins where a pencil stroke starts and ends.">New cloth pin <select class="cl-pin">${ PINS.map( name => `<option>${ name }</option>` ).join( '' ) }</select></label>
-					<p style="opacity:.7">Wind, contact and solver settings: select the Scene, then Properties → Plugins.</p>
-					<div style="display:flex;gap:6px;flex-wrap:wrap">
-						${ iconButton( 'simulate', 'cl-run', 'Simulate' ) }
-						${ iconButton( 'reset', 'cl-reset', 'Reset to the start' ) }
-						${ iconButton( 'bake', 'cl-bake', 'Bake the current shape (undoable)' ) }
-						${ iconButton( 'stop', 'cl-stop', 'Stop' ) }
-					</div>
-					<p class="cl-status" role="status" style="margin-top:8px"></p>`;
-				const $ = selector => element.querySelector( selector );
-				const status = text => { $( '.cl-status' ).textContent = text; };
-				$( '.cl-preset' ).value = settings.preset;
-				$( '.cl-pin' ).value = settings.pin;
+				const name = document.createElement( 'p' );
+				name.className = 'addon-status';
+				const roles = document.createElement( 'div' );
+				roles.className = 'addon-segmented';
+				roles.setAttribute( 'role', 'group' );
+				roles.setAttribute( 'aria-label', 'Cloth role of the selection' );
+				roles.innerHTML = iconButton( 'cloth', 'cl-cloth', 'Cloth: simulated' ) +
+					iconButton( 'collider', 'cl-collider', 'Collider: cloth lands on it' ) +
+					iconButton( 'unmark', 'cl-none', 'Not part of the cloth simulation' );
+				const fields = document.createElement( 'div' );
+				fields.className = 'addon-fields';
+				element.append( name, roles, fields );
+				for ( const field of meshFields ) ui.field( field, activeMesh, fields );
+				const buttons = { cloth: roles.querySelector( '.cl-cloth' ), collider: roles.querySelector( '.cl-collider' ), none: roles.querySelector( '.cl-none' ) };
+				for ( const [ kind, button ] of Object.entries( buttons ) ) button.onclick = () => {
 
-				$( '.cl-preset' ).onchange = event => { settings.preset = event.target.value; };
-				$( '.cl-pin' ).onchange = event => { settings.pin = event.target.value; };
-
-				refreshPanel = () => {
-
-					const meshes = selection().filter( isMesh );
-					const { cloths, colliders } = ClothWorld.marked( editor.scene );
-					const roles = meshes.map( mesh => clothSettings( mesh.userData ) ? 'cloth' : mesh.userData.clothCollider ? 'collider' : 'unmarked' );
-					$( '.cl-selection' ).textContent = meshes.length
-						? `${ meshes.length } selected (${ [ ...new Set( roles ) ].join( ', ' ) }). Scene: ${ cloths.length } cloth, ${ colliders.length } collider.`
-						: `Select meshes or pencil strokes. Scene: ${ cloths.length } cloth, ${ colliders.length } collider.`;
-					for ( const name of [ '.cl-cloth', '.cl-collider', '.cl-none' ] ) $( name ).disabled = ! meshes.length || world.running;
-					$( '.cl-run' ).disabled = world.running || ! cloths.length;
-					for ( const name of [ '.cl-reset', '.cl-bake', '.cl-stop' ] ) $( name ).disabled = ! world.running;
+					try { mark( selection(), kind ); } catch ( error ) { notify( error.message ); }
 
 				};
-				const act = ( run, done ) => async () => {
+				const update = () => {
 
-					try { status( done( await run() ) ); } catch ( error ) { status( error.message ); }
-					refreshPanel();
+					const meshes = selection().filter( isMesh ), mesh = activeMesh();
+					name.textContent = ! meshes.length ? 'Select meshes or pencil strokes.'
+						: `${ mesh?.name || 'Mesh' }: ${ roleText[ roleOf( mesh ?? meshes[ 0 ] ) ] }${ meshes.length > 1 ? ` (+${ meshes.length - 1 } more)` : '' }`;
+					for ( const [ kind, button ] of Object.entries( buttons ) ) {
+
+						button.setAttribute( 'aria-pressed', String( !! mesh && roleOf( mesh ) === kind ) );
+						button.disabled = ! meshes.length || world.running;
+
+					}
 
 				};
-				$( '.cl-cloth' ).onclick = act( () => mark( selection(), 'cloth' ), ids => `Marked ${ ids.length } as cloth.` );
-				$( '.cl-collider' ).onclick = act( () => mark( selection(), 'collider' ), ids => `Marked ${ ids.length } as collider.` );
-				$( '.cl-none' ).onclick = act( () => mark( selection(), 'none' ), ids => `Unmarked ${ ids.length }.` );
-				$( '.cl-run' ).onclick = act( () => { status( 'Loading NeDO…' ); return simulate(); }, count => `Simulating ${ count } cloth${ count === 1 ? '' : 's' }.` );
-				$( '.cl-reset' ).onclick = act( () => world.reset(), () => 'Back to the start.' );
-				$( '.cl-bake' ).onclick = act( bake, count => `Baked ${ count }. Undo to go back.` );
-				$( '.cl-stop' ).onclick = act( stop, () => 'Stopped.' );
-				const listeners = [ 'objectSelected', 'sceneGraphChanged', 'objectChanged' ].map( name => on( name, () => refreshPanel() ) );
-				refreshPanel();
-				return () => { listeners.forEach( remove => remove() ); refreshPanel = () => {}; };
+				const listeners = [ 'objectSelected', 'sceneGraphChanged', 'objectChanged' ].map( name => on( name, update ) );
+				refreshers.add( update );
+				update();
+				return () => { listeners.forEach( remove => remove() ); refreshers.delete( update ); };
 
 			}
 		} );
+		addPanel( {
+			id: 'simulation', title: 'Simulation', tab: 'Cloth',
+			render( element ) {
+
+				const run = document.createElement( 'div' );
+				run.className = 'addon-segmented';
+				run.innerHTML = iconButton( 'simulate', 'cl-run', 'Simulate' ) + iconButton( 'reset', 'cl-reset', 'Reset to the start' ) +
+					iconButton( 'bake', 'cl-bake', 'Bake the current shape (undoable)' ) + iconButton( 'stop', 'cl-stop', 'Stop' );
+				const status = document.createElement( 'p' );
+				status.className = 'addon-status';
+				status.setAttribute( 'role', 'status' );
+				const counts = document.createElement( 'p' );
+				counts.className = 'addon-status';
+				element.append( run, status, counts );
+				const $ = selector => run.querySelector( selector );
+				const update = () => {
+
+					const { cloths, colliders } = ClothWorld.marked( editor.scene );
+					counts.textContent = `Scene: ${ cloths.length } cloth, ${ colliders.length } collider${ colliders.length === 1 ? '' : 's' }.`;
+					$( '.cl-run' ).disabled = world.running || ! cloths.length;
+					$( '.cl-run' ).setAttribute( 'aria-pressed', String( world.running ) );
+					for ( const name of [ '.cl-reset', '.cl-bake', '.cl-stop' ] ) $( name ).disabled = ! world.running;
+
+				};
+				const act = ( task, done ) => async () => {
+
+					try { status.textContent = done( await task() ); } catch ( error ) { status.textContent = error.message; }
+					update();
+
+				};
+				$( '.cl-run' ).onclick = act( () => { status.textContent = 'Loading NeDO…'; return simulate(); }, count => `Simulating ${ count } cloth${ count === 1 ? '' : 's' }.` );
+				$( '.cl-reset' ).onclick = act( () => world.reset(), () => 'Back to the start.' );
+				$( '.cl-bake' ).onclick = act( bake, count => `Baked ${ count }. Undo to go back.` );
+				$( '.cl-stop' ).onclick = act( stop, () => 'Stopped.' );
+				const listeners = [ 'sceneGraphChanged', 'objectChanged' ].map( name => on( name, update ) );
+				refreshers.add( update );
+				update();
+				return () => { listeners.forEach( remove => remove() ); refreshers.delete( update ); };
+
+			}
+		} );
+		for ( const [ group, title, open ] of [ [ 'world', 'World', true ], [ 'contact', 'Contact', false ], [ 'solver', 'Solver', false ] ] ) {
+
+			addPanel( {
+				id: group, title, tab: 'Cloth', open,
+				render( element, ui ) {
+
+					for ( const field of worldFields( group ) ) ui.field( field, () => editor.scene );
+
+				}
+			} );
+
+		}
 
 		addTool( {
 			name: 'mark',
@@ -681,7 +718,7 @@ export default {
 	},
 
 	// Marked cloth simulates while the scene plays.
-	async runtime( { THREE, scene, plugin, options } ) {
+	async runtime( { THREE, scene, addon, options } ) {
 
 		if ( ! ClothWorld.marked( scene ).cloths.length ) return;
 		if ( typeof navigator === 'undefined' || ! navigator.gpu ) {
@@ -690,7 +727,7 @@ export default {
 			return;
 
 		}
-		const world = new ClothWorld( THREE, scene, { plugin, ...worldSettings( scene, options ) } );
+		const world = new ClothWorld( THREE, scene, { addon, ...worldSettings( scene, options ) } );
 		let pending = false;
 		return {
 			start: () => world.start().catch( error => console.error( `Cloth: ${ error.message }` ) ),

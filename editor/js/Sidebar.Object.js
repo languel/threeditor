@@ -1,4 +1,4 @@
-import { createUVWarpControls } from './modeling/UVWarpControls.js?v=user-data-section-2';
+import { createUVWarpControls } from './modeling/UVWarpControls.js?v=addons-r1';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js';

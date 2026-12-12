@@ -45,7 +45,7 @@ function collect( editor, command ) {
 	// Scene userData is also used by timeline commands and unrelated scene settings.
 	if ( type === 'SetValueCommand' && attributeName === 'userData' ) {
 
-		// Plugin fields (kind 'userData') changed by the same command.
+		// Add-on fields (kind 'userData') changed by the same command.
 		const fields = availableTargets( object, editor.scripts ).filter( target => target.kind === 'userData' );
 		const field = ( data, target ) => readValue( readUserData( data, target.property.split( '.' ) ) );
 		return [ ...changed( fields, target => field( oldValue, target ), target => field( newValue, target ) ), ...builtIn( editor, command ) ];

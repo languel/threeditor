@@ -1,8 +1,8 @@
 import { MathUtils } from 'three';
 import { UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=armature-glyph';
+import { icon } from './Glyphs.js?v=addons-r1';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
-import { autoKeySamples } from './animation/TimelineAutoKey.js?v=plugin-ui-2';
+import { autoKeySamples } from './animation/TimelineAutoKey.js?v=addons-r1';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';

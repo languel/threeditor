@@ -6,7 +6,9 @@ export { Engine } from './core/Engine.js';
 export { ScriptHost, SCRIPT_EVENTS } from './core/ScriptHost.js';
 export { Recorder, TakePlayback, takeToClip, addClip, reduceKeys } from './core/Recorder.js';
 export { parseProject, loadProject } from './core/Project.js';
-export { loadRuntimePlugins, importPlugin, pluginEntry, pluginDefinition, defaultOptions, PLUGIN_API_VERSION } from './core/Plugins.js';
+export { loadRuntimeAddons, importAddon, addonEntry, addonDefinition, defaultOptions, currentAddonURL, ADDON_API_VERSION } from './core/Addons.js';
+// The names before add-ons, for pages written against them.
+export { loadRuntimeAddons as loadRuntimePlugins, importAddon as importPlugin, addonEntry as pluginEntry, addonDefinition as pluginDefinition, ADDON_API_VERSION as PLUGIN_API_VERSION } from './core/Addons.js';
 
 // Owned playback of editor exports
 export { Player } from './player/Player.js';

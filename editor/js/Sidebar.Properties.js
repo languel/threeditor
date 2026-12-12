@@ -1,21 +1,21 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=user-data-section-2';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=addons-r1';
 import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=user-data-section-2';
+import { SidebarObject } from './Sidebar.Object.js?v=addons-r1';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=user-data-section-2';
 import { SidebarMaterial } from './Sidebar.Material.js?v=user-data-section-2';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=brush-rings';
-import { editableMesh } from './modeling/ModelViewport.js?v=brush-rings';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=addons-r1';
+import { editableMesh } from './modeling/ModelViewport.js?v=addons-r1';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=tool-pie';
+import { SidebarScript } from './Sidebar.Script.js?v=addons-r1';
 import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=user-data-section-2';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
 import { SidebarConstraints } from './Sidebar.Constraints.js?v=user-data-section-2';
-import { SidebarPluginSections } from './Sidebar.PluginSections.js?v=plugin-ui-2';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=addons-r1';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;
@@ -31,12 +31,14 @@ function SidebarProperties( editor, sceneSettings, container ) {
 	container.addTab( 'modelingTab', 'Modeling', new SidebarModeling( editor ), 'sidebar/properties/modeling' );
 	container.addTab( 'modifiersTab', 'Modifiers', new SidebarModifiers( editor ), 'sidebar/properties/modifiers' );
 	container.addTab( 'animationsTab', 'Animations', new SidebarAnimationClips( editor ), 'sidebar/properties/animations' );
-	const pluginSections = new SidebarPluginSections( editor, () => toggleTabs( editor.selected ) );
-	container.addTab( 'pluginsTab', 'Plugins', pluginSections, 'sidebar/properties/plugins' );
+	const addonSections = new SidebarAddonSections( editor, () => toggleTabs( editor.selected ) );
+	container.addTab( 'addonsTab', 'Add-ons', addonSections, 'sidebar/properties/addons' );
+	// The active tool's settings live in the viewport sidebar's Tool tab (N),
+	// as in Blender, beside the view they act on.
 	const toolPanel = new UIPanel().addClass( 'active-tool-properties' );
 	toolPanel.dom.setAttribute( 'role', 'region' );
 	toolPanel.dom.setAttribute( 'aria-label', 'Tool properties' );
-	container.addTab( 'toolTab', 'Tool', toolPanel, 'sidebar/properties/tool' );
+	editor.viewportSidebar?.addSection( { tab: 'tool', id: 'active', title: 'Active Tool', width: 280, render: body => { body.append( toolPanel.dom ); } } );
 	editor.modeling.reveal = () => container.select( 'modelingTab' );
 	editor.revealComponents = () => { container.select( 'scriptTab' ); scripts.openComponentPicker(); };
 
@@ -65,13 +67,12 @@ function SidebarProperties( editor, sceneSettings, container ) {
 			modelingTab: !! object && ( !! object.geometry?.userData.modeling || editableMesh( object ) || canMaskLight( object ) ),
 			modifiersTab: !! object && canModify( object ),
 			animationsTab: !! object?.animations.length,
-			pluginsTab: pluginSections.hasSections( object ),
-			toolTab: !! editor.viewTools.toolPropertiesMode
+			addonsTab: addonSections.hasSections( object ),
 		};
 		for ( const tab of properties.tabs ) tab.setHidden( ! visible[ tab.dom.id ] );
 		if ( object === editor.scene && previousSelection !== object ) rememberTab( 'sceneTab', true );
 		else if ( armatureOf( object ) && armatureOf( previousSelection ) !== armatureOf( object ) ) rememberTab( 'armatureTab', true );
-		else if ( scene && previousSelection !== object && properties.selected !== 'toolTab' || ! visible[ properties.selected ] ) {
+		else if ( scene && previousSelection !== object || ! visible[ properties.selected ] ) {
 
 			rememberTab( scene ? 'sceneTab' : 'objectTab' );
 
@@ -81,15 +82,18 @@ function SidebarProperties( editor, sceneSettings, container ) {
 	}
 
 	editor.signals.objectSelected.add( toggleTabs );
-	let previousTool;
+	let previousTool, previousKey;
 	editor.updateToolProperties = ( force = false ) => {
 
 		const tool = editor.viewTools.toolPropertiesMode;
-		if ( ! force && tool === previousTool ) return;
+		// Select's options change with the tool and with Edit Mode.
+		const key = `${ tool }|${ editor.viewTools.activeTool.label }|${ editor.modeling.editMode }`;
+		if ( ! force && key === previousKey ) return;
 		editor.viewTools.buildToolProperties( toolPanel.dom );
-		toggleTabs( editor.selected );
-		if ( tool && tool !== previousTool ) rememberTab( 'toolTab' );
+		// Picking a tool with settings shows them if the sidebar is open.
+		if ( tool && tool !== previousTool && editor.viewportSidebar?.open ) editor.viewportSidebar.show( 'tool' );
 		previousTool = tool;
+		previousKey = key;
 
 	};
 	editor.signals.objectSelected.add( () => {

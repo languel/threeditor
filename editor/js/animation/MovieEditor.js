@@ -4,7 +4,7 @@ import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=tool-pie';
 import { loadMovieMedia, movieMetadata } from '../../../engine/animation/MovieMedia.js';
 import { MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
 import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
-import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=user-data-section-2';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=addons-r1';
 import { moviePlaneOptions, resolveMoviePlane } from '../../../engine/animation/MoviePlanes.js';
 
 export function openMovieEditor( editor ) {

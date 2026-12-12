@@ -1,26 +1,26 @@
 import * as THREE from 'three';
 import * as Commands from './commands/Commands.js?v=user-data-section-2';
 import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
-import { defaultOptions, importPlugin, pluginEntry, PLUGIN_API_VERSION } from '../../engine/core/Plugins.js';
+import { currentAddonURL, defaultOptions, importAddon, addonEntry, ADDON_API_VERSION } from '../../engine/core/Addons.js';
 import { registerUserDataTargets } from '../../engine/animation/TimelineBindings.js';
-import { fieldDefault, keyableField } from './PluginFields.js?v=plugin-ui-3';
+import { fieldDefault, keyableField, addonFieldRow } from './AddonFields.js?v=addons-r1';
 
-// Editor plugins. A plugin is one ES module (see docs/plugins.md):
+// Editor add-ons. An add-on is one ES module (see docs/addons.md):
 //
 //   export default {
 //     id: 'example.shrinkwrap', name: 'Shrinkwrap', version: '1.0.0',
 //     options: { offset: { type: 'number', default: 0 } },
-//     editor( ctx ) { ... },   // runs in the editor while the plugin is on
+//     editor( ctx ) { ... },   // runs in the editor while the add-on is on
 //     runtime( ctx ) { ... }   // runs in Play mode, published pages and engine hosts
 //   };
 //
-// Plugins live in one of two scopes. "project" plugins are saved inside the
-// project, travel with it and publish with it. "browser" plugins are editor
+// Add-ons live in one of two scopes. "project" add-ons are saved inside the
+// project, travel with it and publish with it. "browser" add-ons are editor
 // tools kept in this browser's settings, for every project. Only project
-// plugins have a runtime part that runs.
+// add-ons have a runtime part that runs.
 
-const USER_KEY = 'settings/plugins';
-const TRUST_KEY = 'settings/trustedPlugins';
+const USER_KEY = 'settings/addons';
+const TRUST_KEY = 'settings/trustedAddons';
 
 export function hashSource( text = '' ) {
 
@@ -32,16 +32,16 @@ export function hashSource( text = '' ) {
 
 const toolName = text => String( text ).toLowerCase().replace( /[^a-z0-9_]+/g, '_' ).replace( /^_+|_+$/g, '' );
 
-export class PluginHost {
+export class AddonHost {
 
 	constructor( editor ) {
 
 		this.editor = editor;
 		this.records = new Map(); // id -> record
 		this.listeners = new Set();
-		this.contributions = new Set(); // menu items, commands and panels for the Plugins menu
+		this.contributions = new Set(); // menu items, commands and panels the add-ons contributed
 		this.watchTimer = null;
-		this.apiVersion = PLUGIN_API_VERSION;
+		this.apiVersion = ADDON_API_VERSION;
 
 	}
 
@@ -68,7 +68,7 @@ export class PluginHost {
 	get( id ) {
 
 		const record = this.records.get( id );
-		if ( ! record ) throw new Error( 'No plugin with id ' + id );
+		if ( ! record ) throw new Error( 'No add-on with id ' + id );
 		return record;
 
 	}
@@ -81,7 +81,7 @@ export class PluginHost {
 
 	// --- Install and remove -------------------------------------------------------
 
-	// Add a plugin from module text or a URL. The module is imported once to
+	// Add an add-on from module text or a URL. The module is imported once to
 	// learn its id, name and version. Returns the description.
 	async install( { source, url, folder, handle, options = {}, enabled = true, scope = 'project' } = {} ) {
 
@@ -91,11 +91,11 @@ export class PluginHost {
 			source = await fetchText( url );
 
 		}
-		const probe = await importPlugin( { id: 'probe', source } );
+		const probe = await importAddon( { id: 'probe', source } );
 		const id = probe.id;
-		if ( ! id ) throw new Error( 'The plugin must export an id' );
+		if ( ! id ) throw new Error( 'The add-on must export an id' );
 		if ( this.records.has( id ) ) await this.remove( id );
-		const entry = pluginEntry( { id, name: probe.name, version: probe.version, source, url, options, enabled } );
+		const entry = addonEntry( { id, name: probe.name, version: probe.version, source, url, options, enabled } );
 		const record = { entry, scope: scope === 'browser' ? 'browser' : 'project', status: 'inactive', folder, handle };
 		this.records.set( id, record );
 		this.trust( source );
@@ -130,7 +130,7 @@ export class PluginHost {
 
 	}
 
-	// Fetch the plugin again from its file or URL and restart it.
+	// Fetch the add-on again from its file or URL and restart it.
 	async reload( id ) {
 
 		const record = this.get( id );
@@ -145,11 +145,11 @@ export class PluginHost {
 
 	}
 
-	// Poll the plugin's file or URL every second and reload it when it changes.
+	// Poll the add-on's file or URL every second and reload it when it changes.
 	watch( id, on = true ) {
 
 		const record = this.get( id );
-		if ( ! record.entry.url && ! record.handle ) throw new Error( 'Only plugins loaded from a file or URL can be watched' );
+		if ( ! record.entry.url && ! record.handle ) throw new Error( 'Only add-ons loaded from a file or URL can be watched' );
 		record.watch = on ? { last: record.entry.source } : null;
 		this.scheduleWatch();
 		this.changed();
@@ -185,7 +185,7 @@ export class PluginHost {
 					if ( text === record.watch.last ) continue;
 					record.watch.last = text;
 					await this.reload( record.entry.id );
-					this.notify( `Reloaded plugin ${ record.entry.name }` );
+					this.notify( `Reloaded add-on ${ record.entry.name }` );
 
 				} catch ( error ) {
 
@@ -206,7 +206,7 @@ export class PluginHost {
 
 	// --- Trust -----------------------------------------------------------------------
 
-	// Plugins added in this browser are trusted. Plugins that arrive inside an
+	// Add-ons added in this browser are trusted. Add-ons that arrive inside an
 	// opened project are not, until the user agrees to run them.
 	trusted( source ) {
 
@@ -253,7 +253,7 @@ export class PluginHost {
 		}
 		try {
 
-			const definition = record.definition = await importPlugin( entry );
+			const definition = record.definition = await importAddon( entry );
 			if ( definition.id && definition.id !== entry.id ) throw new Error( `The module's id is ${ definition.id }, not ${ entry.id }` );
 			entry.name = definition.name || entry.name;
 			entry.version = definition.version || entry.version;
@@ -271,7 +271,7 @@ export class PluginHost {
 			this.deactivate( record );
 			record.status = 'error';
 			record.error = error.message;
-			console.error( `Plugin ${ entry.id }:`, error );
+			console.error( `Addon ${ entry.id }:`, error );
 
 		}
 
@@ -289,7 +289,7 @@ export class PluginHost {
 
 	}
 
-	// What a plugin's editor( ctx ) receives.
+	// What an add-on's editor( ctx ) receives.
 	context( record ) {
 
 		const editor = this.editor;
@@ -298,17 +298,18 @@ export class PluginHost {
 		const cleanup = fn => { record.cleanups.push( fn ); return fn; };
 		const contribute = item => {
 
-			const contribution = { plugin: entry.id, pluginName: entry.name, ...item };
+			const contribution = { addon: entry.id, addonName: entry.name, ...item };
 			host.contributions.add( contribution );
 			host.changed();
 			return cleanup( () => { host.contributions.delete( contribution ); host.changed(); } );
 
 		};
 
-		return {
+		const ctx = {
 			editor, THREE, commands: Commands, signals: editor.signals,
-			plugin: { id: entry.id, name: entry.name, version: entry.version, scope: record.scope, url: entry.url && new URL( entry.url, document.baseURI ).href },
-			apiVersion: PLUGIN_API_VERSION,
+			addon: { id: entry.id, name: entry.name, version: entry.version, scope: record.scope, url: entry.url && new URL( entry.url, document.baseURI ).href },
+			get plugin() { return this.addon; }, // the name before add-ons
+			apiVersion: ADDON_API_VERSION,
 			get options() { return { ...defaultOptions( record.definition ), ...entry.options }; },
 			setOptions: async options => { await host.update( entry.id, { options: { ...entry.options, ...options } } ); },
 
@@ -323,13 +324,14 @@ export class PluginHost {
 
 			},
 
-			// A Plugins menu entry.
-			addMenuItem: ( { label, run } ) => contribute( { kind: 'menu', label, run } ),
+			// An entry in the command palette (F3). Kept for older add-ons;
+			// addCommand does the same and can take a key binding.
+			addMenuItem: ( { label, run } ) => ctx.addCommand( { id: 'menu.' + label.toLowerCase().replace( /[^a-z0-9]+/g, '-' ), label, run } ),
 
-			// A command in the command palette and keymap, also listed in the Plugins menu.
-			addCommand: ( { id, label, run, binding = '', category = 'Plugins' } ) => {
+			// A command in the command palette (F3) and keymap.
+			addCommand: ( { id, label, run, binding = '', category = 'Add-ons' } ) => {
 
-				const action = { id: `plugin.${ entry.id }.${ id }`, label, category, defaults: { basic: binding, blender: binding }, run };
+				const action = { id: `addon.${ entry.id }.${ id }`, label, category, defaults: { basic: binding, blender: binding }, run };
 				editor.keymap.register( action );
 				editor.keymap.changed();
 				const remove = contribute( { kind: 'command', label, run, action: action.id } );
@@ -344,21 +346,74 @@ export class PluginHost {
 
 			},
 
-			// A floating panel opened from the Plugins menu. render( element ) fills
-			// it and may return a cleanup function.
-			addPanel: ( { id = 'panel', title, render, width = 300 } ) => {
+			// A panel in the viewport sidebar (N), as Blender add-ons have: in a tab
+			// named after the add-on, or the tab you name, which panels from
+			// several add-ons can share. render( element ) fills it the first time
+			// it shows and may return a cleanup function. Its command opens the
+			// sidebar on its tab. Without a viewport (tests, other
+			// hosts) it opens as a floating window instead.
+			addPanel: ( { id = 'panel', title, tab = entry.name, render, width = 260, open = true } ) => {
 
-				const panel = new PluginPanel( `${ entry.id }.${ id }`, title || entry.name, render, width );
-				const remove = contribute( { kind: 'panel', label: title || entry.name, run: () => panel.open() } );
-				cleanup( () => { remove(); panel.close(); } );
-				return panel;
+				const label = title || entry.name;
+				const sidebar = editor.viewportSidebar;
+				if ( ! sidebar ) {
+
+					const panel = new AddonPanel( `${ entry.id }.${ id }`, label, render, width );
+					const remove = contribute( { kind: 'panel', label, run: () => panel.open() } );
+					cleanup( () => { remove(); panel.close(); } );
+					return panel;
+
+				}
+				// render( element, ui ): ui.field( field, object?, parent? ) adds a
+				// property row like a section's (AddonFields.js) for the selected
+				// object, or the object you give, and keeps it current.
+				const draw = element => {
+
+					const rows = [], signals = [];
+					const update = () => rows.forEach( row => row.update() );
+					const ui = {
+						field: ( field, object = () => editor.selected, parent = element ) => {
+
+							const target = typeof object === 'function' ? object : () => object;
+							const keyLabel = `${ tab } · ${ field.label }`;
+							const made = addonFieldRow( editor, field, target, keyLabel );
+							parent.append( made.row.dom );
+							rows.push( made );
+							if ( keyableField( field ) ) signals.push( registerUserDataTargets( object => object === target() && ( field.visible?.( object ) ?? true )
+								? [ { property: field.path, label: keyLabel, default: fieldDefault( field, object ) } ] : [] ) );
+							return made;
+
+						},
+						update
+					};
+					for ( const name of [ 'objectSelected', 'objectChanged', 'sceneGraphChanged' ] ) {
+
+						editor.signals[ name ].add( update );
+						signals.push( () => editor.signals[ name ].remove( update ) );
+
+					}
+					const result = render( element, ui );
+					editor.timeline?.refreshKeyControls?.();
+					return () => {
+
+						signals.forEach( remove => remove() );
+						typeof result === 'function' ? result() : result?.dispose?.();
+
+					};
+
+				};
+				const tabId = 'addon:' + tab;
+				const removeSection = sidebar.addSection( { tab: tabId, tabTitle: tab, id: `${ entry.id }.${ id }`, title: label, width, open, render: draw } );
+				const remove = contribute( { kind: 'panel', label, run: () => sidebar.show( tabId ) } );
+				cleanup( () => { remove(); removeSection(); } );
+				return { open: () => sidebar.show( tabId ), close: removeSection };
 
 			},
 
-			// A section in the Properties panel's Plugins tab, shown while the
+			// A section in the Properties panel's Add-ons tab, shown while the
 			// selected object (or the Scene) matches. fields (an array, or a
 			// function of the object) become standard property rows bound to
-			// userData paths, keyable on the Timeline; see PluginFields.js.
+			// userData paths, keyable on the Timeline; see AddonFields.js.
 			// render( element, object, ui ) may add more, with ui.field( field )
 			// for more rows, and return a cleanup function or { update( object ),
 			// dispose() } to refresh in place instead of being rebuilt.
@@ -389,27 +444,28 @@ export class PluginHost {
 				contribute( { kind: 'contextMenu', label, section, match, run } ),
 
 			// A button in the viewport's tool strip. visible() and pressed() are
-			// read again whenever the plugin calls refresh().
+			// read again whenever the add-on calls refresh().
 			addToolbarButton: ( { id = 'button', title, glyph, run, visible = () => true, pressed } ) =>
 				contribute( { kind: 'toolbar', id: `${ entry.id }.${ id }`, label: title || entry.name, glyph, run, visible, pressed } ),
 
-			// Redraw the plugin's sections, badges and buttons after its state changed.
+			// Redraw the add-on's sections, badges and buttons after its state changed.
 			refresh: () => host.changed(),
 
 			// A tool for page scripts and agents (window.threeditor and WebMCP). The
-			// full name is threeditor_plugin_<plugin>_<name>.
+			// full name is threeditor_addon_<add-on>_<name>.
 			addTool: ( { name, description, inputSchema = { type: 'object', properties: {} }, run, readOnly = false } ) => {
 
-				const full = `threeditor_plugin_${ toolName( entry.id ) }_${ toolName( name ) }`.slice( 0, 64 );
+				const full = `threeditor_addon_${ toolName( entry.id ) }_${ toolName( name ) }`.slice( 0, 64 );
 				const remove = window.threeditor?.addTool?.( { name: full, description: `[${ entry.name }] ${ description }`, inputSchema, run, readOnly } );
 				return cleanup( () => remove?.() );
 
 			}
 		};
+		return ctx;
 
 	}
 
-	// Context menu actions plugins added for these objects (ctx.addContextMenuItem).
+	// Context menu actions add-ons added for these objects (ctx.addContextMenuItem).
 	contextActions( objects ) {
 
 		const actions = [];
@@ -427,7 +483,7 @@ export class PluginHost {
 
 			} catch ( error ) {
 
-				console.warn( `Plugin menu item ${ item.label }:`, error );
+				console.warn( `Add-on menu item ${ item.label }:`, error );
 
 			}
 
@@ -440,7 +496,7 @@ export class PluginHost {
 
 		console.info( message );
 		const toast = document.createElement( 'div' );
-		toast.className = 'plugin-toast';
+		toast.className = 'addon-toast';
 		toast.setAttribute( 'role', 'status' );
 		toast.textContent = message;
 		document.body.append( toast );
@@ -452,14 +508,14 @@ export class PluginHost {
 
 	serializeEntry( { entry, folder } ) {
 
-		// A plugin from a project folder keeps its file path as url. ProjectFolder
+		// An add-on from a project folder keeps its file path as url. ProjectFolder
 		// drops the source when it writes app.json, because the file holds it.
 		if ( folder ) return { id: entry.id, name: entry.name, version: entry.version, source: entry.source, url: folder, options: entry.options, enabled: entry.enabled };
 		return { id: entry.id, name: entry.name, version: entry.version, source: entry.source, url: entry.url, options: entry.options, enabled: entry.enabled };
 
 	}
 
-	// Project plugins, for Editor.toJSON().
+	// Project add-ons, for Editor.toJSON().
 	toJSON() {
 
 		return [ ...this.records.values() ].filter( record => record.scope === 'project' ).map( record => this.serializeEntry( record ) );
@@ -473,10 +529,10 @@ export class PluginHost {
 
 	}
 
-	// A plugin installed from this site's own files (plugins/*.js) is updated
+	// An add-on installed from this site's own files (addons/*.js) is updated
 	// with the editor, so a saved copy of its code is replaced by the current
 	// file. If the saved copy was allowed to run, so is the update. Other
-	// plugins, and any fetch that fails (offline), keep their saved code.
+	// add-ons, and any fetch that fails (offline), keep their saved code.
 	async freshSource( source, url ) {
 
 		if ( source === undefined || ! url ) return source;
@@ -495,21 +551,21 @@ export class PluginHost {
 
 	}
 
-	// Start the browser's plugins once at startup.
+	// Start the browser's add-ons once at startup.
 	async loadUser() {
 
 		for ( const raw of this.editor.config.getKey( USER_KEY ) || [] ) {
 
 			try {
 
-				const entry = pluginEntry( { ...raw, source: await this.freshSource( raw.source, raw.url ) } );
+				const entry = addonEntry( { ...raw, source: await this.freshSource( raw.source, raw.url ) } );
 				const record = { entry, scope: 'browser', status: 'inactive' };
 				this.records.set( entry.id, record );
 				await this.activate( record );
 
 			} catch ( error ) {
 
-				console.error( 'Plugin:', error );
+				console.error( 'Add-on:', error );
 
 			}
 
@@ -518,9 +574,9 @@ export class PluginHost {
 
 	}
 
-	// Replace the project plugins with a loaded project's. files( path ) can
-	// return the source of a plugin saved by path in a project folder; base
-	// resolves relative plugin urls (a project opened from a URL).
+	// Replace the project add-ons with a loaded project's. files( path ) can
+	// return the source of an add-on saved by path in a project folder; base
+	// resolves relative add-on urls (a project opened from a URL).
 	async loadProject( list = [], { files, base } = {} ) {
 
 		this.clearProject();
@@ -534,11 +590,11 @@ export class PluginHost {
 				let url = raw.url;
 				if ( source === undefined && files && url ) ( { source, handle } = await files( url ) ?? {} );
 				if ( url && base && ! handle ) url = new URL( url, base ).href;
-				// Fetch url-only plugins now, so they wait for permission like any other code.
+				// Fetch url-only add-ons now, so they wait for permission like any other code.
 				if ( source === undefined && url ) source = await fetchText( url );
 				else if ( ! handle && ! base ) source = await this.freshSource( source, url );
-				const entry = pluginEntry( { ...raw, url, source } );
-				if ( this.records.has( entry.id ) ) continue; // a browser plugin of the same id wins
+				const entry = addonEntry( { ...raw, url, source } );
+				if ( this.records.has( entry.id ) ) continue; // a browser add-on of the same id wins
 				const record = { entry, scope: 'project', status: 'inactive', handle, folder: handle ? raw.url : undefined };
 				this.records.set( entry.id, record );
 				await this.activate( record );
@@ -546,7 +602,7 @@ export class PluginHost {
 
 			} catch ( error ) {
 
-				console.error( 'Plugin:', error );
+				console.error( 'Add-on:', error );
 
 			}
 
@@ -559,8 +615,8 @@ export class PluginHost {
 	async askTrust( records ) {
 
 		const names = records.map( record => record.entry.name ).join( ', ' );
-		const ok = await appConfirm( `This project includes plugins that run code in the editor: ${ names }. Turn them on? You can do it later under Plugins → Plugin Manager.`,
-			{ title: 'Run project plugins?', ok: 'Turn On', cancel: 'Not Now' } );
+		const ok = await appConfirm( `This project includes add-ons that run code in the editor: ${ names }. Turn them on? You can do it later under File → Add-on Manager.`,
+			{ title: 'Run project add-ons?', ok: 'Turn On', cancel: 'Not Now' } );
 		if ( ! ok ) return;
 		for ( const record of records ) if ( this.records.get( record.entry.id ) === record ) await this.allow( record.entry.id );
 
@@ -584,14 +640,14 @@ export class PluginHost {
 
 async function fetchText( url ) {
 
-	const response = await fetch( new URL( url, document.baseURI ), { cache: 'no-store' } );
+	const response = await fetch( new URL( currentAddonURL( url ), document.baseURI ), { cache: 'no-store' } );
 	if ( ! response.ok ) throw new Error( `Could not load ${ url } (HTTP ${ response.status })` );
 	return response.text();
 
 }
 
-// A small floating window for plugin UI. Not a <dialog>, so editor shortcuts keep working.
-class PluginPanel {
+// A small floating window for add-on UI. Not a <dialog>, so editor shortcuts keep working.
+class AddonPanel {
 
 	constructor( id, title, render, width ) {
 
@@ -608,12 +664,12 @@ class PluginPanel {
 
 		if ( this.dom ) {
 
-			this.dom.querySelector( '.plugin-panel-body' )?.focus();
+			this.dom.querySelector( '.addon-panel-body' )?.focus();
 			return this;
 
 		}
 		const dom = this.dom = document.createElement( 'section' );
-		dom.className = 'plugin-panel';
+		dom.className = 'addon-panel';
 		dom.style.width = this.width + 'px';
 		dom.setAttribute( 'aria-label', this.title );
 		const bar = document.createElement( 'header' );
@@ -621,13 +677,13 @@ class PluginPanel {
 		heading.textContent = this.title;
 		const close = document.createElement( 'button' );
 		close.type = 'button';
-		close.className = 'plugin-panel-close';
+		close.className = 'addon-panel-close';
 		close.setAttribute( 'aria-label', 'Close ' + this.title );
 		close.textContent = '×';
 		close.onclick = () => this.close();
 		bar.append( heading, close );
 		const body = document.createElement( 'div' );
-		body.className = 'plugin-panel-body';
+		body.className = 'addon-panel-body';
 		body.tabIndex = - 1;
 		dom.append( bar, body );
 		document.body.append( dom );

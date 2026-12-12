@@ -1,15 +1,15 @@
-import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=tool-pie';
+import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=addons-r1';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
-import { icon } from '../Glyphs.js?v=armature-glyph';
+import { icon } from '../Glyphs.js?v=addons-r1';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
 import { grainOpacity } from './PencilGrain.js?v=texture-projection';
-import { TexturePaintStroke } from './TexturePaint.js?v=tool-pie';
+import { TexturePaintStroke } from './TexturePaint.js?v=addons-r1';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
 import { formatCombo } from '../Keymap.js?v=tool-pie';
-import { modelButton, modelField } from './ModelControls.js?v=armature-glyph';
+import { modelButton, modelField } from './ModelControls.js?v=addons-r1';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=user-data-section-2';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
@@ -20,7 +20,7 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=tool-pie';
+import { openMaskEditor } from './MaskEditor.js?v=addons-r1';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=armature-curves';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
 import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?v=paint-brushes';
@@ -183,15 +183,15 @@ export class ViewportTools {
 		this.transformTools.setAttribute( 'role', 'group' );
 		this.transformTools.setAttribute( 'aria-label', 'Transform tools' );
 		this.toolButtons.get( 'cursor' ).after( this.transformTools );
-		// Buttons plugins add (ctx.addToolbarButton), at the end of the strip.
-		this.pluginTools = element( 'div', strip );
-		this.pluginTools.className = 'viewport-plugin-tools';
-		this.pluginTools.setAttribute( 'role', 'group' );
-		this.pluginTools.setAttribute( 'aria-label', 'Plugin tools' );
-		const drawPluginTools = () => {
+		// Buttons add-ons add (ctx.addToolbarButton), at the end of the strip.
+		this.addonTools = element( 'div', strip );
+		this.addonTools.className = 'viewport-addon-tools';
+		this.addonTools.setAttribute( 'role', 'group' );
+		this.addonTools.setAttribute( 'aria-label', 'Add-on tools' );
+		const drawAddonTools = () => {
 
 			const buttons = [];
-			for ( const item of editor.plugins?.contributions ?? [] ) {
+			for ( const item of editor.addons?.contributions ?? [] ) {
 
 				if ( item.kind !== 'toolbar' ) continue;
 				try {
@@ -199,32 +199,32 @@ export class ViewportTools {
 					if ( ! item.visible() ) continue;
 					const button = document.createElement( 'button' );
 					button.type = 'button';
-					button.title = `${ item.label } (${ item.pluginName })`;
+					button.title = `${ item.label } (${ item.addonName })`;
 					button.setAttribute( 'aria-label', item.label );
 					button.innerHTML = /^\s*<svg[\s>]/i.test( item.glyph ?? '' ) ? item.glyph : '';
 					if ( ! button.innerHTML ) button.textContent = item.glyph || item.label.slice( 0, 2 );
 					if ( item.pressed ) button.setAttribute( 'aria-pressed', String( !! item.pressed() ) );
 					button.onclick = () => {
 
-						try { const result = item.run(); if ( result?.catch ) result.catch( error => editor.plugins.notify( error.message ) ); }
-						catch ( error ) { editor.plugins.notify( error.message ); }
+						try { const result = item.run(); if ( result?.catch ) result.catch( error => editor.addons.notify( error.message ) ); }
+						catch ( error ) { editor.addons.notify( error.message ); }
 
 					};
 					buttons.push( button );
 
 				} catch ( error ) {
 
-					console.warn( `Plugin button ${ item.label }:`, error );
+					console.warn( `Add-on button ${ item.label }:`, error );
 
 				}
 
 			}
-			this.pluginTools.replaceChildren( ...buttons );
-			this.pluginTools.hidden = ! buttons.length;
+			this.addonTools.replaceChildren( ...buttons );
+			this.addonTools.hidden = ! buttons.length;
 
 		};
-		editor.plugins?.listeners.add( drawPluginTools );
-		drawPluginTools();
+		editor.addons?.listeners.add( drawAddonTools );
+		drawAddonTools();
 		const selectTool = this.toolButtons.get( '' );
 		selectTool.classList.add( 'viewport-selection-trigger' );
 		selectTool.setAttribute( 'aria-haspopup', 'true' );
@@ -502,6 +502,7 @@ export class ViewportTools {
 
 	refreshWorkspace() {
 
+		this.refreshSelectTool?.();
 		const model = this.editor.modeling;
 		const edit = model.editMode;
 		for ( const [ tool, button ] of this.selectionButtons ) button.setAttribute( 'aria-pressed', String( ! model.pen && ! model.knife && ! model.brush && ! model.adding && tool === model.selectionTool ) );
@@ -538,10 +539,7 @@ export class ViewportTools {
 		const pen = model.pen && ! model.adding;
 		this.knifeButton.disabled = ! model.canEdit() || ! model.data?.faces?.length || !! model.data?.profile;
 		this.knifeButton.setAttribute( 'aria-pressed', String( !! model.knife ) );
-		const name = this.armature.mode ? this.modeSelect.title : this.mode ? { cursor: '3D Cursor', mask: 'Light mask', measure: 'Measure', pencil: 'Pencil', path: 'Surface path', paint: 'Surface paint', weights: 'Weight paint' }[ this.mode ] :
-			sculpt ? 'Sculpt · ' + ( model.sculptBrushes.find( ( [ id ] ) => id === model.brush )?.[ 1 ] || model.brush ) :
-			model.knife ? 'Knife' : pen ? 'Topology pen' : model.brush === 'freehand' ? 'Freehand' :
-				model.adding ? { path: 'Draw path', shape: 'Draw shape', mesh: 'Build mesh' }[ model.data?.kind ] : model.selectionTool === 'select' ? 'Select' : model.selectionTool + ' select';
+		const name = this.activeTool.label;
 		const [ , selectionLabel, selectionGlyph ] = selectionModes.find( option => option[ 0 ] === model.selectionTool );
 		const selectTool = this.toolButtons.get( '' );
 		selectTool.disabled = !! this.armature.mode;
@@ -1021,14 +1019,79 @@ export class ViewportTools {
 
 	}
 
+	// The tool in use, named as the tool strip names it, for the Active Tool panel.
+	get activeTool() {
+
+		const model = this.editor.modeling;
+		const sculpt = model.brush && model.brush !== 'freehand';
+		const pen = model.pen && ! model.adding;
+		const [ , selectionLabel, selectionGlyph ] = selectionModes.find( option => option[ 0 ] === model.selectionTool ) ?? selectionModes[ 0 ];
+		if ( this.armature.mode ) return { label: this.modeSelect.title, glyph: 'toolSelect' };
+		if ( this.mode ) return { label: { cursor: '3D Cursor', mask: 'Light mask', measure: 'Measure', pencil: 'Pencil', path: 'Surface path', paint: 'Surface paint', weights: 'Weight paint' }[ this.mode ] ?? this.mode,
+			glyph: { cursor: 'pivotOrigin', mask: 'toolMask', measure: 'toolMeasure', pencil: 'freehandDraw', path: 'toolPath', paint: 'surfaceBrush', weights: 'surfaceBrush' }[ this.mode ] ?? 'toolSelect' };
+		if ( sculpt ) return { label: 'Sculpt · ' + ( model.sculptBrushes.find( ( [ id ] ) => id === model.brush )?.[ 1 ] || model.brush ), glyph: 'sculptTool' };
+		if ( model.knife ) return { label: 'Knife', glyph: 'knifeTool' };
+		if ( pen ) return { label: 'Topology pen', glyph: 'topologyPen' };
+		if ( model.brush === 'freehand' ) return { label: 'Freehand', glyph: 'freehandDraw' };
+		if ( model.adding ) return { label: { path: 'Draw path', shape: 'Draw shape', mesh: 'Build mesh' }[ model.data?.kind ] ?? 'Draw', glyph: { path: 'pathDraw', shape: 'shapeDraw', mesh: 'meshBuild' }[ model.data?.kind ] ?? 'pathDraw' };
+		return { label: selectionLabel, glyph: selectionGlyph };
+
+	}
+
+	// Select and the transform gizmo, as Blender's Move tool shows them: the
+	// gizmo, what dragging empty space does, and how transforms orient, pivot
+	// and snap. The settings are the toolbar's, so both stay in step.
+	buildSelectToolProperties( host ) {
+
+		const editor = this.editor, model = editor.modeling, config = editor.config;
+		const change = ( key, value ) => {
+
+			config.setKey( 'settings/' + key, value );
+			editor.signals.transformSettingsChanged.dispatch( key );
+
+		};
+		const refreshers = [];
+		const choice = ( label, options, read, write ) => refreshers.push( this.toolChoice( host, label, options, read, write ) );
+		choice( 'Gizmo', [
+			[ 'translate', 'Move', 'move' ], [ 'rotate', 'Rotate', 'rotate' ], [ 'scale', 'Scale', 'scale' ], [ 'combined', 'Transform', 'transformCombined' ]
+		], () => editor.transformGizmoMode || 'translate', mode => editor.signals.transformModeChanged.dispatch( mode ) );
+		choice( 'Drag', selectionModes.map( ( [ value, label, glyph ] ) => [ value, value === 'select' ? 'Tweak' : label, glyph ] ),
+			() => model.selectionTool, tool => this.chooseSelectionTool( tool ) );
+		if ( model.editMode && model.object ) choice( 'Selection', [ 'set', 'extend', 'subtract', 'toggle', 'intersect' ].map( value => [ value, value[ 0 ].toUpperCase() + value.slice( 1 ), 'selectOperation' ] ),
+			() => model.selectionOperation, value => { model.selectionOperation = value; model.changed(); } );
+		choice( 'Orientation', [ [ 'global', 'Global', 'orientGlobal' ], [ 'local', 'Local', 'orientLocal' ], [ 'normal', 'Normal', 'orientNormal' ], [ 'view', 'View', 'preview' ], [ 'parent', 'Parent', 'orientParent' ] ],
+			() => config.getKey( 'settings/transformOrientation' ) || 'global', value => change( 'transformOrientation', value ) );
+		choice( 'Pivot', [ [ 'auto', 'Default', 'toolSelect' ], [ 'bounds', 'Bounds center', 'pivotBox' ], [ 'bottom', 'Bounds bottom', 'pivotBottom' ],
+			[ 'median', 'Median', 'pivotMedian' ], [ 'active', 'Active', 'pivotActive' ], [ 'origin', 'World origin', 'orientGlobal' ], [ 'cursor', '3D Cursor', 'pivotOrigin' ] ],
+		() => config.getKey( 'settings/transformPivot' ) || 'auto', value => change( 'transformPivot', value ) );
+		const snapping = modelField( host, 'Snapping', 'magnet', 'checkbox', config.getKey( 'settings/transformSnap' ) != null );
+		snapping.onchange = () => { if ( snapping.checked !== ( config.getKey( 'settings/transformSnap' ) != null ) ) editor.toggleTransformSnap?.(); };
+		refreshers.push( () => { snapping.checked = config.getKey( 'settings/transformSnap' ) != null; } );
+		// Keep the fields current while this panel is the one shown.
+		this.refreshSelectTool = () => { if ( host.isConnected ) refreshers.forEach( refresh => refresh() ); };
+		if ( ! this.selectToolSignals ) {
+
+			this.selectToolSignals = true;
+			const refresh = () => this.refreshSelectTool?.();
+			editor.signals.transformModeChanged.add( refresh );
+			editor.signals.transformSettingsChanged.add( refresh );
+
+		}
+
+	}
+
 	buildToolProperties( host ) {
 
 		this.pencilToolPanel = host;
 		this.detailPencilPalette = null;
 		host.replaceChildren();
 		const mode = this.toolPropertiesMode;
-		if ( ! mode ) return;
-		element( 'strong', host, { pencil: 'Pencil', measure: 'Measure', paint: 'Surface Paint', sculpt: 'Sculpt' }[ mode ] );
+		const heading = element( 'div', host );
+		heading.className = 'active-tool-name';
+		const { label, glyph } = this.activeTool;
+		heading.innerHTML = icon( glyph );
+		element( 'span', heading, label[ 0 ].toUpperCase() + label.slice( 1 ) );
+		if ( ! mode ) return this.buildSelectToolProperties( host );
 		if ( mode === 'pencil' ) {
 
 			this.detailPencilPalette = brushPalette( this.editor, host, () => { this.quickPencilPalette?.refresh(); this.draw(); }, {

@@ -1,12 +1,12 @@
-// Shrinkwrap — a threeditor plugin that wraps or drapes one mesh onto another.
+// Shrinkwrap — a threeditor add-on that wraps or drapes one mesh onto another.
 //
-// It is built only on the public plugin API (docs/plugins.md) and imports
+// It is built only on the public add-on API (docs/addons.md) and imports
 // nothing, so it runs in the editor, in Play mode, in published ZIPs and
 // single-file pages, and in any app that loads the project with the engine.
 //
-// Editor: Plugins → Shrinkwrap… opens a panel. Select the mesh to wrap, choose
+// Editor: the Shrinkwrap tab in the viewport sidebar (N) is its panel. Select the mesh to wrap, choose
 // a target, and Wrap (an undoable bake) or Link (the runtime keeps wrapping it
-// while either object moves). Agents get threeditor_plugin_example_shrinkwrap_wrap.
+// while either object moves). Agents get threeditor_addon_example_shrinkwrap_wrap.
 
 const MODES = [ 'nearest', 'project', 'drape' ];
 

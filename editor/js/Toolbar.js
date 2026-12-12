@@ -1,5 +1,5 @@
-import { icon } from './Glyphs.js?v=armature-glyph';
-import { addTransformSettings } from './TransformSettings.js?v=tool-pie';
+import { icon } from './Glyphs.js?v=addons-r1';
+import { addTransformSettings } from './TransformSettings.js?v=addons-r1';
 import { UIPanel, UIButton } from './libs/ui.js';
 
 function Toolbar( editor ) {

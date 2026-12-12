@@ -2,7 +2,7 @@ import { MathUtils } from 'three';
 import { mediaSourceTime } from './MovieSequence.js?v=structure-solve';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from '../../../engine/animation/MovieTrackingData.js';
 import { trackMovieFeature } from './MovieTrackingJob.js?v=structure-solve';
-import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=structure-solve';
+import { createMoviePlanesEditor } from './MoviePlanesEditor.js?v=addons-r1';
 import { findMovieReconstruction, openMovieAlignment, reconstructionLandmarks } from './MovieReconstruction.js?v=user-data-section-2';
 import { timelineData } from '../../../engine/animation/TimelineData.js';
 import { createMovieCamera, createStructureMovieCamera } from './MovieCameraTools.js?v=user-data-section-2';

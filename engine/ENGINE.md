@@ -4,7 +4,7 @@ The engine runs, records, and plays back interactive three.js scenes. It is the 
 
 This file is the whole contract for host projects. You don't need to read the editor's source to use the engine.
 
-**Contents:** [Set up](#set-up) · [Choose a mode](#choose-a-mode) · [Engine](#engine) · [Scripts](#scripts) · [Plugins](#plugins) · [Recording and playback](#recording-and-playback) · [Player](#player) · [Presentation](#presentation) · [Projects and the timeline](#projects-and-the-timeline) · [Rules for engine code](#rules-for-engine-code)
+**Contents:** [Set up](#set-up) · [Choose a mode](#choose-a-mode) · [Engine](#engine) · [Scripts](#scripts) · [Add-ons](#add-ons) · [Recording and playback](#recording-and-playback) · [Player](#player) · [Presentation](#presentation) · [Projects and the timeline](#projects-and-the-timeline) · [Rules for engine code](#rules-for-engine-code)
 
 ## Set up
 
@@ -51,7 +51,7 @@ const project = await loadProject( './scene.json' ); // an editor export, option
 world.add( project.scene );
 
 const engine = new Engine( { scene: project.scene, camera, renderer } );
-await engine.load( { scripts: project.scripts, plugins: project.plugins } );
+await engine.load( { scripts: project.scripts, addons: project.addons } );
 engine.start();
 
 const clock = new THREE.Clock();
@@ -83,7 +83,7 @@ renderer.setAnimationLoop( () => {
 
 | Call | Effect |
 | --- | --- |
-| `await load( { scene?, camera?, scripts?, physics?, plugins?, resolvePlugin? } )` | Prepares rig physics, compiles scripts, runs each script's `init`, then starts the runtime part of each plugin. A new `load` or `dispose` stops the previous plugins. |
+| `await load( { scene?, camera?, scripts?, physics?, addons?, resolveAddon? } )` | Prepares rig physics, compiles scripts, runs each script's `init`, then starts the runtime part of each add-on. A new `load` or `dispose` stops the previous add-ons. |
 | `start()` | Binds input, runs `start`, starts logic graphs and systems. Resets `time` to 0. |
 | `update( delta )` | Advances `time` by `delta` seconds. Runs the timeline, physics, simulation, `update` scripts, logic, streams, the camera controller, and systems, in that order. |
 | `seek( time )` | Evaluates the scene at an absolute time. Use it for scrubbing or offline renders. |
@@ -127,22 +127,22 @@ Handlers are `init`, `start`, `update`, `stop`, `keydown`, `keyup`, `pointerdown
 
 Project JSON stores scripts as `scripts: { [objectUuid]: [ { name, source, enabled?, parameters? } ] }`. `engine.load( { scripts } )` attaches each one to the object with that UUID, or to `engine.camera` if the UUID matches it. Scripts whose objects are missing are skipped with a warning.
 
-## Plugins
+## Add-ons
 
-A project's `plugins` list holds ES modules that extend the engine. Each entry is `{ id, name?, version?, source?, url?, options?, enabled? }`. `source` holds the module text, so a saved project needs nothing else. `url` is where the module came from, or where to load it when there is no `source`. Relative URLs resolve against the page, or against the project when it comes from `loadProject`. Pass `resolvePlugin( url )` to resolve them yourself.
+A project's `addons` list holds ES modules that extend the engine. Each entry is `{ id, name?, version?, source?, url?, options?, enabled? }`. `source` holds the module text, so a saved project needs nothing else. `url` is where the module came from, or where to load it when there is no `source`. Relative URLs resolve against the page, or against the project when it comes from `loadProject`. Pass `resolveAddon( url )` to resolve them yourself.
 
-A plugin's `runtime( ctx )` receives `{ engine, THREE, options, plugin, scene, camera, renderer, streams, player }`. It returns nothing, a cleanup function, or a system for `engine.use()`. If one plugin fails, the engine logs the failure in `engine.plugins.errors` and keeps going. `engine.plugins.loaded` lists the plugins that started.
+An add-on's `runtime( ctx )` receives `{ engine, THREE, options, addon, scene, camera, renderer, streams, player }`. It returns nothing, a cleanup function, or a system for `engine.use()`. If one add-on fails, the engine logs the failure in `engine.addons.errors` and keeps going. `engine.addons.loaded` lists the add-ons that started.
 
 ```js
-import { loadRuntimePlugins } from './threeditor/engine/index.js';
+import { loadRuntimeAddons } from './threeditor/engine/index.js';
 
-// Plugins outside a project, such as your own app's modules.
-const plugins = await loadRuntimePlugins( engine, [ { id: 'my.wrap', url: './shrinkwrap.js' } ] );
+// Addons outside a project, such as your own app's modules.
+const addons = await loadRuntimeAddons( engine, [ { id: 'my.wrap', url: './shrinkwrap.js' } ] );
 // ...
-plugins.dispose();
+addons.dispose();
 ```
 
-[docs/plugins.md](../docs/plugins.md) covers the whole format, including the editor half of a plugin.
+[docs/addons.md](../docs/addons.md) covers the whole format, including the editor half of an add-on.
 
 ## Recording and playback
 
@@ -188,7 +188,7 @@ player.play();
 
 ## Presentation
 
-`playApp` presents a page in one of four modes from `json.project.presentation`. The modes are `page`, `app`, `installation` (fullscreen, hidden cursor, wake lock, reload on error, optional idle restart), and `experience` (a start screen that unlocks sound). Pass `{ presentation }` to override the mode, or call `applyPresentation( settings, { container, title, restart } )` in your own page. It returns `{ options, started, dispose }`, and `started` resolves after the start screen. `presentationSettings( settings )` merges a mode's defaults with overrides. [docs/plugins.md](../docs/plugins.md#presentation-modes) lists every setting.
+`playApp` presents a page in one of four modes from `json.project.presentation`. The modes are `page`, `app`, `installation` (fullscreen, hidden cursor, wake lock, reload on error, optional idle restart), and `experience` (a start screen that unlocks sound). Pass `{ presentation }` to override the mode, or call `applyPresentation( settings, { container, title, restart } )` in your own page. It returns `{ options, started, dispose }`, and `started` resolves after the start screen. `presentationSettings( settings )` merges a mode's defaults with overrides. [docs/addons.md](../docs/addons.md#presentation-modes) lists every setting.
 
 ## Projects and the timeline
 
@@ -197,7 +197,7 @@ player.play();
 - `scene`, the parsed scene
 - `camera`, the project's main camera, or the director if none is set
 - `director`, the editor's view camera
-- `scripts`, `plugins`, `settings`, `timeline`, and `cameraTarget`
+- `scripts`, `addons`, `settings`, `timeline`, and `cameraTarget`
 - `source`, a private copy of the JSON for saving changes
 
 The timeline lives in `scene.userData.timeline` as `{ fps, clips }`. A clip is `{ id, name, start, duration, tracks, fadeIn?, fadeOut?, influence?, layer? }`. A track is `{ target, keys }`, and a key is `{ time, value, interpolation }`. Interpolation is `linear`, `ease`, `bezier`, or `hold`. Key times are relative to the clip.
@@ -216,7 +216,7 @@ A target names what a track animates: `{ kind, object, property }`, where `objec
 | `constraint` | `constraintId` | Constraint influence |
 | `boneBend` | — | Bendy bone settings |
 
-`availableTargets( object, scripts )` lists the targets for an object. `timelineBinding( engine.timeline.context, target )` returns `{ read, write }` for one. A `userData` target, `{ object, kind: 'userData', property: 'cloth.pinAmount' }`, keys one number, boolean or string inside `object.userData` and replaces `userData` immutably when it writes. `registerUserDataTargets( object => [ { property, label, default } ] )` offers such targets for an object (plugin fields do this) and returns a function that removes them.
+`availableTargets( object, scripts )` lists the targets for an object. `timelineBinding( engine.timeline.context, target )` returns `{ read, write }` for one. A `userData` target, `{ object, kind: 'userData', property: 'cloth.pinAmount' }`, keys one number, boolean or string inside `object.userData` and replaces `userData` immutably when it writes. `registerUserDataTargets( object => [ { property, label, default } ] )` offers such targets for an object (add-on fields do this) and returns a function that removes them.
 
 ## Rules for engine code
 

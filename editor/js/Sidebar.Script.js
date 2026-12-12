@@ -11,7 +11,7 @@ import { scriptParameterControl } from './ScriptParameterControl.js?v=component-
 import { modelButton } from './modeling/ModelControls.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=tool-pie';
+import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=addons-r1';
 import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
 import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';

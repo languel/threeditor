@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import { Engine, loadRuntimePlugins, pluginEntry, parseProject } from '../engine/index.js';
+import { Engine, loadRuntimeAddons, addonEntry, parseProject } from '../engine/index.js';
 import { presentationSettings } from '../engine/player/Presentation.js';
-import shrinkwrapPlugin, { shrinkwrap } from '../plugins/shrinkwrap.js';
-import { pluginTemplate } from '../editor/js/PluginTemplate.js';
+import shrinkwrapAddon, { shrinkwrap } from '../addons/shrinkwrap.js';
+import { addonTemplate } from '../editor/js/AddonTemplate.js';
 import { standalonePage } from '../editor/js/StandalonePage.js';
 
 const counter = `export default {
@@ -17,19 +17,19 @@ const counter = `export default {
 	}
 };`;
 
-test( 'pluginEntry validates ids and needs source or url', () => {
+test( 'addonEntry validates ids and needs source or url', () => {
 
-	assert.throws( () => pluginEntry( { id: 'bad id', source: '' } ), /Invalid plugin id/ );
-	assert.throws( () => pluginEntry( { id: 'ok.id' } ), /needs source or url/ );
-	assert.deepEqual( pluginEntry( { id: 'ok.id', url: 'x.js' } ).options, {} );
+	assert.throws( () => addonEntry( { id: 'bad id', source: '' } ), /Invalid add-on id/ );
+	assert.throws( () => addonEntry( { id: 'ok.id' } ), /needs source or url/ );
+	assert.deepEqual( addonEntry( { id: 'ok.id', url: 'x.js' } ).options, {} );
 
 } );
 
-test( 'runtime plugins load from source, run as systems and dispose with the engine', async () => {
+test( 'runtime add-ons load from source, run as systems and dispose with the engine', async () => {
 
 	const engine = new Engine( { input: false } );
-	await engine.load( { plugins: [ { id: 'test.counter', source: counter, options: { step: 3 } } ] } );
-	assert.deepEqual( engine.plugins.loaded, [ 'test.counter' ] );
+	await engine.load( { addons: [ { id: 'test.counter', source: counter, options: { step: 3 } } ] } );
+	assert.deepEqual( engine.addons.loaded, [ 'test.counter' ] );
 	engine.start();
 	engine.update( 1 / 60 );
 	engine.update( 1 / 60 );
@@ -39,11 +39,11 @@ test( 'runtime plugins load from source, run as systems and dispose with the eng
 
 } );
 
-test( 'a failing plugin is reported without stopping the others', async () => {
+test( 'a failing add-on is reported without stopping the others', async () => {
 
 	const engine = new Engine( { input: false } );
 	const errors = [];
-	const result = await loadRuntimePlugins( engine, [
+	const result = await loadRuntimeAddons( engine, [
 		{ id: 'test.broken', source: 'export default { runtime() { throw new Error( "boom" ); } };' },
 		{ id: 'test.counter', source: counter },
 		{ id: 'test.off', source: counter, enabled: false }
@@ -55,26 +55,26 @@ test( 'a failing plugin is reported without stopping the others', async () => {
 
 } );
 
-test( 'reloading an engine replaces its plugins', async () => {
+test( 'reloading an engine replaces its addons', async () => {
 
 	const engine = new Engine( { input: false } );
 	const scene = engine.scene;
-	await engine.load( { plugins: [ { id: 'test.counter', source: counter } ] } );
+	await engine.load( { addons: [ { id: 'test.counter', source: counter } ] } );
 	await engine.load( { scene: new THREE.Scene() } );
 	assert.equal( scene.userData.disposed, true );
-	assert.equal( engine.plugins, null );
+	assert.equal( engine.addons, null );
 
 } );
 
-test( 'parseProject keeps plugins and resolves relative urls against the project', () => {
+test( 'parseProject keeps add-ons and resolves relative urls against the project', () => {
 
 	const scene = new THREE.Scene();
 	const camera = new THREE.PerspectiveCamera();
-	const project = parseProject( { scene: scene.toJSON(), camera: camera.toJSON(), plugins: [
-		{ id: 'a.b', url: 'plugins/a.js' }, { id: 'c.d', source: counter, url: 'plugins/c.js' }
+	const project = parseProject( { scene: scene.toJSON(), camera: camera.toJSON(), addons: [
+		{ id: 'a.b', url: 'addons/a.js' }, { id: 'c.d', source: counter, url: 'addons/c.js' }
 	] }, { resourcePath: 'https://example.com/show/' } );
-	assert.equal( project.plugins[ 0 ].url, 'https://example.com/show/plugins/a.js' );
-	assert.equal( project.plugins[ 1 ].url, 'plugins/c.js' );
+	assert.equal( project.addons[ 0 ].url, 'https://example.com/show/addons/a.js' );
+	assert.equal( project.addons[ 1 ].url, 'addons/c.js' );
 
 } );
 
@@ -124,16 +124,16 @@ test( 'shrinkwrap pulls every vertex onto the target surface', () => {
 
 } );
 
-test( 'the Shrinkwrap plugin keeps a linked mesh wrapped while its target moves', async () => {
+test( 'the Shrinkwrap add-on keeps a linked mesh wrapped while its target moves', async () => {
 
 	const scene = new THREE.Scene();
 	const { sphere, box } = sphereAndBox();
 	scene.add( sphere, box );
 	sphere.userData.shrinkwrap = { target: box.uuid, mode: 'nearest', offset: 0, strength: 1 };
-	const source = await readFile( new URL( '../plugins/shrinkwrap.js', import.meta.url ), 'utf8' );
+	const source = await readFile( new URL( '../addons/shrinkwrap.js', import.meta.url ), 'utf8' );
 	const engine = new Engine( { scene, input: false } );
-	await engine.load( { plugins: [ { id: shrinkwrapPlugin.id, source } ] } );
-	assert.deepEqual( engine.plugins.loaded, [ 'example.shrinkwrap' ] );
+	await engine.load( { addons: [ { id: shrinkwrapAddon.id, source } ] } );
+	assert.deepEqual( engine.addons.loaded, [ 'example.shrinkwrap' ] );
 	engine.start();
 	engine.update( 1 / 60 );
 	const position = sphere.geometry.getAttribute( 'position' );
@@ -151,14 +151,14 @@ test( 'the Shrinkwrap plugin keeps a linked mesh wrapped while its target moves'
 
 } );
 
-test( 'the plugin template runs in the engine', async () => {
+test( 'the add-on template runs in the engine', async () => {
 
 	const scene = new THREE.Scene();
 	const box = new THREE.Mesh( new THREE.BoxGeometry() );
 	box.userData.spin = true;
 	scene.add( box );
 	const engine = new Engine( { scene, input: false } );
-	await engine.load( { plugins: [ { id: 'my.plugin', source: pluginTemplate( { id: 'my.plugin', name: 'Mine' } ) } ] } );
+	await engine.load( { addons: [ { id: 'my.addon', source: addonTemplate( { id: 'my.addon', name: 'Mine' } ) } ] } );
 	engine.start();
 	engine.update( .25 );
 	assert.ok( Math.abs( box.rotation.y - Math.PI / 2 ) < 1e-6 );
@@ -176,7 +176,7 @@ test( 'the standalone page plays app.json with the hosted engine', () => {
 
 } );
 
-test( 'create-project scaffolds a folder whose scene and plugin load in the engine', async () => {
+test( 'create-project scaffolds a folder whose scene and add-on load in the engine', async () => {
 
 	const { execFileSync } = await import( 'node:child_process' );
 	const { mkdtempSync, readFileSync, rmSync } = await import( 'node:fs' );
@@ -191,10 +191,10 @@ test( 'create-project scaffolds a folder whose scene and plugin load in the engi
 		const project = parseProject( app );
 		assert.equal( project.scene.getObjectByName( 'Cube' ).position.y, 0.5 );
 		assert.ok( project.camera.position.z > 3 );
-		const source = readFileSync( join( dir, app.plugins[ 0 ].url ), 'utf8' );
+		const source = readFileSync( join( dir, app.addons[ 0 ].url ), 'utf8' );
 		const engine = new Engine( { scene: project.scene, input: false } );
-		await engine.load( { plugins: [ { ...app.plugins[ 0 ], source } ] } );
-		assert.deepEqual( engine.plugins.loaded, [ 'project.show' ] );
+		await engine.load( { addons: [ { ...app.addons[ 0 ], source } ] } );
+		assert.deepEqual( engine.addons.loaded, [ 'project.show' ] );
 		engine.dispose();
 
 	} finally {
@@ -224,5 +224,16 @@ test( 'drape rests a sheet on top of a box and lets its edges fall to the floor'
 	}
 	assert.ok( Math.abs( centre - 1 ) < 1e-6, 'rests on the top face' );
 	assert.ok( corner < .2, 'corners fall to the floor' );
+
+} );
+
+test( 'projects saved before add-ons were renamed still load', async () => {
+
+	const { currentAddonURL } = await import( '../engine/core/Addons.js' );
+	assert.equal( currentAddonURL( 'https://languel.github.io/threeditor/plugins/cloth.js' ), 'https://languel.github.io/threeditor/addons/cloth.js' );
+	assert.equal( currentAddonURL( 'plugins/shrinkwrap.js?x=1' ), 'addons/shrinkwrap.js?x=1' );
+	assert.equal( currentAddonURL( 'plugins/my-show.js' ), 'plugins/my-show.js' ); // a project's own folder stays
+	const project = parseProject( { scene: new THREE.Scene().toJSON(), camera: new THREE.PerspectiveCamera().toJSON(), plugins: [ { id: 'a.b', url: 'plugins/a.js' } ] }, { resourcePath: 'https://example.com/show/' } );
+	assert.equal( project.addons[ 0 ].url, 'https://example.com/show/plugins/a.js' );
 
 } );

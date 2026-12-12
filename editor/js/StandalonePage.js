@@ -1,6 +1,6 @@
 // The index.html of a standalone project folder: it plays app.json with the
-// threeditor engine, including the project's plugins and presentation mode.
-// Used by Plugins → Project Folder and tools/create-project.mjs, so keep it
+// threeditor engine, including the project's add-ons and presentation mode.
+// Used by File → Save to Project and tools/create-project.mjs, so keep it
 // free of DOM and editor imports.
 
 export const HOSTED_BASE = 'https://languel.github.io/threeditor/';
@@ -28,7 +28,7 @@ export function standalonePage( { title = 'threeditor project', base = HOSTED_BA
 <body>
 	<script type="module">
 		// Serve this folder (for example: npx serve, or python3 -m http.server)
-		// and open it. Edit it in threeditor with Plugins → Open Project Folder.
+		// and open it. Edit it in threeditor with File → Open Project….
 		import { playApp } from '${ root }engine/index.js';
 
 		const response = await fetch( 'app.json', { cache: 'no-store' } );

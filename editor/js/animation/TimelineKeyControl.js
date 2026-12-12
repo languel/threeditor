@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=armature-glyph';
+import { icon } from '../Glyphs.js?v=addons-r1';
 
 const controls = new WeakMap();
 const fields = new WeakMap();

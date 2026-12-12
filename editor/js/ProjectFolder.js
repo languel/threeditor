@@ -1,12 +1,12 @@
 import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
-import { standalonePage } from './StandalonePage.js?v=plugins-4';
+import { standalonePage } from './StandalonePage.js?v=addons-r1';
 
 // A project kept in a folder on disk (File System Access API, Chromium):
 //
 //   my-project/
 //     app.json        the editor project, playable by the engine
 //     index.html      plays app.json standalone (written once, yours to edit)
-//     plugins/*.js    project plugins, edited in any editor; the editor can watch them
+//     addons/*.js     project add-ons, edited in any editor; the editor can watch them
 //     assets/…        source files used by the scene and scripts
 //
 // The same folder opens in threeditor, runs as a page from any static server,
@@ -46,7 +46,7 @@ export class ProjectFolder {
 
 		if ( ! this.supported ) {
 
-			await appAlert( 'Project folders need a Chromium browser (Chrome, Edge, Arc). You can still install plugins from a URL or a file.', 'Project folders' );
+			await appAlert( 'Project folders need a Chromium browser (Chrome, Edge, Arc). You can still install add-ons from a URL or a file.', 'Project folders' );
 			return false;
 
 		}
@@ -83,15 +83,15 @@ export class ProjectFolder {
 		const editor = this.editor;
 		editor.clear();
 		editor.sourceFiles = assets;
-		await editor.fromJSON( json, { pluginFiles: path => this.pluginFile( path ) } );
+		await editor.fromJSON( json, { addonFiles: path => this.addonFile( path ) } );
 		if ( ! editor.config.getKey( 'project/title' ) ) editor.config.setKey( 'project/title', handle.name );
 		this.changed();
 		return true;
 
 	}
 
-	// Source text and file handle for a plugin saved by path in this folder.
-	async pluginFile( path ) {
+	// Source text and file handle for an add-on saved by path in this folder.
+	async addonFile( path ) {
 
 		if ( ! this.handle || /^[a-z]+:/i.test( path ) ) return null;
 		const file = await fileAt( this.handle, path );
@@ -104,13 +104,13 @@ export class ProjectFolder {
 		if ( ! this.handle ) throw new Error( 'Open a project folder first' );
 		if ( await this.handle.requestPermission?.( { mode: 'readwrite' } ) === 'denied' ) throw new Error( 'Permission to write the folder was denied' );
 		const editor = this.editor;
-		const plugins = editor.plugins;
+		const addons = editor.addons;
 
-		// Project plugins become files in plugins/, so they can be edited outside.
-		for ( const record of plugins.records.values() ) {
+		// Project add-ons become files in addons/, so they can be edited outside.
+		for ( const record of addons.records.values() ) {
 
 			if ( record.scope !== 'project' || record.folder ) continue;
-			const path = `plugins/${ record.entry.id }.js`;
+			const path = `addons/${ record.entry.id }.js`;
 			record.handle = await writeAt( this.handle, path, new Blob( [ record.entry.source ], textType ) );
 			record.folder = path;
 
@@ -118,7 +118,7 @@ export class ProjectFolder {
 
 		const json = editor.toJSON();
 		delete json.history;
-		json.plugins = ( json.plugins || [] ).map( entry => {
+		json.addons = ( json.addons || [] ).map( entry => {
 
 			if ( ! entry.url || /^[a-z]+:/i.test( entry.url ) ) return entry;
 			const { source, ...rest } = entry;
@@ -141,7 +141,7 @@ export class ProjectFolder {
 			await writeAt( this.handle, 'index.html', new Blob( [ standalonePage( { title: editor.config.getKey( 'project/title' ) || this.handle.name, base } ) ], { type: 'text/html' } ) );
 
 		}
-		plugins.changed();
+		addons.changed();
 		this.changed();
 		return { folder: this.handle.name };
 

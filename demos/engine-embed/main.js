@@ -32,7 +32,7 @@ try {
 	camera.lookAt( 0, 1, 0 );
 	const scripts = Object.fromEntries( Object.entries( project.scripts ).filter( ( [ uuid ] ) => uuid !== camera.uuid ) );
 	const engine = new Engine( { scene: project.scene, camera, renderer } );
-	await engine.load( { scripts, plugins: project.plugins } ); // the project's runtime plugins, if any
+	await engine.load( { scripts, addons: project.addons } ); // the project's runtime add-ons, if any
 
 	const resize = () => {
 

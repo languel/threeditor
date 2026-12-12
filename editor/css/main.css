@@ -1780,7 +1780,7 @@ body.presenting #player:has( > .presentation-exit.always-visible ) > .viewport-p
 .viewport-parameter-list .Select, .viewport-parameter-list .Input { max-width: 108px; box-sizing: border-box; }
 .viewport-parameter-label { flex: 0 1 38%; min-width: 0; }
 .script-parameter-row > .script-param-slider-group,
-.plugin-field > .script-param-slider-group,
+.addon-field > .script-param-slider-group,
 .viewport-parameter-group .script-param-slider-group {
 	display: flex;
 	flex: 1;
@@ -2500,44 +2500,98 @@ body #viewport button.viewport-overlays-menu-button svg { flex: none; }
 	position: absolute;
 	z-index: 4;
 	box-sizing: border-box;
+	display: flex;
+	overflow: hidden;
+	color: var(--theme-text);
+}
+/* Panels scroll; the tabs stay put on the right edge, as in Blender. */
+.viewport-sidebar-content {
+	flex: 1;
+	min-width: 0;
 	overflow: auto;
 	overscroll-behavior: contain;
-	padding: 8px;
+	padding: 0;
+}
+.viewport-sidebar-page { display: grid; gap: 4px; align-content: start; }
+.viewport-sidebar-page[hidden] { display: none; }
+.viewport-sidebar-section {
 	border: 1px solid var(--theme-surface);
 	border-radius: 4px;
 	background: var(--theme-background);
+}
+.viewport-sidebar-section > summary {
+	padding: 5px 8px;
+	cursor: pointer;
+	user-select: none;
+	font-weight: 500;
+}
+.viewport-sidebar-section[open] > summary { border-bottom: 1px solid var(--theme-surface); }
+.viewport-sidebar-section-body { padding: 8px; }
+.viewport-sidebar-empty { display: block; margin: 0; opacity: .65; }
+.viewport-sidebar-tabs {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	flex: none;
+	padding: 0 0 0 2px; /* the same gap as between tabs */
+	overflow: auto;
+	scrollbar-width: none;
+}
+/* Compact tabs that attach to the panel: the open one takes the panel's
+   colour and closes the gap, as in Blender. */
+#viewport-item-panel .viewport-sidebar-tab {
+	writing-mode: vertical-rl;
+	padding: 6px 1px;
+	margin: 0;
+	border: 0;
+	border-radius: 4px; /* the panel's */
+	background: color-mix(in srgb, var(--theme-background), black 25%);
 	color: var(--theme-text);
+	opacity: .6;
+	cursor: pointer;
+	font: inherit;
+	font-size: 11px;
+	line-height: 1.2;
+	white-space: nowrap;
+	max-height: 96px;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
-.viewport-item-heading {
-	display: block;
-	padding-bottom: 6px;
-	border-bottom: 1px solid var(--theme-surface);
-	margin-bottom: 6px;
-}
-.viewport-item-panel .Row {
+#viewport-item-panel .viewport-sidebar-tab:hover { opacity: .9; }
+#viewport-item-panel .viewport-sidebar-tab[aria-selected="true"] { opacity: 1; background: var(--theme-background); }
+#viewport-item-panel .viewport-sidebar-tab:focus-visible { outline: 1px solid var(--theme-accent); outline-offset: -1px; }
+/* Transform and 3D Cursor: a label above, then one line per axis. */
+.viewport-sidebar-item .Row {
 	position: relative;
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 3px;
-	margin-bottom: 4px;
+	gap: 2px;
+	margin-bottom: 6px;
 }
-.viewport-item-panel .Row .Label { flex: 1 0 100%; margin: 0; }
-.viewport-item-panel .timeline-key-dot { position: absolute; top: 0; right: 0; }
-.viewport-item-panel .transform-axis {
-	flex: 1 1 0;
+.viewport-sidebar-item .Row .Label { flex: 1 0 100%; margin: 0 0 2px; }
+.viewport-sidebar-item .timeline-key-dot { position: absolute; top: 0; right: 0; }
+.viewport-sidebar-item .transform-axis {
+	flex: 1 0 100%;
 	min-width: 0;
 	display: flex;
 	align-items: center;
-	gap: 2px;
+	gap: 6px;
 }
-.viewport-item-panel .transform-axis input {
+.viewport-sidebar-item .transform-axis > :first-child { width: 12px; opacity: .7; }
+.viewport-sidebar-item .transform-axis input {
 	box-sizing: border-box;
 	flex: 1 1 0;
 	min-width: 0;
 	width: 100% !important;
 	margin: 0;
+	text-align: right;
 }
+.viewport-sidebar-item .viewport-rotation-order select { width: 100%; }
+/* View: a label column and a value column. */
+.viewport-sidebar-fields .Row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.viewport-sidebar-fields .Row .Label { flex: 1; margin: 0; }
+.viewport-sidebar-fields .Row input { width: 50% !important; box-sizing: border-box; text-align: right; }
 /* The select covers its glyph invisibly. Hide its own box, not the element,
    so its picker still renders like the other viewport dropdowns. */
 /* The select covers its glyph invisibly. With base-select, hide only its own
@@ -3612,18 +3666,18 @@ body .viewport-tool-panel .Button.model-control-button[aria-pressed="true"] {
 .modifier-param input[type=number] { width: 80px; min-width: 0; }
 
 .viewport-transform-tools { display: grid; gap: 3px; }
-.viewport-plugin-tools { display: grid; gap: 3px; border-top: 1px solid var(--theme-surface); padding-top: 5px; }
-.viewport-plugin-tools[hidden] { display: none; }
-.viewport-plugin-tools button { display: grid; place-items: center; min-height: 30px; }
-.plugin-badge { display: inline-flex; vertical-align: -2px; opacity: .8; }
-.plugin-badge svg { width: 13px; height: 13px; }
-.plugin-section { margin-bottom: 8px; }
-.plugin-section > summary { cursor: pointer; color: var(--theme-text); margin-bottom: 6px; }
-.plugin-section-body { display: grid; gap: 6px; }
-.plugin-field { display: flex; align-items: center; min-width: 0; }
-.plugin-field > .Label { flex: none; }
-.plugin-field > .script-param-slider-group { max-width: 180px; }
-.plugin-field > .script-param-slider-group > .Input { flex-basis: 72px; }
+.viewport-addon-tools { display: grid; gap: 3px; border-top: 1px solid var(--theme-surface); padding-top: 5px; }
+.viewport-addon-tools[hidden] { display: none; }
+.viewport-addon-tools button { display: grid; place-items: center; min-height: 30px; }
+.addon-badge { display: inline-flex; vertical-align: -2px; opacity: .8; }
+.addon-badge svg { width: 13px; height: 13px; }
+.addon-section { margin-bottom: 8px; }
+.addon-section > summary { cursor: pointer; color: var(--theme-text); margin-bottom: 6px; }
+.addon-section-body { display: grid; gap: 6px; }
+.addon-field { display: flex; align-items: center; min-width: 0; }
+.addon-field > .Label { flex: none; }
+.addon-field > .script-param-slider-group { max-width: 180px; }
+.addon-field > .script-param-slider-group > .Input { flex-basis: 72px; }
 .viewport-transform-tools button { display: grid; place-items: center; min-height: 30px; }
 .viewport-selection-trigger { position: relative; }
 .viewport-selection-trigger::after {
@@ -4142,35 +4196,35 @@ body.translucent-panels:not(.workspace-split) #workspace-viewport #viewport .vie
 	display: grid;
 	gap: 2px;
 }
-#properties .active-tool-properties .pencil-brush-fields,
-#properties .active-tool-properties,
-#properties .active-tool-properties .pencil-inline-stroke-options {
+:is(#properties, .viewport-item-panel) .active-tool-properties .pencil-brush-fields,
+:is(#properties, .viewport-item-panel) .active-tool-properties,
+:is(#properties, .viewport-item-panel) .active-tool-properties .pencil-inline-stroke-options {
 	display: grid;
 	gap: 6px;
 }
-#properties .active-tool-properties { padding: 8px; }
-#properties .active-tool-properties .pencil-brush-palette { display: grid; gap: 8px; min-width: 0; }
-#properties .active-tool-properties .pencil-brush-presets { order: 0; }
-#properties .active-tool-properties .pencil-inline-stroke-options { border: 0; padding: 0; }
-#properties .active-tool-properties label {
+:is(#properties, .viewport-item-panel) .active-tool-properties { padding: 8px; }
+:is(#properties, .viewport-item-panel) .active-tool-properties .pencil-brush-palette { display: grid; gap: 8px; min-width: 0; }
+:is(#properties, .viewport-item-panel) .active-tool-properties .pencil-brush-presets { order: 0; }
+:is(#properties, .viewport-item-panel) .active-tool-properties .pencil-inline-stroke-options { border: 0; padding: 0; }
+:is(#properties, .viewport-item-panel) .active-tool-properties label {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
 	gap: 5px;
 }
-#properties .active-tool-properties label .model-control-label { display: inline; margin-inline-end: auto; }
-#properties .active-tool-properties label input[type="number"] { width: 65px; }
-#properties .active-tool-properties label input[type="checkbox"] { position: static; width: 1em; height: 1em; opacity: 1; }
-#properties .active-tool-properties label:has(input[type="checkbox"]) { width: auto; height: auto; }
-#properties .active-tool-properties select { max-width: 58%; }
-#properties .active-tool-properties .pencil-brush-fields > select { max-width: 100%; }
-#properties .active-tool-properties :is(.pencil-brush-fields, .pencil-brush-palette) > .model-control-button {
+:is(#properties, .viewport-item-panel) .active-tool-properties label .model-control-label { display: inline; margin-inline-end: auto; }
+:is(#properties, .viewport-item-panel) .active-tool-properties label input[type="number"] { width: 65px; }
+:is(#properties, .viewport-item-panel) .active-tool-properties label input[type="checkbox"] { position: static; width: 1em; height: 1em; opacity: 1; }
+:is(#properties, .viewport-item-panel) .active-tool-properties label:has(input[type="checkbox"]) { width: auto; height: auto; }
+:is(#properties, .viewport-item-panel) .active-tool-properties select { max-width: 58%; }
+:is(#properties, .viewport-item-panel) .active-tool-properties .pencil-brush-fields > select { max-width: 100%; }
+:is(#properties, .viewport-item-panel) .active-tool-properties :is(.pencil-brush-fields, .pencil-brush-palette) > .model-control-button {
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
 	gap: 5px;
 }
-#properties .active-tool-properties :is(.pencil-brush-fields, .pencil-brush-palette) > .model-control-button .model-control-label { display: inline; }
+:is(#properties, .viewport-item-panel) .active-tool-properties :is(.pencil-brush-fields, .pencil-brush-palette) > .model-control-button .model-control-label { display: inline; }
 @media (max-width: 850px) {
 	.viewport-pencil-controls > .Button.model-control-button { width: 22px; min-width: 22px; }
 	.viewport-pencil-controls .pencil-brush-palette input[type="number"] { width: 32px; }
@@ -4660,30 +4714,30 @@ body .app-dialog .app-dialog-actions .Button:hover { filter: brightness(1.15); }
 .tool-popover-choices .Button { justify-content: flex-start; width: 100%; }
 .tool-popover-choices .Button[aria-pressed="true"] { background: color-mix(in srgb, var(--theme-accent), transparent 85%); }
 
-/* Plugins (Plugins.js, PluginManager.js) */
-.app-dialog.plugin-manager { width: min(560px, calc(100vw - 40px)); max-width: none; }
-.plugin-list { display: grid; gap: 8px; max-height: min(52vh, 480px); overflow: auto; margin: 0 0 14px; }
-.plugin-empty { margin: 0; color: color-mix(in srgb, var(--theme-text), transparent 35%); }
-.plugin-row { padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-background)); }
-.plugin-row p { margin: 4px 0 0 24px; line-height: 1.4; }
-.plugin-row-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.plugin-row-top strong { white-space: nowrap; }
-.plugin-meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: color-mix(in srgb, var(--theme-text), transparent 40%); }
-.plugin-status { font-size: 11px; color: color-mix(in srgb, var(--theme-text), transparent 30%); }
-.plugin-row[data-status="active"] .plugin-status { color: var(--theme-accent); }
-.plugin-row[data-status="error"] .plugin-status, .plugin-error { color: #ff7a7a; }
-.plugin-row[data-status="untrusted"] .plugin-status { color: #ffba62; }
-.plugin-row details { margin: 6px 0 0 24px; }
-.plugin-row summary { cursor: pointer; font-size: 12px; }
-.plugin-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin-top: 6px; }
-.plugin-options label { display: grid; gap: 2px; font-size: 11px; }
-.app-dialog .plugin-options input { margin: 0; padding: 3px 6px; }
-.app-dialog .plugin-options input[type="checkbox"] { width: auto; justify-self: start; }
-.plugin-row-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0 24px; }
-body .app-dialog .plugin-row-actions .Button { padding: 3px 9px; border-radius: 4px; font-size: 11px; text-transform: none; }
-.plugin-manager-actions { flex-wrap: wrap; align-items: center; }
-.plugin-manager-actions select { margin-right: auto; }
-.plugin-panel {
+/* Add-ons (Addons.js, AddonManager.js) */
+.app-dialog.addon-manager { width: min(560px, calc(100vw - 40px)); max-width: none; }
+.addon-list { display: grid; gap: 8px; max-height: min(52vh, 480px); overflow: auto; margin: 0 0 14px; }
+.addon-empty { margin: 0; color: color-mix(in srgb, var(--theme-text), transparent 35%); }
+.addon-row { padding: 8px 10px; border-radius: 6px; background: color-mix(in srgb, var(--theme-text) 6%, var(--theme-background)); }
+.addon-row p { margin: 4px 0 0 24px; line-height: 1.4; }
+.addon-row-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.addon-row-top strong { white-space: nowrap; }
+.addon-meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: color-mix(in srgb, var(--theme-text), transparent 40%); }
+.addon-row-status { font-size: 11px; color: color-mix(in srgb, var(--theme-text), transparent 30%); }
+.addon-row[data-status="active"] .addon-row-status { color: var(--theme-accent); }
+.addon-row[data-status="error"] .addon-row-status, .addon-error { color: #ff7a7a; }
+.addon-row[data-status="untrusted"] .addon-row-status { color: #ffba62; }
+.addon-row details { margin: 6px 0 0 24px; }
+.addon-row summary { cursor: pointer; font-size: 12px; }
+.addon-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; margin-top: 6px; }
+.addon-options label { display: grid; gap: 2px; font-size: 11px; }
+.app-dialog .addon-options input { margin: 0; padding: 3px 6px; }
+.app-dialog .addon-options input[type="checkbox"] { width: auto; justify-self: start; }
+.addon-row-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0 24px; }
+body .app-dialog .addon-row-actions .Button { padding: 3px 9px; border-radius: 4px; font-size: 11px; text-transform: none; }
+.addon-manager-actions { flex-wrap: wrap; align-items: center; }
+.addon-manager-actions select { margin-right: auto; }
+.addon-panel {
 	position: fixed;
 	z-index: 40;
 	top: 90px;
@@ -4698,13 +4752,13 @@ body .app-dialog .plugin-row-actions .Button { padding: 3px 9px; border-radius: 
 	box-shadow: 0 14px 40px rgb(0 0 0 / .45);
 	font-size: 12px;
 }
-.plugin-panel > header { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; cursor: move; user-select: none; border-bottom: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent); }
-.plugin-panel h2 { flex: 1; margin: 0; font-size: 12px; font-weight: 600; }
-.plugin-panel-close { border: 0; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
-.plugin-panel-close:hover { background: color-mix(in srgb, var(--theme-text) 10%, transparent); }
-.plugin-panel-body { padding: 10px 12px; overflow: auto; outline: none; }
-.plugin-panel-body p { margin: 0 0 8px; line-height: 1.4; }
-.plugin-toast {
+.addon-panel > header { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; cursor: move; user-select: none; border-bottom: 1px solid color-mix(in srgb, var(--theme-text) 10%, transparent); }
+.addon-panel h2 { flex: 1; margin: 0; font-size: 12px; font-weight: 600; }
+.addon-panel-close { border: 0; background: none; color: inherit; font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.addon-panel-close:hover { background: color-mix(in srgb, var(--theme-text) 10%, transparent); }
+.addon-panel-body { padding: 10px 12px; overflow: auto; outline: none; }
+.addon-panel-body p { margin: 0 0 8px; line-height: 1.4; }
+.addon-toast {
 	position: fixed;
 	z-index: 60;
 	left: 50%;
@@ -4718,3 +4772,215 @@ body .app-dialog .plugin-row-actions .Button { padding: 3px 9px; border-radius: 
 	pointer-events: none;
 }
 #app .presentation-help { display: block; width: auto; margin-left: 100px; font-size: 11px; line-height: 1.4; color: color-mix(in srgb, var(--theme-text), transparent 35%); }
+.viewport-item-panel .active-tool-properties { padding: 0; }
+/* Shared by add-on panels: a row of buttons that read as one control, as in
+   Blender, a status line, and a column of field rows. */
+.addon-segmented { display: flex; margin: 4px 0 8px; }
+.addon-segmented > .Button { flex: 1; min-width: 0; margin: 0; border-radius: 0; justify-content: center; }
+div.addon-segmented > button.Button {
+	min-height: 24px;
+	border: 1px solid var(--theme-surface);
+	background: color-mix(in srgb, var(--theme-background), var(--theme-text) 8%);
+}
+div.addon-segmented > button.Button:not(:disabled):hover { background: color-mix(in srgb, var(--theme-background), var(--theme-text) 16%); }
+.addon-segmented > .Button + .Button { margin-left: -1px; }
+.addon-segmented > .Button:first-child { border-radius: 4px 0 0 4px; }
+.addon-segmented > .Button:last-child { border-radius: 0 4px 4px 0; }
+div.addon-segmented > button.Button[aria-pressed="true"] {
+	position: relative;
+	color: var(--theme-background);
+	background: var(--theme-accent);
+	border-color: var(--theme-accent);
+}
+.addon-segmented > .Button:disabled { opacity: .45; }
+.addon-status { margin: 0 0 4px; opacity: .75; }
+.addon-fields { display: grid; gap: 4px; }
+.viewport-sidebar-section-body > .addon-field + .addon-field { margin-top: 4px; }
+.viewport-item-panel .addon-field > .Label { width: 92px; flex: none; }
+.viewport-item-panel .addon-field > :is(select, .Select, input) { flex: 1; min-width: 0; }
+/* Active Tool: the tool's glyph and name, as Blender heads the Tool tab. */
+.active-tool-name { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-weight: 500; }
+.active-tool-name > svg { width: 18px; height: 18px; flex: none; }
+/* UI cohesion: one set of sizes for every menu, popover, dialog and text
+   field, so they read as one app. Rows and fields are 24px; popups have a
+   shadow, not a border; text starts 8px in everywhere. */
+:root {
+	--ui-row: 24px;
+	--ui-pad-x: 8px;
+	--ui-font: 12px;
+	--ui-radius: 3px;
+	--ui-popup-radius: 6px;
+	--ui-popup-pad: 4px;
+	--ui-popup-shadow: 0 8px 28px rgb(0 0 0 / .45), 0 0 0 1px rgb(0 0 0 / .25);
+	--ui-hover: color-mix(in srgb, var(--theme-accent), var(--theme-surface) 75%);
+	--ui-field: color-mix(in srgb, var(--theme-text) 8%, var(--theme-background));
+	--ui-field-focus: color-mix(in srgb, var(--theme-text) 12%, var(--theme-background));
+}
+
+/* Menubar menus. */
+body #menubar .menu .options {
+	padding: var(--ui-popup-pad);
+	border: 0;
+	border-radius: var(--ui-popup-radius);
+	box-shadow: var(--ui-popup-shadow);
+	min-width: 0;
+	width: max-content;
+}
+body[data-ui-style] #menubar .menu .options :is(.option, .inactive),
+#menubar .menu .options :is(.option, .inactive) {
+	position: relative;
+	padding: 4px 28px 4px var(--ui-pad-x);
+	line-height: 16px;
+	min-height: var(--ui-row);
+	box-sizing: border-box;
+	border-radius: var(--ui-radius);
+	font-size: var(--ui-font);
+	white-space: nowrap;
+}
+#menubar .menu .options :is(.option, .inactive):has(.key) { padding-right: 84px; }
+body #menubar .menu .options .option:hover { background: var(--ui-hover); }
+body #menubar .menu .options hr { margin: 4px 2px; }
+body #menubar .menu .key { top: 50%; transform: translateY(-50%); right: var(--ui-pad-x); padding: 0 4px; line-height: 14px; }
+body #menubar .menu .options .option.toggle::before { width: 18px; }
+body #menubar .submenu-title::after { position: absolute; right: var(--ui-pad-x); font-size: 9px; opacity: .7; }
+body #menubar .menu .options .options { width: max-content; }
+
+/* Right-click menus and Add. */
+.context-menu { padding: var(--ui-popup-pad); border: 0; border-radius: var(--ui-popup-radius); box-shadow: var(--ui-popup-shadow); }
+.context-menu .context-menu-item { padding: 4px var(--ui-pad-x); min-height: var(--ui-row); border-radius: var(--ui-radius); font-size: var(--ui-font); line-height: 16px; }
+.context-menu .context-menu-item:is(:hover, :focus-visible) { background: var(--ui-hover); }
+.context-menu-title { padding: 4px var(--ui-pad-x); font-size: var(--ui-font); }
+.context-menu-section { padding: 6px var(--ui-pad-x) 2px; font-size: 11px; }
+
+/* Examples in File: a compact list like the other menus. */
+.example-library { width: 220px; padding: 0; }
+.example-library > input { margin-bottom: 4px; }
+.example-folder > summary { padding: 4px var(--ui-pad-x); min-height: var(--ui-row); box-sizing: border-box; border-radius: var(--ui-radius); font-size: var(--ui-font); }
+.example-folder > div { padding-left: 8px; }
+.example-library button { padding: 4px var(--ui-pad-x); min-height: var(--ui-row); border-radius: var(--ui-radius); font-size: var(--ui-font); line-height: 16px; }
+.example-library button:is(:hover, :focus-visible) { background: var(--ui-hover); }
+.example-library-status { margin: 4px var(--ui-pad-x); }
+
+/* Text fields in popups and dialogs: filled, borderless, 24px, no blue ring.
+   Focus lifts the fill instead. */
+:is(.context-menu-search, .example-library > input, .sidebar-search input, .project-save-dialog input, .app-dialog input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), .tool-popover input:is([type="text"], [type="search"], [type="url"], :not([type])), .viewport-sidebar-content input:is([type="text"], [type="search"], [type="url"])) {
+	box-sizing: border-box;
+	height: var(--ui-row);
+	padding: 0 var(--ui-pad-x);
+	border: 0 !important;
+	border-radius: var(--ui-radius);
+	outline: none;
+	background: var(--ui-field);
+	color: var(--theme-text);
+	font: inherit;
+	font-size: var(--ui-font);
+	box-shadow: none;
+}
+:is(.context-menu-search, .example-library > input, .sidebar-search input, .project-save-dialog input, .app-dialog input, .tool-popover input, .viewport-sidebar-content input):focus { outline: none; background: var(--ui-field-focus); }
+.example-library > input { position: sticky; top: 0; box-shadow: 0 -4px 0 var(--theme-background); }
+:is(input, textarea, select):focus { outline: none; }
+
+/* Popovers and dialogs share the popup look. */
+:is(.app-dialog, .project-save-dialog, .tool-popover, .addon-panel) {
+	border: 0;
+	border-radius: 8px;
+	box-shadow: var(--ui-popup-shadow);
+}
+.project-save-dialog { padding: 18px 20px 16px; font-size: 13px; }
+.project-save-dialog h2, .app-dialog h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.tool-popover { padding: 8px 10px; }
+.tool-popover > strong, .tool-popover .active-tool-name { font-size: var(--ui-font); }
+.addon-panel > header { border-bottom-color: color-mix(in srgb, var(--theme-text) 8%, transparent); }
+/* Examples keeps its transparent hit margin, so its shadow follows the
+   painted box instead. */
+#menubar .menu .options.examples-panel { box-shadow: none; filter: drop-shadow(0 8px 14px rgb(0 0 0 / .4)); }
+/* Add-on Manager: one line per add-on, actions as glyphs, words in tooltips. */
+.app-dialog.addon-manager { width: min(460px, calc(100vw - 40px)); }
+.addon-list { gap: 4px; margin: 0 0 12px; }
+.addon-row { padding: 4px 4px 4px 8px; border-radius: var(--ui-radius); }
+.addon-row .addon-row-actions { margin: 0 0 0 auto; flex-wrap: nowrap; gap: 2px; }
+.addon-row-top { min-height: var(--ui-row); }
+.addon-meta { flex: 0 1 auto; }
+body .app-dialog .addon-row-actions .Button.addon-glyph { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; background: transparent; }
+body .app-dialog .addon-row-actions .Button.addon-glyph:hover { background: var(--ui-hover); }
+.addon-glyph svg { width: 14px; height: 14px; }
+.addon-glyph[aria-pressed="true"] { color: var(--theme-accent); }
+.addon-caption { margin: 8px 0 0; font-size: 11px; font-weight: 500; opacity: .6; }
+.addon-available { display: flex; align-items: center; justify-content: space-between; min-height: var(--ui-row); }
+.addon-available .Button { padding: 3px 10px; font-size: 11px; text-transform: none; }
+.addon-manager-actions .Select { min-height: var(--ui-row); }
+.addon-available { display: block; }
+.addon-available .addon-row-top > .Button { margin-left: auto; }
+/* (?) — extra words on demand, instead of text in the layout. */
+body button.info-glyph, body button.info-glyph.Button, body .app-dialog .app-dialog-actions button.info-glyph.Button {
+	display: inline-flex; min-width: 0; margin: 0; text-transform: none; align-items: center; justify-content: center;
+	flex: none; width: 14px; height: 14px; padding: 0;
+	border: 1px solid color-mix(in srgb, var(--theme-text), transparent 60%); border-radius: 50%;
+	background: none; color: color-mix(in srgb, var(--theme-text), transparent 35%);
+	font: 600 9px/1 inherit; cursor: pointer;
+}
+body button.info-glyph:is(:hover, [aria-expanded="true"]) { color: var(--theme-text); border-color: currentColor; }
+body button.info-glyph[hidden] { display: none; }
+.info-note { margin: 2px 0 2px 24px; font-size: 11px; line-height: 1.4; color: color-mix(in srgb, var(--theme-text), transparent 30%); }
+.addon-available .info-note { margin-left: 0; }
+.addon-manager > .info-note { margin: 6px 0 0; }
+/* Dialogs: a tighter frame. */
+.app-dialog, .project-save-dialog { padding: 12px 14px; }
+.app-dialog h2, .project-save-dialog h2 { margin-bottom: 8px; }
+.app-dialog-message { margin-bottom: 10px; }
+.addon-list { margin-bottom: 8px; }
+/* Add-on Manager, laid out like Blender's Add-ons preferences. */
+.app-dialog.addon-manager { width: min(520px, calc(100vw - 40px)); }
+.addon-manager-title { display: flex; align-items: center; gap: 6px; }
+span.info-glyph {
+	display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px;
+	border: 1px solid color-mix(in srgb, var(--theme-text), transparent 60%); border-radius: 50%;
+	color: color-mix(in srgb, var(--theme-text), transparent 35%); font-size: 9px; font-weight: 600; cursor: help;
+}
+span.info-glyph:hover { color: var(--theme-text); border-color: currentColor; }
+.addon-manager-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.addon-manager-header .addon-search { flex: 1; min-width: 0; height: var(--ui-row); padding: 0 var(--ui-pad-x); border: 0; border-radius: var(--ui-radius); background: var(--ui-field); color: inherit; font-size: var(--ui-font); outline: none; }
+.addon-manager-header .addon-search:focus { background: var(--ui-field-focus); }
+.addon-enabled-only { display: flex; align-items: center; gap: 4px; font-size: var(--ui-font); white-space: nowrap; }
+.addon-manager-menu { position: relative; }
+.addon-manager-menu > summary { list-style: none; display: flex; align-items: center; justify-content: center; width: var(--ui-row); height: var(--ui-row); border-radius: var(--ui-radius); cursor: pointer; }
+.addon-manager-menu > summary::-webkit-details-marker { display: none; }
+.addon-manager-menu > summary:hover, .addon-manager-menu[open] > summary { background: var(--ui-hover); }
+.addon-manager-menu > summary svg { width: 14px; height: 14px; }
+.addon-manager-menu-list { position: absolute; right: 0; top: calc(100% + 2px); z-index: 2; min-width: 140px; padding: var(--ui-popup-pad); border-radius: var(--ui-popup-radius); background: var(--theme-background); box-shadow: var(--ui-popup-shadow); }
+.addon-manager-menu-list hr { margin: 4px 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--theme-text), transparent 88%); }
+.addon-manager-menu-caption { padding: 2px var(--ui-pad-x); font-size: 11px; opacity: .55; }
+button.addon-manager-menu-item { display: block; width: 100%; height: var(--ui-row); padding: 0 var(--ui-pad-x); border: 0; border-radius: var(--ui-radius); background: none; color: inherit; font-size: var(--ui-font); text-align: left; cursor: pointer; }
+button.addon-manager-menu-item:hover { background: var(--ui-hover); }
+button.addon-manager-menu-item[aria-pressed="true"]::after { content: '✓'; float: right; opacity: .7; }
+.addon-list { gap: 2px; }
+.addon-row { padding: 0 6px 0 2px; }
+.addon-row-top { gap: 6px; }
+.addon-row.off .addon-name { opacity: .6; }
+.addon-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-size: var(--ui-font); }
+.addon-kind { font-size: 11px; opacity: .5; }
+button.addon-chevron { flex: none; width: 18px; height: 18px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; opacity: .7; }
+button.addon-chevron::before { content: ''; display: inline-block; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .12s; }
+button.addon-chevron[aria-expanded="true"]::before { transform: rotate(45deg) translate(-1px, -1px); }
+.addon-details { padding: 4px 4px 8px 26px; font-size: var(--ui-font); }
+.addon-description { margin: 0 0 6px; line-height: 1.4; }
+.addon-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; align-items: center; margin: 0 0 6px; }
+.addon-facts dt { text-align: right; opacity: .55; }
+.addon-facts dd { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addon-details .addon-caption { margin: 8px 0 4px; }
+.addon-details .addon-row-actions { margin: 6px 0 0; justify-content: flex-end; }
+.addon-manager-menu > summary::before { content: none !important; display: none !important; }
+.addon-details .addon-description { margin-left: 0; }
+.addon-facts { grid-template-columns: 64px 1fr; }
+.addon-facts dd.addon-fact-select { overflow: visible; }
+.addon-facts dd.addon-fact-select .Select { height: 20px; margin: 0; padding: 0 4px; }
+button.addon-chevron { display: inline-flex; align-items: center; justify-content: center; margin: 0; line-height: 0; }
+button.addon-chevron::before { display: block; transform: rotate(-45deg) translate(-1px, -1px); }
+button.addon-chevron[aria-expanded="true"]::before { transform: rotate(45deg) translate(-2px, -2px); }
+.addon-row-top input[type="checkbox"] { margin: 0; }
+button.addon-chevron::before, button.addon-chevron[aria-expanded="true"]::before { content: none; display: none; }
+button.addon-chevron svg { display: block; transition: transform .12s; }
+button.addon-chevron[aria-expanded="true"] svg { transform: rotate(90deg); }
+.app-dialog .addon-manager-header .addon-search { margin: 0; }
+.addon-enabled-only input { margin: 0; }
+body .app-dialog button.addon-chevron svg { width: 10px; height: 10px; min-height: 10px; flex: none; }

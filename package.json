@@ -6,7 +6,7 @@
 		"start": "python3 -m http.server 5300",
 		"test": "node --import ./tools/node/import-map.mjs --test test/*.test.mjs",
 		"serve": "node tools/serve.mjs",
-		"create-plugin": "node tools/create-plugin.mjs",
+		"create-addon": "node tools/create-addon.mjs",
 		"create-project": "node tools/create-project.mjs"
 	}
 }

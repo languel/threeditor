@@ -16,8 +16,8 @@ function Config( persist = true ) {
 		'project/editable': false,
 		'project/presentationEditVisible': false,
 		'project/presentation': { mode: 'page' },
-		'settings/plugins': [],
-		'settings/trustedPlugins': [],
+		'settings/addons': [],
+		'settings/trustedAddons': [],
 		'project/vr': false,
 
 		'project/camera': 'perspective',
@@ -95,6 +95,14 @@ function Config( persist = true ) {
 		for ( const key in data ) {
 
 			storage[ key ] = data[ key ];
+
+		}
+
+		// Add-ons were called plugins; carry their settings over once.
+		for ( const [ old, key ] of [ [ 'settings/plugins', 'settings/addons' ], [ 'settings/trustedPlugins', 'settings/trustedAddons' ] ] ) {
+
+			if ( data[ old ] !== undefined && data[ key ] === undefined ) storage[ key ] = data[ old ];
+			delete storage[ old ];
 
 		}
 

@@ -1,8 +1,8 @@
 import { placementModes } from './modeling/PlacementModes.js';
 import { shadingModes } from './ViewportShading.js?v=preview-menu';
-import { icon } from './Glyphs.js?v=armature-glyph';
+import { icon } from './Glyphs.js?v=addons-r1';
 import { interactionModes } from './modeling/InteractionModes.js';
-import { drawBrushSample } from './modeling/PencilBrush.js?v=tool-pie';
+import { drawBrushSample } from './modeling/PencilBrush.js?v=addons-r1';
 
 import { modelSnapMode, modelSnapTargets } from './modeling/ModelSnap.js?v=armature-curves';
 import { cursorSnapActions } from './modeling/CursorSnap.js?v=user-data-section-2';

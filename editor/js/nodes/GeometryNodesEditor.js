@@ -1,5 +1,5 @@
 import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from '../../../engine/nodes/GeometryNodes.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=surface-compositing';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=addons-r1';
 import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=user-data-section-2';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';

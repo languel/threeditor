@@ -1,6 +1,6 @@
 // How a published scene presents itself: as a page, an installable app, an
 // unattended installation, or an experience that starts on a click.
-// project.presentation stores { mode, ...overrides }; see docs/plugins.md.
+// project.presentation stores { mode, ...overrides }; see docs/addons.md.
 
 export const PRESENTATION_MODES = [ 'page', 'app', 'installation', 'experience' ];
 

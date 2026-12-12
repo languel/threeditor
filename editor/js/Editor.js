@@ -11,7 +11,7 @@ import { upgradeModelScript } from './assets/ModelBehavior.js';
 import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
-import { Config } from './Config.js?v=plugins-1';
+import { Config } from './Config.js?v=addons-r1';
 import { Loader } from './Loader.js?v=user-data-section-2';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
@@ -930,7 +930,7 @@ Editor.prototype = {
 		this.compositorViewer = undefined;
 		releaseSceneGeometry( this.scene );
 		this.userProjectPath = '';
-		this.plugins?.clearProject();
+		this.addons?.clearProject();
 		this.config.setKey( 'project/presentation', { mode: 'page' } );
 		this.cursor.set( 0, 0, 0 );
 		this.viewportVisibility.hidden.clear();
@@ -988,8 +988,8 @@ Editor.prototype = {
 
 	//
 
-	// options.pluginFiles( path ) supplies plugin files from a project folder;
-	// options.pluginBase resolves relative plugin urls of a project opened by URL.
+	// options.addonFiles( path ) supplies add-on files from a project folder;
+	// options.addonBase resolves relative add-on urls of a project opened by URL.
 	fromJSON: async function ( json, options = {} ) {
 
 		this.compositorViewer = undefined;
@@ -1073,7 +1073,7 @@ Editor.prototype = {
 		this.config.setKey( 'project/title', json.project?.title || '' );
 		this.config.setKey( 'project/presentation', json.project?.presentation || { mode: 'page' } );
 		this.userProjectPath = json.project?.libraryPath || '';
-		await this.plugins?.loadProject( json.plugins || [], { files: options.pluginFiles, base: options.pluginBase } );
+		await this.addons?.loadProject( json.addons || json.plugins || [], { files: options.addonFiles, base: options.addonBase } );
 		this.signals.projectLoaded.dispatch( json );
 
 	},
@@ -1124,7 +1124,7 @@ Editor.prototype = {
 				toneMappingExposure: this.config.getKey( 'project/renderer/toneMappingExposure' ),
 				presentation: this.config.getKey( 'project/presentation' ) || { mode: 'page' }
 			},
-			plugins: this.plugins?.toJSON() ?? [],
+			addons: this.addons?.toJSON() ?? [],
 			camera: director.toJSON(),
 			cursor: ( local?.cursor || this.cursor ).toArray(),
 			viewportHidden: [ ...this.viewportVisibility.hidden ],

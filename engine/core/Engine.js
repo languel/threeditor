@@ -14,7 +14,7 @@ import { prepareArmaturePhysics } from '../rigging/ArmaturePhysics.js';
 import { withArmaturePose } from '../rigging/ArmaturePose.js';
 import { withEnabledObjects } from '../scene/ObjectRestrictions.js';
 import { ScriptHost } from './ScriptHost.js';
-import { loadRuntimePlugins } from './Plugins.js';
+import { loadRuntimeAddons } from './Addons.js';
 
 const ignoredInput = event => event.target?.closest?.( '[data-player-controls]' );
 
@@ -106,12 +106,15 @@ export class Engine {
 	}
 
 	// Prepare physics and compile scripts. scene/camera default to the current ones.
-	// plugins are runtime plugin entries (see Plugins.js); resolvePlugin turns
-	// a relative plugin url into an absolute one.
-	async load( { scene = this.scene, camera = this.camera, scripts = {}, physics = true, plugins = [], resolvePlugin } = {} ) {
+	// addons are runtime add-on entries (see Addons.js); resolveAddon turns
+	// a relative add-on url into an absolute one.
+	async load( { scene = this.scene, camera = this.camera, scripts = {}, physics = true, addons, resolveAddon, plugins = [], resolvePlugin } = {} ) {
 
-		this.plugins?.dispose();
-		this.plugins = null;
+		addons ??= plugins; // the names before add-ons
+		resolveAddon ??= resolvePlugin;
+
+		this.addons?.dispose();
+		this.addons = null;
 		this.scriptSources = scripts;
 		if ( camera !== this.camera ) this.setCamera( camera );
 		this.setScene( scene );
@@ -132,11 +135,11 @@ export class Engine {
 		};
 		this.scripts.load( scripts, { player: this.player, renderer: this.renderer, scene, camera: this.camera } );
 		this.scripts.dispatch( 'init' );
-		if ( plugins.length ) {
+		if ( addons.length ) {
 
-			const runtime = await loadRuntimePlugins( this, plugins, { resolve: resolvePlugin } );
+			const runtime = await loadRuntimeAddons( this, addons, { resolve: resolveAddon } );
 			if ( this.scene !== scene ) runtime.dispose();
-			else this.plugins = runtime;
+			else this.addons = runtime;
 
 		}
 
@@ -449,11 +452,18 @@ export class Engine {
 
 	// --- Teardown ------------------------------------------------------------
 
+	// The name before add-ons.
+	get plugins() {
+
+		return this.addons;
+
+	}
+
 	dispose() {
 
 		this.stop();
-		this.plugins?.dispose();
-		this.plugins = null;
+		this.addons?.dispose();
+		this.addons = null;
 		for ( const system of [ ...this.systems ] ) system.dispose?.( this );
 		this.systems.length = 0;
 		this.timeline?.clear();

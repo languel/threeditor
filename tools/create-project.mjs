@@ -2,17 +2,17 @@
 // Scaffold a standalone threeditor project folder.
 //
 //   node tools/create-project.mjs my-show [--title "My show"] [--mode installation]
-//        [--engine https://languel.github.io/threeditor/] [--plugin studio.my-show]
+//        [--engine https://languel.github.io/threeditor/] [--add-on studio.my-show]
 //
 // The folder plays standalone (node tools/serve.mjs my-show) and opens in the
-// editor with Plugins → Open Project Folder. Modes: page, app, installation,
+// editor with File → Open Project…. Modes: page, app, installation,
 // experience. --engine can also be a relative path to a threeditor checkout,
 // such as ../threeditor/, to work offline.
 
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import * as THREE from '../build/three.module.js';
-import { pluginTemplate } from '../editor/js/PluginTemplate.js';
+import { addonTemplate } from '../editor/js/AddonTemplate.js';
 import { standalonePage, HOSTED_BASE } from '../editor/js/StandalonePage.js';
 import { PRESENTATION_MODES } from '../engine/player/Presentation.js';
 import { option } from './cli-options.mjs';
@@ -20,7 +20,7 @@ import { option } from './cli-options.mjs';
 const [ folder ] = process.argv.slice( 2 ).filter( ( arg, i, all ) => ! arg.startsWith( '--' ) && ! all[ i - 1 ]?.startsWith( '--' ) );
 if ( ! folder ) {
 
-	console.error( 'Usage: node tools/create-project.mjs <folder> [--title "Title"] [--mode page|app|installation|experience] [--engine url] [--plugin id]' );
+	console.error( 'Usage: node tools/create-project.mjs <folder> [--title "Title"] [--mode page|app|installation|experience] [--engine url] [--addon id]' );
 	process.exit( 1 );
 
 }
@@ -40,10 +40,10 @@ if ( ! PRESENTATION_MODES.includes( mode ) ) {
 	process.exit( 1 );
 
 }
-const pluginId = option( 'plugin' ) ?? `project.${ slug }`;
-const pluginFile = `plugins/${ slug }.js`;
+const addonId = option( 'addon' ) ?? `project.${ slug }`;
+const addonFile = `addons/${ slug }.js`;
 
-// A small scene: a cube tagged for the starter plugin, a floor and two lights.
+// A small scene: a cube tagged for the starter add-on, a floor and two lights.
 const scene = new THREE.Scene();
 scene.name = 'Scene';
 const cube = new THREE.Mesh( new THREE.BoxGeometry(), new THREE.MeshStandardMaterial( { color: 0x6aa8ff } ) );
@@ -73,7 +73,7 @@ const app = {
 		title, renderer: 'WebGLRenderer', shadows: true, shadowType: 1, toneMapping: 7, toneMappingExposure: 1,
 		cameraController: 'orbit', presentation: { mode }
 	},
-	plugins: [ { id: pluginId, name: title, url: pluginFile, enabled: true, options: {} } ],
+	addons: [ { id: addonId, name: title, url: addonFile, enabled: true, options: {} } ],
 	camera: camera.toJSON(),
 	controls: { center: [ 0, 0.5, 0 ] },
 	viewportTarget: [ 0, 0.5, 0 ],
@@ -91,14 +91,14 @@ const write = ( path, text ) => {
 };
 write( 'app.json', JSON.stringify( app, null, '\t' ) );
 write( 'index.html', standalonePage( { title, base: engine } ) );
-write( pluginFile, pluginTemplate( { id: pluginId, name: title } ) );
+write( addonFile, addonTemplate( { id: addonId, name: title } ) );
 write( 'assets/.gitkeep', '' );
 write( 'README.md', `# ${ title }
 
 A [threeditor](https://github.com/languel/threeditor) project folder.
 
-- \`app.json\` is the scene and its settings. Edit it in threeditor with **Plugins → Open Project Folder…**, then **Plugins → Save to “${ basename( root ) }”**.
-- \`${ pluginFile }\` is this project's plugin. Edit it in any code editor; in threeditor's Plugin Manager press **Watch** to reload it on save.
+- \`app.json\` is the scene and its settings. Edit it in threeditor with **File → Open Project…**, then **File → Save to Project**.
+- \`${ addonFile }\` is this project's add-on. Edit it in any code editor; in threeditor's Add-on Manager, expand it and turn on **Reload on save**.
 - \`assets/\` holds images, models, video and sound the scene uses.
 - \`index.html\` plays the project on its own. Serve the folder and open it:
 
@@ -108,4 +108,4 @@ node path/to/threeditor/tools/serve.mjs .
 
 Presentation mode: **${ mode }**. Change it in threeditor under Project → App → Presentation.
 ` );
-console.log( `Created ${ root }\n  app.json, index.html, ${ pluginFile }, assets/, README.md\nServe it with: node tools/serve.mjs ${ folder }` );
+console.log( `Created ${ root }\n  app.json, index.html, ${ addonFile }, assets/, README.md\nServe it with: node tools/serve.mjs ${ folder }` );
