@@ -92,7 +92,7 @@ async function exportEditorHtml( editor ) {
 
 	const loaders = [ ...modulePaths ].map( path => `[${ JSON.stringify( path ) }, () => import(${ JSON.stringify( editorSpecifier( path ) ) })]` );
 	const entry = `
-import { startEditor } from './js/EditorApp.js?v=timeline-gestures-2';
+import { startEditor } from './js/EditorApp.js?v=stroke-brushes-2';
 import { openPortableSession } from './js/PortableSession.js';
 await startEditor(await openPortableSession(new Map([${ loaders.join( ', ' ) }])));
 `;

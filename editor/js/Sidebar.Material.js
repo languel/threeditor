@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=timeline-blender';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=stroke-brushes';
 import * as THREE from 'three';
 
 import { UIButton, UIDiv, UIInput, UIPanel, UIRow, UISelect, UISpan, UIText, UITextArea } from './libs/ui.js';
@@ -11,13 +11,13 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-sec
 import { SetMaterialCommand } from './commands/SetMaterialCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 
-import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=timeline-blender';
-import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=timeline-blender';
-import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=timeline-blender';
-import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=timeline-blender';
-import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=timeline-blender';
+import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=stroke-brushes';
+import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=stroke-brushes';
+import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=stroke-brushes';
+import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=stroke-brushes';
+import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=stroke-brushes';
 import { SidebarMaterialProgram } from './Sidebar.Material.Program.js';
-import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=timeline-blender';
+import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=stroke-brushes';
 
 function SidebarMaterial( editor ) {
 

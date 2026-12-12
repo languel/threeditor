@@ -1,5 +1,5 @@
 import { UIPanel } from './libs/ui.js';
-import { addonFieldRow } from './AddonFields.js?v=timeline-blender';
+import { addonFieldRow } from './AddonFields.js?v=stroke-brushes';
 
 // The Properties panel's Add-ons tab: one collapsible section for each add-on
 // section (ctx.addObjectSection) that matches the selected object or the

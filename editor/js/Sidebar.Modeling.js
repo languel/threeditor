@@ -1,12 +1,12 @@
-import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=timeline-blender';
+import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=stroke-brushes-2';
 import { UIPanel } from './libs/ui.js';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { canEditLightMask } from './modeling/LightMask.js?v=user-data-section-2';
-import { openMaskEditor } from './modeling/MaskEditor.js?v=timeline-blender';
+import { openMaskEditor } from './modeling/MaskEditor.js?v=stroke-brushes-2';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=texture-projection';
-import { editableMesh } from './modeling/ModelViewport.js?v=timeline-blender';
-import { modelButton, modelField } from './modeling/ModelControls.js?v=timeline-blender';
+import { editableMesh } from './modeling/ModelViewport.js?v=stroke-brushes-2';
+import { modelButton, modelField } from './modeling/ModelControls.js?v=stroke-brushes';
 
 function element( tag, text, parent ) {
 

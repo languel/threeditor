@@ -4,7 +4,7 @@ import { elementKey, selectionCandidates, applySelection, connectedSelection, ed
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
 import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
 import { separateMesh } from './MeshSeparation.js';
-import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints } from './SculptBrush.js?v=stroke-edit';
+import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=stroke-brushes-2';
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=user-data-section-2';
@@ -20,7 +20,7 @@ import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
-	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=timeline-blender';
+	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=stroke-brushes';
 import { createProportionalCircle, pointAdjacency, proportionalSettings, proportionalWeights, resizeProportional, selectedIslands, showProportionalCircle, weightedMatrix } from './Proportional.js?v=pivots-1';
 import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=texture-projection';
 
@@ -395,7 +395,7 @@ export class ModelViewport {
 		} else if ( wasPencilStroke ) {
 
 			this.selectionMode = this.preStrokeSelectionMode;
-			if ( [ 'thickness', 'opacity' ].includes( this.brush ) && this.sculptBrushes === meshBrushes ) this.brush = 'grab';
+			if ( ! this.sculptBrushes.some( ( [ id ] ) => id === this.brush ) ) this.brush = 'grab';
 
 		}
 		this.penHover = null;
@@ -1016,8 +1016,10 @@ export class ModelViewport {
 	get sculptBrushes() {
 
 		const { selection } = this.editor.selector;
-		return ! selection.some( object => object !== this.editor.scene ) || this.sculptTargets().some( object =>
-			modifierSource( object ).userData.modeling?.pencilBrush ) ? strokeBrushes : meshBrushes;
+		if ( ! selection.some( object => object !== this.editor.scene ) ) return strokeBrushes;
+		const modeling = this.sculptTargets().map( object => modifierSource( object ).userData.modeling );
+		if ( modeling.some( data => data?.pencilBrush ) ) return strokeBrushes;
+		return modeling.length && modeling.every( data => [ 'path', 'shape' ].includes( data?.kind ) ) ? curveBrushes : meshBrushes;
 
 	}
 
@@ -2582,7 +2584,7 @@ export class ModelViewport {
 
 		}
 
-		if ( ! this.canEdit() || this.editor.viewTools?.mode || this.editor.editWorkspace?.exclusive || this.drag || event.button !== 0 || event.altKey && ! this.pen && ( this.adding || this.brush || this.selectionMode !== 'edge' ) || event.metaKey && ! this.pen || event.target !== this.editor.renderer?.domElement ) return;
+		if ( ! this.canEdit() || this.editor.viewTools?.mode || this.editor.editWorkspace?.exclusive || this.drag || event.button !== 0 || event.altKey && ! this.pen && ( this.adding || this.brush || this.selectionMode !== 'edge' ) || event.metaKey && ! this.pen && ! this.isSculpting || event.target !== this.editor.renderer?.domElement ) return;
 		if ( this.gesture || ! this.editor.viewLayout.navigation || this.editor.viewLayout.at( event.clientX, event.clientY ) !== this.frame ) return;
 		this.lastPointer = event;
 		if ( this.knife ) { this.beginKnife( event ); return; }
@@ -2763,7 +2765,8 @@ export class ModelViewport {
 
 		} else {
 
-			const tool = event.shiftKey ? 'smooth' : stroke.brush;
+			// Modifiers are read on every move, so Cmd (the opposite) or Shift (Smooth) can be pressed mid-stroke.
+			const { tool } = sculptModifiers( stroke.brush, event );
 			const at = tool === 'grab' ? stroke.cursor : cursor;
 			for ( const object of stroke.objects ) {
 
@@ -2831,7 +2834,24 @@ export class ModelViewport {
 		const strength = this.brushStrength * pressure;
 		const step = cursor.map( ( value, axis ) => value - ( grab ? stroke.cursor : stroke.last )[ axis ] );
 		if ( ( grab && ! target.draft || tool === 'push' ) && ! step.some( Boolean ) ) return;
-		const invert = event.ctrlKey ? -1 : 1;
+		const { invert } = sculptModifiers( stroke.brush, event );
+		if ( tool === 'simplify' || tool === 'resample' ) {
+
+			// Curves only: meshes keep their topology.
+			if ( data.faces || data.vertices ) return;
+			const closed = isClosedOutline( data );
+			const stations = tool === 'simplify' ? simplifyStations( pixels, cursor, this.brushRadius, strength, closed ) :
+				resampleStations( pixels, cursor, this.brushRadius, strength, closed );
+			if ( ! stations ) return;
+			const brush = target.draft?.pencilBrush || data.pencilBrush;
+			const next = atStations( points, stations, brush && pencilSamples( { points, pencilBrush: brush } ) );
+			this.preview( target, next.points, brush && { ...brush, samples: next.samples } );
+			target.neighbors = sculptNeighbors( target.draft, target.source );
+			target.normals = this.sculptNormals( target.draft, target.source );
+			target.changedBrush = true;
+			return;
+
+		}
 		if ( tool === 'thickness' || tool === 'opacity' ) {
 
 			const draft = target.draft || data;
@@ -2860,6 +2880,7 @@ export class ModelViewport {
 
 			let offset = step.map( value => value * weight );
 			if ( tool === 'pinch' ) offset = cursor.map( ( value, axis ) => ( value - pixel[ axis ] ) * weight * invert * .18 );
+			if ( tool === 'jitter' ) offset = [ 0, 0 ].map( () => ( Math.random() - .5 ) * this.brushRadius * .12 * weight );
 			if ( tool === 'twist' ) {
 
 				const angle = invert * weight * .035 * ( Math.hypot( ...step ) + 2 );
@@ -2990,7 +3011,7 @@ export class ModelViewport {
 
 				const { object, data, source, draft, geometry } = target;
 				if ( ! geometry || ! object.parent || object.geometry !== source || ! this.canEditTarget( object ) ) continue;
-				const changed = target.changedBrush || draft.points.some( ( point, i ) => point.some( ( n, axis ) => n !== data.points[ i ][ axis ] ) );
+				const changed = target.changedBrush || draft.points.length !== data.points.length || draft.points.some( ( point, i ) => point.some( ( n, axis ) => n !== data.points[ i ][ axis ] ) );
 				if ( ! changed ) continue;
 				pencilOnly &&= !! data.pencilBrush;
 				if ( object.userData.modifiers?.length ) {

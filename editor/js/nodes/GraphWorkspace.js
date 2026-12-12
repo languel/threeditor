@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=timeline-gestures';
+import { comboFromEvent } from '../Keymap.js?v=stroke-brushes';
 
 export function bindGraphHistory( editor, panel ) {
 

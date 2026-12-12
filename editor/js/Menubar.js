@@ -1,13 +1,13 @@
-import { WorkspaceTabs } from './WorkspaceTabs.js?v=timeline-blender';
+import { WorkspaceTabs } from './WorkspaceTabs.js?v=stroke-brushes';
 import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=user-data-section-2';
-import { MenubarEdit } from './Menubar.Edit.js?v=timeline-gestures';
-import { MenubarFile } from './Menubar.File.js?v=timeline-blender';
+import { MenubarEdit } from './Menubar.Edit.js?v=stroke-brushes';
+import { MenubarFile } from './Menubar.File.js?v=stroke-brushes';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=app-dialogs-2';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=timeline-gestures';
+import { formatCombo } from './Keymap.js?v=stroke-brushes';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 

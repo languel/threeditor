@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=timeline-blender';
+import { icon } from './Glyphs.js?v=stroke-brushes';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 
 const groups = [

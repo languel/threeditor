@@ -4,8 +4,8 @@ import { SidebarBonePhysics, SidebarRigCollider } from './Sidebar.RigPhysics.js?
 import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js?v=user-data-section-2';
 import { SidebarBoneCollections } from './Sidebar.BoneCollections.js';
 import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js?v=user-data-section-2';
-import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=timeline-blender';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=timeline-blender';
+import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=stroke-brushes';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=stroke-brushes';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
 import { canDeformWithArmature } from '../../engine/rigging/ArmatureDeformation.js';

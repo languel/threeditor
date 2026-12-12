@@ -3,7 +3,7 @@ import { Box3, Vector3 } from 'three';
 import { UIPanel, UIRow, UIHorizontalRule, UIText } from './libs/ui.js';
 
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
-import { formatCombo } from './Keymap.js?v=timeline-gestures';
+import { formatCombo } from './Keymap.js?v=stroke-brushes';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 
 function MenubarEdit( editor ) {

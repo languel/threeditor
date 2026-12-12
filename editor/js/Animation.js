@@ -1,17 +1,17 @@
 import { MathUtils } from 'three';
 import { UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=timeline-blender';
+import { icon } from './Glyphs.js?v=stroke-brushes';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=addons-r1';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
-import { createHeaderPopover } from './HeaderPopover.js?v=timeline-blender-3';
+import { createHeaderPopover } from './HeaderPopover.js?v=stroke-brushes';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { clipSceneTime, clipSourceTime, editTimelineClip, markerCamera, putKey, targetId, timelineData, timelineEnd, timelineFrameRange } from '../../engine/animation/TimelineData.js?v=timeline-blender';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=timeline-blender';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=stroke-brushes';
 
 import { createCurveView } from './animation/AnimationCurveView.js';
 import { compileExpression } from '../../engine/nodes/MathExpression.js';

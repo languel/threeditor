@@ -513,6 +513,13 @@ Choose **Knife (K)** and drag a line across the mesh to split crossed edges and 
 
 **Cmd-drag** a numeric field to adjust it, including while it is focused. **Shift-drag** uses one tenth the sensitivity. **Ctrl-drag** snaps to the control’s step; combine Shift+Ctrl for finer snap increments. These gestures respect numeric ranges and integer values. Each scrub commits once on release, and Escape cancels it. The same behavior covers native number inputs and unit-bearing sidebar fields. Click/type editing remains available.
 
+Sculpt brushes for Pencil strokes, paths and shapes (and the Image & Vector editor's outlines) match ArtistModelStudio's:
+- **Grab**, **Push**, **Smooth**, **Relax**, **Pinch**, **Twist** and **Jitter** move points.
+- **Simplify** removes points under the brush and keeps the shape. **Resample** adds evenly spaced points under it, which helps before pushing or twisting a sparse stroke.
+- Pencil strokes also have **Stroke thickness** and **Stroke opacity**.
+- While brushing, hold **Shift** to smooth, or **Cmd** (or Ctrl, Blender's invert key) for the brush's opposite. Where there is a natural pair it switches brush, as in ArtistModelStudio: Simplify ↔ Resample, Smooth ↔ Jitter, Relax → Pinch. Otherwise the brush runs backwards, as in Blender: Pinch inflates, Twist turns back, Thickness thins, Opacity fades. Both can be pressed mid-stroke. Option stays free for orbiting.
+- Meshes keep their topology: Simplify, Resample and Jitter are offered only for curves.
+
 **[ / ]** changes brush size. **Shift+[ / Shift+]** changes strength by five percentage points, without changing size. Surface Paint uses opacity as strength; sculpt brushes use brush strength. Mask/vector Push and Smooth expose their strength beside the radius control and use the same shortcuts. Circle selection also supports size brackets. Physical bracket keys are normalized so Shift produces the intended strength action rather than an unmatched brace character.
 
 **Escape** clears scene-object selection in Object mode and component selection in Edit mode, keeping the active mode and tool. An active transform, scrub, stroke, or unfinished construction draft cancels first. Use Tab to leave Edit mode or choose another tool explicitly.

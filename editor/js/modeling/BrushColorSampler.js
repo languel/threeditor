@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=timeline-blender';
+import { pencilBrush } from './PencilBrush.js?v=stroke-brushes';
 
 export function createBrushColorSampler( editor ) {
 

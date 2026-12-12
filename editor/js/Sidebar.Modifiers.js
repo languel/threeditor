@@ -1,5 +1,5 @@
 import { UIPanel } from './libs/ui.js';
-import { modelButton } from './modeling/ModelControls.js?v=timeline-blender';
+import { modelButton } from './modeling/ModelControls.js?v=stroke-brushes';
 import { MODIFIERS, canModify, createModifier, setModifierStack, applyModifier, evaluateModifiers, modifierSource } from './modeling/Modifiers.js?v=user-data-section-2';
 import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';

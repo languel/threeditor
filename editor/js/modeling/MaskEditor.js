@@ -1,20 +1,25 @@
-import { icon } from '../Glyphs.js?v=timeline-blender';
+import { curveBrushes, sculptModifiers, sculptOppositeLabel } from './SculptBrush.js?v=stroke-brushes-2';
+import { icon } from '../Glyphs.js?v=stroke-brushes';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import * as THREE from 'three';
-import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=timeline-blender';
-import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=timeline-blender';
+import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=stroke-brushes';
+import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=stroke-brushes';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { createBrushColorSampler } from './BrushColorSampler.js?v=timeline-blender';
-import { modelButton, modelField } from './ModelControls.js?v=timeline-blender';
+import { createBrushColorSampler } from './BrushColorSampler.js?v=stroke-brushes';
+import { modelButton, modelField } from './ModelControls.js?v=stroke-brushes';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { sculptMask } from './MaskSculpt.js?v=uv-sculpt';
+import { sculptMask } from './MaskSculpt.js?v=stroke-brushes-2';
 import { closestPointOnSegment, fitDrawingContour, insertContourPoint, segmentCount } from './Contour.js';
+
+// Grab needs a 3D view's hit testing; every other curve brush works on 2D outlines.
+const outlineBrushes = curveBrushes.filter( ( [ id ] ) => id !== 'grab' );
+const brushIds = outlineBrushes.map( ( [ id ] ) => id );
 
 const defaultTextureSize = 1024;
 const maxTextureSize = 4096;
@@ -104,9 +109,13 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 	modelButton( toolbar, 'Frame All', 'frame', () => view.fit() );
 	addTool( 'rectangle', 'Draw rectangle', 'toolGrid' );
 	addTool( 'ellipse', 'Draw ellipse', 'brushWidth' );
-	addTool( 'push', 'Push brush', 'sculptTool' );
-	addTool( 'smooth', 'Smooth brush', 'sculptSmooth' );
-	addTool( 'pinch', 'Pinch brush', 'sculptPinch' );
+	// The same brushes and modifiers as Pencil strokes in the 3D view: Shift smooths, Cmd gives the opposite.
+	for ( const [ id, label, glyph ] of outlineBrushes ) {
+
+		const opposite = sculptOppositeLabel( id );
+		addTool( id, label + ' brush' + ( opposite ? ' · ⌘ ' + opposite : '' ), glyph );
+
+	}
 	const radiusLabel = node( 'label', toolbar, 'Brush radius ' );
 	const radius = node( 'input', radiusLabel );
 	Object.assign( radius, { type: 'range', min: 12, max: 130, value: 46 } );
@@ -1053,7 +1062,7 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 			ctx.stroke();
 
 		}
-		if ( cursor && [ 'push', 'smooth', 'pinch', 'raster', 'erase' ].includes( tool ) ) {
+		if ( cursor && [ ...brushIds, 'raster', 'erase' ].includes( tool ) ) {
 
 			ctx.strokeStyle = '#fff';
 			ctx.beginPath(); ctx.arc( ...cursor, usesPalette() ? pencilBrush( editor ).size * width / textureWidth / 2 : Number( radius.value ), 0, Math.PI * 2 ); ctx.stroke();
@@ -1082,7 +1091,7 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 		brushSettings.hidden = ! usesPalette();
 		canvas.style.cursor = tool === 'pickColor' ? 'crosshair' : tool === 'reference' ? 'move' : '';
 		if ( usesPalette() ) { palette.refresh(); palette.showStrokeOptions( tool === 'stroke' ); palette.showTipOptions( tool !== 'stroke' ); }
-		radiusLabel.hidden = strengthLabel.hidden = ! [ 'push', 'smooth', 'pinch' ].includes( tool );
+		radiusLabel.hidden = strengthLabel.hidden = ! brushIds.includes( tool );
 		deletePoint.disabled = ! canRemoveVertex();
 		for ( const [ id, button ] of tools ) button.setAttribute( 'aria-pressed', String( id === tool ) );
 
@@ -1145,7 +1154,7 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 
 		}
 		if ( tool === 'edit' || transforms() && active < 0 ) [ active, vertex ] = hitShape( point );
-		if ( ( transforms() || [ 'edit', 'push', 'smooth', 'pinch' ].includes( tool ) ) && ! shapes[ active ] ) { refresh(); return; }
+		if ( ( transforms() || [ 'edit', ...brushIds ].includes( tool ) ) && ! shapes[ active ] ) { refresh(); return; }
 		gesture = { start: point, last: point, before: snapshot(), moved: false };
 		cursor = point;
 		if ( tool === 'reference' ) gesture.referenceScale = event.shiftKey;
@@ -1235,8 +1244,9 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 		else {
 
 			const step = point.map( ( value, i ) => value - gesture.last[ i ] );
-			shape.points = sculptMask( shape.points.map( pixel ), point, step, Number( radius.value ), event.shiftKey ? 'smooth' : tool,
-				Number( strength.value ) * brushPressure( event ), shape.closed !== false ).map( uv );
+			const { tool: brush, invert } = sculptModifiers( tool, event );
+			shape.points = sculptMask( shape.points.map( pixel ), point, step, Number( radius.value ), brush,
+				Number( strength.value ) * brushPressure( event ), shape.closed !== false, invert ).map( uv );
 
 		}
 		gesture.last = point;
@@ -1268,7 +1278,7 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 
 		}
 		else if ( draft.length >= 3 && ( tool === 'freehand' || gesture.last.every( ( value, axis ) => Math.abs( value - gesture.start[ axis ] ) > 3 ) ) ) closeDraft();
-		else if ( gesture.moved && ( transforms() || [ 'edit', 'push', 'smooth', 'pinch', 'reference' ].includes( tool ) ) ) remember( gesture.before );
+		else if ( gesture.moved && ( transforms() || [ 'edit', ...brushIds, 'reference' ].includes( tool ) ) ) remember( gesture.before );
 		gesture = null;
 		draft = [];
 		refresh();
@@ -1303,7 +1313,7 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 	};
 	workspacePanel.onkeydown = event => {
 
-		if ( ! [ 'INPUT', 'SELECT', 'TEXTAREA' ].includes( event.target.tagName ) && [ 'push', 'smooth', 'pinch' ].includes( tool ) && ! event.metaKey && ! event.ctrlKey && ! event.altKey &&
+		if ( ! [ 'INPUT', 'SELECT', 'TEXTAREA' ].includes( event.target.tagName ) && brushIds.includes( tool ) && ! event.metaKey && ! event.ctrlKey && ! event.altKey &&
 			( [ 'BracketLeft', 'BracketRight' ].includes( event.code ) || [ '[', ']', '{', '}' ].includes( event.key ) ) ) {
 
 			event.preventDefault(); event.stopPropagation();

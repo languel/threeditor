@@ -1,5 +1,5 @@
-import { icon } from './Glyphs.js?v=timeline-blender';
-import { addTransformSettings } from './TransformSettings.js?v=timeline-blender';
+import { icon } from './Glyphs.js?v=stroke-brushes';
+import { addTransformSettings } from './TransformSettings.js?v=stroke-brushes';
 import { UIPanel, UIButton } from './libs/ui.js';
 
 function Toolbar( editor ) {

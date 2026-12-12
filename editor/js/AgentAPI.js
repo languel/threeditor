@@ -36,7 +36,7 @@ import { addNode, connectNodes } from '../../engine/nodes/NodeGraph.js';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=user-data-section-2';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=timeline-gestures-2';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=stroke-brushes';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from '../../engine/animation/TimelineData.js';

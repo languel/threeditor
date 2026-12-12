@@ -1,5 +1,5 @@
 import { absoluteSnap, automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, individualSnap, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
- snapBaseHint, snapBasePoint, snapOptions, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber, transformSurfaceNormal } from './modeling/TransformGesture.js?v=timeline-blender';
+ snapBaseHint, snapBasePoint, snapOptions, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber, transformSurfaceNormal } from './modeling/TransformGesture.js?v=stroke-brushes';
 import { ProportionalObjects, createProportionalCircle, resizeProportional, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import * as THREE from 'three';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';

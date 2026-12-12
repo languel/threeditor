@@ -1,4 +1,4 @@
-import { modelButton } from './ModelControls.js?v=timeline-blender';
+import { modelButton } from './ModelControls.js?v=stroke-brushes';
 
 export const selectionTools2D = [
 	[ 'select', 'Select', 'toolSelect' ], [ 'box', 'Box Select', 'selectBox' ],

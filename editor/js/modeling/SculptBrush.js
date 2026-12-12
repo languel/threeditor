@@ -6,9 +6,140 @@ export const meshBrushes = [
 	[ 'relax', 'Relax', 'sculptRelax' ], [ 'pinch', 'Pinch', 'sculptPinch' ], [ 'twist', 'Twist', 'sculptTwist' ]
 ];
 
-export const strokeBrushes = [
-	...meshBrushes, [ 'thickness', 'Stroke thickness', 'brushWidth' ], [ 'opacity', 'Stroke opacity', 'opacity' ]
+// Curves (paths and shapes) also take brushes that change the point count; Pencil strokes add their brush attributes.
+export const curveBrushes = [
+	...meshBrushes, [ 'jitter', 'Jitter', 'sculptJitter' ], [ 'simplify', 'Simplify', 'sculptSimplify' ], [ 'resample', 'Resample', 'sculptResample' ]
 ];
+
+export const strokeBrushes = [
+	...curveBrushes, [ 'thickness', 'Stroke thickness', 'brushWidth' ], [ 'opacity', 'Stroke opacity', 'opacity' ]
+];
+
+// Cmd (or Ctrl, Blender's invert key) gives a brush's opposite: another brush where there is a natural pair
+// (as in ArtistModelStudio), otherwise the same brush run backwards (as in Blender: Pinch magnifies). Shift
+// smooths, as in Blender. Option is left for orbiting (Emulate 3 Button Mouse).
+export const SCULPT_OPPOSITE = { simplify: 'resample', resample: 'simplify', smooth: 'jitter', jitter: 'smooth', relax: 'pinch' };
+const SCULPT_REVERSES = new Set( [ 'pinch', 'twist', 'thickness', 'opacity' ] );
+
+export function sculptModifiers( brush, event ) {
+
+	if ( event.shiftKey ) return { tool: 'smooth', invert: 1 };
+	if ( ! ( event.metaKey || event.ctrlKey ) ) return { tool: brush, invert: 1 };
+	if ( SCULPT_OPPOSITE[ brush ] ) return { tool: SCULPT_OPPOSITE[ brush ], invert: 1 };
+	return { tool: brush, invert: SCULPT_REVERSES.has( brush ) ? - 1 : 1 };
+
+}
+
+// What Cmd does to a brush, for tooltips.
+export function sculptOppositeLabel( brush ) {
+
+	if ( SCULPT_OPPOSITE[ brush ] ) return SCULPT_OPPOSITE[ brush ][ 0 ].toUpperCase() + SCULPT_OPPOSITE[ brush ].slice( 1 );
+	return { pinch: 'Inflate', twist: 'twist back', thickness: 'thin', opacity: 'fade' }[ brush ] || '';
+
+}
+
+function brushWeight( pixel, cursor, radius, strength ) {
+
+	if ( ! pixel ) return 0;
+	const t = Math.max( 0, 1 - Math.hypot( cursor[ 0 ] - pixel[ 0 ], cursor[ 1 ] - pixel[ 1 ] ) / radius );
+	return strength * t * t * ( 3 - 2 * t );
+
+}
+
+// Ramer–Douglas–Peucker over indices, by screen distance.
+function rdp( indices, pixels, tolerance ) {
+
+	if ( indices.length < 3 ) return indices;
+	const a = pixels[ indices[ 0 ] ], b = pixels[ indices.at( - 1 ) ];
+	const length = Math.hypot( b[ 0 ] - a[ 0 ], b[ 1 ] - a[ 1 ] );
+	let far = 0, at = 0;
+	for ( let i = 1; i < indices.length - 1; i ++ ) {
+
+		const p = pixels[ indices[ i ] ];
+		const distance = length < 1e-9 ? Math.hypot( p[ 0 ] - a[ 0 ], p[ 1 ] - a[ 1 ] ) :
+			Math.abs( ( b[ 1 ] - a[ 1 ] ) * p[ 0 ] - ( b[ 0 ] - a[ 0 ] ) * p[ 1 ] + b[ 0 ] * a[ 1 ] - b[ 1 ] * a[ 0 ] ) / length;
+		if ( distance > far ) { far = distance; at = i; }
+
+	}
+	if ( far <= tolerance ) return [ indices[ 0 ], indices.at( - 1 ) ];
+	return [ ...rdp( indices.slice( 0, at + 1 ), pixels, tolerance ).slice( 0, - 1 ), ...rdp( indices.slice( at ), pixels, tolerance ) ];
+
+}
+
+// Where a reshaped stroke's points come from: { index, fraction } is the point that far from point index
+// toward the next one. Points and their per-point brush samples (thickness, opacity) follow the same list.
+//
+// Simplify: fewer points under the brush, same shape. Where the brush is strong, runs of points are reduced
+// with Ramer–Douglas–Peucker; the tolerance (in pixels) grows with the strength. Points without a pixel (behind
+// the camera) and the ends of an open stroke are kept.
+export function simplifyStations( pixels, cursor, radius, strength, closed ) {
+
+	const tolerance = radius * .12 * strength;
+	const stations = [];
+	let run = [];
+	const flush = () => {
+
+		if ( run.length ) stations.push( ...( run.length > 2 ? rdp( run, pixels, tolerance ) : run ) );
+		run = [];
+
+	};
+	pixels.forEach( ( pixel, index ) => {
+
+		const keep = ! pixel || ! closed && ( index === 0 || index === pixels.length - 1 ) || brushWeight( pixel, cursor, radius, 1 ) < .25;
+		if ( keep ) { flush(); stations.push( index ); } else run.push( index );
+
+	} );
+	flush();
+	const unique = stations.filter( ( index, i ) => index !== stations[ i - 1 ] );
+	return unique.length >= 2 && unique.length < pixels.length ? unique.map( index => ( { index, fraction: 0 } ) ) : null;
+
+}
+
+// Resample: more, evenly spaced points under the brush. The spacing eases from radius / density at the
+// center to the stroke's own spacing at the brush edge.
+export function resampleStations( pixels, cursor, radius, strength, closed, density = 8 ) {
+
+	const stations = [], count = pixels.length, segments = closed ? count : count - 1;
+	let added = 0;
+	for ( let index = 0; index < count; index ++ ) {
+
+		stations.push( { index, fraction: 0 } );
+		if ( index >= segments ) break;
+		const a = pixels[ index ], b = pixels[ ( index + 1 ) % count ];
+		if ( ! a || ! b ) continue;
+		const length = Math.hypot( b[ 0 ] - a[ 0 ], b[ 1 ] - a[ 1 ] );
+		const weight = brushWeight( [ ( a[ 0 ] + b[ 0 ] ) / 2, ( a[ 1 ] + b[ 1 ] ) / 2 ], cursor, radius, strength );
+		if ( weight <= 0 ) continue;
+		const target = length + ( radius / density - length ) * Math.min( 1, weight * 2 );
+		const splits = Math.min( 24, Math.ceil( length / Math.max( 2, target ) - .2 ) );
+		for ( let k = 1; k < splits; k ++ ) stations.push( { index, fraction: k / splits } );
+		added += Math.max( 0, splits - 1 );
+
+	}
+	return added ? stations : null;
+
+}
+
+const mix = ( a, b, t ) => Array.isArray( a ) ? a.map( ( value, i ) => value + ( b[ i ] - value ) * t ) : a + ( b - a ) * t;
+
+// Points (and samples, if given) at the stations.
+export function atStations( points, stations, samples ) {
+
+	const at = ( list, { index, fraction }, blend ) => {
+
+		const a = list[ index ];
+		if ( ! fraction ) return blend ? { ...a } : a.slice();
+		const b = list[ ( index + 1 ) % list.length ];
+		return blend ? blend( a, b, fraction ) : mix( a, b, fraction );
+
+	};
+	const blendSample = ( a, b, t ) => ( { ...a, radius: mix( a.radius, b.radius, t ), opacity: mix( a.opacity ?? 1, b.opacity ?? 1, t ) } );
+	return {
+		points: stations.map( station => at( points, station ) ),
+		samples: samples && stations.map( station => at( samples, station, blendSample ) )
+	};
+
+}
 
 export function sculptPoints( points, pixels, cursor, radius, strength, { tool, move, neighbors, normals } ) {
 
