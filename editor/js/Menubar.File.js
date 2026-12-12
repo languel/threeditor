@@ -2,6 +2,7 @@ import { UIPanel, UIRow, UIHorizontalRule } from './libs/ui.js';
 import { PropertyBinding } from 'three';
 import { createExampleLibrary } from './ExampleLibrary.js?v=example-open';
 import { openAssetBrowser } from './AssetBrowser.js';
+import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
 
 function MenubarFile( editor ) {
 
@@ -48,9 +49,9 @@ function MenubarFile( editor ) {
 	// New Project / Empty
 
 	let option = new UIRow().setTextContent( strings.getKey( 'menubar/file/new/empty' ) ).setClass( 'option' );
-	option.onClick( function () {
+	option.onClick( async function () {
 
-		if ( confirm( strings.getKey( 'prompt/file/open' ) ) ) {
+		if ( await appConfirm( strings.getKey( 'prompt/file/open' ), { title: 'New empty scene', ok: 'Clear scene', danger: true } ) ) {
 
 			editor.clear();
 
@@ -135,7 +136,7 @@ function MenubarFile( editor ) {
 
 		} catch ( e ) {
 
-			alert( strings.getKey( 'prompt/file/failedToOpenProject' ) );
+			appAlert( strings.getKey( 'prompt/file/failedToOpenProject' ) );
 			console.error( e );
 
 		} finally {
@@ -151,9 +152,9 @@ function MenubarFile( editor ) {
 	option = new UIRow()
 		.addClass( 'option' )
 		.setTextContent( strings.getKey( 'menubar/file/open' ) )
-		.onClick( function () {
+		.onClick( async function () {
 
-			if ( confirm( strings.getKey( 'prompt/file/open' ) ) ) {
+			if ( await appConfirm( strings.getKey( 'prompt/file/open' ), { ok: 'Open', danger: true } ) ) {
 
 				openProjectInput.click();
 
@@ -225,7 +226,7 @@ function MenubarFile( editor ) {
 
 		if ( object === null || object.isMesh === undefined ) {
 
-			alert( strings.getKey( 'prompt/file/export/noMeshSelected' ) );
+			appAlert( strings.getKey( 'prompt/file/export/noMeshSelected' ) );
 			return;
 
 		}
@@ -261,7 +262,7 @@ function MenubarFile( editor ) {
 
 		if ( needsUniqueNames( scene ) ) { // see #25179
 
-			if ( confirm( strings.getKey( 'prompt/file/export/duplicateNames' ) ) === false ) return;
+			if ( ! await appConfirm( strings.getKey( 'prompt/file/export/duplicateNames' ) ) ) return;
 
 			ensureUniqueNames( scene );
 
@@ -301,7 +302,7 @@ function MenubarFile( editor ) {
 
 		if ( needsUniqueNames( scene ) ) { // see #25179
 
-			if ( confirm( strings.getKey( 'prompt/file/export/duplicateNames' ) ) === false ) return;
+			if ( ! await appConfirm( strings.getKey( 'prompt/file/export/duplicateNames' ) ) ) return;
 
 			ensureUniqueNames( scene );
 
@@ -342,7 +343,7 @@ function MenubarFile( editor ) {
 
 		if ( object === null ) {
 
-			alert( strings.getKey( 'prompt/file/export/noObjectSelected' ) );
+			appAlert( strings.getKey( 'prompt/file/export/noObjectSelected' ) );
 			return;
 
 		}
@@ -478,7 +479,7 @@ function MenubarFile( editor ) {
 			} catch ( e ) {
 
 				console.error( e );
-				alert( 'Publish failed: ' + e.message );
+				appAlert( 'Publish failed: ' + e.message );
 
 			}
 

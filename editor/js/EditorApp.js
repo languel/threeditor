@@ -1,7 +1,7 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=ground-axes';
+import { Editor } from './Editor.js?v=app-dialogs-2';
 import { Keymap } from './Keymap.js?v=inline-rename';
 import { ModalTransform } from './ModalTransform.js?v=armature-glyph';
 import { P5Preview } from './P5Preview.js';
@@ -10,9 +10,9 @@ import { applyGlyphMode } from './Glyphs.js?v=armature-glyph';
 import { applyUIConsistency } from './UIConsistency.js';
 import { Viewport } from './Viewport.js?v=inline-rename';
 import { Toolbar } from './Toolbar.js?v=armature-glyph';
-import { Player } from './Player.js?v=movie-landmarks';
-import { Sidebar } from './Sidebar.js?v=props-search-2';
-import { Menubar } from './Menubar.js?v=examples-hover-2';
+import { Player } from './Player.js?v=app-dialogs-2';
+import { Sidebar } from './Sidebar.js?v=app-dialogs-2';
+import { Menubar } from './Menubar.js?v=app-dialogs-2';
 import { StatusBar } from './StatusBar.js?v=statusbar';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { ContextMenu } from './ContextMenu.js?v=inline-rename';
@@ -28,6 +28,7 @@ import { Animation } from './Animation.js?v=timeline-room';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
 
 // Focus rings belong to keyboard navigation. Browsers also show them after
 // any key press on a clicked control (Shift for a shortcut, say), so the
@@ -337,7 +338,7 @@ async function startEditor( portable = null ) {
 
 		const file = hash.slice( 6 );
 
-		if ( confirm( editor.strings.getKey( 'prompt/file/open' ) ) ) {
+		if ( await appConfirm( editor.strings.getKey( 'prompt/file/open' ), { ok: 'Open', danger: true } ) ) {
 
 			const loader = new THREE.FileLoader();
 			loader.crossOrigin = '';

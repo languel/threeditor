@@ -3,7 +3,7 @@ import { presets, resolveTheme, uiStyles, resolveUIStyle, uiFonts, resolveUIFont
 import { UIBoolean } from './libs/ui.three.js?v=outliner-toggle';
 
 import { SidebarSettingsShortcuts } from './Sidebar.Settings.Shortcuts.js?v=inline-rename';
-import { SidebarSettingsHistory } from './Sidebar.Settings.History.js?v=outliner-toggle';
+import { SidebarSettingsHistory } from './Sidebar.Settings.History.js?v=app-dialogs-2';
 import { codeEditorSettings, setCodeEditorSettings, fonts } from './CodeEditorSettings.js';
 
 function SidebarSettings( editor ) {

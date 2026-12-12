@@ -9,6 +9,7 @@ import { isProjector } from '../../engine/assets/Projector.js';
 import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=armature-curves';
 import { loadCatalog, mediathequeBase, search, facet, creditLine, state } from './assets/Mediatheque.js';
 import { textureEntries } from './AssetBrowser.js';
+import { appConfirm, appPrompt } from './AppDialog.js?v=app-dialogs-2';
 
 // Devices first, then moving media, audio, and still images.
 const immediatePickers = [ 'texture', 'input', 'projector', 'reference' ];
@@ -126,7 +127,7 @@ export function SidebarAssets( editor ) {
 	const directory = el( 'input' ); directory.type = 'file'; directory.multiple = true; directory.webkitdirectory = true; directory.hidden = true;
 	panel.dom.append( input, directory );
 	button( 'Upload…', () => input.click(), actions ); button( 'Folder…', () => directory.click(), actions );
-	button( 'New folder', () => controller.run( async () => { const path = prompt( 'Folder path', folder ? folder + '/' : '' ); if ( path ) { library.addFolder( path ); source = 'mine'; folder = folderPath( path ); await refresh(); } } ), actions );
+	button( 'New folder', () => controller.run( async () => { const path = await appPrompt( 'Folder path', folder ? folder + '/' : '' ); if ( path ) { library.addFolder( path ); source = 'mine'; folder = folderPath( path ); await refresh(); } } ), actions );
 	async function addDevice( kind ) {
 
 		if ( ! navigator.mediaDevices ) throw new Error( 'Device access requires HTTPS or localhost.' );
@@ -174,7 +175,7 @@ export function SidebarAssets( editor ) {
 	button( 'New landmark asset', () => controller.run( () => addTemplateAsset( 'landmark', 'Landmark visualization' ) ), actions );
 	button( 'New landmark texture', () => controller.run( () => addTemplateAsset( 'landmark-texture', 'Landmark texture' ) ), actions );
 	button( 'Link URL…', () => controller.run( async () => {
-		const address = prompt( 'Asset URL (CORS-enabled HTTP or HTTPS)' ); if ( ! address ) return;
+		const address = await appPrompt( 'Asset URL (CORS-enabled HTTP or HTTPS)' ); if ( ! address ) return;
 		const url = new URL( address ); if ( ! [ 'http:', 'https:' ].includes( url.protocol ) ) throw new Error( 'Use an HTTP(S) asset URL.' );
 		const name = decodeURIComponent( url.pathname.split( '/' ).pop() ) || 'Asset';
 		await library.put( { id: crypto.randomUUID(), title: name, url: url.href, kind: fileKind( { name, type: '' } ), folder, tags: [], rating: 0, created: Date.now() } );
@@ -563,7 +564,7 @@ export function SidebarAssets( editor ) {
 			button( 'Save local copy', () => controller.run( () => keep( record, true ) ), row );
 		}
 		if ( source === 'mine' ) {
-			if ( selection.size > 1 ) button( 'Move selected…', () => controller.run( async () => { const path = prompt( 'Move selected assets to folder', folder ); if ( path === null ) return; const next = folderPath( path ); for ( const id of selection ) await library.update( id, { folder: next } ); selection.clear(); await refresh(); } ), row );
+			if ( selection.size > 1 ) button( 'Move selected…', () => controller.run( async () => { const path = await appPrompt( 'Move selected assets to folder', folder ); if ( path === null ) return; const next = folderPath( path ); for ( const id of selection ) await library.update( id, { folder: next } ); selection.clear(); await refresh(); } ), row );
 			for ( const [ label, value, apply ] of [
 				[ 'Folder', record.folder || '', value => ( { folder: folderPath( value ) } ) ],
 				[ 'Tags', ( record.tags || [] ).join( ', ' ), value => ( { tags: value.split( ',' ).map( x => x.trim() ).filter( Boolean ) } ) ]
@@ -574,7 +575,7 @@ export function SidebarAssets( editor ) {
 			const rating = select( 'Asset rating', [ 0, 1, 2, 3, 4, 5 ].map( n => [ n, n ? '★'.repeat( n ) : 'Unrated' ] ), detail, () => controller.run( () => library.update( record.id, { rating: Number( rating.value ) } ) ) ); rating.value = record.rating || 0;
 			if ( ! record.file && ! [ 'webcam', 'microphone' ].includes( record.kind ) ) button( 'Download local copy', () => controller.run( () => keep( record, true ) ), row );
 			button( 'Delete selected', () => controller.run( async () => {
-				if ( ! confirm( `Delete ${ selection.size || 1 } asset(s) from My assets? Copies already used in projects are retained.` ) ) return;
+				if ( ! await appConfirm( `Delete ${ selection.size || 1 } asset(s) from My assets? Copies already used in projects are retained.`, { ok: 'Delete', danger: true } ) ) return;
 				for ( const id of selection.size ? selection : [ record.id ] ) await library.remove( id ); selection.clear(); await refresh();
 			} ), row );
 		}

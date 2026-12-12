@@ -4515,3 +4515,37 @@ body.presenting #statusbar { display: none; }
 	background-clip: padding-box;
 	box-shadow: none;
 }
+
+/* In-app alert / confirm / prompt (AppDialog.js). */
+.app-dialog {
+	min-width: 280px;
+	max-width: min(440px, calc(100vw - 40px));
+	padding: 18px 20px 16px;
+	border: 1px solid color-mix(in srgb, var(--theme-text) 14%, transparent);
+	border-radius: 8px;
+	background: var(--theme-background);
+	color: var(--theme-text);
+	box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+	font-size: 13px;
+}
+.app-dialog::backdrop { background: rgba(0, 0, 0, .35); }
+.app-dialog h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.app-dialog-message { margin: 0 0 14px; line-height: 1.45; white-space: pre-wrap; color: color-mix(in srgb, var(--theme-text), transparent 15%); }
+.app-dialog input {
+	box-sizing: border-box;
+	width: 100%;
+	margin: -4px 0 14px;
+	padding: 6px 8px;
+	border: 0;
+	border-radius: 4px;
+	outline: none;
+	background: color-mix(in srgb, var(--theme-text) 8%, var(--theme-background));
+	color: var(--theme-text);
+	font: inherit;
+}
+.app-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+body .app-dialog .app-dialog-actions .Button { min-width: 72px; padding: 5px 12px; border-radius: 5px; }
+body .app-dialog .app-dialog-actions .Button.app-dialog-primary { background: color-mix(in srgb, var(--theme-accent) 22%, var(--theme-background)); color: var(--theme-text); }
+body .app-dialog .app-dialog-actions .Button.app-dialog-danger { background: color-mix(in srgb, #e5484d 55%, var(--theme-background)); color: #fff; }
+body .app-dialog .app-dialog-actions .Button { text-transform: none; }
+body .app-dialog .app-dialog-actions .Button:hover { filter: brightness(1.15); }

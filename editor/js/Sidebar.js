@@ -3,11 +3,11 @@ import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
 import { icon, KEY_ICONS } from './Glyphs.js?v=armature-glyph';
 
 import { SidebarScene } from './Sidebar.Scene.js?v=inline-rename';
-import { SidebarProperties } from './Sidebar.Properties.js?v=inline-rename';
+import { SidebarProperties } from './Sidebar.Properties.js?v=app-dialogs-2';
 import { SidebarProject } from './Sidebar.Project.js?v=outliner-toggle';
-import { SidebarSettings } from './Sidebar.Settings.js?v=inline-rename';
+import { SidebarSettings } from './Sidebar.Settings.js?v=app-dialogs-2';
 import { SidebarStreams } from './Sidebar.Streams.js';
-import { SidebarAssets } from './Sidebar.Assets.js?v=armature-curves';
+import { SidebarAssets } from './Sidebar.Assets.js?v=app-dialogs-2';
 
 function Sidebar( editor ) {
 

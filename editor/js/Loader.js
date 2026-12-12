@@ -17,6 +17,7 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js';
 import { GLTFImportDialog } from './GLTFImportDialog.js';
 
 import { unzipSync, strFromU8 } from 'three/addons/libs/fflate.module.js';
+import { appAlert } from './AppDialog.js?v=app-dialogs-2';
 
 function Loader( editor ) {
 
@@ -588,7 +589,7 @@ function Loader( editor ) {
 
 					} catch ( error ) {
 
-						alert( error );
+						appAlert( error );
 						return;
 
 					}

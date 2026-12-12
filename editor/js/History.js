@@ -1,4 +1,5 @@
 import * as Commands from './commands/Commands.js?v=armature-symmetrize';
+import { appAlert } from './AppDialog.js?v=app-dialogs-2';
 
 class History {
 
@@ -100,7 +101,7 @@ class History {
 
 		if ( this.historyDisabled ) {
 
-			alert( this.editor.strings.getKey( 'prompt/history/forbid' ) );
+			appAlert( this.editor.strings.getKey( 'prompt/history/forbid' ) );
 			return;
 
 		}
@@ -135,7 +136,7 @@ class History {
 
 		if ( this.historyDisabled ) {
 
-			alert( this.editor.strings.getKey( 'prompt/history/forbid' ) );
+			appAlert( this.editor.strings.getKey( 'prompt/history/forbid' ) );
 			return;
 
 		}
@@ -253,7 +254,7 @@ class History {
 
 		if ( this.historyDisabled ) {
 
-			alert( this.editor.strings.getKey( 'prompt/history/forbid' ) );
+			appAlert( this.editor.strings.getKey( 'prompt/history/forbid' ) );
 			return;
 
 		}

@@ -4,6 +4,7 @@ import { Player as EnginePlayer } from '../../engine/player/Player.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
 import { serializeScript } from '../../engine/scripting/ScriptParams.js';
 import { setupRenderEnvironment } from './RenderEnvironment.js';
+import { appAlert } from './AppDialog.js?v=app-dialogs-2';
 
 function Player( editor ) {
 
@@ -150,7 +151,7 @@ function Player( editor ) {
 			if ( request !== playRequest ) return;
 			console.error( 'Could not start Play:', error );
 			signals.stopPlayer.dispatch();
-			alert( 'Could not start Play: ' + error.message );
+			appAlert( 'Could not start Play: ' + error.message );
 
 		}
 

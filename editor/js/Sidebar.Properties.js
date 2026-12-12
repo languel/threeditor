@@ -4,13 +4,13 @@ import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
 import { SidebarObject } from './Sidebar.Object.js?v=outliner-toggle';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=outliner-toggle';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=app-dialogs-2';
 import { SidebarMaterial } from './Sidebar.Material.js?v=outliner-toggle';
 import { SidebarModeling } from './Sidebar.Modeling.js?v=shelf-bottom';
 import { editableMesh } from './modeling/ModelViewport.js?v=shelf-bottom';
 import { canMaskLight } from './modeling/LightMask.js?v=mask-editor';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=inline-rename';
+import { SidebarScript } from './Sidebar.Script.js?v=app-dialogs-2';
 import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=group-selected';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';

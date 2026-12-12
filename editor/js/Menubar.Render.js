@@ -20,6 +20,7 @@ import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { timelineData } from '../../engine/animation/TimelineData.js';
+import { appAlert } from './AppDialog.js?v=app-dialogs-2';
 
 function MenubarRender( editor ) {
 
@@ -95,7 +96,7 @@ function openImageOutput( width, height ) {
 	const output = window.open( '', '_blank', `location=no,left=${left},top=${top},width=${width},height=${height}` );
 	if ( ! output ) {
 
-		alert( 'Allow pop-up windows to display the render.' );
+		appAlert( 'Allow pop-up windows to display the render.' );
 		return null;
 
 	}
@@ -247,7 +248,7 @@ class RenderImageDialog {
 
 				if ( unsupported.length > 0 ) {
 
-					alert( strings.getKey( 'prompt/rendering/realistic/unsupportedMaterial' ) + '\n\n' + [ ...new Set( unsupported ) ].join( '\n' ) );
+					appAlert( strings.getKey( 'prompt/rendering/realistic/unsupportedMaterial' ) + '\n\n' + [ ...new Set( unsupported ) ].join( '\n' ) );
 					return;
 
 				}
@@ -324,7 +325,7 @@ class RenderImageDialog {
 
 					renderer?.dispose();
 					releaseScene();
-					alert( 'Realistic rendering needs WebGPU: ' + error.message );
+					appAlert( 'Realistic rendering needs WebGPU: ' + error.message );
 					return;
 
 				}
@@ -343,7 +344,7 @@ class RenderImageDialog {
 
 					renderer?.dispose();
 					releaseScene();
-					alert( 'Could not start the WebGPU renderer: ' + error.message );
+					appAlert( 'Could not start the WebGPU renderer: ' + error.message );
 					return;
 
 				}
@@ -372,7 +373,7 @@ class RenderImageDialog {
 
 				renderer.dispose();
 				releaseScene();
-				alert( 'Could not prepare the render environment: ' + error.message );
+				appAlert( 'Could not prepare the render environment: ' + error.message );
 				return;
 
 			}
@@ -617,7 +618,7 @@ class RenderVideoDialog {
 
 				disposeMediaURLs();
 				player.dispose();
-				alert( 'Could not start video render: ' + error.message );
+				appAlert( 'Could not start video render: ' + error.message );
 				return;
 
 			}
@@ -643,7 +644,7 @@ class RenderVideoDialog {
 				environmentTarget?.dispose();
 				disposeMediaURLs();
 				player.dispose();
-				alert( 'Allow pop-up windows to display the render.' );
+				appAlert( 'Allow pop-up windows to display the render.' );
 				return;
 
 			}

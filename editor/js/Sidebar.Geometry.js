@@ -11,6 +11,7 @@ import { SidebarGeometryBufferGeometry } from './Sidebar.Geometry.BufferGeometry
 import { SidebarGeometryModifiers } from './Sidebar.Geometry.Modifiers.js';
 
 import { VertexNormalsHelper } from 'three/addons/helpers/VertexNormalsHelper.js';
+import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
 
 const geometryPanels = {
 	BoxGeometry: () => import( './Sidebar.Geometry.BoxGeometry.js?v=outline-brushes' ),
@@ -64,14 +65,14 @@ function SidebarGeometry( editor, reveal ) {
 		event.stopPropagation(); // Avoid panel collapsing
 
 	} );
-	objectActions.onChange( function ( event ) {
+	objectActions.onChange( async function ( event ) {
 
 		let action = this.getValue();
 
 		let object = editor.selected;
 		let geometry = object.geometry;
 
-		if ( confirm( action + ' ' + object.name + '?' ) === false ) return;
+		if ( ! await appConfirm( action + ' ' + object.name + '?', { ok: action } ) ) return;
 
 		switch ( action ) {
 

@@ -1,6 +1,7 @@
 
 import { UIButton, UIPanel, UIBreak } from './libs/ui.js';
 import { UIBoolean, UIOutliner } from './libs/ui.three.js?v=outliner-toggle';
+import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
 
 function SidebarSettingsHistory( editor ) {
 
@@ -20,7 +21,7 @@ function SidebarSettingsHistory( editor ) {
 
 		if ( value ) {
 
-			alert( strings.getKey( 'prompt/history/preserve' ) );
+			appAlert( strings.getKey( 'prompt/history/preserve' ) );
 
 			const lastUndoCmd = history.undos[ history.undos.length - 1 ];
 			const lastUndoId = ( lastUndoCmd !== undefined ) ? lastUndoCmd.id : 0;
@@ -56,9 +57,9 @@ function SidebarSettingsHistory( editor ) {
 	// Clear History
 
 	const option = new UIButton( strings.getKey( 'sidebar/history/clear' ) );
-	option.onClick( function () {
+	option.onClick( async function () {
 
-		if ( confirm( strings.getKey( 'prompt/history/clear' ) ) ) {
+		if ( await appConfirm( strings.getKey( 'prompt/history/clear' ), { ok: 'Clear', danger: true } ) ) {
 
 			editor.history.clear();
 

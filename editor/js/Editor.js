@@ -12,13 +12,13 @@ import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
 import { Config } from './Config.js?v=ground-axes';
-import { Loader } from './Loader.js?v=splat-filters';
+import { Loader } from './Loader.js?v=app-dialogs-2';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
 import { releaseArmatureGeometry } from '../../engine/rigging/ArmatureDeformation.js';
 import { releaseSceneGeometry } from '../../engine/nodes/SceneGeometryNodes.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';
-import { History as _History } from './History.js?v=armature-symmetrize';
+import { History as _History } from './History.js?v=app-dialogs-2';
 import { Strings } from './Strings.js';
 import { Storage as _Storage } from './Storage.js';
 import { Selector } from './Selector.js?v=optical-area';

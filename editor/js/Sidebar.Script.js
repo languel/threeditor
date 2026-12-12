@@ -16,6 +16,7 @@ import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
 import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../engine/nodes/NodeComponents.js';
+import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
 
 const spinSource = `// @param speed = 45 (-360..360)
 // @label speed = "Degrees per second"
@@ -218,9 +219,9 @@ function SidebarScript( editor ) {
 
 					const remove = new UIButton( strings.getKey( 'sidebar/script/remove' ) );
 					remove.setMarginLeft( '4px' );
-					remove.onClick( function () {
+					remove.onClick( async function () {
 
-						if ( confirm( strings.getKey( 'prompt/script/remove' ) ) ) {
+						if ( await appConfirm( strings.getKey( 'prompt/script/remove' ), { ok: 'Remove', danger: true } ) ) {
 
 							editor.execute( new RemoveScriptCommand( editor, editor.selected, script ) );
 
