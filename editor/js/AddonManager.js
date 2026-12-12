@@ -1,6 +1,6 @@
 import { appAlert, appConfirm, appPrompt } from './AppDialog.js?v=app-dialogs-2';
 import { addonTemplate } from './AddonTemplate.js?v=addons-r1';
-import { icon } from './Glyphs.js?v=ground-glyph-2';
+import { icon } from './Glyphs.js?v=timeline-blender';
 
 // File → Add-on Manager, laid out like Blender's Add-ons preferences: a
 // search bar, then one collapsible line per add-on with its checkbox. The

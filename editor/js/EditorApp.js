@@ -1,33 +1,34 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=pivots-1';
-import { Keymap } from './Keymap.js?v=ground-glyph-2';
-import { ModalTransform } from './ModalTransform.js?v=ground-glyph-2';
+import { Editor } from './Editor.js?v=timeline-blender-2';
+import { Keymap } from './Keymap.js?v=timeline-gestures';
+import { ModalTransform } from './ModalTransform.js?v=timeline-blender';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
-import { applyGlyphMode } from './Glyphs.js?v=ground-glyph-2';
+import { applyGlyphMode } from './Glyphs.js?v=timeline-blender';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=ground-glyph-2';
-import { Toolbar } from './Toolbar.js?v=ground-glyph-2';
+import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
+import { Viewport } from './Viewport.js?v=timeline-gestures-2';
+import { Toolbar } from './Toolbar.js?v=timeline-blender';
 import { Player } from './Player.js?v=addons-2';
-import { Sidebar } from './Sidebar.js?v=ground-glyph-2';
-import { Menubar } from './Menubar.js?v=ground-glyph-2';
-import { StatusBar } from './StatusBar.js?v=ground-glyph-2';
+import { Sidebar } from './Sidebar.js?v=timeline-gestures-2';
+import { Menubar } from './Menubar.js?v=timeline-gestures';
+import { StatusBar } from './StatusBar.js?v=timeline-gestures';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
-import { addToolPopover } from './ToolPopover.js?v=ground-glyph-2';
-import { ContextMenu } from './ContextMenu.js?v=ground-glyph-2';
-import { AgentAPI } from './AgentAPI.js?v=ground-glyph-2';
-import { AddonHost } from './Addons.js?v=ground-glyph-2';
+import { addToolPopover } from './ToolPopover.js?v=timeline-blender';
+import { ContextMenu } from './ContextMenu.js?v=timeline-gestures';
+import { AgentAPI } from './AgentAPI.js?v=timeline-gestures-2';
+import { AddonHost } from './Addons.js?v=timeline-blender';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
 import { PanelDock } from './PanelDock.js?v=statusbar';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
-import { WorkspaceEditors } from './WorkspaceEditors.js?v=ground-glyph-2';
+import { WorkspaceEditors } from './WorkspaceEditors.js?v=timeline-blender';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
-import { CodePanel } from './CodePanel.js?v=ground-glyph-2';
+import { CodePanel } from './CodePanel.js?v=timeline-blender';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=ground-glyph-2';
+import { Animation } from './Animation.js?v=timeline-gestures-2';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -86,6 +87,7 @@ async function startEditor( portable = null ) {
 	const updateTheme = () => applyTheme( editor.config, systemTheme.matches );
 	editor.signals.themeChanged.add( updateTheme );
 	applyUIConsistency();
+	preventPageZoom(); // a pinch zooms the panel under it, never the whole page
 	const updateUIStyle = () => { applyUIStyle( editor.config ); applyGlyphMode( editor.config ); };
 	editor.signals.uiStyleChanged.add( updateUIStyle );
 	updateUIStyle();

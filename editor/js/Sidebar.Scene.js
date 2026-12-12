@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=timeline-blender';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIColor, UISelect, UIText, UINumber, UICheckbox } from './libs/ui.js';
@@ -9,7 +9,7 @@ import { changeParent, canParentSelection } from './ObjectParenting.js?v=user-da
 import { isProjector } from '../../engine/assets/Projector.js';
 import { ASSET_MIME } from './assets/AssetLibrary.js';
 import { DEFAULT_POSTPROCESSING } from '../../engine/render/PostProcessing.js';
-import { icon } from './Glyphs.js?v=ground-glyph-2';
+import { icon } from './Glyphs.js?v=timeline-blender';
 
 const outlinerGlyphs = {
 	Scene: 'M2 12l4-7 3 4 2-3 3 6zM10.5 3.5h.01',
@@ -942,6 +942,7 @@ function SidebarScene( editor, revealScene ) {
 	signals.cameraResetted.add( refreshUI );
 	signals.projectLoaded.add( refreshUI );
 	signals.viewportVisibilityChanged.add( refreshUI );
+	signals.viewportCameraChanged.add( refreshUI ); // the main camera star follows timeline marker cuts
 	editor.addons?.listeners.add( refreshUI );
 
 	signals.objectChanged.add( function ( object, attribute ) {

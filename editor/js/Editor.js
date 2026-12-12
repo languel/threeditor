@@ -788,7 +788,8 @@ Editor.prototype = {
 
 	get mainCameraSource() {
 
-		const uuid = this.scene.userData.mainCamera;
+		// markerCamera: the camera bound to the current timeline marker during preview.
+		const uuid = this.markerCamera || this.scene.userData.mainCamera;
 		const source = this.cameras[ uuid ] || ( uuid && this.scene.getObjectByProperty( 'uuid', uuid ) );
 		return ( source?.isCamera || isProjector( source ) ) && ! hasRestriction( source, 'disabled' ) ? source : this.camera;
 
@@ -1103,7 +1104,11 @@ Editor.prototype = {
 
 		}
 
+		// Save the chosen main camera, not a timeline marker's cut to another.
+		const markerCamera = this.markerCamera;
+		this.markerCamera = undefined;
 		const mainCameraSource = this.mainCameraSource;
+		this.markerCamera = markerCamera;
 		const local = this.viewportVisibility.local;
 		const viewportCamera = local?.viewportCamera || this.viewportCamera;
 		const director = local?.camera || this.camera;

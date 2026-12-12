@@ -1,14 +1,17 @@
 import { MathUtils } from 'three';
 import { UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=ground-glyph-2';
+import { icon } from './Glyphs.js?v=timeline-blender';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=addons-r1';
 import { SetValueCommand } from './commands/SetValueCommand.js';
+import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
+import { createHeaderPopover } from './HeaderPopover.js?v=timeline-blender-3';
+import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
-import { clipSceneTime, clipSourceTime, editTimelineClip, putKey, targetId, timelineData, timelineEnd } from '../../engine/animation/TimelineData.js';
+import { clipSceneTime, clipSourceTime, editTimelineClip, markerCamera, putKey, targetId, timelineData, timelineEnd, timelineFrameRange } from '../../engine/animation/TimelineData.js?v=timeline-blender';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=timeline-blender';
 
 import { createCurveView } from './animation/AnimationCurveView.js';
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
@@ -63,7 +66,10 @@ function Animation( editor ) {
 	const lanes = element( 'div', panel );
 	lanes.className = 'scene-timeline-lanes';
 
-	let time = 0, playing = false, recording = null, previewing = false, loop = false;
+	let time = 0, playing = false, recording = null, previewing = false;
+	let direction = 1, frameClock = 0, lastMarkerCamera, noticeTimer;
+	let markerSelection = new Set();
+	let view = null, viewFrame = 0; // the zoomed and panned part of the timeline; null fits it all
 	let selection, channel, keyTime, draft, lastFrame;
 	let mode = 'timeline';
 	const curveControls = element( 'div', panel );
@@ -93,6 +99,8 @@ function Animation( editor ) {
 		setParam: ( ...args ) => editor.assetBrowser?.runtime?.setPreviewParam?.( ...args )
 	};
 	const runtime = new TimelineRuntime( context );
+	const setting = ( key, fallback ) => editor.config.getKey( 'settings/' + key ) ?? fallback;
+	const markers = () => data().markers || [];
 
 	function button( parent, label, action, glyph ) {
 
@@ -143,7 +151,7 @@ function Animation( editor ) {
 	stageHeight( compactHeight );
 
 	const play = button( bar, 'Play timeline', togglePlayback, 'play' );
-	button( bar, 'Stop timeline', stop, 'stop' );
+	const stopButton = button( bar, 'Stop timeline', stop, 'stop' );
 	const rec = button( bar, 'Record parameter', toggleRecord, 'record' );
 	const autoKey = button( bar, 'Auto Key', () => {
 
@@ -161,19 +169,12 @@ function Animation( editor ) {
 
 	}
 	syncAutoKey();
-	const loopButton = button( bar, 'Loop timeline', () => {
-
-		loop = ! loop;
-		loopButton.setAttribute( 'aria-pressed', String( loop ) );
-
-	}, 'loop' );
-	loopButton.setAttribute( 'aria-pressed', 'false' );
-	const frame = number( bar, 'Frame', 0, value => seek( Math.max( 0, value ) / data().fps ), '1', 'frame' );
+	const frame = number( bar, 'Frame', 0, value => seek( clampRange( Math.max( 0, value ) / data().fps ) ), '1', 'frame' );
 	frame.min = 0;
 	const fps = number( bar, 'FPS', 30, value => modify( 'Set timeline frame rate', doc => doc.fps = Math.min( 120, Math.max( 1, Math.round( value ) ) ) ), '1', 'frameRate' );
 	fps.min = 1;
 	fps.max = 120;
-	button( bar, 'Add clip', () => {
+	const addClipButton = button( bar, 'Add clip', () => {
 
 		modify( 'Add parameter clip', doc => newClip( doc ) );
 
@@ -189,6 +190,414 @@ function Animation( editor ) {
 	inspector.className = 'scene-timeline-inspector';
 	const readout = element( 'output', bar );
 	readout.setAttribute( 'aria-live', 'polite' );
+
+	// Blender's timeline header: View, Marker and Playback menus, auto keying,
+	// transport, snapping, then the current frame and the frame range.
+	const popover = createHeaderPopover();
+	const set = ( key, value ) => {
+
+		editor.config.setKey( 'settings/' + key, value );
+		refresh();
+
+	};
+	const keyTypes = [
+		[ 'keyframe', 'Keyframe', 'keyTypeKeyframe' ], [ 'breakdown', 'Breakdown', 'keyTypeBreakdown' ],
+		[ 'movingHold', 'Moving Hold', 'keyTypeMovingHold' ], [ 'extreme', 'Extreme', 'keyTypeExtreme' ],
+		[ 'jitter', 'Jitter', 'keyTypeJitter' ], [ 'generated', 'Generated', 'keyTypeGenerated' ]
+	];
+
+	function menuButton( parent, label, build, { glyph, text = ! glyph, chevron = true } = {} ) {
+
+		const node = element( 'button', parent, text ? label : '' );
+		node.type = 'button';
+		node.className = 'Button scene-timeline-menu';
+		node.title = label;
+		node.setAttribute( 'aria-label', label );
+		node.setAttribute( 'aria-haspopup', 'dialog' );
+		node.setAttribute( 'aria-expanded', 'false' );
+		if ( glyph ) node.insertAdjacentHTML( 'afterbegin', icon( glyph ) );
+		if ( chevron ) node.insertAdjacentHTML( 'beforeend', icon( 'down' ) );
+		node.onclick = () => popover.open( node, build, label );
+		return node;
+
+	}
+
+	function group( className ) {
+
+		const node = element( 'span', bar );
+		node.className = 'scene-timeline-group ' + className;
+		return node;
+
+	}
+
+	function spacer() {
+
+		const node = element( 'span', bar );
+		node.className = 'scene-timeline-spacer';
+		return node;
+
+	}
+
+	const shortcut = id => editor.keymap?.combo( id ) || '';
+	const viewMenu = menuButton( bar, 'View', ui => {
+
+		ui.check( 'Show Seconds', setting( 'timelineShowSeconds', false ), value => set( 'timelineShowSeconds', value ) );
+		ui.check( 'Show Markers', setting( 'timelineShowMarkers', true ), value => set( 'timelineShowMarkers', value ) );
+		ui.divider();
+		ui.rows( [ [ 'all', 'Frame All', 'fit', shortcut( 'frameAll' ) ] ], null, () => { ui.close(); frameAll(); }, { menu: true } );
+
+	}, { chevron: false } );
+	const markerMenu = menuButton( bar, 'Marker', ui => {
+
+		const locked = setting( 'timelineLockMarkers', false ), any = markers().length > 0, chosen = markerSelection.size > 0;
+		ui.check( 'Lock Markers', locked, value => set( 'timelineLockMarkers', value ) );
+		ui.rows( [
+			[ 'previous', 'Jump to Previous Marker', 'keyPrevious', '', ! any ],
+			[ 'next', 'Jump to Next Marker', 'keyNext', '', ! any ],
+			[ 'bind', 'Bind Camera to Markers', 'camera', shortcut( 'markerBindCamera' ) ]
+		], null, value => value === 'bind' ? bindCamera() : jumpMarker( value === 'next' ? 1 : - 1 ), { menu: true } );
+		ui.heading( 'Select' );
+		ui.segmented( [ [ 'all', 'All' ], [ 'none', 'None' ], [ 'invert', 'Invert' ], [ 'before', 'Before' ], [ 'after', 'After' ] ],
+			() => false, selectMarkers, 'Select markers' );
+		ui.divider();
+		ui.rows( [
+			[ 'rename', 'Rename Marker', 'edit', shortcut( 'markerRename' ), ! chosen ],
+			[ 'delete', 'Delete Marker', 'delete', shortcut( 'markerDelete' ), locked || ! chosen ],
+			[ 'duplicate', 'Duplicate Marker', 'duplicate', shortcut( 'markerDuplicate' ), locked || ! chosen ],
+			[ 'add', 'Add Marker', 'marker', shortcut( 'markerAdd' ) ]
+		], null, value => ( { rename: renameMarker, delete: deleteMarkers, duplicate: duplicateMarkers, add: addMarker } )[ value ](), { menu: true } );
+
+	}, { chevron: false } );
+	const playbackMenu = menuButton( bar, 'Playback', ui => {
+
+		ui.heading( 'Sync' );
+		ui.segmented( [ [ 'every', 'Play Every Frame' ], [ 'drop', 'Frame Dropping' ] ],
+			value => setting( 'timelineSync', 'drop' ) === value, value => set( 'timelineSync', value ), 'Sync' );
+		ui.check( 'Limit to Frame Range', setting( 'timelineLimitRange', false ), value => set( 'timelineLimitRange', value ) );
+		ui.heading( 'Loop' );
+		ui.segmented( [ [ 'infinite', 'Infinite' ], [ 'pingpong', 'Ping-Pong' ], [ 'once', 'Once' ] ],
+			value => setting( 'timelineLoop', 'infinite' ) === value, value => set( 'timelineLoop', value ), 'Loop' );
+		ui.divider();
+		ui.buttons( [ [ 'Set Start Frame', () => setRange( 'start', frameNow() ) ], [ 'Set End Frame', () => setRange( 'end', frameNow() ) ] ] );
+
+	} );
+
+	const keying = group( 'scene-timeline-pair' );
+	keying.append( autoKey );
+	menuButton( keying, 'Keyframing', ui => {
+
+		ui.heading( 'Keying Set' );
+		if ( armed.size ) ui.rows( [ ...armed ].map( ( [ id, target ] ) => [ id, targetName( target ), 'keyframe' ] ),
+			() => true, id => { armed.delete( id ); refresh(); } );
+		const chosen = chosenTarget();
+		ui.buttons( [ [ 'Add Parameter', () => toggleArmed( chosen ), ! chosen || armed.has( targetId( chosen ) ) ],
+			[ 'Clear', () => { armed.clear(); refresh(); }, ! armed.size ] ] );
+		ui.heading( 'New Keyframes' );
+		ui.rows( keyTypes, value => setting( 'timelineKeyType', 'keyframe' ) === value, value => set( 'timelineKeyType', value ) );
+		ui.heading( 'Auto Keying' );
+		ui.segmented( [ [ 'add', 'Add & Replace' ], [ 'replace', 'Replace' ] ],
+			value => setting( 'timelineAutoKeyMode', 'add' ) === value, value => set( 'timelineAutoKeyMode', value ), 'Auto keying mode' );
+		ui.check( 'Only Active Keying Set', setting( 'timelineOnlyKeyingSet', false ), value => set( 'timelineOnlyKeyingSet', value ) );
+
+	}, { glyph: 'keyframe' } );
+
+	const transport = group( 'scene-timeline-transport' );
+	button( transport, 'Jump to Endpoint', () => jumpEndpoint( false ), 'jumpStart' );
+	button( transport, 'Step Back', () => stepFrame( - 1 ), 'frameBack' );
+	button( transport, 'Jump to Previous Keyframe', () => jumpKeyframe( - 1 ), 'keyPrevious' );
+	const reverse = button( transport, 'Play Reverse', () => togglePlayback( - 1 ), 'playReverse' );
+	transport.append( play );
+	play.onclick = () => togglePlayback( 1 );
+	button( transport, 'Jump to Next Keyframe', () => jumpKeyframe( 1 ), 'keyNext' );
+	button( transport, 'Step Forward', () => stepFrame( 1 ), 'frameForward' );
+	button( transport, 'Jump to End', () => jumpEndpoint( true ), 'jumpEnd' );
+	menuButton( transport, 'Frame Navigation', ui => {
+
+		ui.check( 'Wrap Timeline Navigation', setting( 'timelineWrap', false ), value => set( 'timelineWrap', value ) );
+		ui.heading( 'Jump Unit' );
+		ui.segmented( [ [ 'frame', 'Frame' ], [ 'second', 'Second' ] ],
+			value => setting( 'timelineJumpUnit', 'frame' ) === value, value => set( 'timelineJumpUnit', value ), 'Jump unit' );
+		ui.number( 'Delta', setting( 'timelineJumpDelta', 1 ), value => set( 'timelineJumpDelta', value ), { min: .001, step: 1 } );
+
+	}, { glyph: 'down', chevron: false } );
+
+	const snapping = group( 'scene-timeline-pair' );
+	const snapToggle = button( snapping, 'Snap', () => set( 'timelineSnap', ! setting( 'timelineSnap', true ) ), 'timelineSnap' );
+	menuButton( snapping, 'Snapping', ui => {
+
+		ui.number( 'Snap Distance', setting( 'timelineSnapDistance', 20 ), value => set( 'timelineSnapDistance', value ), { min: 1, max: 200, unit: 'px' } );
+		ui.heading( 'Snap Target' );
+		const targets = setting( 'timelineSnapTargets', [ 'frames' ] );
+		ui.rows( [ [ 'frames', 'Frames' ], [ 'seconds', 'Seconds' ], [ 'markers', 'Markers' ], [ 'keyframes', 'Keyframes' ], [ 'strips', 'Clips' ] ],
+			value => targets.includes( value ),
+			value => set( 'timelineSnapTargets', targets.includes( value ) ? targets.filter( item => item !== value ) : [ ...targets, value ] ) );
+
+	}, { glyph: 'down', chevron: false } );
+
+	const range = group( 'scene-timeline-range' );
+	const previewToggle = button( range, 'Use Preview Range', togglePreview, 'previewRange' );
+	const startField = number( range, 'Start', 0, value => setRange( 'start', value ) );
+	const endField = number( range, 'End', 0, value => setRange( 'end', value ) );
+	const status = element( 'output', bar );
+	status.className = 'scene-timeline-status';
+	status.setAttribute( 'aria-live', 'polite' );
+	bar.append( viewSelect, viewMenu, markerMenu, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
+		frame.parentElement, range, fps.parentElement, addClipButton, readout, status );
+
+	function notice( text ) {
+
+		status.textContent = text;
+		clearTimeout( noticeTimer );
+		noticeTimer = setTimeout( () => { if ( status.textContent === text ) status.textContent = ''; }, 2500 );
+
+	}
+
+	function targetName( target ) {
+
+		const object = context.object( target.object );
+		return ( object?.name || object?.type || 'Missing object' ) + ' · ' + target.label;
+
+	}
+
+	// Frames: the scene range, or the preview range while it is on.
+	function rangeFrames( doc = data() ) {
+
+		if ( doc.usePreview && doc.previewRange ) return doc.previewRange;
+		const { start } = timelineFrameRange( doc );
+		const end = Number.isFinite( doc.frameEnd ) ? doc.frameEnd : Math.ceil( playbackEnd() * doc.fps - 1e-6 );
+		return { start, end: Math.max( start, end ) };
+
+	}
+
+	// Seconds that playback runs between.
+	function playBounds() {
+
+		const doc = data(), frames = rangeFrames( doc );
+		const end = doc.usePreview || Number.isFinite( doc.frameEnd ) ? frames.end / doc.fps : playbackEnd();
+		return { start: Math.min( frames.start / doc.fps, end ), end };
+
+	}
+
+	function clampRange( at ) {
+
+		if ( ! setting( 'timelineLimitRange', false ) ) return at;
+		const { start, end } = playBounds();
+		return MathUtils.clamp( at, start, Math.max( start, end ) );
+
+	}
+
+	const frameNow = () => Math.round( time * data().fps );
+
+	function setRange( edge, value ) {
+
+		const at = Math.max( 0, Math.round( value ) );
+		modify( edge === 'start' ? 'Set start frame' : 'Set end frame', doc => {
+
+			const current = { ...rangeFrames( doc ) };
+			current[ edge ] = at;
+			if ( current.end < current.start ) current[ edge === 'start' ? 'end' : 'start' ] = at;
+			if ( doc.usePreview ) doc.previewRange = current;
+			else {
+
+				doc.frameStart = current.start;
+				if ( edge === 'end' || Number.isFinite( doc.frameEnd ) || current.end !== rangeFrames( doc ).end ) doc.frameEnd = current.end;
+
+			}
+
+		} );
+
+	}
+
+	function togglePreview() {
+
+		modify( data().usePreview ? 'Clear preview range' : 'Use preview range', doc => {
+
+			doc.usePreview = ! doc.usePreview;
+			if ( doc.usePreview && ! doc.previewRange ) doc.previewRange = { ...rangeFrames( doc ) };
+
+		} );
+
+	}
+
+	function stepFrame( sign ) {
+
+		const delta = Number( setting( 'timelineJumpDelta', 1 ) ) || 1;
+		let at = time + sign * delta * ( setting( 'timelineJumpUnit', 'frame' ) === 'second' ? 1 : 1 / data().fps );
+		const { start, end } = playBounds();
+		if ( setting( 'timelineWrap', false ) && end > start ) {
+
+			if ( at > end + 1e-6 ) at = start;
+			else if ( at < start - 1e-6 ) at = end;
+
+		}
+		seek( clampRange( Math.max( 0, at ) ) );
+
+	}
+
+	function jumpEndpoint( toEnd ) {
+
+		const { start, end } = playBounds();
+		seek( toEnd ? end : start );
+
+	}
+
+	function jumpKeyframe( sign ) {
+
+		const selected = new Set( editor.selector.selection.map( object => object.uuid ) );
+		const times = [];
+		for ( const entry of data().clips ) for ( const track of entry.tracks ) {
+
+			if ( selected.size && ! selected.has( track.target.object ) ) continue;
+			for ( const key of track.keys ) times.push( clipSceneTime( entry, key.time ) );
+
+		}
+		const gap = .5 / data().fps;
+		const next = sign > 0 ? Math.min( ...times.filter( at => at > time + gap ) ) : Math.max( ...times.filter( at => at < time - gap ) );
+		if ( Number.isFinite( next ) ) seek( next );
+		else notice( 'No more keyframes to jump to' );
+
+	}
+
+	// Markers: Blender's named frames, optionally bound to a camera.
+	function selectMarkers( mode ) {
+
+		const frame = frameNow();
+		const all = markers();
+		markerSelection = new Set( all.filter( marker => mode === 'all' || mode === 'invert' && ! markerSelection.has( marker.id ) ||
+			mode === 'before' && marker.frame <= frame || mode === 'after' && marker.frame >= frame ).map( marker => marker.id ) );
+		drawLanes();
+
+	}
+
+	function addMarker() {
+
+		const frame = frameNow(), id = MathUtils.generateUUID();
+		markerSelection = new Set( [ id ] );
+		modify( 'Add marker', doc => { doc.markers = [ ...( doc.markers || [] ), { id, frame, name: 'F_' + String( frame ).padStart( 2, '0' ) } ]; } );
+
+	}
+
+	function deleteMarkers() {
+
+		if ( ! markerSelection.size || setting( 'timelineLockMarkers', false ) ) return;
+		const chosen = markerSelection;
+		markerSelection = new Set();
+		modify( chosen.size === 1 ? 'Delete marker' : 'Delete markers', doc => { doc.markers = ( doc.markers || [] ).filter( marker => ! chosen.has( marker.id ) ); } );
+
+	}
+
+	function duplicateMarkers() {
+
+		const chosen = markers().filter( marker => markerSelection.has( marker.id ) );
+		if ( ! chosen.length || setting( 'timelineLockMarkers', false ) ) return;
+		// The copies land at the playhead, one frame on if that is where they are.
+		const offset = frameNow() - Math.min( ...chosen.map( marker => marker.frame ) ) || 1;
+		const copies = chosen.map( marker => ( { ...marker, id: MathUtils.generateUUID(), frame: Math.max( 0, marker.frame + offset ) } ) );
+		markerSelection = new Set( copies.map( marker => marker.id ) );
+		modify( 'Duplicate markers', doc => { doc.markers = [ ...( doc.markers || [] ), ...copies ]; } );
+
+	}
+
+	async function renameMarker() {
+
+		const marker = markers().findLast( item => markerSelection.has( item.id ) );
+		if ( ! marker ) return;
+		const name = await appPrompt( 'Marker name', marker.name, { title: 'Rename Marker' } );
+		if ( name == null || name === marker.name ) return;
+		modify( 'Rename marker', doc => { doc.markers = doc.markers.map( item => item.id === marker.id ? { ...item, name } : item ); } );
+
+	}
+
+	function jumpMarker( sign ) {
+
+		const frame = frameNow();
+		const frames = markers().map( marker => marker.frame );
+		const next = sign > 0 ? Math.min( ...frames.filter( at => at > frame ) ) : Math.max( ...frames.filter( at => at < frame ) );
+		if ( Number.isFinite( next ) ) seek( next / data().fps );
+		else notice( 'No more markers to jump to' );
+
+	}
+
+	function bindCamera() {
+
+		const camera = editor.selected?.isCamera && editor.selected !== editor.camera ? editor.selected : null;
+		if ( ! camera ) return notice( 'Select a camera to bind to the marker' );
+		const frame = frameNow();
+		modify( 'Bind camera to markers', doc => {
+
+			const list = [ ...( doc.markers || [] ) ];
+			const at = list.findIndex( marker => marker.frame === frame );
+			if ( at >= 0 ) list[ at ] = { ...list[ at ], camera: camera.uuid };
+			else list.push( { id: MathUtils.generateUUID(), frame, name: camera.name || 'F_' + String( frame ).padStart( 2, '0' ), camera: camera.uuid } );
+			doc.markers = list;
+
+		} );
+
+	}
+
+	// During preview, the viewport cuts to the camera bound to the current marker.
+	function applyMarkerCamera() {
+
+		const uuid = previewing ? markerCamera( data(), time ) : undefined;
+		if ( uuid === lastMarkerCamera ) return;
+		const previous = editor.mainCameraSource;
+		lastMarkerCamera = editor.markerCamera = uuid;
+		const next = editor.mainCameraSource;
+		if ( next === previous ) return;
+		if ( editor.viewportCamera === previous && previous !== editor.camera ) editor.setViewportCamera( next.uuid );
+		else signals.viewportCameraChanged.dispatch();
+
+	}
+
+	// Dragged times snap to elements within the snap distance, else to increments.
+	function snapDrag( value, end, width, exclude ) {
+
+		if ( ! setting( 'timelineSnap', true ) ) return Math.max( 0, value );
+		const targets = new Set( setting( 'timelineSnapTargets', [ 'frames' ] ) );
+		const fps = data().fps;
+		let best, distance = Number( setting( 'timelineSnapDistance', 20 ) ) / Math.max( 1, width ) * end;
+		const consider = at => {
+
+			const gap = Math.abs( at - value );
+			if ( gap <= distance ) {
+
+				best = at;
+				distance = gap;
+
+			}
+
+		};
+		if ( targets.has( 'markers' ) ) for ( const marker of markers() ) if ( marker !== exclude ) consider( marker.frame / fps );
+		for ( const entry of data().clips ) {
+
+			if ( targets.has( 'strips' ) && entry !== exclude ) {
+
+				consider( entry.start );
+				consider( entry.start + entry.duration );
+
+			}
+			if ( targets.has( 'keyframes' ) ) for ( const track of entry.tracks ) for ( const key of track.keys ) if ( key !== exclude ) consider( clipSceneTime( entry, key.time ) );
+
+		}
+		if ( best !== undefined ) return Math.max( 0, best );
+		if ( targets.has( 'frames' ) ) return snapTime( value );
+		if ( targets.has( 'seconds' ) ) return Math.max( 0, Math.round( value ) );
+		return Math.max( 0, value );
+
+	}
+
+	function syncHeader() {
+
+		const doc = data(), frames = rangeFrames( doc );
+		for ( const [ field, value ] of [ [ startField, frames.start ], [ endField, frames.end ] ] ) if ( document.activeElement !== field ) field.value = value;
+		previewToggle.setAttribute( 'aria-pressed', String( Boolean( doc.usePreview ) ) );
+		range.classList.toggle( 'preview', Boolean( doc.usePreview ) );
+		startField.parentElement.title = doc.usePreview ? 'Preview range start' : 'Start frame';
+		endField.parentElement.title = doc.usePreview ? 'Preview range end' : 'End frame';
+		snapToggle.setAttribute( 'aria-pressed', String( setting( 'timelineSnap', true ) ) );
+		popover.redraw();
+
+	}
 
 	function newClip( doc, animation ) {
 
@@ -275,7 +684,10 @@ function Animation( editor ) {
 	function autoKeyCommand( command ) {
 
 		if ( ! autoKeyEnabled() || playing || recording || editor.history.historyDisabled ) return command;
-		const samples = autoKeySamples( editor, command ).filter( ( { target } ) => timelineBinding( context, target ) );
+		let samples = autoKeySamples( editor, command ).filter( ( { target } ) => timelineBinding( context, target ) );
+		// Replace keys only properties that are already animated.
+		if ( setting( 'timelineAutoKeyMode', 'add' ) === 'replace' ) samples = samples.filter( ( { target } ) => data().clips.some( clip => trackAt( clip, target ) ) );
+		if ( setting( 'timelineOnlyKeyingSet', false ) && armed.size ) samples = samples.filter( ( { target } ) => armed.has( targetId( stableTarget( target ) ) ) );
 		if ( ! samples.length ) return command;
 		const at = snapTime( time );
 		const wrapped = new MultiCmdsCommand( editor, [ command ], () => {
@@ -457,9 +869,17 @@ function Animation( editor ) {
 
 	}
 
+	// Blender's I with nothing under the pointer keys the selection's transforms.
+	function selectionTransforms() {
+
+		return editor.selector.selection.filter( object => object.parent && object !== editor.camera )
+			.flatMap( object => [ 'position', 'rotation', 'scale' ].map( property => ( { object: object.uuid, kind: 'object', property, label: property } ) ) );
+
+	}
+
 	function keyTargets( target ) {
 
-		const targets = target ? [ target ].flat() : armed.size ? [ ...armed.values() ] : [ chosenTarget() ];
+		const targets = target ? [ target ].flat() : armed.size ? [ ...armed.values() ] : chosenTarget() ? [ chosenTarget() ] : selectionTransforms();
 		return targets.filter( Boolean ).map( stableTarget ).filter( Boolean ).map( ( { option, ...target } ) => target );
 
 	}
@@ -561,6 +981,11 @@ function Animation( editor ) {
 		}
 		const interpolation = holdsValue( target, value ) ? 'hold' : 'linear';
 		putKey( track, relative, value, interpolation );
+		// Blender's keyframe types (New Keyframes); recorded keys stay plain.
+		const type = continuous ? 'keyframe' : setting( 'timelineKeyType', 'keyframe' );
+		const key = track.keys.find( item => Math.abs( item.time - relative ) < 1e-6 );
+		if ( key && type === 'keyframe' ) delete key.type;
+		else if ( key ) key.type = type;
 		if ( ! continuous ) {
 
 			channel = targetId( target );
@@ -602,6 +1027,7 @@ function Animation( editor ) {
 	function pulse() {
 
 		runtime.apply( data(), time );
+		applyMarkerCamera();
 		signals.timelineFrameChanged.dispatch();
 		refreshTimelineKeyControls( editor.timeline );
 
@@ -612,22 +1038,36 @@ function Animation( editor ) {
 		if ( recording ) finishRecord();
 		playing = previewing = false;
 		time = 0;
+		direction = 1;
 		runtime.clear();
+		applyMarkerCamera();
 		signals.timelineFrameChanged.dispatch();
 		refreshTimelineKeyControls( editor.timeline );
 		refreshTransport();
 
 	}
 
-	function togglePlayback() {
+	// Play forward (1) or in reverse (-1); the same direction again pauses.
+	function togglePlayback( towards = 1 ) {
 
 		if ( recording ) return finishRecord();
-		const end = playbackEnd();
-		if ( ! end ) return;
-		playing = ! playing;
-		if ( playing ) signals.timelinePlaybackStarted.dispatch();
-		else signals.timelineFrameChanged.dispatch();
-		if ( playing && time >= end ) time = 0;
+		const { start, end } = playBounds();
+		if ( ! ( end > 0 ) ) return;
+		if ( playing && direction === towards ) {
+
+			playing = false;
+			signals.timelineFrameChanged.dispatch();
+
+		} else {
+
+			if ( ! playing ) signals.timelinePlaybackStarted.dispatch();
+			playing = true;
+			direction = towards;
+			frameClock = 0;
+			if ( towards > 0 && ( time >= end - 1e-6 || time < start - 1e-6 ) ) time = start;
+			if ( towards < 0 && ( time <= start + 1e-6 || time > end + 1e-6 ) ) time = end;
+
+		}
 		previewing = true;
 		refreshTransport();
 
@@ -670,9 +1110,9 @@ function Animation( editor ) {
 	function tick( delta ) {
 
 		if ( ! playing ) return false;
-		time += delta;
 		if ( recording ) {
 
+			time += delta;
 			const f = Math.floor( time * draft.fps );
 			if ( f > recording.frame ) {
 
@@ -696,17 +1136,41 @@ function Animation( editor ) {
 
 		} else {
 
-			const end = playbackEnd();
-			if ( time >= end && loop ) time %= end || 1;
-			else if ( time >= end ) {
+			// Play Every Frame steps one frame at a time, at most once per frame.
+			const step = 1 / data().fps;
+			let advance = delta;
+			if ( setting( 'timelineSync', 'drop' ) === 'every' ) {
 
-				time = end;
-				playing = false;
+				frameClock += delta;
+				if ( frameClock < step - 1e-9 ) advance = 0;
+				else {
+
+					advance = step;
+					frameClock = Math.min( frameClock - step, step );
+
+				}
+
+			}
+			time += advance * direction;
+			const { start, end } = playBounds();
+			const mode = end > start ? setting( 'timelineLoop', 'infinite' ) : 'once';
+			if ( direction > 0 && time >= end ) {
+
+				if ( mode === 'infinite' ) time = start;
+				else if ( mode === 'pingpong' ) [ time, direction ] = [ end, - 1 ];
+				else [ time, playing ] = [ end, false ];
+
+			} else if ( direction < 0 && time <= start ) {
+
+				if ( mode === 'infinite' ) time = end;
+				else if ( mode === 'pingpong' ) [ time, direction ] = [ start, 1 ];
+				else [ time, playing ] = [ start, false ];
 
 			}
 
 		}
 		runtime.apply( data(), time, recording?.ids );
+		applyMarkerCamera();
 		if ( recording && Math.floor( time * 10 ) !== Math.floor( ( time - delta ) * 10 ) ) drawLanes();
 		refreshTransport();
 		refreshTimelineKeyControls( editor.timeline );
@@ -722,9 +1186,13 @@ function Animation( editor ) {
 	function refreshTransport() {
 
 		if ( document.activeElement !== frame ) frame.value = Math.round( time * data().fps );
-		play.innerHTML = icon( playing ? 'pause' : 'play' );
-		play.setAttribute( 'aria-label', playing ? 'Pause timeline' : 'Play timeline' );
+		const forward = playing && direction > 0, backward = playing && direction < 0;
+		play.innerHTML = icon( forward ? 'pause' : 'play' );
+		play.setAttribute( 'aria-label', forward ? 'Pause timeline' : 'Play timeline' );
 		play.title = play.getAttribute( 'aria-label' );
+		reverse.innerHTML = icon( backward ? 'pause' : 'playReverse' );
+		reverse.setAttribute( 'aria-label', backward ? 'Pause timeline' : 'Play Reverse' );
+		reverse.title = reverse.getAttribute( 'aria-label' );
 		rec.setAttribute( 'aria-pressed', String( !! recording ) );
 		rec.lastElementChild.textContent = recording ? 'Stop recording' : 'Record';
 		rec.title = recording ? 'Stop recording' : 'Record parameter';
@@ -738,13 +1206,70 @@ function Animation( editor ) {
 			control.disabled = ! entry || time < entry.start + step - 1e-6 || time > entry.start + entry.duration - step + 1e-6;
 
 		}
-		for ( const marker of lanes.querySelectorAll( '.scene-timeline-playhead' ) ) marker.style.left = 100 * time / visibleEnd() + '%';
+		for ( const marker of lanes.querySelectorAll( '.scene-timeline-playhead' ) ) marker.style.left = viewLeft( time );
+
+	}
+
+	// The part of the timeline in view, in seconds. Without a view of its own it fits everything.
+	function viewWindow() {
+
+		return view || { start: 0, span: visibleEnd() };
+
+	}
+
+	function viewLeft( at ) {
+
+		const { start, span } = viewWindow();
+		return ( at - start ) / span * 100 + '%';
+
+	}
+
+	function laneWidth() {
+
+		return lanes.querySelector( '.scene-timeline-ruler > div' )?.getBoundingClientRect().width || 1;
+
+	}
+
+	function setViewWindow( next ) {
+
+		const fps = data().fps;
+		const span = MathUtils.clamp( next.span, 10 / fps, Math.max( 60, visibleEnd() * 8 ) );
+		view = { start: Math.max( 0, next.start ), span };
+		if ( ! viewFrame ) viewFrame = requestAnimationFrame( () => {
+
+			viewFrame = 0;
+			drawLanes();
+
+		} );
+
+	}
+
+	// Zoom by a factor around a point given as a fraction of the lane width.
+	function zoomView( factor, fraction = 0.5 ) {
+
+		const { start, span } = viewWindow();
+		const at = start + fraction * span, next = span / factor;
+		setViewWindow( { start: at - fraction * next, span: next } );
+
+	}
+
+	function panView( pixels ) {
+
+		const { start, span } = viewWindow();
+		setViewWindow( { start: start + pixels / laneWidth() * span, span } );
+
+	}
+
+	function frameAll() {
+
+		view = null;
+		drawLanes();
 
 	}
 
 	function visibleEnd() {
 
-		return Math.max( 10, Math.ceil( playbackEnd() ), Math.ceil( time ) );
+		return Math.max( 10, Math.ceil( playbackEnd() ), Math.ceil( time ), Math.ceil( rangeFrames().end / data().fps ) );
 
 	}
 
@@ -752,7 +1277,9 @@ function Animation( editor ) {
 
 		const scroll = lanes.scrollTop;
 		lanes.replaceChildren();
-		const end = visibleEnd();
+		const { start: viewStart, span } = viewWindow();
+		const end = viewStart + span;
+		const left = at => ( at - viewStart ) / span * 100 + '%';
 		const row = ( name, classes = '' ) => {
 
 			const line = element( 'div', lanes );
@@ -762,23 +1289,38 @@ function Animation( editor ) {
 			const lane = element( 'div', line );
 			const marker = element( 'span', lane );
 			marker.className = 'scene-timeline-playhead';
-			marker.style.left = time / end * 100 + '%';
+			marker.style.left = left( time );
 			return lane;
 
 		};
 		const ruler = row( 'Time', 'scene-timeline-ruler' );
-		const step = Math.max( 1, Math.ceil( end / 10 ) );
-		lanes.style.setProperty( '--timeline-tick', ( step / end * 100 ) + '%' );
-		for ( let i = 0; i <= end; i += step ) {
+		// Frames, or seconds with View › Show Seconds, at Blender-like round steps.
+		const fps = data().fps, seconds = setting( 'timelineShowSeconds', false );
+		const unit = seconds ? 1 : 1 / fps;
+		const step = [ 1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000, 2500, 5000 ].find( size => size >= span / unit / 10 ) || 10000;
+		const first = Math.ceil( viewStart / unit / step - 1e-9 ) * step;
+		lanes.style.setProperty( '--timeline-tick', ( step * unit / span * 100 ) + '%' );
+		lanes.style.setProperty( '--timeline-tick-offset', ( first * unit - viewStart ) / span * ruler.getBoundingClientRect().width + 'px' );
+		for ( let value = first; value * unit <= end + 1e-9; value += step ) {
 
-			const tick = element( 'span', ruler, i + 's' );
-			tick.style.left = i / end * 100 + '%';
+			const tick = element( 'span', ruler, seconds ? value + 's' : String( value ) );
+			tick.style.left = left( value * unit );
+
+		}
+		const frames = rangeFrames();
+		ruler.parentElement.classList.toggle( 'preview', Boolean( data().usePreview ) );
+		for ( const [ from, to ] of [ [ viewStart, frames.start / fps ], [ Math.max( viewStart, frames.end / fps ), end ] ] ) if ( to > from ) {
+
+			const shade = element( 'div', ruler );
+			shade.className = 'scene-timeline-outside';
+			shade.style.left = left( from );
+			shade.style.width = ( to - from ) / span * 100 + '%';
 
 		}
 		function secondsAt( event, lane ) {
 
 			const rect = lane.getBoundingClientRect();
-			return snapTime( MathUtils.clamp( ( event.clientX - rect.left ) / rect.width, 0, 1 ) * end );
+			return snapTime( viewStart + MathUtils.clamp( ( event.clientX - rect.left ) / rect.width, 0, 1 ) * span );
 
 		}
 
@@ -786,7 +1328,7 @@ function Animation( editor ) {
 
 			if ( recording || event.button !== 0 ) return;
 			ruler.setPointerCapture( event.pointerId );
-			const at = secondsAt( event, ruler );
+			const at = clampRange( secondsAt( event, ruler ) );
 			playing = false;
 			time = at;
 			previewing = true;
@@ -795,9 +1337,9 @@ function Animation( editor ) {
 			refreshTransport();
 
 		};
-		ruler.onpointermove = event => { if ( ruler.hasPointerCapture( event.pointerId ) ) seek( secondsAt( event, ruler ) ); };
+		ruler.onpointermove = event => { if ( ruler.hasPointerCapture( event.pointerId ) ) seek( clampRange( secondsAt( event, ruler ) ) ); };
 
-		function dragTime( node, lane, original, min, max, apply ) {
+		function dragTime( node, lane, original, min, max, apply, exclude ) {
 
 			node.onpointerdown = event => {
 
@@ -807,8 +1349,8 @@ function Animation( editor ) {
 				node.setPointerCapture( event.pointerId );
 				node.onpointermove = move => {
 
-					next = MathUtils.clamp( snapTime( original + ( move.clientX - anchor ) / width * end ), min, max );
-					node.style.left = next / end * 100 + '%';
+					next = MathUtils.clamp( snapDrag( original + ( move.clientX - anchor ) / width * span, span, width, exclude ), min, max );
+					node.style.left = left( next );
 
 				};
 				node.onpointerup = () => {
@@ -820,7 +1362,7 @@ function Animation( editor ) {
 				node.onpointercancel = () => {
 
 					node.onpointermove = null;
-					node.style.left = original / end * 100 + '%';
+					node.style.left = left( original );
 
 				};
 
@@ -828,14 +1370,53 @@ function Animation( editor ) {
 
 		}
 
+		if ( setting( 'timelineShowMarkers', true ) && markers().length ) {
+
+			const lane = row( 'Markers', 'scene-timeline-markers' );
+			lane.onclick = event => {
+
+				if ( event.target !== lane ) return;
+				markerSelection = new Set();
+				drawLanes();
+
+			};
+			const locked = setting( 'timelineLockMarkers', false );
+			for ( const marker of markers() ) {
+
+				const mark = element( 'button', lane );
+				mark.type = 'button';
+				mark.className = 'scene-timeline-marker';
+				mark.innerHTML = icon( marker.camera ? 'camera' : 'marker' );
+				element( 'span', mark, marker.name );
+				mark.title = marker.name + ' · frame ' + marker.frame + ( marker.camera ? ' · ' + ( context.object( marker.camera )?.name || 'missing camera' ) : '' );
+				mark.setAttribute( 'aria-pressed', String( markerSelection.has( marker.id ) ) );
+				mark.style.left = left( marker.frame / data().fps );
+				mark.onclick = event => {
+
+					if ( event.shiftKey ) markerSelection.has( marker.id ) ? markerSelection.delete( marker.id ) : markerSelection.add( marker.id );
+					else markerSelection = new Set( [ marker.id ] );
+					drawLanes();
+
+				};
+				if ( ! locked ) dragTime( mark, lane, marker.frame / data().fps, 0, Infinity, at => {
+
+					const frame = Math.round( at * data().fps );
+					markerSelection = new Set( [ marker.id ] );
+					modify( 'Move marker', doc => { doc.markers = doc.markers.map( item => item.id === marker.id ? { ...item, frame } : item ); } );
+
+				}, marker );
+
+			}
+
+		}
 		for ( const entry of data().clips ) {
 
 			const lane = row( entry.name, entry.id === selection ? 'selected' : '' );
 			const clipButton = button( lane, entry.name, null );
 			clipButton.classList.add( 'scene-timeline-clip' );
 			clipButton.classList.toggle( 'imported-clip', Boolean( entry.animation ) );
-			clipButton.style.left = entry.start / end * 100 + '%';
-			clipButton.style.width = entry.duration / end * 100 + '%';
+			clipButton.style.left = left( entry.start );
+			clipButton.style.width = entry.duration / span * 100 + '%';
 			clipButton.onclick = () => {
 
 				if ( recording ) return;
@@ -848,7 +1429,7 @@ function Animation( editor ) {
 				selectClip( entry.id );
 				modify( 'Move timeline clip', doc => doc.clips.find( clip => clip.id === entry.id ).start = start );
 
-			} );
+			}, entry );
 			if ( mode === 'nla' || mode !== 'dope' && entry.id !== selection ) continue;
 			for ( const track of entry.tracks ) {
 
@@ -869,9 +1450,9 @@ function Animation( editor ) {
 						refresh();
 
 					} );
-					mark.classList.add( 'scene-timeline-key' );
+					mark.classList.add( 'scene-timeline-key', 'key-' + ( key.type || 'keyframe' ) );
 					mark.setAttribute( 'aria-pressed', String( channel === id && keyTime === key.time ) );
-					mark.style.left = ( clipSceneTime( entry, key.time ) ) / end * 100 + '%';
+					mark.style.left = left( clipSceneTime( entry, key.time ) );
 					dragTime( mark, trackLane, clipSceneTime( entry, key.time ), entry.start, entry.start + entry.duration, at => {
 
 						selection = entry.id;
@@ -884,7 +1465,7 @@ function Animation( editor ) {
 
 						} );
 
-					} );
+					}, key );
 
 				}
 
@@ -897,6 +1478,7 @@ function Animation( editor ) {
 
 	function refresh() {
 
+		syncHeader();
 		if ( mode === 'curves' && ! numericTracks().some( track => targetId( track.target ) === channel ) ) {
 
 			const track = numericTracks()[ 0 ];
@@ -1059,8 +1641,60 @@ function Animation( editor ) {
 		}
 
 	} );
+	// Navigate the timeline: the wheel or a pinch zooms at the pointer, a sideways swipe or Shift+wheel
+	// pans, an up-and-down swipe scrolls the rows, and the middle button drags, as in Blender.
+	lanes.addEventListener( 'wheel', event => {
+
+		if ( event.target.closest( 'input, select, textarea' ) ) return;
+		const rect = lanes.querySelector( '.scene-timeline-ruler > div' )?.getBoundingClientRect();
+		if ( ! rect ) return;
+		const gesture = readWheel( event );
+		event.preventDefault();
+		if ( gesture.zoom ) return zoomView( gesture.zoom, MathUtils.clamp( ( event.clientX - rect.left ) / rect.width, 0, 1 ) );
+		if ( gesture.x ) panView( gesture.x );
+		if ( gesture.y ) lanes.scrollTop += gesture.y;
+
+	}, { passive: false } );
+	lanes.addEventListener( 'mousedown', event => { if ( event.button === 1 ) event.preventDefault(); } );
+	lanes.addEventListener( 'pointerdown', event => {
+
+		if ( event.button !== 1 ) return;
+		event.preventDefault();
+		event.stopPropagation();
+		const x0 = event.clientX, y0 = event.clientY, top = lanes.scrollTop;
+		const { start, span } = viewWindow(), width = laneWidth();
+		const zoom = event.ctrlKey; // Ctrl+middle drag zooms, as in Blender
+		lanes.classList.add( 'panning' );
+		const move = drag => {
+
+			if ( zoom ) {
+
+				const factor = Math.exp( ( drag.clientX - x0 ) * 0.01 );
+				setViewWindow( { start: start + span * ( 1 - 1 / factor ) / 2, span: span / factor } );
+
+			} else {
+
+				setViewWindow( { start: start - ( drag.clientX - x0 ) / width * span, span } );
+				lanes.scrollTop = top - ( drag.clientY - y0 );
+
+			}
+
+		};
+		const up = () => {
+
+			lanes.classList.remove( 'panning' );
+			window.removeEventListener( 'pointermove', move );
+			window.removeEventListener( 'pointerup', up );
+
+		};
+		window.addEventListener( 'pointermove', move );
+		window.addEventListener( 'pointerup', up );
+
+	}, true );
+
 	function reset() {
 
+		view = null;
 		stop();
 		armed.clear();
 		selectClip();
@@ -1080,6 +1714,14 @@ function Animation( editor ) {
 		get time() { return time; },
 		get view() { return mode; },
 		seek, setView, editClip, setDriver,
+		commands: {
+			animationPlayReverse: () => togglePlayback( - 1 ), frameStepBack: () => stepFrame( - 1 ), frameStepForward: () => stepFrame( 1 ),
+			keyframePrevious: () => jumpKeyframe( - 1 ), keyframeNext: () => jumpKeyframe( 1 ),
+			frameJumpStart: () => jumpEndpoint( false ), frameJumpEnd: () => jumpEndpoint( true ),
+			markerAdd: addMarker, markerRename: renameMarker, markerDelete: deleteMarkers, markerDuplicate: duplicateMarkers,
+			markerBindCamera: bindCamera, timelineFrameAll: frameAll, timelineShowSeconds: () => set( 'timelineShowSeconds', ! setting( 'timelineShowSeconds', false ) ),
+			frameSetStart: () => setRange( 'start', frameNow() ), frameSetEnd: () => setRange( 'end', frameNow() )
+		},
 		withBase: callback => runtime.withBase( callback ),
 		addImported: ( object, clip ) => modify( 'Add imported animation clip', doc => newClip( doc,
 			{ object: object.uuid, name: clip.name || 'Imported animation', duration: clip.duration, uuid: clip.uuid } ) )

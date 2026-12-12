@@ -147,7 +147,31 @@ export class Engine {
 
 	get duration() {
 
-		return timelineEnd( timelineData( this.scene ) );
+		const data = timelineData( this.scene );
+		return Number.isFinite( data.frameEnd ) ? data.frameEnd / ( data.fps || 30 ) : timelineEnd( data );
+
+	}
+
+	// Cut to the camera bound to the current marker, keeping the view's aspect.
+	applyMarkerCamera( time ) {
+
+		// Same rule as markerCamera() in TimelineData.js, kept here so a cached
+		// copy of that module cannot break the engine.
+		const data = timelineData( this.scene );
+		const bound = ( data.markers || [] ).filter( marker => marker.camera ).sort( ( a, b ) => a.frame - b.frame );
+		if ( ! bound.length ) return;
+		const frame = time * ( data.fps || 30 ) + 1e-6;
+		const uuid = ( bound.findLast( marker => marker.frame <= frame ) || bound[ 0 ] ).camera;
+		if ( ! uuid || uuid === this.camera?.uuid ) return;
+		const camera = this.scene.getObjectByProperty( 'uuid', uuid );
+		if ( ! camera?.isCamera ) return;
+		if ( camera.isPerspectiveCamera && this.camera?.isPerspectiveCamera && camera.aspect !== this.camera.aspect ) {
+
+			camera.aspect = this.camera.aspect;
+			camera.updateProjectionMatrix();
+
+		}
+		this.setCamera( camera );
 
 	}
 
@@ -177,6 +201,7 @@ export class Engine {
 		try {
 
 			this.timeline.apply( timelineData( this.scene ), time );
+			this.applyMarkerCamera( time );
 			this.physics?.applyPose();
 			this.simulation.advanceTo( time, 8 );
 			this.scripts.dispatch( 'update', { time: time * 1000, delta: ( time - previous ) * 1000 } );
@@ -204,6 +229,7 @@ export class Engine {
 		this.physics?.initialize();
 		this.physics?.rewindIfNeeded( time );
 		this.timeline.apply( timelineData( this.scene ), time );
+		this.applyMarkerCamera( time );
 		this.physics?.applyPose();
 		this.simulation.advanceTo( time );
 		this.scripts.dispatch( 'update', { time: time * 1000, delta: Math.max( 0, time - this.lastSeek ) * 1000 } );

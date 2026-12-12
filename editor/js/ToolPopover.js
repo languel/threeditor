@@ -2,7 +2,7 @@
 // Option+Control+click in the viewport). Brush tools show their full settings
 // panel; other tools list their choices.
 
-import { modelButton } from './modeling/ModelControls.js?v=ground-glyph-2';
+import { modelButton } from './modeling/ModelControls.js?v=timeline-blender';
 
 export function addToolPopover( editor ) {
 

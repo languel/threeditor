@@ -1,8 +1,8 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=ground-glyph-2';
-import { transformSnapStep } from './TransformSettings.js?v=ground-glyph-2';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=timeline-gestures-2';
+import { transformSnapStep } from './TransformSettings.js?v=timeline-blender';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
-import { snapOptions } from './modeling/TransformGesture.js?v=ground-glyph-2';
+import { snapOptions } from './modeling/TransformGesture.js?v=timeline-blender';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
@@ -19,11 +19,11 @@ import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=origin-dot';
-import { ViewportControls } from './Viewport.Controls.js?v=ground-glyph-2';
+import { ViewportControls } from './Viewport.Controls.js?v=timeline-gestures';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
-import { ViewportSidebar } from './Viewport.Sidebar.js?v=ground-glyph-2';
+import { ViewportSidebar } from './Viewport.Sidebar.js?v=timeline-blender';
 
 import { ViewHelper } from './Viewport.ViewHelper.js?v=viewport-tools';
 import { XR } from './Viewport.XR.js';
@@ -38,15 +38,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=ground-glyph-2';
+import { ViewportTools } from './modeling/ViewportTools.js?v=timeline-gestures';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
-import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=ground-glyph-2';
+import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=timeline-blender';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from '../../engine/modeling/LightView.js';
 import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
 import { resolveUVWarp } from '../../engine/modeling/UVWarp.js';
 import { activeCameraLens } from '../../engine/modeling/CameraLens.js';
-import { ModelViewport } from './modeling/ModelViewport.js?v=ground-glyph-2';
+import { ModelViewport } from './modeling/ModelViewport.js?v=timeline-blender';
 import { PostProcessingHost } from '../../engine/render/PostProcessing.js';
 import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
@@ -332,7 +332,9 @@ function Viewport( editor ) {
 	for ( const type of [ 'pointerup', 'pointercancel', 'lostpointercapture' ] ) container.dom.addEventListener( type, event => {
 
 		if ( gizmoDrag?.id !== event.pointerId || type === 'pointerup' && event.button !== 0 ) return;
-		endGizmoDrag( type !== 'pointerup' );
+		// A quick release can lose pointer capture before its pointerup arrives. Keep the move the
+		// user already sees; only Escape or an explicit cancel puts the object back, as in Blender.
+		endGizmoDrag( false );
 		event.stopImmediatePropagation();
 
 	}, true );

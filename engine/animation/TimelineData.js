@@ -11,6 +11,28 @@ export function timelineEnd( data ) {
 
 }
 
+// Blender's scene frame range. frameStart and frameEnd are optional; without
+// frameEnd the range ends with the last clip.
+export function timelineFrameRange( data ) {
+
+	const fps = data.fps || 30;
+	const start = Number.isFinite( data.frameStart ) ? Math.max( 0, data.frameStart ) : 0;
+	const end = Number.isFinite( data.frameEnd ) ? data.frameEnd : Math.ceil( timelineEnd( data ) * fps - 1e-6 );
+	return { start, end: Math.max( start, end ) };
+
+}
+
+// The camera bound to the last marker at or before time (Bind Camera to
+// Markers); before the first bound marker, that marker's camera.
+export function markerCamera( data, time ) {
+
+	const bound = ( data.markers || [] ).filter( marker => marker.camera ).sort( ( a, b ) => a.frame - b.frame );
+	if ( ! bound.length ) return undefined;
+	const frame = time * ( data.fps || 30 ) + 1e-6;
+	return ( bound.findLast( marker => marker.frame <= frame ) || bound[ 0 ] ).camera;
+
+}
+
 export function targetId( target ) {
 
 	const { kind, object, property, slot, scriptId, constraintId, index, map } = target;

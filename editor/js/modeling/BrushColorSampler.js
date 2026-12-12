@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=ground-glyph-2';
+import { pencilBrush } from './PencilBrush.js?v=timeline-blender';
 
 export function createBrushColorSampler( editor ) {
 

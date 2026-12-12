@@ -1,3 +1,4 @@
+import { readWheel } from '../WheelGestures.js?v=timeline-gestures-2';
 import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, removeNode } from '../../../engine/nodes/NodeGraph.js';
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode, wireBend } from './NodeGraphEdits.js';
 import { createNodeCatalog } from './NodeCatalog.js';
@@ -796,8 +797,18 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 
 		if ( event.target.closest( 'input, select' ) ) return;
 		event.preventDefault();
+		// The wheel or a pinch zooms; a two-finger swipe, Ctrl+wheel or Shift+wheel pans (WheelGestures.js).
+		const gesture = readWheel( event );
+		if ( ! gesture.zoom ) {
+
+			view.x -= gesture.x;
+			view.y -= gesture.y;
+			updateView();
+			return;
+
+		}
 		const p = point( event );
-		const scale = Math.max( .2, Math.min( 2, view.scale * Math.exp( - event.deltaY * .002 ) ) );
+		const scale = Math.max( .2, Math.min( 2, view.scale * gesture.zoom ) );
 		view.x = p.x - ( p.x - view.x ) * scale / view.scale;
 		view.y = p.y - ( p.y - view.y ) * scale / view.scale;
 		view.scale = scale;
@@ -877,7 +888,7 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 		drawWires();
 
 	} );
-	board.addEventListener( 'pointerup', event => {
+	function finishPointer( event ) {
 
 		if ( gesture?.id !== event.pointerId ) return;
 		const { port, positions, moved, stroke, mute, detach: detachLinks, box, extend, start, moveOutputs } = gesture;
@@ -953,7 +964,8 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 		}
 		drawWires();
 
-	} );
+	}
+	board.addEventListener( 'pointerup', finishPointer );
 	function cancelPointer( event ) {
 
 		if ( gesture?.id !== event.pointerId ) return;
@@ -962,7 +974,8 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 
 	}
 	board.addEventListener( 'pointercancel', cancelPointer );
-	board.addEventListener( 'lostpointercapture', cancelPointer );
+	// A quick release can lose capture before its pointerup: keep a node move the user already sees.
+	board.addEventListener( 'lostpointercapture', event => gesture?.positions && gesture.moved ? finishPointer( event ) : cancelPointer( event ) );
 	board.addEventListener( 'pointerleave', event => {
 
 		if ( ! board.hasPointerCapture( event.pointerId ) ) cancelPointer( event );

@@ -1,21 +1,21 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=ground-glyph-2';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=timeline-blender';
 import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=ground-glyph-2';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=ground-glyph-2';
-import { SidebarMaterial } from './Sidebar.Material.js?v=ground-glyph-2';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=ground-glyph-2';
-import { editableMesh } from './modeling/ModelViewport.js?v=ground-glyph-2';
+import { SidebarObject } from './Sidebar.Object.js?v=timeline-blender';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=timeline-blender';
+import { SidebarMaterial } from './Sidebar.Material.js?v=timeline-blender';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=timeline-blender';
+import { editableMesh } from './modeling/ModelViewport.js?v=timeline-blender';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=ground-glyph-2';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=ground-glyph-2';
+import { SidebarScript } from './Sidebar.Script.js?v=timeline-gestures-2';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=timeline-blender';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=ground-glyph-2';
-import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=ground-glyph-2';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=timeline-blender';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=timeline-blender';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;

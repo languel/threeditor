@@ -1,5 +1,5 @@
 import { UIPanel, UINumber, UIRow, UIText } from './libs/ui.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=timeline-blender';
 import { armatureBones, armatureOf } from '../../engine/rigging/Armature.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendSettings } from '../../engine/rigging/BendyBones.js';
 import { setBendyBone, setBendyBoneHandle } from './rigging/ArmatureTools.js?v=user-data-section-2';

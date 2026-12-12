@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=ground-glyph-2';
+import { icon } from '../Glyphs.js?v=timeline-blender';
 
 const controls = new WeakMap();
 const fields = new WeakMap();

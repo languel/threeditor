@@ -1,8 +1,8 @@
 import { placementModes } from './modeling/PlacementModes.js?v=placement-glyphs';
 import { shadingModes } from './ViewportShading.js?v=preview-menu';
-import { icon } from './Glyphs.js?v=ground-glyph-2';
+import { icon } from './Glyphs.js?v=timeline-blender';
 import { interactionModes } from './modeling/InteractionModes.js';
-import { drawBrushSample } from './modeling/PencilBrush.js?v=ground-glyph-2';
+import { drawBrushSample } from './modeling/PencilBrush.js?v=timeline-blender';
 
 import { modelSnapMode, modelSnapTargets, snapBases, snapIndividualTargets } from './modeling/ModelSnap.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from './TransformOptions.js?v=pivots-1';

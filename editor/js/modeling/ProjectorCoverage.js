@@ -1,6 +1,6 @@
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
-import { modelButton } from './ModelControls.js?v=ground-glyph-2';
+import { modelButton } from './ModelControls.js?v=timeline-blender';
 
 function hitMaterial( hit ) {
 

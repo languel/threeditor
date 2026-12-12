@@ -15,7 +15,7 @@ import { SetValueCommand } from './commands/SetValueCommand.js';
 import { SetGeometryValueCommand } from './commands/SetGeometryValueCommand.js?v=user-data-section-2';
 import { codeEditorSettings, setCodeEditorSettings } from './CodeEditorSettings.js';
 import { createCodeLanguageService } from './CodeLanguageService.js';
-import { modelButton } from './modeling/ModelControls.js?v=ground-glyph-2';
+import { modelButton } from './modeling/ModelControls.js?v=timeline-blender';
 import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 
 function CodePanel( editor ) {

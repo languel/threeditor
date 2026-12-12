@@ -1,6 +1,6 @@
 import { shadingModes } from './ViewportShading.js?v=live-preview';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=timeline-blender';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
@@ -108,6 +108,13 @@ const definitions = [
  ['gridPie','Open grid menu','View','shift+g','shift+g'], ['snapPie','Open snap target menu','View','shift+s','alt+shift+s'], ['cursorSnapPie','Snap selection and 3D Cursor','View','','shift+s'], ['pivotPie','Open pivot menu','View','.','.'],
  ['grid','Toggle grid','Transform','alt+g','alt+g'], ['cameraHelpers','Toggle camera helpers','View','',''], ['lightHelpers','Toggle light helpers','View','',''], ['skeletonHelpers','Toggle skeleton helpers','View','',''],
  ['timelineInsertKey','Insert timeline keyframe','Animation','i','i'],
+ ['animationPlayReverse','Play animation in reverse','Animation','',control+'+shift+space'],
+ ['frameStepBack','Step back','Animation','','arrowleft'], ['frameStepForward','Step forward','Animation','','arrowright'],
+ ['keyframePrevious','Jump to previous keyframe','Animation','','arrowdown'], ['keyframeNext','Jump to next keyframe','Animation','','arrowup'],
+ ['frameJumpStart','Jump to start','Animation','','shift+arrowleft'], ['frameJumpEnd','Jump to end','Animation','','shift+arrowright'],
+ ['markerAdd','Add Marker','Timeline','','m'], ['markerRename','Rename Marker','Timeline','','f2'], ['markerDelete','Delete Marker','Timeline','','x'],
+ ['markerDuplicate','Duplicate Marker','Timeline','','shift+d'], ['markerBindCamera','Bind Camera to Markers','Timeline','',control+'+b'],
+ ['timelineShowSeconds','Show Seconds','Timeline','',control+'+t'], ['frameSetStart','Set Start Frame','Timeline','',control+'+home'], ['frameSetEnd','Set End Frame','Timeline','',control+'+end'],
  ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','','']
 ];
 
@@ -199,6 +206,10 @@ class Keymap {
   const inSourcePane = this.editor.viewportSplit && this.viewFrame?.director === false;
   if ( id === 'navigationPie' ) return inViewport && ( ! target || !! this.viewFrame );
   if ( id === 'fly' ) return inViewport;
+  // Timeline shortcuts work over the timeline; frame stepping also over the 3D view, as in Blender.
+  if ( category === 'Timeline' ) return !! target?.closest( '#animation' );
+  if ( id === 'frameAll' && target?.closest( '#animation' ) ) return true; // Home frames the timeline
+  if ( [ 'frameStepBack', 'frameStepForward', 'keyframePrevious', 'keyframeNext', 'frameJumpStart', 'frameJumpEnd' ].includes( id ) ) return inViewport || !! target?.closest( '#animation' );
   if ( category === 'Navigation' ) return this.overEditableViewport;
   if ( category === 'Visibility' ) return inOutliner || this.overEditableViewport;
   if ( category === 'Hierarchy' || category === 'Rigging' ) return inOutliner || this.overEditableViewport;
@@ -393,7 +404,7 @@ class Keymap {
     else if ( e.selected ) e.focus( e.selected );
     break;
    }
-   case 'frameAll':e.focus(e.scene);break;
+   case 'frameAll':if(this.pointerTarget?.closest('#animation'))e.timeline?.commands?.timelineFrameAll?.();else e.focus(e.scene);break;
    case 'localView':case 'localViewAlternate':e.viewportVisibility.toggleLocal();break;
    case 'hideSelection':case 'hideUnselected':if(this.actionAvailable(id))e.viewportVisibility.hide(id==='hideUnselected');break;
    case 'revealHidden':if(this.actionAvailable(id))e.viewportVisibility.reveal();break;
@@ -478,6 +489,8 @@ class Keymap {
    case 'cameraHelpers':case 'lightHelpers':case 'skeletonHelpers':e.shortcutToggleHelper?.(id);break;
    case 'timelineInsertKey':e.timeline?.insertKey( hoveredTimelineProperty() );break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
+   case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
+   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'markerDuplicate':case 'markerBindCamera':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
   }
  }
 }

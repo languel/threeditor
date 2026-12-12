@@ -1,5 +1,5 @@
 import { UICheckbox, UIElement, UIInput, UINumber, UIRow, UISelect, UISpan, UIText } from './libs/ui.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=ground-glyph-2';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=timeline-blender';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readUserData, writeUserData } from '../../engine/animation/TimelineBindings.js';
 
