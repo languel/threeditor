@@ -3,7 +3,7 @@ import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
 import { icon, KEY_ICONS } from './Glyphs.js?v=glyph-pies';
 
 import { SidebarScene } from './Sidebar.Scene.js?v=glyph-pies';
-import { SidebarProperties } from './Sidebar.Properties.js?v=snap-pie-key';
+import { SidebarProperties } from './Sidebar.Properties.js?v=output-layer';
 import { SidebarProject } from './Sidebar.Project.js?v=addons-r1';
 import { SidebarSettings } from './Sidebar.Settings.js?v=snap-pie-key';
 import { SidebarStreams } from './Sidebar.Streams.js?v=pivots-1';

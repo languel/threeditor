@@ -2,7 +2,7 @@ import { createUVWarpControls } from './modeling/UVWarpControls.js?v=addons-r1';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineKey } from './animation/TimelineKeyControl.js?v=glyph-pies';
-import { openProjectorOutput } from '../../engine/modeling/ProjectorOutput.js';
+import { showProjectorOutput } from './ProjectorOutputView.js?v=output-layer';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
@@ -108,7 +108,24 @@ function SidebarObject( editor ) {
 
 	const projectorMedia = new UIRow().setDisplay( 'none' );
 	projectorMedia.add( new UIText( 'Projection' ).setClass( 'Label' ) );
-	projectorMedia.add( new UIButton( 'Choose media…' ).onClick( () => {
+	// The media path lives in the projector script's code (media.src = "assets/…"), so read it from there.
+	const projectorMediaButton = new UIButton( 'Choose media…' );
+	function updateProjectorMedia( object ) {
+
+		const script = editor.scripts[ object?.uuid ]?.find( script => script.assetBehavior === 'projector' );
+		const source = script?.source || '';
+		const path = source.match( /media\.src = "assets\/([^"]+)"/ )?.[ 1 ];
+		const live = ! path && /projector\.attach\( feed\.canvas \)/.test( source );
+		projectorMediaButton.dom.textContent = path ? path.split( '/' ).pop() : live ? 'Live canvas' : 'Choose media…';
+		projectorMediaButton.dom.title = path ? 'assets/' + path + ' · click to choose other media' : 'Choose an image or video to project';
+
+	}
+	signals.scriptChanged.add( script => {
+
+		if ( isProjector( editor.selected ) && script?.assetBehavior === 'projector' ) updateProjectorMedia( editor.selected );
+
+	} );
+	projectorMedia.add( projectorMediaButton.onClick( () => {
 
 		const object = editor.selected;
 		const browser = editor.assetBrowser;
@@ -199,9 +216,9 @@ function SidebarObject( editor ) {
 	projectorOutputRow.add( new UIText( 'Projector output' ).setClass( 'Label' ), projectorOutput );
 	container.add( projectorOutputRow );
 
-	const textureWindowButton = new UIButton( 'Open texture output' ).onClick( () => {
+	const textureWindowButton = new UIButton( 'Show texture output' ).onClick( () => {
 
-		if ( isProjector( editor.selected ) && ! hasRestriction( editor.selected, 'disabled' ) ) openProjectorOutput( editor.selected );
+		if ( isProjector( editor.selected ) && ! hasRestriction( editor.selected, 'disabled' ) ) showProjectorOutput( editor.selected );
 
 	} );
 	const textureWindowRow = new UIRow().add( textureWindowButton );
@@ -272,6 +289,8 @@ function SidebarObject( editor ) {
 		const isMain = editor.mainCameraSource === object;
 		projectorOutputRow.setDisplay( projector && isMain ? '' : 'none' );
 		textureWindowRow.setDisplay( projector ? '' : 'none' );
+		projectorMedia.setDisplay( projector ? '' : 'none' );
+		if ( projector ) updateProjectorMedia( object );
 		textureWindowButton.setDisabled( hasRestriction( object, 'disabled' ) );
 		projectorOutput.setValue( editor.mainCameraOutput || 'view' );
 		mainCameraButton.dom.textContent = isMain ? '★ Main camera' : 'Set as main camera';

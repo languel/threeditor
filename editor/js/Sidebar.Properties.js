@@ -3,7 +3,7 @@ import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=glyph-pies';
+import { SidebarObject } from './Sidebar.Object.js?v=output-layer';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=glyph-pies';
 import { SidebarMaterial } from './Sidebar.Material.js?v=glyph-pies';
 import { SidebarModeling } from './Sidebar.Modeling.js?v=glyph-pies';

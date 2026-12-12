@@ -1,3 +1,4 @@
+import { openOutputLayer } from './OutputLayer.js?v=output-layer';
 import { withViewportShading } from './ViewportShading.js';
 import { releaseArmatureGeometry, withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';
@@ -89,25 +90,10 @@ function MenubarRender( editor ) {
 
 }
 
+// Renders show in a layer over the editor, never in a popup window.
 function openImageOutput( width, height ) {
 
-	const left = ( screen.width - width ) / 2;
-	const top = ( screen.height - height ) / 2;
-	const output = window.open( '', '_blank', `location=no,left=${left},top=${top},width=${width},height=${height}` );
-	if ( ! output ) {
-
-		appAlert( 'Allow pop-up windows to display the render.' );
-		return null;
-
-	}
-	const meta = document.createElement( 'meta' );
-	meta.name = 'viewport';
-	meta.content = 'width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0';
-	output.document.head.appendChild( meta );
-	output.document.body.style.background = '#000';
-	output.document.body.style.margin = '0px';
-	output.document.body.style.overflow = 'hidden';
-	return output;
+	return openOutputLayer( { width, height, label: 'Render' } );
 
 }
 
@@ -207,13 +193,13 @@ class RenderImageDialog {
 
 				const output = openImageOutput( width, height );
 				if ( ! output ) return;
-				const canvas = output.document.createElement( 'canvas' );
+				const canvas = document.createElement( 'canvas' );
 				canvas.width = outputWidth;
 				canvas.height = outputHeight;
 				canvas.style.width = width + 'px';
 				canvas.style.height = height + 'px';
 				drawProjectorOutput( canvas.getContext( '2d', { alpha: false } ), editor.mainCameraSource );
-				output.document.body.appendChild( canvas );
+				output.body.appendChild( canvas );
 				this.close();
 				return;
 
@@ -394,7 +380,7 @@ class RenderImageDialog {
 			const canvas = renderer.domElement;
 			const ratio = window.devicePixelRatio;
 			canvas.style.cssText = `position:absolute;left:${renderRect.x / ratio}px;top:${renderRect.y / ratio}px;width:${renderRect.width / ratio}px;height:${renderRect.height / ratio}px`;
-			output.document.body.appendChild( canvas );
+			output.body.appendChild( canvas );
 
 			//
 
@@ -441,7 +427,7 @@ class RenderImageDialog {
 					status.style.color = 'white';
 					status.style.fontFamily = 'system-ui';
 					status.style.fontSize = '12px';
-					output.document.body.appendChild( status );
+					output.body.appendChild( status );
 
 					let pathTracer;
 					try {
@@ -635,29 +621,8 @@ class RenderVideoDialog {
 			canvas.style.width = width + 'px';
 			canvas.style.height = height + 'px';
 
-			const left = ( screen.width - width ) / 2;
-			const top = ( screen.height - height ) / 2;
-
-			const output = window.open( '', '_blank', `location=no,left=${left},top=${top},width=${width},height=${height}` );
-			if ( ! output ) {
-
-				environmentTarget?.dispose();
-				disposeMediaURLs();
-				player.dispose();
-				appAlert( 'Allow pop-up windows to display the render.' );
-				return;
-
-			}
-
-			const meta = document.createElement( 'meta' );
-			meta.name = 'viewport';
-			meta.content = 'width=device-width, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0';
-			output.document.head.appendChild( meta );
-
-			output.document.body.style.background = '#000';
-			output.document.body.style.margin = '0px';
-			output.document.body.style.overflow = 'hidden';
-			output.document.body.appendChild( canvas );
+			const output = openOutputLayer( { width, height, label: 'Video render' } );
+			output.body.appendChild( canvas );
 
 			const status = document.createElement( 'div' );
 			status.style.position = 'absolute';
@@ -667,7 +632,7 @@ class RenderVideoDialog {
 			status.style.fontFamily = 'system-ui';
 			status.style.fontSize = '12px';
 			status.style.textShadow = '0 0 2px black';
-			output.document.body.appendChild( status );
+			output.body.appendChild( status );
 
 			const video = document.createElement( 'video' );
 			video.width = width;
@@ -675,7 +640,7 @@ class RenderVideoDialog {
 			video.controls = true;
 			video.loop = true;
 			video.hidden = true;
-			output.document.body.appendChild( video );
+			output.body.appendChild( video );
 
 			output.addEventListener( 'unload', function () {
 
@@ -764,7 +729,7 @@ class RenderVideoDialog {
 				await videoEncoder.flush();
 				videoEncoder.close();
 
-				output.document.body.removeChild( canvas );
+				canvas.remove();
 
 				const mp4Data = createMP4( encodedChunks, codecConfig, videoWidth.getValue(), videoHeight.getValue(), fps );
 

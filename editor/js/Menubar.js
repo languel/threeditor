@@ -5,7 +5,7 @@ import { MenubarAdd } from './Menubar.Add.js?v=user-data-section-2';
 import { MenubarEdit } from './Menubar.Edit.js?v=snap-pie-key';
 import { MenubarFile } from './Menubar.File.js?v=glyph-pies';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
-import { MenubarRender } from './Menubar.Render.js?v=app-dialogs-2';
+import { MenubarRender } from './Menubar.Render.js?v=output-layer';
 import { MenubarHelp } from './Menubar.Help.js';
 import { formatCombo } from './Keymap.js?v=snap-pie-key';
 

@@ -14,6 +14,7 @@ These are the rules the editor's interface follows. Use them when you change the
 4. **One setting, one home, shown where it helps.** A setting has a single source of truth (the config key or `userData` path) and can appear in several places at once: the toolbar, a sidebar panel, Properties. They read and write the same value, so they never disagree. Don't duplicate a control into a second menu when the toolbar or sidebar already has it.
 5. **Everything you can set, you can key.** Numeric and boolean fields on objects and the scene show a key diamond and can be animated or driven. This includes add-on fields.
 6. **Quiet until needed.** Panels for rarely changed settings start collapsed. Options that don't apply to the current selection or tool are hidden, not disabled. Pointer focus doesn't draw rings; keyboard focus does.
+7. **No browser popup windows.** Renders, video renders and projector output open in a full layer over the editor (`OutputLayer.js`), closed with Escape or ×, with double-click for fullscreen. Browsers block or hide popups, and the in-app browser hides them entirely.
 
 ## Layout
 
