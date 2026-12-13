@@ -955,18 +955,37 @@ Editor.prototype = {
 		this.scene.background = null;
 		this.scene.environment = null;
 		this.scene.fog = null;
+		this.backgroundType = 'Default';
+		this.environmentType = 'Default';
 
 		var objects = this.scene.children;
 
+		// A listener that throws while objects are removed must not leave half the scene behind.
 		this.signals.sceneGraphChanged.active = false;
 
-		while ( objects.length > 0 ) {
+		try {
 
-			this.removeObject( objects[ 0 ] );
+			while ( objects.length > 0 ) {
+
+				const object = objects[ 0 ];
+				try {
+
+					this.removeObject( object );
+
+				} catch ( error ) {
+
+					console.error( error );
+					if ( object.parent ) object.parent.remove( object );
+
+				}
+
+			}
+
+		} finally {
+
+			this.signals.sceneGraphChanged.active = true;
 
 		}
-
-		this.signals.sceneGraphChanged.active = true;
 
 		this.geometries = {};
 		this.materials = {};

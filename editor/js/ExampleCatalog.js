@@ -52,7 +52,8 @@ const exampleCatalog = [
 		{ title: 'A tracking boom', file: 'examples/lessons/20-bone-constraints.app.json' },
 		{ title: 'A prop handoff', file: 'examples/lessons/21-child-of-handoff.app.json' },
 		{ title: 'Serpentine particles', file: 'examples/lessons/serpentine-particles.app.json' },
-		{ title: '05 · Fox woodland loop', file: '../demos/fox-follow/scene.json', assets: [ { path: 'fox.glb', file: '../demos/fox-follow/assets/fox.glb' } ] }
+		{ title: '05 · Fox woodland loop', file: '../demos/fox-follow/scene.json', assets: [ { path: 'fox.glb', file: '../demos/fox-follow/assets/fox.glb' } ] },
+		{ title: '06 · Ghost fox · Snow grass', file: '../demos/ghostfox/scene.json', assets: [ { path: 'fox.glb', file: '../demos/fox-follow/assets/fox.glb' } ] }
 	] }
 ];
 

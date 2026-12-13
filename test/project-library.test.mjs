@@ -40,7 +40,7 @@ test( 'User projects become a nested tree with folders and same-named leaf proje
 
 } );
 
-test( 'Catalog retains threejs demos, ordered lessons and Fox last; scenes round-trip', async () => {
+test( 'Catalog retains threejs demos, ordered lessons and the Fox demos last; scenes round-trip', async () => {
 
 	assert.equal( exampleCatalog[ 0 ].title, 'threejs' );
 	assert.equal( exampleCatalog[ 0 ].children.length, 5 );
@@ -59,7 +59,8 @@ test( 'Catalog retains threejs demos, ordered lessons and Fox last; scenes round
 	assert.ok( lessons.some( entry => entry.title.includes( 'bending signal flag' ) ) );
 	assert.ok( lessons.some( entry => entry.title.includes( 'Rapier pendulum' ) ) );
 	assert.ok( lessons.some( entry => entry.title.includes( 'reach-controlled arm' ) ) );
-	assert.match( lessons.at( -1 ).title, /Fox/ );
+	assert.match( lessons.at( -2 ).title, /Fox woodland/ );
+	assert.match( lessons.at( -1 ).title, /Ghost fox/ );
 	for ( const entry of exampleCatalog.flatMap( folder => folder.children ) ) {
 
 		const url = new URL( '../editor/' + entry.file, import.meta.url );
@@ -99,7 +100,7 @@ test( 'Catalog retains threejs demos, ordered lessons and Fox last; scenes round
 
 test( 'Editable HTML resources follow nested examples and include lesson source assets', async () => {
 	const resources = exampleResources();
-	assert.equal( resources.filter( path => path.endsWith( '.json' ) ).length, 48 );
+	assert.equal( resources.filter( path => path.endsWith( '.json' ) ).length, 49 );
 	assert.ok( resources.includes( 'examples/lessons/20-bone-constraints.app.json' ) );
 	assert.ok( resources.includes( 'examples/lessons/21-child-of-handoff.app.json' ) );
 	assert.ok( resources.includes( '../demos/fox-follow/assets/fox.glb' ) );
@@ -195,5 +196,22 @@ test( 'Lighting examples share the three subjects and keep fog matched to the ba
 		if ( json.scene.object.fog ) assert.equal( json.scene.object.fog.color, json.scene.object.background, entry.title + ' fog matches background' );
 
 	}
+
+} );
+
+test( 'Ghost fox scene streams its splat, levels it, and gives every parameterized script its parameters', async () => {
+
+	const app = JSON.parse( await readFile( new URL( '../demos/ghostfox/scene.json', import.meta.url ) ) );
+	const children = app.scene.object.children;
+	const names = children.map( child => child.name );
+	for ( const name of [ 'Fox runner', 'Snow terrain', 'Scan · Snow Grass', 'Pine ring', 'Snowfall' ] ) assert.ok( names.includes( name ), name );
+	assert.ok( ! names.includes( 'Meadow' ) );
+	const scan = children.find( child => child.name === 'Scan · Snow Grass' );
+	assert.match( app.scripts[ scan.uuid ][ 0 ].source, /languel\.github\.io\/mediatheque\/items\/snowgrass\/media\.spz/ );
+	const runner = children.find( child => child.name === 'Fox runner' );
+	const controller = app.scripts[ runner.uuid ][ 0 ];
+	assert.equal( controller.name, 'Fox controller' );
+	assert.equal( controller.parameters.runSpeed, 4.2 );
+	for ( const scripts of Object.values( app.scripts ) ) for ( const script of scripts ) if ( /@param /.test( script.source ) ) assert.ok( script.parameters, script.name );
 
 } );

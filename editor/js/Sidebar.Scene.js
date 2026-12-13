@@ -919,20 +919,21 @@ function SidebarScene( editor, revealScene ) {
 
 		switch ( editor.backgroundType ) {
 
+			// The type and the background can disagree for a moment (Editor.clear empties the background first).
 			case 'Color':
-				backgroundColor.setHexValue( scene.background.getHex() );
+				if ( scene.background?.isColor ) backgroundColor.setHexValue( scene.background.getHex() );
 				break;
 
 			case 'Texture':
 				backgroundTexture.setValue( scene.background );
-				backgroundColorSpace.setValue( scene.background.colorSpace );
+				if ( scene.background ) backgroundColorSpace.setValue( scene.background.colorSpace );
 				break;
 
 			case 'Equirectangular':
 				backgroundEquirectangularTexture.setValue( scene.background );
 				backgroundBlurriness.setValue( scene.backgroundBlurriness );
 				backgroundIntensity.setValue( scene.backgroundIntensity );
-				backgroundColorSpace.setValue( scene.background.colorSpace );
+				if ( scene.background ) backgroundColorSpace.setValue( scene.background.colorSpace );
 				break;
 
 			default:

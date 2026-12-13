@@ -1,7 +1,7 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=timeline-blender-2';
+import { Editor } from './Editor.js?v=clear-robust';
 import { Keymap } from './Keymap.js?v=asset-picker-glyphs';
 import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
@@ -12,7 +12,7 @@ import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
 import { Viewport } from './Viewport.js?v=asset-picker-glyphs';
 import { Toolbar } from './Toolbar.js?v=asset-picker-glyphs';
 import { Player } from './Player.js?v=addons-2';
-import { Sidebar } from './Sidebar.js?v=scene-key-after-label';
+import { Sidebar } from './Sidebar.js?v=clear-robust';
 import { Menubar } from './Menubar.js?v=lighting-examples';
 import { StatusBar } from './StatusBar.js?v=asset-picker-glyphs';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
