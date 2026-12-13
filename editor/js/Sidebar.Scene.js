@@ -486,6 +486,53 @@ function SidebarScene( editor, revealScene ) {
 
 	// background
 
+	// Collapsible groups: a chevron on a group's header row folds its setting rows away (remembered per group).
+	// A row shows when it applies (show()) and its group is open.
+	const groups = new Map();
+	function settingGroup( name, headerRow ) {
+
+		let collapsed = false;
+		try { collapsed = localStorage.getItem( 'threeditor/sceneGroup/' + name ) === 'collapsed'; } catch { /* storage unavailable */ }
+		const chevron = document.createElement( 'button' );
+		chevron.type = 'button';
+		chevron.className = 'chevron-button scene-group-chevron';
+		const group = { rows: [], chevron, get collapsed() { return collapsed; } };
+		const sync = () => {
+
+			chevron.classList.toggle( 'collapsed', collapsed );
+			chevron.setAttribute( 'aria-expanded', String( ! collapsed ) );
+			chevron.title = ( collapsed ? 'Show ' : 'Hide ' ) + name + ' settings';
+			chevron.style.visibility = group.rows.some( row => row.applies !== false ) ? '' : 'hidden';
+			for ( const row of group.rows ) row.setDisplay( row.applies !== false && ! collapsed ? '' : 'none' );
+
+		};
+		group.sync = sync;
+		chevron.onclick = () => {
+
+			collapsed = ! collapsed;
+			try { localStorage.setItem( 'threeditor/sceneGroup/' + name, collapsed ? 'collapsed' : 'open' ); } catch { /* storage unavailable */ }
+			sync();
+
+		};
+		headerRow.dom.firstElementChild.prepend( chevron );
+		groups.set( name, group );
+		return group;
+
+	}
+	function show( row, applies ) {
+
+		row.applies = applies;
+		row.group?.sync();
+		if ( ! row.group ) row.setDisplay( applies ? '' : 'none' );
+
+	}
+	function joinGroup( group, rows ) {
+
+		for ( const row of rows ) { row.group = group; group.rows.push( row ); }
+		group.sync();
+
+	}
+
 	const backgroundRow = new UIRow();
 
 	const backgroundType = new UISelect().setOptions( {
@@ -539,20 +586,21 @@ function SidebarScene( editor, revealScene ) {
 	container.add( backgroundRow );
 	container.add( backgroundColorSpaceRow );
 
-	const backgroundEquirectRow = new UIRow();
-	backgroundEquirectRow.setDisplay( 'none' );
-	backgroundEquirectRow.setMarginLeft( '120px' );
+	// Each setting gets its own labelled, indented row (Blender-style sub-settings); hiding the row hides its key diamond too.
+	function settingRow( label, field ) {
 
-	const backgroundBlurriness = new UINumber( 0 ).setWidth( '40px' ).setRange( 0, 1 ).onChange( onBackgroundChanged );
-	backgroundEquirectRow.add( backgroundBlurriness );
+		const row = new UIRow().add( new UIText( label ).setClass( 'Label' ).addClass( 'scene-setting-label' ), field );
+		container.add( row );
+		return row;
 
-	const backgroundIntensity = new UINumber( 1 ).setWidth( '40px' ).setRange( 0, Infinity ).onChange( onBackgroundChanged );
-	backgroundEquirectRow.add( backgroundIntensity );
+	}
 
-	const backgroundRotation = new UINumber( 0 ).setWidth( '40px' ).setRange( - 180, 180 ).setStep( 10 ).setNudge( 0.1 ).setUnit( '°' ).onChange( onBackgroundChanged );
-	backgroundEquirectRow.add( backgroundRotation );
-
-	container.add( backgroundEquirectRow );
+	const backgroundBlurriness = new UINumber( 0 ).setWidth( '60px' ).setRange( 0, 1 ).onChange( onBackgroundChanged );
+	const backgroundIntensity = new UINumber( 1 ).setWidth( '60px' ).setRange( 0, Infinity ).onChange( onBackgroundChanged );
+	const backgroundRotation = new UINumber( 0 ).setWidth( '60px' ).setRange( - 180, 180 ).setStep( 10 ).setNudge( 0.1 ).setUnit( '°' ).onChange( onBackgroundChanged );
+	const backgroundEquirectRows = [ settingRow( 'Blur', backgroundBlurriness ), settingRow( 'Intensity', backgroundIntensity ), settingRow( 'Rotation', backgroundRotation ) ];
+	backgroundColorSpaceRow.applies = false; backgroundEquirectRows.forEach( row => { row.applies = false; } );
+	joinGroup( settingGroup( 'Background', backgroundRow ), [ backgroundColorSpaceRow, ...backgroundEquirectRows ] );
 
 	function onBackgroundChanged() {
 
@@ -577,15 +625,15 @@ function SidebarScene( editor, revealScene ) {
 		backgroundColor.setDisplay( type === 'Color' ? '' : 'none' );
 		backgroundTexture.setDisplay( type === 'Texture' ? '' : 'none' );
 		backgroundEquirectangularTexture.setDisplay( type === 'Equirectangular' ? '' : 'none' );
-		backgroundEquirectRow.setDisplay( type === 'Equirectangular' ? '' : 'none' );
+		for ( const row of backgroundEquirectRows ) show( row, type === 'Equirectangular' );
 
 		if ( type === 'Texture' || type === 'Equirectangular' ) {
 
-			backgroundColorSpaceRow.setDisplay( '' );
+			show( backgroundColorSpaceRow, true );
 
 		} else {
 
-			backgroundColorSpaceRow.setDisplay( 'none' );
+			show( backgroundColorSpaceRow, false );
 
 		}
 
@@ -623,15 +671,14 @@ function SidebarScene( editor, revealScene ) {
 
 	// Intensity scales the environment's light; rotation turns it about the vertical axis.
 	// With Default and a background image the environment follows the background's rotation, so rotation hides.
-	const environmentSettingsRow = new UIRow().setMarginLeft( '120px' );
-	const environmentIntensity = new UINumber( 1 ).setWidth( '40px' ).setRange( 0, Infinity ).setPrecision( 2 ).onChange( () => {
+	const environmentIntensity = new UINumber( 1 ).setWidth( '60px' ).setRange( 0, Infinity ).setPrecision( 2 ).onChange( () => {
 
 		const value = environmentIntensity.getValue();
 		if ( value !== editor.scene.environmentIntensity ) editor.execute( new SetValueCommand( editor, editor.scene, 'environmentIntensity', value ) );
 
 	} );
 	environmentIntensity.dom.title = 'Environment intensity';
-	const environmentRotation = new UINumber( 0 ).setWidth( '40px' ).setRange( - 180, 180 ).setStep( 10 ).setNudge( 0.1 ).setUnit( '°' ).onChange( () => {
+	const environmentRotation = new UINumber( 0 ).setWidth( '60px' ).setRange( - 180, 180 ).setStep( 10 ).setNudge( 0.1 ).setUnit( '°' ).onChange( () => {
 
 		const scene = editor.scene;
 		const y = environmentRotation.getValue() * THREE.MathUtils.DEG2RAD;
@@ -641,8 +688,9 @@ function SidebarScene( editor, revealScene ) {
 
 	} );
 	environmentRotation.dom.title = 'Environment rotation';
-	environmentSettingsRow.add( environmentIntensity, environmentRotation );
-	container.add( environmentSettingsRow );
+	const environmentIntensityRow = settingRow( 'Intensity', environmentIntensity );
+	const environmentRotationRow = settingRow( 'Rotation', environmentRotation );
+	joinGroup( settingGroup( 'Environment', environmentRow ), [ environmentIntensityRow, environmentRotationRow ] );
 
 	function onEnvironmentChanged() {
 
@@ -659,9 +707,9 @@ function SidebarScene( editor, revealScene ) {
 
 		environmentType.setWidth( type !== 'Equirectangular' ? '150px' : '110px' );
 		environmentEquirectangularTexture.setDisplay( type === 'Equirectangular' ? '' : 'none' );
-		environmentSettingsRow.setDisplay( type === 'None' ? 'none' : '' );
 		const followsBackground = type === 'Default' && editor.scene.background?.isTexture;
-		environmentRotation.setDisplay( followsBackground ? 'none' : '' );
+		show( environmentIntensityRow, type !== 'None' );
+		show( environmentRotationRow, type !== 'None' && ! followsBackground );
 		environmentIntensity.setValue( editor.scene.environmentIntensity );
 		environmentRotation.setValue( editor.scene.environmentRotation.y * THREE.MathUtils.RAD2DEG );
 
@@ -715,31 +763,17 @@ function SidebarScene( editor, revealScene ) {
 
 	container.add( fogTypeRow );
 
-	// fog color
-
-	const fogPropertiesRow = new UIRow();
-	fogPropertiesRow.setDisplay( 'none' );
-	fogPropertiesRow.setMarginLeft( '120px' );
-	container.add( fogPropertiesRow );
-
 	const fogColor = new UIColor().setValue( '#aaaaaa' );
 	fogColor.onInput( onFogSettingsChanged );
-	fogPropertiesRow.add( fogColor );
-
-	// fog near
-
-	const fogNear = new UINumber( 0.1 ).setWidth( '40px' ).setRange( 0, Infinity ).onChange( onFogSettingsChanged );
-	fogPropertiesRow.add( fogNear );
-
-	// fog far
-
-	const fogFar = new UINumber( 50 ).setWidth( '40px' ).setRange( 0, Infinity ).onChange( onFogSettingsChanged );
-	fogPropertiesRow.add( fogFar );
-
-	// fog density
-
-	const fogDensity = new UINumber( 0.05 ).setWidth( '40px' ).setRange( 0, 0.1 ).setStep( 0.001 ).setPrecision( 3 ).onChange( onFogSettingsChanged );
-	fogPropertiesRow.add( fogDensity );
+	const fogNear = new UINumber( 0.1 ).setWidth( '60px' ).setRange( 0, Infinity ).onChange( onFogSettingsChanged );
+	const fogFar = new UINumber( 50 ).setWidth( '60px' ).setRange( 0, Infinity ).onChange( onFogSettingsChanged );
+	const fogDensity = new UINumber( 0.05 ).setWidth( '60px' ).setRange( 0, 0.1 ).setStep( 0.001 ).setPrecision( 3 ).onChange( onFogSettingsChanged );
+	const fogColorRow = settingRow( 'Color', fogColor );
+	const fogNearRow = settingRow( 'Start', fogNear );
+	const fogFarRow = settingRow( 'End', fogFar );
+	const fogDensityRow = settingRow( 'Density', fogDensity );
+	for ( const row of [ fogColorRow, fogNearRow, fogFarRow, fogDensityRow ] ) row.applies = false;
+	joinGroup( settingGroup( 'Fog', fogTypeRow ), [ fogColorRow, fogNearRow, fogFarRow, fogDensityRow ] );
 
 	// post-processing: bloom & focus (depth of field)
 
@@ -768,24 +802,28 @@ function SidebarScene( editor, revealScene ) {
 	const bloomEnabled = new UICheckbox( false ).onChange( updatePostProcessing );
 	bloomEnabled.dom.setAttribute( 'aria-label', 'Bloom' );
 	bloomRow.add( bloomEnabled );
-	const bloomStrength = new UINumber( DEFAULT_POSTPROCESSING.bloomStrength ).setWidth( '40px' ).setRange( 0, 5 ).setStep( 0.05 ).onChange( updatePostProcessing );
-	const bloomRadius = new UINumber( DEFAULT_POSTPROCESSING.bloomRadius ).setWidth( '40px' ).setRange( 0, 2 ).setStep( 0.05 ).onChange( updatePostProcessing );
-	const bloomThreshold = new UINumber( DEFAULT_POSTPROCESSING.bloomThreshold ).setWidth( '40px' ).setRange( 0, 2 ).setStep( 0.05 ).onChange( updatePostProcessing );
-	bloomStrength.dom.title = 'Bloom strength'; bloomRadius.dom.title = 'Bloom radius'; bloomThreshold.dom.title = 'Bloom threshold';
-	bloomRow.add( bloomStrength, bloomRadius, bloomThreshold );
 	container.add( bloomRow );
+	const bloomStrength = new UINumber( DEFAULT_POSTPROCESSING.bloomStrength ).setWidth( '60px' ).setRange( 0, 5 ).setStep( 0.05 ).onChange( updatePostProcessing );
+	const bloomRadius = new UINumber( DEFAULT_POSTPROCESSING.bloomRadius ).setWidth( '60px' ).setRange( 0, 2 ).setStep( 0.05 ).onChange( updatePostProcessing );
+	const bloomThreshold = new UINumber( DEFAULT_POSTPROCESSING.bloomThreshold ).setWidth( '60px' ).setRange( 0, 2 ).setStep( 0.05 ).onChange( updatePostProcessing );
+	bloomStrength.dom.title = 'Bloom strength'; bloomRadius.dom.title = 'Bloom radius'; bloomThreshold.dom.title = 'Bloom threshold';
+	const bloomRows = [ settingRow( 'Strength', bloomStrength ), settingRow( 'Radius', bloomRadius ), settingRow( 'Threshold', bloomThreshold ) ];
+	bloomRows.forEach( row => { row.applies = false; } );
+	joinGroup( settingGroup( 'Bloom', bloomRow ), bloomRows );
 
 	const dofRow = new UIRow();
 	dofRow.add( new UIText( 'Focus' ).setClass( 'Label' ) );
 	const dofEnabled = new UICheckbox( false ).onChange( updatePostProcessing );
 	dofEnabled.dom.setAttribute( 'aria-label', 'Focus' );
 	dofRow.add( dofEnabled );
-	const dofFocus = new UINumber( DEFAULT_POSTPROCESSING.focus ).setWidth( '40px' ).setRange( 0.1, 1000 ).setStep( 0.1 ).onChange( updatePostProcessing );
-	const dofAperture = new UINumber( DEFAULT_POSTPROCESSING.aperture ).setWidth( '48px' ).setRange( 0, 0.05 ).setStep( 0.0005 ).setPrecision( 4 ).onChange( updatePostProcessing );
-	const dofMaxBlur = new UINumber( DEFAULT_POSTPROCESSING.maxblur ).setWidth( '44px' ).setRange( 0, 0.05 ).setStep( 0.001 ).setPrecision( 3 ).onChange( updatePostProcessing );
-	dofFocus.dom.title = 'Focus distance'; dofAperture.dom.title = 'Aperture'; dofMaxBlur.dom.title = 'Max blur';
-	dofRow.add( dofFocus, dofAperture, dofMaxBlur );
 	container.add( dofRow );
+	const dofFocus = new UINumber( DEFAULT_POSTPROCESSING.focus ).setWidth( '60px' ).setRange( 0.1, 1000 ).setStep( 0.1 ).onChange( updatePostProcessing );
+	const dofAperture = new UINumber( DEFAULT_POSTPROCESSING.aperture ).setWidth( '60px' ).setRange( 0, 0.05 ).setStep( 0.0005 ).setPrecision( 4 ).onChange( updatePostProcessing );
+	const dofMaxBlur = new UINumber( DEFAULT_POSTPROCESSING.maxblur ).setWidth( '60px' ).setRange( 0, 0.05 ).setStep( 0.001 ).setPrecision( 3 ).onChange( updatePostProcessing );
+	dofFocus.dom.title = 'Focus distance'; dofAperture.dom.title = 'Aperture'; dofMaxBlur.dom.title = 'Max blur';
+	const dofRows = [ settingRow( 'Distance', dofFocus ), settingRow( 'Aperture', dofAperture ), settingRow( 'Max blur', dofMaxBlur ) ];
+	dofRows.forEach( row => { row.applies = false; } );
+	joinGroup( settingGroup( 'Focus', dofRow ), dofRows );
 
 	//
 
@@ -811,6 +849,14 @@ function SidebarScene( editor, revealScene ) {
 	addTimelineKey( editor, environmentRotation, 'Environment rotation', () => ( {
 		object: editor.scene.uuid, kind: 'object', property: 'environmentRotation', label: 'Environment rotation'
 	} ), { display: value => environmentRotation.setValue( value[ 1 ] * THREE.MathUtils.RAD2DEG ) } );
+
+	// Keyframe diamonds sit right after the row's label, as in the Object and Material panels.
+	for ( const dot of container.dom.querySelectorAll( '.Row > .timeline-key-dot' ) ) {
+
+		const label = dot.parentElement.querySelector( ':scope > .Label' );
+		if ( label && label.nextElementSibling !== dot ) label.after( dot );
+
+	}
 
 	function refreshOutliner() {
 
@@ -940,16 +986,12 @@ function SidebarScene( editor, revealScene ) {
 		bloomStrength.setValue( pp.bloomStrength );
 		bloomRadius.setValue( pp.bloomRadius );
 		bloomThreshold.setValue( pp.bloomThreshold );
-		bloomStrength.setDisplay( pp.bloom ? '' : 'none' );
-		bloomRadius.setDisplay( pp.bloom ? '' : 'none' );
-		bloomThreshold.setDisplay( pp.bloom ? '' : 'none' );
+		for ( const row of bloomRows ) show( row, Boolean( pp.bloom ) );
 		dofEnabled.setValue( Boolean( pp.dof ) );
 		dofFocus.setValue( pp.focus );
 		dofAperture.setValue( pp.aperture );
 		dofMaxBlur.setValue( pp.maxblur );
-		dofFocus.setDisplay( pp.dof ? '' : 'none' );
-		dofAperture.setDisplay( pp.dof ? '' : 'none' );
-		dofMaxBlur.setDisplay( pp.dof ? '' : 'none' );
+		for ( const row of dofRows ) show( row, Boolean( pp.dof ) );
 
 	}
 
@@ -957,10 +999,10 @@ function SidebarScene( editor, revealScene ) {
 
 		const type = fogType.getValue();
 
-		fogPropertiesRow.setDisplay( type === 'None' ? 'none' : '' );
-		fogNear.setDisplay( type === 'Fog' ? '' : 'none' );
-		fogFar.setDisplay( type === 'Fog' ? '' : 'none' );
-		fogDensity.setDisplay( type === 'FogExp2' ? '' : 'none' );
+		show( fogColorRow, type !== 'None' );
+		show( fogNearRow, type === 'Fog' );
+		show( fogFarRow, type === 'Fog' );
+		show( fogDensityRow, type === 'FogExp2' );
 
 	}
 

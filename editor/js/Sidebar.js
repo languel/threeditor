@@ -2,7 +2,7 @@ import { UITabbedPanel } from './libs/ui.js';
 import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
 import { icon, KEY_ICONS } from './Glyphs.js?v=asset-picker-glyphs';
 
-import { SidebarScene } from './Sidebar.Scene.js?v=env-controls';
+import { SidebarScene } from './Sidebar.Scene.js?v=scene-key-after-label';
 import { SidebarProperties } from './Sidebar.Properties.js?v=asset-picker-glyphs';
 import { SidebarProject } from './Sidebar.Project.js?v=addons-r1';
 import { SidebarSettings } from './Sidebar.Settings.js?v=asset-picker-glyphs';

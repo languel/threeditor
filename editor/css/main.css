@@ -5097,3 +5097,16 @@ body .app-dialog button.addon-chevron svg { width: 10px; height: 10px; min-heigh
 /* Done (checkmark) or Cancel (×) for the asset picker. */
 .asset-picker-close { flex: none; width: 24px; height: 24px; padding: 4px; display: grid; place-items: center; }
 .asset-picker-close svg { width: 16px; height: 16px; }
+
+/* A key diamond follows its field; when the field is hidden (e.g. fog Near/Far for Exponential fog,
+   bloom strength while bloom is off) its diamond hides too. */
+:is([style*="display: none"], [hidden]) + .timeline-key-dot { display: none; }
+
+/* Scene settings: a chevron folds each group; its setting rows sit indented under the header. */
+/* The chevron sits in the header label's left padding; setting labels indent past it. */
+:is(#sidebar, .sidebar-inspector) .Row .Label:has(> .scene-group-chevron) { position: relative; padding-left: 16px; box-sizing: border-box; }
+.scene-group-chevron { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+:is(#sidebar, .sidebar-inspector) .Row .Label.scene-setting-label { padding-left: 32px; box-sizing: border-box; opacity: .85; }
+/* General sidebar button padding/min-width would squash the mark against the label text. */
+:is(#sidebar, .sidebar-inspector) .Row .Label > .scene-group-chevron { width: 12px; min-width: 0; height: 12px; padding: 0; margin: 0; }
+:is(#sidebar, .sidebar-inspector) .Row .Label:has(> .scene-group-chevron) { padding-left: 18px; }

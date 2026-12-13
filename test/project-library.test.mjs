@@ -99,7 +99,7 @@ test( 'Catalog retains threejs demos, ordered lessons and Fox last; scenes round
 
 test( 'Editable HTML resources follow nested examples and include lesson source assets', async () => {
 	const resources = exampleResources();
-	assert.equal( resources.filter( path => path.endsWith( '.json' ) ).length, 44 );
+	assert.equal( resources.filter( path => path.endsWith( '.json' ) ).length, 48 );
 	assert.ok( resources.includes( 'examples/lessons/20-bone-constraints.app.json' ) );
 	assert.ok( resources.includes( 'examples/lessons/21-child-of-handoff.app.json' ) );
 	assert.ok( resources.includes( '../demos/fox-follow/assets/fox.glb' ) );
@@ -177,6 +177,22 @@ test( 'DDA cinema loads inward walls, three editable lofts and three tracked orb
 		assert.match( source, /@param liveTracking = false/ );
 		assert.match( source, /detectForVideo\( video, now \)/ );
 		assert.ok( entry.assets.some( asset => source.includes( 'assets/' + asset.path ) ) );
+
+	}
+
+} );
+
+test( 'Lighting examples share the three subjects and keep fog matched to the background', async () => {
+
+	const entries = exampleCatalog.find( entry => entry.title === 'Lighting' ).children;
+	assert.equal( entries.length, 4 );
+	for ( const entry of entries ) {
+
+		const json = JSON.parse( await readFile( new URL( '../editor/' + entry.file, import.meta.url ) ) );
+		const names = json.scene.object.children.map( child => child.name );
+		for ( const name of [ 'Blue cube', 'Yellow sphere', 'Red cone' ] ) assert.ok( names.includes( name ), entry.title + ' has ' + name );
+		assert.equal( json.environmentType, 'None' );
+		if ( json.scene.object.fog ) assert.equal( json.scene.object.fog.color, json.scene.object.background, entry.title + ' fog matches background' );
 
 	}
 
