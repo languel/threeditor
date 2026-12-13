@@ -501,6 +501,7 @@ function SidebarScene( editor, revealScene ) {
 
 		onBackgroundChanged();
 		refreshBackgroundUI();
+		refreshEnvironmentUI();
 
 	} );
 
@@ -620,6 +621,29 @@ function SidebarScene( editor, revealScene ) {
 
 	container.add( environmentRow );
 
+	// Intensity scales the environment's light; rotation turns it about the vertical axis.
+	// With Default and a background image the environment follows the background's rotation, so rotation hides.
+	const environmentSettingsRow = new UIRow().setMarginLeft( '120px' );
+	const environmentIntensity = new UINumber( 1 ).setWidth( '40px' ).setRange( 0, Infinity ).setPrecision( 2 ).onChange( () => {
+
+		const value = environmentIntensity.getValue();
+		if ( value !== editor.scene.environmentIntensity ) editor.execute( new SetValueCommand( editor, editor.scene, 'environmentIntensity', value ) );
+
+	} );
+	environmentIntensity.dom.title = 'Environment intensity';
+	const environmentRotation = new UINumber( 0 ).setWidth( '40px' ).setRange( - 180, 180 ).setStep( 10 ).setNudge( 0.1 ).setUnit( '°' ).onChange( () => {
+
+		const scene = editor.scene;
+		const y = environmentRotation.getValue() * THREE.MathUtils.DEG2RAD;
+		if ( Math.abs( y - scene.environmentRotation.y ) < 1e-6 ) return;
+		const next = scene.environmentRotation.clone(); next.y = y;
+		editor.execute( new SetValueCommand( editor, scene, 'environmentRotation', next ) );
+
+	} );
+	environmentRotation.dom.title = 'Environment rotation';
+	environmentSettingsRow.add( environmentIntensity, environmentRotation );
+	container.add( environmentSettingsRow );
+
 	function onEnvironmentChanged() {
 
 		signals.sceneEnvironmentChanged.dispatch(
@@ -635,6 +659,11 @@ function SidebarScene( editor, revealScene ) {
 
 		environmentType.setWidth( type !== 'Equirectangular' ? '150px' : '110px' );
 		environmentEquirectangularTexture.setDisplay( type === 'Equirectangular' ? '' : 'none' );
+		environmentSettingsRow.setDisplay( type === 'None' ? 'none' : '' );
+		const followsBackground = type === 'Default' && editor.scene.background?.isTexture;
+		environmentRotation.setDisplay( followsBackground ? 'none' : '' );
+		environmentIntensity.setValue( editor.scene.environmentIntensity );
+		environmentRotation.setValue( editor.scene.environmentRotation.y * THREE.MathUtils.RAD2DEG );
 
 	}
 
@@ -764,6 +793,7 @@ function SidebarScene( editor, revealScene ) {
 		[ backgroundColor, 'object', 'background', 'Background color' ],
 		[ backgroundBlurriness, 'object', 'backgroundBlurriness', 'Background blur' ],
 		[ backgroundIntensity, 'object', 'backgroundIntensity', 'Background intensity' ],
+		[ environmentIntensity, 'object', 'environmentIntensity', 'Environment intensity' ],
 		[ fogColor, 'fog', 'color', 'Fog color' ], [ fogNear, 'fog', 'near', 'Fog near' ],
 		[ fogFar, 'fog', 'far', 'Fog far' ], [ fogDensity, 'fog', 'density', 'Fog density' ],
 		[ bloomEnabled, 'effect', 'bloom', 'Bloom', { dom: bloomRow.dom.firstElementChild } ],
@@ -778,6 +808,9 @@ function SidebarScene( editor, revealScene ) {
 	addTimelineKey( editor, backgroundRotation, 'Background rotation', () => ( {
 		object: editor.scene.uuid, kind: 'object', property: 'backgroundRotation', label: 'Background rotation'
 	} ), { display: value => backgroundRotation.setValue( value[ 1 ] * THREE.MathUtils.RAD2DEG ) } );
+	addTimelineKey( editor, environmentRotation, 'Environment rotation', () => ( {
+		object: editor.scene.uuid, kind: 'object', property: 'environmentRotation', label: 'Environment rotation'
+	} ), { display: value => environmentRotation.setValue( value[ 1 ] * THREE.MathUtils.RAD2DEG ) } );
 
 	function refreshOutliner() {
 
@@ -947,6 +980,7 @@ function SidebarScene( editor, revealScene ) {
 
 	signals.objectChanged.add( function ( object, attribute ) {
 
+		if ( object === editor.scene && /^environment(Intensity|Rotation)$/.test( attribute ) ) refreshEnvironmentUI(); // undo, redo, keys
 		if ( attribute === 'userData' ) {
 
 			refreshUI();
