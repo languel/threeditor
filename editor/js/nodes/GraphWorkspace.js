@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=snap-pie-key';
+import { comboFromEvent } from '../Keymap.js?v=asset-picker-glyphs';
 
 export function bindGraphHistory( editor, panel ) {
 

@@ -1,4 +1,4 @@
-import { modelButton } from './ModelControls.js?v=glyph-pies';
+import { modelButton } from './ModelControls.js?v=asset-picker-glyphs';
 
 export const selectionTools2D = [
 	[ 'select', 'Select', 'toolSelect' ], [ 'box', 'Box Select', 'selectBox' ],

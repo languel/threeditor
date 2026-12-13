@@ -1,21 +1,21 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=glyph-pies';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=asset-picker-glyphs';
 import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=output-layer';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=glyph-pies';
-import { SidebarMaterial } from './Sidebar.Material.js?v=glyph-pies';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=glyph-pies';
-import { editableMesh } from './modeling/ModelViewport.js?v=glyph-pies';
+import { SidebarObject } from './Sidebar.Object.js?v=asset-picker-glyphs';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=asset-picker-glyphs';
+import { SidebarMaterial } from './Sidebar.Material.js?v=asset-picker-glyphs';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=asset-picker-glyphs';
+import { editableMesh } from './modeling/ModelViewport.js?v=asset-picker-glyphs';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=snap-pie-key';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=glyph-pies';
+import { SidebarScript } from './Sidebar.Script.js?v=asset-picker-glyphs';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=asset-picker-glyphs';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=glyph-pies';
-import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=glyph-pies';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=asset-picker-glyphs';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=asset-picker-glyphs';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;

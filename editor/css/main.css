@@ -1683,8 +1683,9 @@ body.translucent-panels .primitive-adjust-trigger {
 .asset-detail > input { margin-top: 8px; }
 .asset-status { opacity: .7; line-height: 1.5; }
 .asset-status.error { opacity: 1; color: #e76e60; }
-.asset-picker { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 7px; background: color-mix(in srgb, var(--theme-accent), transparent 90%); margin-bottom: 8px; }
-.sidebar-inspector > .Panels > #assets { height: 100%; }
+.asset-picker { display: flex; align-items: center; justify-content: space-between; gap: 5px; padding: 5px 5px 5px 8px; background: color-mix(in srgb, var(--theme-accent), transparent 90%); margin-bottom: 8px; }
+/* The Assets tab fills the space under the sticky property search, so its foot (thumbnail size) stays on screen. */
+.sidebar-inspector > .Panels > #assets { height: calc(100% - var(--sidebar-search-height, 36px)); }
 .assets-panel { height: 100%; display: flex; flex-direction: column; gap: 0; overflow: hidden; }
 .assets-panel > :not(.asset-grid) { flex-shrink: 0; }
 .asset-grid { flex: 1; min-height: 100px; overflow-y: auto; }
@@ -2236,7 +2237,8 @@ body.glyph-buttons[data-ui-style="compact"] .Button[data-glyph] {
 body.glyph-menus[data-ui-style="compact"] #menubar .menu > .title[data-glyph] { padding: 6px 7px; }
 
 /* Zoom slider and minimized preview: the grid reclaims all space freed by the preview. */
-.asset-zoom { display: flex; align-items: center; gap: 8px; margin: 4px 0; opacity: .8; }
+.asset-zoom { order: 99; display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; opacity: .8; }
+.asset-zoom > svg { width: 16px; height: 16px; flex: none; }
 .asset-zoom input { flex: 1; }
 .asset-detail.asset-detail-minimized, .asset-detail.asset-detail-minimized:not(:empty) { flex: 0 0 auto; flex-basis: auto; height: auto; min-height: 0; max-height: 24px; overflow: hidden; margin: 0; padding: 0; border-top: 0; }
 .asset-thumb { min-height: 0; }
@@ -4601,7 +4603,9 @@ body {
 	--statusbar-h: 24px;
 	position: relative;
 	height: calc(100dvh - var(--statusbar-h));
-	min-height: 0;
+	/* !important: some hosts (the in-app browser pane) inject body { min-height: 100vh !important },
+	   which would push the bottom of every docked panel under the status bar. */
+	min-height: 0 !important;
 }
 body.presenting { --statusbar-h: 0px; }
 body.presenting #statusbar { display: none; }
@@ -5089,3 +5093,7 @@ body .app-dialog button.addon-chevron svg { width: 10px; height: 10px; min-heigh
 }
 .output-layer:hover .output-layer-close, .output-layer-close:focus-visible { opacity: 1; }
 .output-layer:fullscreen .output-layer-close { display: none; }
+
+/* Done (checkmark) or Cancel (×) for the asset picker. */
+.asset-picker-close { flex: none; width: 24px; height: 24px; padding: 4px; display: grid; place-items: center; }
+.asset-picker-close svg { width: 16px; height: 16px; }

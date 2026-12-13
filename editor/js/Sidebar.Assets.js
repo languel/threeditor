@@ -3,10 +3,11 @@
 import { AssetPreview, drawTransformedFrame } from './assets/AssetPreview.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { UISpan } from './libs/ui.js';
+import { icon } from './Glyphs.js?v=asset-picker-glyphs';
 import { isImageAsset } from './ProjectAssets.js';
 import { AssetLibrary, ASSET_MIME, fileKind, folderPath } from './assets/AssetLibrary.js';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=pivots-1';
+import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=picker-stay';
 import { loadCatalog, mediathequeBase, search, facet, creditLine, state } from './assets/Mediatheque.js';
 import { textureEntries } from './AssetBrowser.js';
 import { appConfirm, appPrompt } from './AppDialog.js?v=app-dialogs-2';
@@ -98,11 +99,14 @@ export function SidebarAssets( editor ) {
 	const picker = el( 'div', undefined, 'asset-picker' ); picker.hidden = true; panel.dom.append( picker );
 	const pickerLabel = el( 'span' ); picker.append( pickerLabel );
 	controller.cancelPicker = () => { controller.picker = null; picker.hidden = true; draw(); };
-	button( 'Cancel', controller.cancelPicker, picker );
+	const pickerCancel = button( 'Cancel', controller.cancelPicker, picker ); pickerCancel.className = 'asset-picker-close';
 	controller.open = options => {
 		controller.picker = options; picker.hidden = false;
 		const labels = { texture: 'Choose a texture', input: 'Choose a media input asset', projector: 'Choose projector media', reference: 'Choose a reference image' };
 		pickerLabel.textContent = options.label || labels[ options.kind ] || 'Choose an asset to import';
+		// A staying picker ends with a checkmark (Done); a one-shot picker with × (Cancel).
+		pickerCancel.innerHTML = icon( options.stay ? 'apply' : 'remove' ); pickerCancel.title = options.stay ? 'Done' : 'Cancel'; pickerCancel.setAttribute( 'aria-label', pickerCancel.title );
+		if ( options.stay ) options.onPicked = record => { pickerLabel.textContent = record.title + ' · pick another to replace'; };
 		if ( [ 'input', 'projector', 'reference' ].includes( options.kind ) ) { kind.value = 'all'; query.value = ''; }
 		if ( options.kind === 'reference' ) {
 
@@ -206,7 +210,8 @@ export function SidebarAssets( editor ) {
 	const tags = el( 'div', undefined, 'asset-tags' ); facets.append( tags );
 	const crumbs = el( 'nav', undefined, 'asset-crumbs' ); crumbs.setAttribute( 'aria-label', 'Asset folders' ); panel.dom.append( crumbs );
 	const folders = el( 'div', undefined, 'asset-folders' ); panel.dom.append( folders );
-	const zoomRow = el( 'label', 'Zoom', 'asset-zoom' ); const zoom = el( 'input' ); zoom.type = 'range'; zoom.min = 70; zoom.max = 300; zoom.step = 10; zoom.setAttribute( 'aria-label', 'Thumbnail size' );
+	// Thumbnail size sits at the foot of the panel (CSS order) under a glyph.
+	const zoomRow = el( 'label', undefined, 'asset-zoom' ); zoomRow.title = 'Thumbnail size'; zoomRow.innerHTML = icon( 'thumbnailSize' ); const zoom = el( 'input' ); zoom.type = 'range'; zoom.min = 70; zoom.max = 300; zoom.step = 10; zoom.setAttribute( 'aria-label', 'Thumbnail size' );
 	const setZoom = value => { panel.dom.style.setProperty( '--asset-zoom', value + 'px' ); try { localStorage.setItem( 'threeditor/assetZoom', value ); } catch { /* storage unavailable */ } };
 	zoom.value = ( () => { try { return localStorage.getItem( 'threeditor/assetZoom' ) || 110; } catch { return 110; } } )(); panel.dom.style.setProperty( '--asset-zoom', zoom.value + 'px' );
 	zoom.addEventListener( 'input', () => setZoom( zoom.value ) ); zoomRow.append( zoom ); panel.dom.append( zoomRow );

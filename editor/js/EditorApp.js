@@ -2,33 +2,33 @@ import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=timeline-blender-2';
-import { Keymap } from './Keymap.js?v=snap-pie-key';
-import { ModalTransform } from './ModalTransform.js?v=glyph-pies';
+import { Keymap } from './Keymap.js?v=asset-picker-glyphs';
+import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
-import { applyGlyphMode } from './Glyphs.js?v=glyph-pies';
+import { applyGlyphMode } from './Glyphs.js?v=asset-picker-glyphs';
 import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=header-glyphs';
-import { Toolbar } from './Toolbar.js?v=header-glyphs';
+import { Viewport } from './Viewport.js?v=asset-picker-glyphs';
+import { Toolbar } from './Toolbar.js?v=asset-picker-glyphs';
 import { Player } from './Player.js?v=addons-2';
-import { Sidebar } from './Sidebar.js?v=output-layer';
-import { Menubar } from './Menubar.js?v=output-layer';
-import { StatusBar } from './StatusBar.js?v=snap-pie-key';
+import { Sidebar } from './Sidebar.js?v=asset-picker-glyphs';
+import { Menubar } from './Menubar.js?v=asset-picker-glyphs';
+import { StatusBar } from './StatusBar.js?v=asset-picker-glyphs';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
-import { addToolPopover } from './ToolPopover.js?v=glyph-pies';
-import { ContextMenu } from './ContextMenu.js?v=snap-pie-key';
-import { AgentAPI } from './AgentAPI.js?v=snap-pie-key';
-import { AddonHost } from './Addons.js?v=glyph-pies';
+import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';
+import { ContextMenu } from './ContextMenu.js?v=asset-picker-glyphs';
+import { AgentAPI } from './AgentAPI.js?v=asset-picker-glyphs';
+import { AddonHost } from './Addons.js?v=asset-picker-glyphs';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
 import { PanelDock } from './PanelDock.js?v=statusbar';
 import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
-import { WorkspaceEditors } from './WorkspaceEditors.js?v=glyph-pies';
+import { WorkspaceEditors } from './WorkspaceEditors.js?v=asset-picker-glyphs';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
-import { CodePanel } from './CodePanel.js?v=glyph-pies';
+import { CodePanel } from './CodePanel.js?v=asset-picker-glyphs';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=glyph-pies';
+import { Animation } from './Animation.js?v=asset-picker-glyphs';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -46,6 +46,15 @@ function installKeyboardFocusRings() {
 
 	}, true );
 	document.addEventListener( 'pointerdown', () => document.body.classList.remove( 'keyboard-focus' ), true );
+	// Clicking a canvas (viewport, UV, image or timeline editor) ends text entry, so scene shortcuts work again.
+	// Canvas handlers often preventDefault on pointerdown, which stops the browser from moving focus itself.
+	document.addEventListener( 'pointerdown', event => {
+
+		const active = document.activeElement;
+		if ( ! active || ! active.matches( 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]), textarea, select, [contenteditable]:not([contenteditable=false])' ) ) return;
+		if ( event.target instanceof HTMLCanvasElement || event.target.closest?.( 'svg' ) && ! event.target.closest( 'button, label' ) ) active.blur();
+
+	}, true );
 
 }
 

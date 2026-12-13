@@ -1,4 +1,4 @@
-import { openOutputLayer } from './OutputLayer.js?v=output-layer';
+import { openOutputLayer } from './OutputLayer.js?v=asset-picker-glyphs';
 import { withViewportShading } from './ViewportShading.js';
 import { releaseArmatureGeometry, withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';

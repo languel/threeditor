@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=glyph-pies';
+import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 
 function labelContent( node, label, glyph ) {
 

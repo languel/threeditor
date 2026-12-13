@@ -175,6 +175,7 @@ const ICONS = {
 	add: svg( '<path d="M12 5v14M5 12h14"/>' ),
 	edit: svg( '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/>' ),
 	remove: svg( '<path d="M6 6l12 12M18 6L6 18"/>' ),
+	thumbnailSize: svg( '<rect x="3" y="13" width="6" height="6" rx="1"/><rect x="11" y="5" width="10" height="14" rx="1.5"/>' ),
 	jumpStart: svg( '<path d="M6 5v14"/><path d="M18 5 8 12l10 7Z" fill="currentColor"/>' ),
 	jumpEnd: svg( '<path d="M18 5v14"/><path d="m6 5 10 7-10 7Z" fill="currentColor"/>' ),
 	frameBack: svg( '<path d="M17 6 9 12l8 6Z"/><path d="M6 6v12"/>' ),

@@ -1,17 +1,17 @@
-import { icon } from '../Glyphs.js?v=glyph-pies';
+import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=glyph-pies';
+import { editableMesh } from './ModelViewport.js?v=asset-picker-glyphs';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=glyph-pies';
-import { openMaskEditor } from './MaskEditor.js?v=glyph-pies';
-import { openUVEditor } from './UVEditor.js?v=glyph-pies';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=snap-pie-key';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=snap-pie-key';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=snap-pie-key';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=snap-pie-key';
+import { modelButton } from './ModelControls.js?v=asset-picker-glyphs';
+import { openMaskEditor } from './MaskEditor.js?v=asset-picker-glyphs';
+import { openUVEditor } from './UVEditor.js?v=asset-picker-glyphs';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=asset-picker-glyphs';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=asset-picker-glyphs';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=asset-picker-glyphs';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=asset-picker-glyphs';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=snap-pie-key';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=asset-picker-glyphs';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

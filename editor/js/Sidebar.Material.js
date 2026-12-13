@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=glyph-pies';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=asset-picker-glyphs';
 import * as THREE from 'three';
 
 import { UIButton, UIDiv, UIInput, UIPanel, UIRow, UISelect, UISpan, UIText, UITextArea } from './libs/ui.js';
@@ -11,13 +11,13 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-sec
 import { SetMaterialCommand } from './commands/SetMaterialCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 
-import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=glyph-pies';
-import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=glyph-pies';
-import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=glyph-pies';
-import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=glyph-pies';
-import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=glyph-pies';
+import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=asset-picker-glyphs';
+import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=asset-picker-glyphs';
+import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=asset-picker-glyphs';
+import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=asset-picker-glyphs';
+import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=asset-picker-glyphs';
 import { SidebarMaterialProgram } from './Sidebar.Material.Program.js';
-import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=glyph-pies';
+import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=asset-picker-glyphs';
 
 function SidebarMaterial( editor ) {
 

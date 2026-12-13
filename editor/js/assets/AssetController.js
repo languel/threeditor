@@ -151,7 +151,9 @@ export class AssetController {
 			if ( picker.kind === 'import' && ( ! entry.file || ! isImportAsset( entry.file ) ) ) throw new Error( 'Choose a supported scene file.' );
 			if ( picker.kind === 'reference' && ! ( picker.includeTextures && entry.texture ) && ( ! entry.path || ! entry.file || ! isImageAsset( entry.file ) ) ) throw new Error( 'Choose a supported reference image file.' );
 			const accepted = await picker.onPick( entry );
-			if ( picker === this.picker && ( picker.kind !== 'reference' || accepted ) ) this.cancelPicker();
+			// A picker with `stay` remains open so the next pick replaces this one (projector media).
+			if ( picker === this.picker && picker.stay ) picker.onPicked?.( record );
+			else if ( picker === this.picker && ( picker.kind !== 'reference' || accepted ) ) this.cancelPicker();
 			return;
 		}
 		if ( record.kind === 'microphone' ) return this.editor.assignMediaAsset( entry );

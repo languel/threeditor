@@ -1,13 +1,13 @@
-import { WorkspaceTabs } from './WorkspaceTabs.js?v=header-glyphs';
+import { WorkspaceTabs } from './WorkspaceTabs.js?v=asset-picker-glyphs';
 import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=user-data-section-2';
-import { MenubarEdit } from './Menubar.Edit.js?v=snap-pie-key';
-import { MenubarFile } from './Menubar.File.js?v=glyph-pies';
+import { MenubarEdit } from './Menubar.Edit.js?v=asset-picker-glyphs';
+import { MenubarFile } from './Menubar.File.js?v=asset-picker-glyphs';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
-import { MenubarRender } from './Menubar.Render.js?v=output-layer';
+import { MenubarRender } from './Menubar.Render.js?v=asset-picker-glyphs';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=snap-pie-key';
+import { formatCombo } from './Keymap.js?v=asset-picker-glyphs';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 

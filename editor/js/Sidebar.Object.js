@@ -1,8 +1,8 @@
 import { createUVWarpControls } from './modeling/UVWarpControls.js?v=addons-r1';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=glyph-pies';
-import { showProjectorOutput } from './ProjectorOutputView.js?v=output-layer';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=asset-picker-glyphs';
+import { showProjectorOutput } from './ProjectorOutputView.js?v=asset-picker-glyphs';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
@@ -16,7 +16,7 @@ import { isPencilStroke } from './modeling/PencilSelection.js';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
 import { chooseImageReference } from './assets/ReferenceAssets.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { ObjectTransformControls } from './ObjectTransformControls.js?v=glyph-pies';
+import { ObjectTransformControls } from './ObjectTransformControls.js?v=asset-picker-glyphs';
 
 import { SetUuidCommand } from './commands/SetUuidCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
@@ -130,7 +130,7 @@ function SidebarObject( editor ) {
 		const object = editor.selected;
 		const browser = editor.assetBrowser;
 		const epoch = browser.epoch;
-		browser.open( { kind: 'projector', onPick: entry => browser.setProjectorMedia( entry, object, epoch ) } );
+		browser.open( { kind: 'projector', stay: true, onPick: entry => browser.setProjectorMedia( entry, object, epoch ) } );
 
 	} ) );
 	container.add( projectorMedia );
