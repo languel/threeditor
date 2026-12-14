@@ -129,7 +129,8 @@ export class TimelineRuntime {
 				lookup ??= objectLookup( this.context.scene );
 				try {
 
-					const driven = driver( driverScope( { time, fps: data.fps || 30, value, me: this.context.object( target.object ), scene: this.context.scene, op: lookup } ) );
+					const driven = driver( driverScope( { time, fps: data.fps || 30, value, me: this.context.object( target.object ), scene: this.context.scene, op: lookup,
+						read: next => timelineBinding( this.context, next )?.read() } ) );
 					if ( typeof driven === 'boolean' || Number.isFinite( driven ) ) value = Number( driven );
 					this.driverErrors.delete( driverId );
 

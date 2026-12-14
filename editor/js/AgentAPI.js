@@ -36,7 +36,7 @@ import { addNode, connectNodes } from '../../engine/nodes/NodeGraph.js';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=user-data-section-2';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=drivers-js';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=param-links';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from '../../engine/animation/TimelineData.js';
@@ -286,7 +286,7 @@ function AgentAPI( editor ) {
   id: str, operation: { type: 'string', enum: [ 'duplicate', 'split', 'trimStart', 'trimEnd' ] },
   time: { type: 'number', minimum: 0 }
  }, [ 'id', 'operation', 'time' ], ( { id, operation, time } ) => editor.timeline.editClip( id, operation, time ) );
- add( 'timeline_set_driver', 'Drive a numeric timeline target with a JavaScript expression evaluated every frame, as typing #expression in a field does. In scope: time, frame, fps, value (the undriven value), me, op(name or uuid), world(name), dist(a, b), and Math functions without the Math. prefix plus clamp, mix, remap, smoothstep, noise. component picks one axis (0-2) of a vector property such as position. Omit the expression to remove the driver.', {
+ add( 'timeline_set_driver', 'Drive a numeric timeline target with a JavaScript expression evaluated every frame, as typing #expression in a field does. In scope: time, frame, fps, value (the undriven value), me, op(name or uuid), param(name, { kind, property }) for any timeline target, world(name), dist(a, b), and Math functions without the Math. prefix plus clamp, mix, remap, smoothstep, noise. component picks one axis (0-2) of a vector property such as position. Omit the expression to remove the driver.', {
   target: { type: 'object', required: [ 'object', 'kind', 'property' ], properties: { object: str, kind: str, property: str, component: { type: 'integer', minimum: 0, maximum: 3 } } },
   expression: str
  }, [ 'target' ], ( { target, expression } ) => {

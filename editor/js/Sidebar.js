@@ -2,10 +2,10 @@ import { UITabbedPanel } from './libs/ui.js';
 import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
 import { icon, KEY_ICONS } from './Glyphs.js?v=asset-picker-glyphs';
 
-import { SidebarScene } from './Sidebar.Scene.js?v=drivers-js';
-import { SidebarProperties } from './Sidebar.Properties.js?v=drivers-js';
-import { SidebarProject } from './Sidebar.Project.js?v=addons-r1';
-import { SidebarSettings } from './Sidebar.Settings.js?v=drivers-js';
+import { SidebarScene } from './Sidebar.Scene.js?v=param-links';
+import { SidebarProperties } from './Sidebar.Properties.js?v=param-links';
+import { SidebarProject } from './Sidebar.Project.js?v=param-links';
+import { SidebarSettings } from './Sidebar.Settings.js?v=param-links';
 import { SidebarStreams } from './Sidebar.Streams.js?v=picker-stay';
 import { SidebarAssets } from './Sidebar.Assets.js?v=asset-picker-glyphs';
 

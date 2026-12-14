@@ -15,7 +15,10 @@ export function addTimelineKey( editor, anchor, label, target, { field = anchor,
 	( anchor.dom || anchor ).after( button );
 
 	const node = field.dom || field;
-	const entry = { button, target, node, display };
+	const caption = anchor.dom || anchor;
+	const entry = { button, target, node, label: caption, display };
+	// The parameter name drags, as in TouchDesigner: drop it on another parameter to reference it.
+	if ( caption !== node ) caption.draggable = true;
 	controls.set( button, entry );
 	fields.set( node, entry );
 	fields.set( anchor.dom || anchor, entry );
@@ -194,5 +197,28 @@ function failDriver( input, text, message ) {
 		input.dataset.driverEditing = '';
 
 	} );
+
+}
+
+// The parameter under an element: the field's entry, its Timeline target,
+// and for one input of a vector field, that axis. A label or key button
+// stands for the whole parameter.
+export function parameterAt( element ) {
+
+	let node = element;
+	while ( node && ! fields.has( node ) ) node = node.parentElement;
+	const entry = node && fields.get( node );
+	if ( ! entry?.node.isConnected ) return undefined;
+	const property = entry.target();
+	if ( ! property || Array.isArray( property ) ) return undefined;
+	const input = element.closest?.( 'input.Number' );
+	const target = input && entry.node.contains( input ) ? inputTarget( entry, input ) : property;
+	return target && { entry, target, input: input && entry.node.contains( input ) ? input : undefined };
+
+}
+
+export function parameterInputs( entry ) {
+
+	return numberInputs( entry.node );
 
 }

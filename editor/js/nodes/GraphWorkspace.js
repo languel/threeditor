@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=drivers-js';
+import { comboFromEvent } from '../Keymap.js?v=param-links';
 
 export function bindGraphHistory( editor, panel ) {
 

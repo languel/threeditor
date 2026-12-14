@@ -1,7 +1,7 @@
 import { createUVWarpControls } from './modeling/UVWarpControls.js?v=addons-r1';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=drivers-js';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=param-links';
 import { showProjectorOutput } from './ProjectorOutputView.js?v=asset-picker-glyphs';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
@@ -10,13 +10,13 @@ import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
 import { createUserDataSection } from './UserDataSection.js';
-import { UIBoolean } from './libs/ui.three.js?v=user-data-section-2';
+import { UIBoolean } from './libs/ui.three.js?v=param-links';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
 import { chooseImageReference } from './assets/ReferenceAssets.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { ObjectTransformControls } from './ObjectTransformControls.js?v=drivers-js';
+import { ObjectTransformControls } from './ObjectTransformControls.js?v=param-links';
 
 import { SetUuidCommand } from './commands/SetUuidCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';

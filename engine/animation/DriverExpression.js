@@ -51,12 +51,12 @@ const helpers = {
 	random: ( n = 0 ) => hash( n )
 };
 
-const runtimeNames = [ 'time', 't', 'frame', 'f', 'fps', 'value', 'v', 'me', 'parent', 'scene', 'op', 'world', 'dist', 'x', 'y', 'z' ];
+const runtimeNames = [ 'time', 't', 'frame', 'f', 'fps', 'value', 'v', 'me', 'parent', 'scene', 'op', 'param', 'world', 'dist', 'x', 'y', 'z' ];
 const helperNames = Object.keys( helpers ).filter( name => ! runtimeNames.includes( name ) );
 const names = [ ...runtimeNames, ...helperNames ];
 const helperValues = helperNames.map( name => helpers[ name ] );
 
-export const DRIVER_HELP = 'time, frame, fps, value, me, op(name), world(name), dist(a, b), and sin, clamp, mix, remap, noise… without Math.';
+export const DRIVER_HELP = 'time, frame, fps, value, me, op(name), param(name, target), world(name), dist(a, b), and sin, clamp, mix, remap, noise… without Math.';
 
 export function compileDriver( source ) {
 
@@ -98,7 +98,8 @@ export function objectLookup( scene, extra ) {
 
 }
 
-export function driverScope( { time = 0, fps = 30, value = 0, me, scene, op = objectLookup( scene ) } ) {
+// read( target ) reads any Timeline target, for param( object, { kind, property, … } ).
+export function driverScope( { time = 0, fps = 30, value = 0, me, scene, op = objectLookup( scene ), read } ) {
 
 	const object = reference => {
 
@@ -112,6 +113,12 @@ export function driverScope( { time = 0, fps = 30, value = 0, me, scene, op = ob
 	return {
 		time, t: time, frame, f: frame, fps, value, v: value, x: time, y: frame, z: value,
 		me, parent: me?.parent, scene, op: object, world,
+		param: ( reference, target ) => {
+
+			if ( ! read ) throw new Error( 'param() is only available in drivers.' );
+			return read( { ...target, object: object( reference ).uuid } );
+
+		},
 		dist: ( a, b ) => world( a ).distanceTo( world( b ) )
 	};
 

@@ -1,13 +1,13 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=drivers-js';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=param-links';
 import * as THREE from 'three';
 
 import { UIButton, UICheckbox, UIDiv, UINumber, UIRow, UIText } from './libs/ui.js';
-import { UITexture } from './libs/ui.three.js?v=user-data-section-2';
+import { UITexture } from './libs/ui.three.js?v=param-links';
 import { SetMaterialMapCommand } from './commands/SetMaterialMapCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 import { SetMaterialVectorCommand } from './commands/SetMaterialVectorCommand.js';
 import { SetTextureParametersCommand } from './commands/SetTextureParametersCommand.js';
-import { TextureParametersDialog } from './TextureParametersDialog.js?v=user-data-section-2';
+import { TextureParametersDialog } from './TextureParametersDialog.js?v=param-links';
 
 function SidebarMaterialMapProperty( editor, property, name ) {
 

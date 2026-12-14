@@ -1,6 +1,6 @@
 import { finishShapeDraft, startShapeDraft, startVertexPose, supportsShapeDraft } from './modeling/BlendShapes.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=drivers-js';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=param-links';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIText, UIInput, UIButton, UISpan, UITextArea, UINumber, UIDiv, UIBreak } from './libs/ui.js';
@@ -23,7 +23,7 @@ const geometryPanels = {
 	DodecahedronGeometry: () => import( './Sidebar.Geometry.DodecahedronGeometry.js?v=outline-brushes' ),
 	ExtrudeGeometry: () => import( './Sidebar.Geometry.ExtrudeGeometry.js?v=outline-brushes' ),
 	IcosahedronGeometry: () => import( './Sidebar.Geometry.IcosahedronGeometry.js?v=outline-brushes' ),
-	LatheGeometry: () => import( './Sidebar.Geometry.LatheGeometry.js?v=user-data-section-2' ),
+	LatheGeometry: () => import( './Sidebar.Geometry.LatheGeometry.js?v=param-links' ),
 	OctahedronGeometry: () => import( './Sidebar.Geometry.OctahedronGeometry.js?v=outline-brushes' ),
 	PlaneGeometry: () => import( './Sidebar.Geometry.PlaneGeometry.js?v=outline-brushes' ),
 	RingGeometry: () => import( './Sidebar.Geometry.RingGeometry.js?v=outline-brushes' ),
@@ -33,7 +33,7 @@ const geometryPanels = {
 	TextGeometry: () => import( './Sidebar.Geometry.TextGeometry.js' ),
 	TorusGeometry: () => import( './Sidebar.Geometry.TorusGeometry.js?v=outline-brushes' ),
 	TorusKnotGeometry: () => import( './Sidebar.Geometry.TorusKnotGeometry.js?v=outline-brushes' ),
-	TubeGeometry: () => import( './Sidebar.Geometry.TubeGeometry.js?v=user-data-section-2' )
+	TubeGeometry: () => import( './Sidebar.Geometry.TubeGeometry.js?v=param-links' )
 };
 
 function SidebarGeometry( editor, reveal ) {

@@ -3059,6 +3059,11 @@ dialog.transform-pie .header-popover-buttons > button { flex: 1; }
 .timeline-key-dot[data-key-state="animated"] { color: var(--theme-accent); }
 .timeline-key-dot[data-key-state="key"] { color: #e9b44c; }
 .timeline-key-dot[data-key-state="key"] path { fill: currentColor; }
+/* Parameter links (ParameterLinks.js): drop targets, the eyedropper, and its status line. */
+.link-drop { outline: 1px dashed var(--theme-accent) !important; outline-offset: -1px; background-color: color-mix( in srgb, var(--theme-accent) 18%, transparent ) !important; }
+body.picking-object, body.picking-object * { cursor: crosshair !important; }
+.parameter-toast { position: fixed; left: 50%; bottom: 40px; transform: translateX( -50% ); z-index: 1000; padding: 6px 12px; border-radius: 6px;
+	background: var(--theme-background); color: var(--theme-text); border: 1px solid color-mix(in srgb, var(--theme-background), var(--theme-text) 25%); font-size: 12px; pointer-events: none; box-shadow: 0 4px 16px rgb(0 0 0 / .35); }
 /* Driven fields, tinted purple as in Blender; a broken driver turns red. */
 input.Number.driven { background-color: color-mix( in srgb, #9b5cf6 28%, transparent ) !important; }
 input.Number.driven:focus { font-family: var(--font-mono, ui-monospace, monospace); }

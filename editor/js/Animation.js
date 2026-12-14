@@ -11,7 +11,7 @@ import { availableTargets, authoredParam, discreteTarget, timelineBinding } from
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { clipSceneTime, clipSourceTime, editTimelineClip, markerCamera, putKey, targetId, timelineData, timelineEnd, timelineFrameRange } from '../../engine/animation/TimelineData.js';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=drivers-js';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=param-links';
 
 import { createCurveView } from './animation/AnimationCurveView.js?v=drivers-js';
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
@@ -1750,6 +1750,7 @@ function Animation( editor ) {
 		get time() { return time; },
 		get view() { return mode; },
 		seek, setView, editClip, setDriver, driverFor,
+		read: target => timelineBinding( context, target )?.read(), objectOf: uuid => context.object( uuid ),
 		commands: {
 			animationPlayReverse: () => togglePlayback( - 1 ), frameStepBack: () => stepFrame( - 1 ), frameStepForward: () => stepFrame( 1 ),
 			keyframePrevious: () => jumpKeyframe( - 1 ), keyframeNext: () => jumpKeyframe( 1 ),

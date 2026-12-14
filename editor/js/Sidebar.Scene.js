@@ -1,8 +1,8 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=drivers-js';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=param-links';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIColor, UISelect, UIText, UINumber, UICheckbox } from './libs/ui.js';
-import { UIOutliner, UITexture } from './libs/ui.three.js?v=user-data-section-2';
+import { UIOutliner, UITexture } from './libs/ui.three.js?v=param-links';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { changeParent, canParentSelection } from './ObjectParenting.js?v=user-data-section-2';

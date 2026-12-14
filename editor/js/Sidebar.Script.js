@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=drivers-js';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=param-links';
 import { UIPanel, UIButton, UIRow, UIInput, UICheckbox, UIText } from './libs/ui.js';
 import { MathUtils } from 'three';
 
@@ -11,7 +11,7 @@ import { scriptParameterControl } from './ScriptParameterControl.js?v=component-
 import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=drivers-js';
+import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=param-links';
 import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
 import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';

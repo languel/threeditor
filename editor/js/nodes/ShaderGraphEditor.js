@@ -2,7 +2,7 @@ import { TSL } from 'three/webgpu';
 import { SetMaterialValueCommand } from '../commands/SetMaterialValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=drivers-js';
+import { bindGraphHistory } from './GraphWorkspace.js?v=param-links';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=timeline-gestures-2';
 import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../../../engine/nodes/ShaderNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';

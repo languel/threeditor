@@ -1,7 +1,7 @@
 import { UISpan } from './libs/ui.js';
 
 import { SidebarProjectApp } from './Sidebar.Project.App.js?v=addons-1';
-import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=user-data-section-2';
+import { SidebarProjectRenderer } from './Sidebar.Project.Renderer.js?v=param-links';
 import { SidebarProjectResources } from './Sidebar.Project.Resources.js';
 
 function SidebarProject( editor ) {

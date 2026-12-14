@@ -4,7 +4,7 @@ import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetScaleCommand } from './commands/SetScaleCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { ObjectTransformControls, TransformAxis } from './ObjectTransformControls.js?v=drivers-js';
+import { ObjectTransformControls, TransformAxis } from './ObjectTransformControls.js?v=param-links';
 import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 
 // The viewport's N sidebar, as in Blender: tabs down its right edge, each a

@@ -283,6 +283,8 @@ class UIOutliner extends UIDiv {
 			}
 
 			event.dataTransfer.setData( 'text', 'foo' );
+			// Parameters and object fields accept dropped rows (see ParameterLinks.js).
+			event.dataTransfer.setData( 'application/x-threeditor-object', object.uuid );
 
 		}
 

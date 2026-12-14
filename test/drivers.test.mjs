@@ -77,3 +77,31 @@ test( 'The math vocabulary needs no Math. prefix and typed fields evaluate once'
 	assert.throws( () => compileDriver( '1; 2' ), /single expression/ );
 
 } );
+
+test( 'Copied parameters become readable reference expressions', async () => {
+
+	const { referenceExpression, objectReference } = await import( '../editor/js/animation/ParameterPaths.js' );
+	const { scene, cube, fox } = setup();
+	const twin = new THREE.Object3D();
+	twin.name = 'Cube';
+	scene.add( twin );
+	assert.equal( referenceExpression( scene, fox, { object: fox.uuid, kind: 'object', property: 'position', component: 0 } ), "op('Fox').position.x" );
+	assert.equal( objectReference( scene, cube ), "op('" + cube.uuid + "')", 'a shared name falls back to the uuid' );
+	assert.equal( referenceExpression( scene, fox, { kind: 'userData', property: 'cloth.pin-amount' } ), 'op(\'Fox\').userData?.cloth?.["pin-amount"]' );
+	assert.equal( referenceExpression( scene, scene, { kind: 'fog', property: 'density' } ), 'scene.fog.density' );
+	const effect = referenceExpression( scene, scene, { object: scene.uuid, kind: 'effect', property: 'bloomStrength', label: 'Bloom' } );
+	assert.equal( effect, 'param(scene, {"kind":"effect","property":"bloomStrength"})' );
+
+} );
+
+test( 'param() reads any Timeline target from a driver', () => {
+
+	const { scene, cube, fox, runtime } = setup();
+	fox.userData.speed = 7;
+	runtime.apply( { fps: 30, clips: [], drivers: [
+		{ target: axis( cube, 'position', 2 ), expression: 'param("Fox", { kind: "userData", property: "speed" }) * 2', language: 'js' }
+	] }, 0 );
+	assert.equal( cube.position.z, 14 );
+	assert.equal( scene.getObjectByName( 'Fox' ), fox );
+
+} );

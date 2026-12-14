@@ -1,5 +1,5 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=drivers-js';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=param-links';
 import { transformSnapStep } from './TransformSettings.js?v=asset-picker-glyphs';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import { snapOptions } from './modeling/TransformGesture.js?v=asset-picker-glyphs';
@@ -19,11 +19,11 @@ import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=origin-dot';
-import { ViewportControls } from './Viewport.Controls.js?v=drivers-js';
+import { ViewportControls } from './Viewport.Controls.js?v=param-links';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
-import { ViewportSidebar } from './Viewport.Sidebar.js?v=drivers-js';
+import { ViewportSidebar } from './Viewport.Sidebar.js?v=param-links';
 
 import { ViewHelper } from './Viewport.ViewHelper.js?v=viewport-tools';
 import { XR } from './Viewport.XR.js';
@@ -38,7 +38,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=drivers-js';
+import { ViewportTools } from './modeling/ViewportTools.js?v=param-links';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=asset-picker-glyphs';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';

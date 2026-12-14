@@ -528,6 +528,19 @@ An expression is one line of JavaScript with a TouchDesigner-like scope:
 
 Examples: `#sin(time * tau) * 2`, `#value + noise(time) * .2`, `#remap(dist(me, 'Fox'), 0, 10, 4, 0)`, `#frame % 24 < 12`. Rotation drivers return radians, as in Blender. A driver that fails, for example because `op()` names a missing object, keeps the field's value, turns red, and shows the error as its tooltip. Drivers that read objects moved by scripts see the previous frame's position.
 
+`param('Name', { kind, property })` reads parameters with no plain path, such as script parameters or post effects; **Copy Expression** writes it for you.
+
+#### References, drag and drop, and picking
+
+These work like TouchDesigner's references, for students who come from it:
+- **Right-click a parameter** (its name or a field) for Insert/Delete Keyframe, Add/Edit/Remove Driver, Show Drivers, **Copy Parameter**, **Paste Value**, **Paste Reference**, **Reference from Scene…** and **Copy Expression**. Copy one parameter, then Paste Reference on another: the second gets a driver such as `#op('Ball').position.x` and follows the first (one-way, like a TouchDesigner reference). Vectors link axis to axis.
+- **Drag a parameter's name** onto another parameter and choose **Reference** or **Paste Value**.
+- **Drag an Outliner row** onto an object dropdown (a Follow target, the viewport camera, Streams or node object pickers) to set it. Drop it on a number to **Reference** that object's same parameter, drive it by **Distance to** the object, or **Insert op('Name')** into a driver. Dropping onto a field while typing a `#` driver inserts the reference at the cursor.
+- **Eyedropper**, as in Blender: hover an object dropdown or a parameter and press **E** (or pick **Pick from Scene** / **Reference from Scene…** in its menu), then click an object in the viewport or the Outliner. Esc cancels. Picking doesn't change the selection.
+- Right-click an object dropdown for Pick from Scene, Select, Copy Reference and Clear.
+
+References name objects by name when the name is unique, otherwise by uuid, so renaming a referenced object breaks the reference (the field turns red).
+
 The **Sculpt brush** button in the left tool strip, under Pencil, turns on your last brush inside Edit Mode (entering it if needed), so you can move points and brush without changing mode. Click it again, or click **Select**, to go back to selecting. **Sculpt** in the mode menu is still there as its own mode and always starts on Grab.
 
 Sculpt brushes for Pencil strokes, paths and shapes (and the Image & Vector editor's outlines) match ArtistModelStudio's:

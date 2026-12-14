@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 import { UIDiv, UIRow, UIText, UIInteger, UINumber } from './libs/ui.js';
-import { UIPoints2 } from './libs/ui.three.js?v=user-data-section-2';
+import { UIPoints2 } from './libs/ui.three.js?v=param-links';
 
 import { SetGeometryCommand } from './commands/SetGeometryCommand.js';
 
