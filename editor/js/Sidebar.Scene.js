@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=asset-picker-glyphs';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=drivers-js';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIColor, UISelect, UIText, UINumber, UICheckbox } from './libs/ui.js';

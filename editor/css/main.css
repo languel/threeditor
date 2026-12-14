@@ -3059,6 +3059,11 @@ dialog.transform-pie .header-popover-buttons > button { flex: 1; }
 .timeline-key-dot[data-key-state="animated"] { color: var(--theme-accent); }
 .timeline-key-dot[data-key-state="key"] { color: #e9b44c; }
 .timeline-key-dot[data-key-state="key"] path { fill: currentColor; }
+/* Driven fields, tinted purple as in Blender; a broken driver turns red. */
+input.Number.driven { background-color: color-mix( in srgb, #9b5cf6 28%, transparent ) !important; }
+input.Number.driven:focus { font-family: var(--font-mono, ui-monospace, monospace); }
+input.Number.driver-error { background-color: color-mix( in srgb, #e5534b 30%, transparent ) !important; }
+input.Number.driver-invalid { outline: 1px solid #e5534b; outline-offset: -1px; }
 .timeline-key-dot:disabled { opacity: .24; cursor: default; }
 [style*="display: none"] + .timeline-key-dot { display: none; }
 :is(#sidebar, .sidebar-inspector) .Row .Label:has(+ .timeline-key-dot) { width: 102px; }

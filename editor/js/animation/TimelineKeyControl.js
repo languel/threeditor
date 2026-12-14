@@ -20,6 +20,7 @@ export function addTimelineKey( editor, anchor, label, target, { field = anchor,
 	fields.set( node, entry );
 	fields.set( anchor.dom || anchor, entry );
 	fields.set( button, entry );
+	watchDriverField( editor, entry );
 	button.onclick = event => {
 
 		const property = target();
@@ -47,8 +48,10 @@ function refreshKeyControl( timeline, entry ) {
 	button.dataset.keyState = state?.keyed ? 'key' : state?.animated ? 'animated' : 'unkeyed';
 	button.classList.toggle( 'armed', !! state?.armed );
 	button.setAttribute( 'aria-pressed', String( !! state?.keyed ) );
-	if ( ( state?.animated || entry.animated ) && display && ! node.matches( ':focus-within, :active' ) && state?.value !== undefined ) display( state.value );
-	entry.animated = state?.animated;
+	const live = state?.animated || state?.driven;
+	if ( ( live || entry.animated ) && display && ! node.matches( ':focus-within, :active' ) && state?.value !== undefined ) display( state.value );
+	entry.animated = live;
+	markDrivenInputs( timeline, entry, property );
 
 }
 
@@ -71,5 +74,125 @@ export function watchTimelineFields( root ) {
 
 	} );
 	root.addEventListener( 'pointerleave', () => { hovered = undefined; } );
+
+}
+
+// Blender-style drivers: typing #expression into a keyable number field drives
+// it (one axis of a vector field), focusing a driven field shows its
+// expression, #  alone or a plain number removes the driver.
+function numberInputs( node ) {
+
+	return node.matches?.( 'input.Number' ) ? [ node ] : [ ...node.querySelectorAll( 'input.Number' ) ];
+
+}
+
+function inputTarget( entry, input ) {
+
+	const property = entry.target();
+	if ( ! property || Array.isArray( property ) ) return undefined;
+	const inputs = numberInputs( entry.node );
+	const index = inputs.indexOf( input );
+	if ( index < 0 ) return undefined;
+	return inputs.length > 1 ? { ...property, component: index } : property;
+
+}
+
+function markDrivenInputs( timeline, entry, property ) {
+
+	if ( ! timeline?.driverFor || ! property || Array.isArray( property ) ) return;
+	for ( const input of numberInputs( entry.node ) ) {
+
+		const driver = timeline.driverFor( inputTarget( entry, input ) );
+		input.classList.toggle( 'driven', !! driver );
+		input.classList.toggle( 'driver-error', !! driver?.error );
+		if ( driver ) input.title = '#' + driver.expression + ( driver.error ? '\n' + driver.error : '' );
+		else if ( input.dataset.driverTitle !== undefined ) input.title = input.dataset.driverTitle;
+		if ( driver && input.dataset.driverTitle === undefined ) input.dataset.driverTitle = input.title === '#' + driver.expression ? '' : input.title;
+
+	}
+
+}
+
+function watchDriverField( editor, entry ) {
+
+	const { node } = entry;
+	node.addEventListener( 'focusin', event => {
+
+		const input = event.target;
+		const driver = input.matches( 'input.Number' ) && editor.timeline?.driverFor?.( inputTarget( entry, input ) );
+		if ( ! driver ) return;
+		input.value = '#' + driver.expression;
+		input.dataset.driverEditing = input.value;
+		requestAnimationFrame( () => { if ( document.activeElement === input ) input.select(); } );
+
+	} );
+	// Capture runs before the field's own change handler, which would parse the text as a number.
+	node.addEventListener( 'change', event => {
+
+		const input = event.target;
+		if ( ! input.matches?.( 'input.Number' ) ) return;
+		const target = inputTarget( entry, input );
+		const text = input.value.trim();
+		const editing = input.dataset.driverEditing;
+		if ( ! text.startsWith( '#' ) ) {
+
+			// A plain number replaces the driver, as typing over a driven field would.
+			if ( editing !== undefined && target ) {
+
+				// Removing the driver refreshes the inspector; keep the typed number for the field's own handler.
+				editor.timeline?.setDriver( target );
+				input.value = text;
+
+			}
+			delete input.dataset.driverEditing;
+			return;
+
+		}
+		event.stopImmediatePropagation();
+		if ( text === editing ) return;
+		if ( ! target ) return failDriver( input, text, 'This field cannot be driven.' );
+		try {
+
+			editor.timeline.setDriver( target, text.slice( 1 ) );
+			delete input.dataset.driverEditing;
+			input.classList.remove( 'driver-invalid' );
+
+		} catch ( error ) {
+
+			failDriver( input, text, error.message );
+
+		}
+
+	}, true );
+	node.addEventListener( 'focusout', event => {
+
+		const input = event.target;
+		requestAnimationFrame( () => {
+
+			if ( document.activeElement === input || ! input.isConnected ) return;
+			input.classList.remove( 'driver-invalid' );
+			if ( ! input.value.trim().startsWith( '#' ) ) return;
+			delete input.dataset.driverEditing;
+			const state = entry.target() && editor.timeline?.keyState( entry.target() );
+			if ( state?.value !== undefined ) entry.display?.( state.value );
+			refreshKeyControl( editor.timeline, entry );
+
+		} );
+
+	} );
+
+}
+
+function failDriver( input, text, message ) {
+
+	input.classList.add( 'driver-invalid' );
+	input.title = message;
+	requestAnimationFrame( () => {
+
+		input.focus();
+		input.value = text;
+		input.dataset.driverEditing = '';
+
+	} );
 
 }

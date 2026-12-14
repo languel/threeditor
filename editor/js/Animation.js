@@ -1,21 +1,22 @@
 import { MathUtils } from 'three';
-import { UIPanel } from './libs/ui.js';
+import { UINumber, UIPanel } from './libs/ui.js';
 import { icon } from './Glyphs.js?v=asset-picker-glyphs';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
-import { autoKeySamples } from './animation/TimelineAutoKey.js?v=addons-r1';
+import { autoKeySamples } from './animation/TimelineAutoKey.js?v=drivers-js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
 import { createHeaderPopover } from './HeaderPopover.js?v=asset-picker-glyphs';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
-import { clipSceneTime, clipSourceTime, editTimelineClip, markerCamera, putKey, targetId, timelineData, timelineEnd, timelineFrameRange } from '../../engine/animation/TimelineData.js?v=timeline-blender';
+import { clipSceneTime, clipSourceTime, editTimelineClip, markerCamera, putKey, targetId, timelineData, timelineEnd, timelineFrameRange } from '../../engine/animation/TimelineData.js';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=asset-picker-glyphs';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=drivers-js';
 
-import { createCurveView } from './animation/AnimationCurveView.js';
+import { createCurveView } from './animation/AnimationCurveView.js?v=drivers-js';
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
+import { compileDriver, DRIVER_HELP, evaluateNumber } from '../../engine/animation/DriverExpression.js';
 
 function moveTimelineKey( track, key, time ) {
 
@@ -748,28 +749,58 @@ function Animation( editor ) {
 
 	}
 
-	function setDriver( target, expression ) {
+	// New drivers are JavaScript expressions (see DriverExpression.js); language
+	// 'math' keeps the older math-node syntax that X/Y/Z drivers were saved with.
+	function setDriver( target, expression, language = 'js' ) {
 
 		if ( recording ) throw new Error( 'Stop recording to edit a driver.' );
 		const id = targetId( target );
 		const source = expression?.trim();
 		if ( source ) {
 
-			if ( source.length > 256 || discreteTarget( target ) || ! Number.isFinite( timelineBinding( context, target )?.read() ) ) {
+			const value = timelineBinding( context, target )?.read();
+			if ( discreteTarget( target ) || ! ( Number.isFinite( value ) || typeof value === 'boolean' ) ) {
 
-				throw new Error( 'Drivers require a numeric parameter and an expression up to 256 characters.' );
+				throw new Error( 'Drivers need a number or checkbox parameter.' );
 
 			}
-			compileExpression( source, expressionMath() );
+			if ( language === 'js' ) compileDriver( source );
+			else compileExpression( source, expressionMath() );
 			target = stableTarget( target );
 
 		}
 		modify( source ? 'Set animation driver' : 'Remove animation driver', doc => {
 
 			doc.drivers = ( doc.drivers || [] ).filter( driver => ! [ id, targetId( target ) ].includes( targetId( driver.target ) ) );
-			if ( source ) doc.drivers.push( { target, expression: source } );
+			if ( source ) doc.drivers.push( { target, expression: source, ...( language === 'js' ? { language } : {} ) } );
 
 		} );
+		if ( ! source && previewing ) pulse();
+		else if ( ! source ) runtime.clear();
+		evaluateDrivers();
+
+	}
+
+	function driverFor( target ) {
+
+		if ( ! target ) return undefined;
+		// Match a script parameter by its stable id too, without assigning one.
+		const script = target.kind === 'script' && ! target.scriptId ? editor.scripts[ target.object ]?.[ target.index ] : undefined;
+		const ids = [ targetId( target ), ...( script?.timelineId ? [ targetId( { ...target, scriptId: script.timelineId } ) ] : [] ) ];
+		const driver = data().drivers?.find( driver => ids.includes( targetId( driver.target ) ) );
+		return driver && { ...driver, error: runtime.driverErrors.get( targetId( driver.target ) ) };
+
+	}
+
+	// Drivers stay live while the timeline is stopped, as in Blender: they are
+	// evaluated every frame, without keyframes unless the playhead is previewing.
+	function evaluateDrivers() {
+
+		if ( playing || recording || ! data().drivers?.length ) return false;
+		const errors = [ ...runtime.driverErrors.keys() ].join();
+		const changed = runtime.apply( previewing ? data() : { ...data(), clips: [] }, time );
+		if ( changed || errors !== [ ...runtime.driverErrors.keys() ].join() ) refreshTimelineKeyControls( editor.timeline );
+		return changed;
 
 	}
 
@@ -792,17 +823,17 @@ function Animation( editor ) {
 		const current = target && entries.find( driver => targetId( driver.target ) === targetId( target ) );
 		const usable = target && ! discreteTarget( target ) && Number.isFinite( timelineBinding( context, target )?.read() ) && ! recording;
 		drivers.replaceChildren( driverStatus );
-		driverStatus.textContent = usable ? 'X = seconds, Y = frame, Z = animated value.' : 'Choose a numeric Timeline parameter.';
+		driverStatus.textContent = usable ? DRIVER_HELP + ' Or type #expression in any keyable field.' : 'Choose a numeric Timeline parameter.';
 		const expression = element( 'input', drivers );
 		expression.type = 'text';
-		expression.maxLength = 256;
-		expression.placeholder = 'z + sin(x * tau)';
+		expression.maxLength = 512;
+		expression.placeholder = 'value + sin( time * tau )';
 		expression.setAttribute( 'aria-label', 'Driver expression' );
 		expression.value = current?.expression ?? '';
 		expression.disabled = ! usable;
 		const save = button( drivers, 'Save Driver', () => {
 
-			try { setDriver( target, expression.value ); }
+			try { setDriver( target, expression.value, current && current.language !== 'js' && expression.value === current.expression ? 'math' : 'js' ); }
 			catch ( error ) { driverStatus.textContent = error.message; }
 
 		} );
@@ -813,7 +844,8 @@ function Animation( editor ) {
 			const row = element( 'div', drivers );
 			const owner = context.object( driver.target.object );
 			const label = ( owner?.name || owner?.type || 'Missing object' ) + ' · ' + ( driver.target.label || driver.target.property );
-			element( 'span', row, label + ' = ' + driver.expression );
+			const component = Number.isInteger( driver.target.component ) ? '.' + 'xyzw'[ driver.target.component ] : '';
+			element( 'span', row, label + component + ' = ' + ( driver.language === 'js' ? '#' : '' ) + driver.expression );
 			button( row, 'Remove Driver', () => setDriver( driver.target ) ).disabled = !! recording;
 
 		}
@@ -912,8 +944,10 @@ function Animation( editor ) {
 		const binding = timelineBinding( context, target );
 		const entry = editClipFor( target );
 		const animated = data().clips.some( clip => trackAt( clip, target ) );
+		const id = targetId( target ).slice( 0, - 1 );
+		const driven = ( data().drivers || [] ).some( driver => targetId( driver.target ).startsWith( id ) );
 		return { available: !! binding && ! recording, animated, keyed: !! keyAtFrame( trackAt( entry, target ), entry ),
-			armed: armed.has( targetId( target ) ), value: binding?.read() };
+			armed: armed.has( targetId( target ) ), value: binding?.read(), driven };
 
 	}
 
@@ -922,6 +956,7 @@ function Animation( editor ) {
 		if ( ! Array.isArray( target ) ) return keyState( target );
 		const states = target.map( keyState );
 		return { available: states.some( state => state.available ), animated: states.some( state => state.animated ),
+			driven: states.some( state => state.driven ),
 			keyed: states.length && states.every( state => state.keyed ), armed: states.length && states.every( state => state.armed ),
 			value: states[ 0 ]?.value };
 
@@ -1109,7 +1144,7 @@ function Animation( editor ) {
 
 	function tick( delta ) {
 
-		if ( ! playing ) return false;
+		if ( ! playing ) return evaluateDrivers();
 		if ( recording ) {
 
 			time += delta;
@@ -1704,6 +1739,7 @@ function Animation( editor ) {
 	signals.projectLoaded.add( reset );
 	signals.editorCleared.add( reset );
 	signals.startPlayer.add( stop );
+	UINumber.evaluate = text => evaluateNumber( text, { scene: editor.scene } );
 	editor.timeline = {
 		tick, insertKey, toggleKey, autoKeyCommand, keyState: inspectorKeyState, toggleArmed,
 		canEditSelection: () => ! recording && Boolean( clip() ), clearSelection, deleteSelection,
@@ -1713,7 +1749,7 @@ function Animation( editor ) {
 		get playing() { return playing; },
 		get time() { return time; },
 		get view() { return mode; },
-		seek, setView, editClip, setDriver,
+		seek, setView, editClip, setDriver, driverFor,
 		commands: {
 			animationPlayReverse: () => togglePlayback( - 1 ), frameStepBack: () => stepFrame( - 1 ), frameStepForward: () => stepFrame( 1 ),
 			keyframePrevious: () => jumpKeyframe( - 1 ), keyframeNext: () => jumpKeyframe( 1 ),

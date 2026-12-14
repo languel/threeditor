@@ -6,12 +6,12 @@ import { isProjector } from '../../../engine/assets/Projector.js';
 import { modelButton } from './ModelControls.js?v=asset-picker-glyphs';
 import { openMaskEditor } from './MaskEditor.js?v=asset-picker-glyphs';
 import { openUVEditor } from './UVEditor.js?v=asset-picker-glyphs';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=asset-picker-glyphs';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=asset-picker-glyphs';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=asset-picker-glyphs';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=asset-picker-glyphs';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=drivers-js';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=drivers-js';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=drivers-js';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=drivers-js';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=asset-picker-glyphs';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=drivers-js';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

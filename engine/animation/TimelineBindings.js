@@ -229,6 +229,26 @@ export function availableTargets( object, scripts ) {
 
 export function timelineBinding( context, target ) {
 
+	if ( Number.isInteger( target.component ) ) {
+
+		// One axis of a vector (position, rotation, scale, color-free arrays).
+		const { component, ...whole } = target;
+		const binding = timelineBinding( context, whole );
+		if ( ! Array.isArray( binding?.read() ) || ! Number.isFinite( binding.read()[ component ] ) ) return;
+		return {
+			transient: binding.transient,
+			read: () => binding.read()?.[ component ],
+			write: value => {
+
+				const values = binding.read();
+				if ( ! Array.isArray( values ) || ! Number.isFinite( value ) || values[ component ] === value ) return;
+				values[ component ] = value;
+				binding.write( values );
+
+			}
+		};
+
+	}
 	const object = context.object( target.object );
 	const { kind, property } = target;
 	if ( ! object || hasRestriction( object, 'disabled' ) || reserved.has( property ) ) return;

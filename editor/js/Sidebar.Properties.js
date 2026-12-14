@@ -3,19 +3,19 @@ import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=asset-picker-glyphs';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=asset-picker-glyphs';
-import { SidebarMaterial } from './Sidebar.Material.js?v=asset-picker-glyphs';
+import { SidebarObject } from './Sidebar.Object.js?v=drivers-js';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=drivers-js';
+import { SidebarMaterial } from './Sidebar.Material.js?v=drivers-js';
 import { SidebarModeling } from './Sidebar.Modeling.js?v=asset-picker-glyphs';
 import { editableMesh } from './modeling/ModelViewport.js?v=asset-picker-glyphs';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=asset-picker-glyphs';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=asset-picker-glyphs';
+import { SidebarScript } from './Sidebar.Script.js?v=drivers-js';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=drivers-js';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=asset-picker-glyphs';
-import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=asset-picker-glyphs';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=drivers-js';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=drivers-js';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;

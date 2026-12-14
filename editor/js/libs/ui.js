@@ -658,6 +658,16 @@ class UINumber extends UIElement {
 
 		function onChange() {
 
+			const text = scope.dom.value.trim();
+			const bare = scope.unit ? text.replace( scope.unit, '' ).trim() : text;
+			// Typed math such as 2*pi or 90/4 evaluates once, as in Blender. A
+			// #driver that no driven field took keeps the current value.
+			if ( UINumber.evaluate && bare && ! Number.isFinite( Number( bare ) ) ) {
+
+				scope.setValue( bare.startsWith( '#' ) ? scope.value : UINumber.evaluate( bare ) ?? scope.value );
+				return;
+
+			}
 			scope.setValue( scope.dom.value );
 
 		}

@@ -4,6 +4,7 @@ import { timelineBinding } from './TimelineBindings.js';
 import { clipInfluence, clipSourceTime, mixTimelineValues, targetId, valueAt } from './TimelineData.js';
 import { compileExpression } from '../nodes/MathExpression.js';
 import { expressionMath } from '../nodes/ValueNodes.js';
+import { compileDriver, driverScope, objectLookup } from './DriverExpression.js';
 
 const equal = ( a, b ) => Array.isArray( a ) && Array.isArray( b ) ?
 	a.length === b.length && a.every( ( value, index ) => value === b[ index ] ) : a === b;
@@ -18,6 +19,7 @@ export class TimelineRuntime {
 		this.lastClips = new Map();
 		this.mixer = new AnimationMixer( context.scene );
 		this.drivers = new WeakMap();
+		this.driverErrors = new Map();
 
 	}
 
@@ -57,18 +59,34 @@ export class TimelineRuntime {
 
 			const id = targetId( driver.target );
 			if ( driver.enabled === false || except?.has( id ) ) continue;
-			if ( ! this.drivers.has( driver ) ) {
+			if ( this.drivers.get( driver )?.source !== driver.expression ) {
 
-				let compiled;
-				try { compiled = compileExpression( driver.expression, expressionMath() ); }
-				catch { compiled = null; }
-				this.drivers.set( driver, compiled );
+				let run = null;
+				try {
+
+					// language 'js' drivers come from #expressions; older ones use the math node language.
+					if ( driver.language === 'js' ) run = compileDriver( driver.expression );
+					else {
+
+						const math = compileExpression( driver.expression, expressionMath() );
+						run = scope => math( scope );
+
+					}
+					this.driverErrors.delete( id );
+
+				} catch ( error ) {
+
+					this.driverErrors.set( id, error.message );
+
+				}
+				this.drivers.set( driver, { source: driver.expression, run } );
 
 			}
-			const run = this.drivers.get( driver );
+			const run = this.drivers.get( driver ).run;
 			if ( ! run ) continue;
 			const entry = values.get( id ) ?? { target: driver.target, samples: [] };
 			entry.driver = run;
+			entry.driverId = id;
 			values.set( id, entry );
 
 		}
@@ -89,7 +107,8 @@ export class TimelineRuntime {
 			changed = true;
 
 		}
-		for ( const [ id, { target, samples, driver } ] of values ) {
+		let lookup;
+		for ( const [ id, { target, samples, driver, driverId } ] of values ) {
 
 			let state = this.bound.get( id );
 			if ( ! state ) {
@@ -107,8 +126,18 @@ export class TimelineRuntime {
 			for ( const sample of samples ) value = mixTimelineValues( value, sample.value, sample.weight );
 			if ( driver && Number.isFinite( value ) ) {
 
-				const driven = driver( { x: time, y: time * data.fps, z: value } );
-				if ( Number.isFinite( driven ) ) value = driven;
+				lookup ??= objectLookup( this.context.scene );
+				try {
+
+					const driven = driver( driverScope( { time, fps: data.fps || 30, value, me: this.context.object( target.object ), scene: this.context.scene, op: lookup } ) );
+					if ( typeof driven === 'boolean' || Number.isFinite( driven ) ) value = Number( driven );
+					this.driverErrors.delete( driverId );
+
+				} catch ( error ) {
+
+					this.driverErrors.set( driverId, error.message );
+
+				}
 
 			}
 			if ( ! equal( current, value ) ) {

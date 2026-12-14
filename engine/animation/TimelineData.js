@@ -35,8 +35,11 @@ export function markerCamera( data, time ) {
 
 export function targetId( target ) {
 
-	const { kind, object, property, slot, scriptId, constraintId, index, map } = target;
-	return JSON.stringify( [ kind, object, property, slot, scriptId || constraintId || index, ...( map ? [ map ] : [] ) ] );
+	const { kind, object, property, slot, scriptId, constraintId, index, map, component } = target;
+	const id = [ kind, object, property, slot, scriptId || constraintId || index, ...( map ? [ map ] : [] ) ];
+	// component addresses one axis of a vector property, such as position.x.
+	if ( Number.isInteger( component ) ) id.push( { component } );
+	return JSON.stringify( id );
 
 }
 

@@ -514,6 +514,20 @@ Choose **Knife (K)** and drag a line across the mesh to split crossed edges and 
 
 **Cmd-drag** a numeric field to adjust it, including while it is focused. **Shift-drag** uses one tenth the sensitivity. **Ctrl-drag** snaps to the control’s step; combine Shift+Ctrl for finer snap increments. These gestures respect numeric ranges and integer values. Each scrub commits once on release, and Escape cancels it. The same behavior covers native number inputs and unit-bearing sidebar fields. Click/type editing remains available.
 
+### Typed math and drivers
+
+Number fields accept math, as in Blender: type `90/4`, `2*pi` or `sqrt(2)` and the field takes the result once.
+
+Start the text with **#** to drive the field instead. Any field with a keyframe diamond can be driven, including one axis of Position, Rotation or Scale. The expression runs every frame, while playing and while stopped, and the field turns purple. Focus a driven field to see and edit its expression. Type `#` alone, or a plain number, to remove the driver. The **Drivers** view of the Timeline lists every driver.
+
+An expression is one line of JavaScript with a TouchDesigner-like scope:
+- `time` (seconds), `frame`, `fps`, and `value`, the field's own value before the driver (after keyframes).
+- `op('Name')` finds any object by name or uuid, e.g. `#op('Fox runner').position.x`. `me` is the driven object and `parent` its parent.
+- `world('Name')` is an object's world position, and `dist(a, b)` the distance between two objects (names or objects).
+- Math without `Math.`: `sin`, `cos`, `abs`, `floor`, `min`, `max`, `pi`, `tau`, plus `clamp`, `fract`, `mix`/`lerp`, `smoothstep`, `step`, `remap(x, a, b, c, d)`, `deg`, `rad`, the period-1 waves `saw`, `tri`, `square` and `pulse`, smooth `noise(x, seed)` in −1…1, and `random(n)`.
+
+Examples: `#sin(time * tau) * 2`, `#value + noise(time) * .2`, `#remap(dist(me, 'Fox'), 0, 10, 4, 0)`, `#frame % 24 < 12`. Rotation drivers return radians, as in Blender. A driver that fails, for example because `op()` names a missing object, keeps the field's value, turns red, and shows the error as its tooltip. Drivers that read objects moved by scripts see the previous frame's position.
+
 The **Sculpt brush** button in the left tool strip, under Pencil, turns on your last brush inside Edit Mode (entering it if needed), so you can move points and brush without changing mode. Click it again, or click **Select**, to go back to selecting. **Sculpt** in the mode menu is still there as its own mode and always starts on Grab.
 
 Sculpt brushes for Pencil strokes, paths and shapes (and the Image & Vector editor's outlines) match ArtistModelStudio's:
