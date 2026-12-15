@@ -4829,6 +4829,36 @@ body .app-dialog .app-dialog-actions .Button:hover { filter: brightness(1.15); }
 	font-size: 12px;
 }
 .tool-popover > strong { display: block; margin-bottom: 8px; font-size: 13px; }
+/* Brush settings in the popover: glyph fields on a three-column grid, so
+   every glyph sits in the same column and every input has the same width.
+   Dropdowns with words take a whole row. */
+.tool-popover .pencil-brush-palette { display: grid; gap: 6px; min-width: 0; }
+.tool-popover :is(.pencil-brush-fields, .pencil-inline-stroke-options) {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 4px 8px;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	overflow: visible;
+}
+.tool-popover .pencil-brush-fields > :is(.pencil-inline-stroke-options, select, label:not(.model-control-field)),
+.tool-popover .pencil-inline-stroke-options > :is(select, label:not(.model-control-field)) { grid-column: 1 / -1; }
+.tool-popover :is(.pencil-brush-fields, .pencil-inline-stroke-options) > .model-control-field {
+	display: grid;
+	grid-template-columns: 25px minmax(0, 1fr);
+	align-items: center;
+	gap: 2px;
+	width: auto;
+	min-width: 0;
+}
+.tool-popover :is(.pencil-brush-fields, .pencil-inline-stroke-options) > .model-control-field > .model-control-icon { display: inline-grid; place-items: center; width: 25px; }
+.tool-popover :is(.pencil-brush-fields, .pencil-inline-stroke-options) > .model-control-field > input:is([type="number"], .Number, [type="color"]) { box-sizing: border-box; width: 100%; min-width: 0; }
+.tool-popover :is(.pencil-brush-fields, .pencil-inline-stroke-options) > .model-control-field:has(> input[type="checkbox"]) { grid-template-columns: 25px; justify-self: start; }
+.tool-popover :is(.pencil-brush-fields, .pencil-inline-stroke-options) > .Button.model-control-button { justify-self: start; }
+.tool-popover .pencil-inline-stroke-options > label:not(.model-control-field) { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.tool-popover .pencil-inline-stroke-options > label:not(.model-control-field) > select { max-width: 62%; }
 .tool-popover-choices { display: grid; gap: 2px; }
 .tool-popover-choices .Button { justify-content: flex-start; width: 100%; }
 .tool-popover-choices .Button[aria-pressed="true"] { background: color-mix(in srgb, var(--theme-accent), transparent 85%); }
