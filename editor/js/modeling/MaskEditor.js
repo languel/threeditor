@@ -11,7 +11,7 @@ import { createBrushColorSampler } from './BrushColorSampler.js?v=live-simplify'
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
-import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
+import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { sculptMask } from './MaskSculpt.js?v=resample-curve';

@@ -1,4 +1,4 @@
-import { pencilProjectionUV, pencilRibbon } from './PencilRibbon.js?v=texture-projection';
+import { pencilProjectionUV, pencilRibbon } from './PencilRibbon.js?v=smooth-simplify';
 import { pencilGrainTexture } from './PencilGrain.js?v=texture-projection';
 import { faceCorners, inheritMaterial, interpolateFaceCorner, readFaceAttributes } from './FaceAttributes.js';
 import { insertContourPoint } from './Contour.js';

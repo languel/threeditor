@@ -1,11 +1,11 @@
-import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=live-simplify';
+import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=smooth-simplify';
 import { UIPanel } from './libs/ui.js';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { canEditLightMask } from './modeling/LightMask.js?v=user-data-section-2';
-import { openMaskEditor } from './modeling/MaskEditor.js?v=live-simplify';
+import { openMaskEditor } from './modeling/MaskEditor.js?v=smooth-simplify';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
-import { isClosedOutline } from './modeling/ModelGeometry.js?v=texture-projection';
-import { editableMesh } from './modeling/ModelViewport.js?v=asset-picker-glyphs';
+import { isClosedOutline } from './modeling/ModelGeometry.js?v=smooth-simplify';
+import { editableMesh } from './modeling/ModelViewport.js?v=smooth-simplify';
 import { modelButton, modelField } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 
 function element( tag, text, parent ) {

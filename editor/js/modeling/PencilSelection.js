@@ -1,5 +1,5 @@
 import { closestPointOnSegment, segmentCount } from './Contour.js';
-import { outlinePoints } from './ModelGeometry.js?v=texture-projection';
+import { outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import * as THREE from 'three';
 import { selectionRegionIntersectsSegment } from './MeshSelection.js?v=pencil-selection';
 

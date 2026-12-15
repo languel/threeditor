@@ -12,7 +12,7 @@ import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISe
 import { createUserDataSection } from './UserDataSection.js';
 import { UIBoolean } from './libs/ui.three.js?v=param-links';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { isPencilStroke } from './modeling/PencilSelection.js';
+import { isPencilStroke } from './modeling/PencilSelection.js?v=smooth-simplify';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
 import { chooseImageReference } from './assets/ReferenceAssets.js?v=user-data-section-2';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';

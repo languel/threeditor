@@ -39,7 +39,13 @@ export function pencilRibbon( THREE, points, closed, brush ) {
 		const from = points[ index - 1 ] || ( closed ? points.at( -1 ) : point );
 		const to = points[ index + 1 ] || ( closed ? points[ 0 ] : point );
 		const tangent = to.clone().sub( from ).normalize();
-		const sample = samples[ Math.round( index * ( samples.length - 1 ) / Math.max( 1, points.length - 1 ) ) ];
+		// A smooth stroke has more curve points than samples: blend width and
+		// opacity between the two nearest samples so they change gradually.
+		const at = index * ( samples.length - 1 ) / Math.max( 1, points.length - 1 );
+		const before = samples[ Math.floor( at ) ], after = samples[ Math.ceil( at ) ] || before, mix = at - Math.floor( at );
+		const sample = mix < .5 ? before : after;
+		const radius = before.radius + ( after.radius - before.radius ) * mix;
+		const opacity = ( before.opacity ?? 1 ) + ( ( after.opacity ?? 1 ) - ( before.opacity ?? 1 ) ) * mix;
 		const normal = new THREE.Vector3().fromArray( sample.normal ).normalize();
 		const side = new THREE.Vector3().crossVectors( normal, tangent );
 		if ( side.lengthSq() < 1e-8 ) side.crossVectors( Math.abs( tangent.x ) > .9 ? new THREE.Vector3( 0, 1, 0 ) : new THREE.Vector3( 1, 0, 0 ), tangent );
@@ -48,7 +54,7 @@ export function pencilRibbon( THREE, points, closed, brush ) {
 		const aspect = brush.aspect || 1;
 		const nibWidth = Math.hypot( side.dot( new THREE.Vector3().fromArray( sample.right ).applyAxisAngle( normal, nibAngle ) ),
 			aspect * side.dot( new THREE.Vector3().fromArray( sample.up ).applyAxisAngle( normal, nibAngle ) ) );
-		return { tangent, side, radius: sample.radius * Math.max( .18, nibWidth ), opacity: sample.opacity ?? 1 };
+		return { tangent, side, radius: radius * Math.max( .18, nibWidth ), opacity };
 
 	};
 	if ( points.length > 1 ) {

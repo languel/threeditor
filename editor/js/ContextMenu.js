@@ -1,10 +1,10 @@
 import { extraTransformPivots, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { originActions } from './modeling/OriginActions.js?v=user-data-section-2';
-import { outlineActions } from './modeling/OutlineActions.js?v=user-data-section-2';
-import { formatCombo } from './Keymap.js?v=live-simplify';
+import { outlineActions, simplifyActions } from './modeling/OutlineActions.js?v=smooth-simplify';
+import { formatCombo } from './Keymap.js?v=smooth-simplify';
 import { changeParent } from './ObjectParenting.js?v=user-data-section-2';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=user-data-section-2';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
 import { boneCollectionTree } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection } from './rigging/BoneCollectionTools.js';
 import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=user-data-section-2';
@@ -500,7 +500,7 @@ function ContextMenu( editor, viewport ) {
 
 			actions.unshift( { label: 'Edit measurement', run: () => editor.viewTools.setWorkspaceMode( 'edit' ) } );
 
-		} else actions.unshift( { label: 'Add…', run: () => openAdd( position ) }, ...outlineActions( editor, editor.selected ) );
+		} else actions.unshift( { label: 'Add…', run: () => openAdd( position ) }, ...outlineActions( editor, editor.selected ), ...simplifyActions( editor, position ?? pointer ) );
 		if ( canApplyObjectTransforms( editor ) ) actions.push( { label: 'Apply', children: applyActions() } );
 		if ( ! edit && canRunMeshOperation( editor ) && ! editor.viewTools.mode ) actions.push( { label: 'Mesh', children: meshOperationActions( editor ) } );
 		actions.push( ...originActions( editor ) );

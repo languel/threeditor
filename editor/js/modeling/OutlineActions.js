@@ -1,11 +1,75 @@
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { simplifyPencilStroke } from './PencilStroke.js?v=pencil-placement';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask, addLightMaskShape } from './LightMask.js?v=user-data-section-2';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
-import { isClosedOutline, meshFromOutline, faceNormal, modelGeometry, modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
+import { isClosedOutline, meshFromOutline, faceNormal, modelGeometry, modelObject, outlinePoints, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
 import { maskFromOutline } from '../../../engine/modeling/ProjectionMask.js';
+
+// Simplify, as in ArtistModelStudio's menu: fewer points, same shape, for
+// every selected Pencil stroke, path and shape. The tolerance is in screen
+// pixels of the view under the menu; Pencil strokes are then drawn as a
+// smooth curve through the points that are left, so they stay round.
+const simplifyStrengths = [ [ 'Lightly', 1.5 ], [ 'Moderately', 4 ], [ 'Strongly', 10 ] ];
+
+function simplifiable( object ) {
+
+	const data = object?.geometry?.userData.modeling;
+	return data && [ 'path', 'shape' ].includes( data.kind ) && data.points.length > ( isClosedOutline( data ) ? 3 : 2 ) &&
+		! hasRestriction( object, 'locked' ) && ! hasRestriction( object, 'disabled' );
+
+}
+
+export function simplifyOutlines( editor, objects, tolerance, frame ) {
+
+	const commands = [];
+	let before = 0, after = 0;
+	for ( const object of objects ) {
+
+		if ( ! simplifiable( object ) ) continue;
+		const data = object.geometry.userData.modeling;
+		object.updateWorldMatrix( true, false );
+		const project = point => editor.viewTools.project( object.localToWorld( new THREE.Vector3( ...point ) ), frame );
+		const points = simplifyPencilStroke( data.points, project, tolerance, isClosedOutline( data ) );
+		before += data.points.length;
+		after += points.length;
+		if ( points.length === data.points.length ) continue;
+		const kept = new Set( points );
+		const next = { ...data, points };
+		if ( data.pencilBrush ) {
+
+			const samples = pencilSamples( data ).filter( ( _, i ) => kept.has( data.points[ i ] ) );
+			next.pencilBrush = { ...data.pencilBrush, samples };
+			next.smooth = true;
+
+		}
+		commands.push( new SetGeometryCommand( editor, object, modelGeometry( THREE, next ) ) );
+
+	}
+	if ( commands.length ) editor.execute( commands.length === 1 ? commands[ 0 ] : new MultiCmdsCommand( editor, commands ), 'Simplify' );
+	return { before, after };
+
+}
+
+export function simplifyActions( editor, position ) {
+
+	const objects = editor.selector.selection.filter( simplifiable );
+	const tools = editor.viewTools;
+	const frame = ( position && tools.layout.at( position.x, position.y ) ) || tools.layout.frames.find( frame => frame.director ) || tools.layout.frames[ 0 ];
+	if ( ! objects.length || ! frame ) return [];
+	return [ { label: 'Simplify', section: 'Outline', children: simplifyStrengths.map( ( [ label, tolerance ] ) => ( {
+		label, run: () => tools.run( () => {
+
+			const { before, after } = simplifyOutlines( editor, objects, tolerance, frame );
+			tools.status.textContent = before === after ? 'Already as simple as this.' : `Simplified ${ before } → ${ after } points`;
+
+		} )
+	} ) ) } ];
+
+}
 
 export function outlineActions( editor, object ) {
 

@@ -1,17 +1,17 @@
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=asset-picker-glyphs';
+import { editableMesh } from './ModelViewport.js?v=smooth-simplify';
 import { isProjector } from '../../../engine/assets/Projector.js';
 import { modelButton } from './ModelControls.js?v=asset-picker-glyphs';
-import { openMaskEditor } from './MaskEditor.js?v=live-simplify';
-import { openUVEditor } from './UVEditor.js?v=live-simplify';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=live-simplify';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=live-simplify';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=live-simplify';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=live-simplify';
+import { openMaskEditor } from './MaskEditor.js?v=smooth-simplify';
+import { openUVEditor } from './UVEditor.js?v=smooth-simplify';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=smooth-simplify';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=smooth-simplify';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=smooth-simplify';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=smooth-simplify';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=live-simplify';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=smooth-simplify';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

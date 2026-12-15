@@ -2,7 +2,7 @@ import { UIDiv, UIPanel, UIRow, UISelect, UINumber, UIText } from './libs/ui.js'
 import { presets, resolveTheme, uiStyles, resolveUIStyle, uiFonts, resolveUIFont } from './Theme.js';
 import { UIBoolean } from './libs/ui.three.js?v=param-links';
 
-import { SidebarSettingsShortcuts } from './Sidebar.Settings.Shortcuts.js?v=live-simplify';
+import { SidebarSettingsShortcuts } from './Sidebar.Settings.Shortcuts.js?v=smooth-simplify';
 import { SidebarSettingsHistory } from './Sidebar.Settings.History.js?v=param-links';
 import { codeEditorSettings, setCodeEditorSettings, fonts } from './CodeEditorSettings.js';
 

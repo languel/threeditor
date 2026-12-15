@@ -1,4 +1,4 @@
-import { readModelGeometry } from './ModelGeometry.js?v=texture-projection';
+import { readModelGeometry } from './ModelGeometry.js?v=smooth-simplify';
 
 function component( THREE, attribute, index, axis ) {
 

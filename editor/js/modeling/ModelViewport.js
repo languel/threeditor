@@ -1,5 +1,5 @@
-import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js';
-import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js';
+import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js?v=smooth-simplify';
+import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js?v=smooth-simplify';
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
 import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
@@ -15,14 +15,14 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { modelSurfaceHit, modelSurfaceNormal, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { interpolatePoint, segmentCount } from './Contour.js';
-import { joinMeshGeometry } from './MeshJoin.js';
+import { joinMeshGeometry } from './MeshJoin.js?v=smooth-simplify';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
 	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=asset-picker-glyphs';
 import { createProportionalCircle, pointAdjacency, proportionalSettings, proportionalWeights, resizeProportional, selectedIslands, showProportionalCircle, weightedMatrix } from './Proportional.js?v=pivots-1';
-import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=texture-projection';
+import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=smooth-simplify';
 
 
 const editSelectionColor = '#ff9d45';

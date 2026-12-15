@@ -22,7 +22,7 @@ import { canOwnConstraints, constraintSettings, constraintSpaces, constraintType
 import { withArmaturePose } from '../../engine/rigging/ArmaturePose.js';
 import { armatureVertexWeights, weightsForVertexEdits } from '../../engine/rigging/ArmatureDeformation.js';
 import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=user-data-section-2';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=user-data-section-2';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
 import { boneCollectionTree, boneCollectionVisible } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 import { armaturePoses } from '../../engine/rigging/ArmaturePoseLibrary.js';
@@ -36,7 +36,7 @@ import { addNode, connectNodes } from '../../engine/nodes/NodeGraph.js';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=user-data-section-2';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=live-simplify';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=smooth-simplify';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { timelineData } from '../../engine/animation/TimelineData.js';

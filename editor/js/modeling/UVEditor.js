@@ -24,7 +24,7 @@ import { sculptNeighbors, sculptPoints } from './SculptBrush.js?v=resample-curve
 import { uvSelectionCorrespondence } from './UVSelectionSync.js';
 import { packExistingUVs } from './UVPack.js';
 import { layoutUV } from './UVLayout.js?v=uv-sculpt';
-import { applyTextureProjection, projectionImage } from './TextureProjection.js?v=user-data-section-2';
+import { applyTextureProjection, projectionImage } from './TextureProjection.js?v=smooth-simplify';
 
 export function setProjectorMapping( editor, projector, key, value ) {
 

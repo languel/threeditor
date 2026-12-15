@@ -1,7 +1,7 @@
 import { cameraImageProjection } from '../../engine/modeling/CameraLens.js';
 import { CameraImageRay } from '../../engine/modeling/CameraImageRay.js';
 import { usesSceneEffects } from './ViewportShading.js?v=pencil-ribbon';
-import { hitPencilStroke, isPencilStroke } from './modeling/PencilSelection.js';
+import { hitPencilStroke, isPencilStroke } from './modeling/PencilSelection.js?v=smooth-simplify';
 import { worldMeasurePoints } from './modeling/Measurements.js';
 import * as THREE from 'three';
 import { hasRestriction, isVisible, withEnabledObjects } from '../../engine/scene/ObjectRestrictions.js';

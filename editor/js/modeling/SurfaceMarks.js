@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { modelObject } from './ModelGeometry.js?v=texture-projection';
+import { modelObject } from './ModelGeometry.js?v=smooth-simplify';
 
 export function localSurfacePoint( hit, ray, receiver = hit.object ) {
 

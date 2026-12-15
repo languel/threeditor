@@ -7,7 +7,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { SetGeometryCommand } from './commands/SetGeometryCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
-import { meshPrimitives } from './modeling/MeshPrimitives.js?v=uv-sculpt';
+import { meshPrimitives } from './modeling/MeshPrimitives.js?v=smooth-simplify';
 import { createEmpty, emptyDisplays } from './modeling/ReferenceObjects.js';
 import { addEmptyImage, chooseImageReference, chooseReferenceFile } from './assets/ReferenceAssets.js?v=user-data-section-2';
 import { canGroupSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';

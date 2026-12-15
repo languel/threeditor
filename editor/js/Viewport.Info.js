@@ -1,5 +1,5 @@
 import { UIPanel, UIBreak, UIText } from './libs/ui.js';
-import { readModelGeometry } from './modeling/ModelGeometry.js?v=texture-projection';
+import { readModelGeometry } from './modeling/ModelGeometry.js?v=smooth-simplify';
 
 // Scene statistics, Blender style: with a selection each count reads
 // "selected / total". In edit mode the rows count the edited mesh's elements.

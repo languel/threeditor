@@ -20,13 +20,13 @@ function selectAllTargets( editor ) {
 	return strokes;
 
 }
-import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=user-data-section-2';
+import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=smooth-simplify';
 import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
 import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=user-data-section-2';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
 import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
-import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=user-data-section-2';
+import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
 import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=user-data-section-2';
 
 const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };

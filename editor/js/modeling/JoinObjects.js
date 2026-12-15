@@ -9,7 +9,7 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { timelineData } from '../../../engine/animation/TimelineData.js';
 import { evaluateModifiers, modifierSource } from './Modifiers.js?v=user-data-section-2';
-import { joinMeshGeometry } from './MeshJoin.js';
+import { joinMeshGeometry } from './MeshJoin.js?v=smooth-simplify';
 
 export function canJoinMeshes( editor ) {
 
