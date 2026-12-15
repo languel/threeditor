@@ -1,6 +1,6 @@
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=param-links';
-import { transformSnapStep } from './TransformSettings.js?v=asset-picker-glyphs';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=live-simplify';
+import { transformSnapStep } from './TransformSettings.js?v=live-simplify';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import { snapOptions } from './modeling/TransformGesture.js?v=asset-picker-glyphs';
 import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
@@ -19,7 +19,7 @@ import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=origin-dot';
-import { ViewportControls } from './Viewport.Controls.js?v=param-links';
+import { ViewportControls } from './Viewport.Controls.js?v=live-simplify';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=overlay-menu';
@@ -38,7 +38,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=param-links';
+import { ViewportTools } from './modeling/ViewportTools.js?v=live-simplify';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=asset-picker-glyphs';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';

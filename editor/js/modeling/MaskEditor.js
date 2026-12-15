@@ -5,9 +5,9 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import * as THREE from 'three';
 import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=asset-picker-glyphs';
-import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=asset-picker-glyphs';
+import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=live-simplify';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { createBrushColorSampler } from './BrushColorSampler.js?v=asset-picker-glyphs';
+import { createBrushColorSampler } from './BrushColorSampler.js?v=live-simplify';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
@@ -1018,7 +1018,7 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 		}
 		if ( draft.length ) {
 
-			trace( tool === 'stroke' ? pencilPoints( draft ) : draft, tool !== 'polygon' && tool !== 'stroke' );
+			trace( tool === 'stroke' ? cleanStroke( gesture?.brush ) : draft, tool !== 'polygon' && tool !== 'stroke' );
 			if ( tool === 'stroke' && gesture?.brush ) {
 
 				const style = gesture.brush;
@@ -1271,9 +1271,8 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 
 			if ( distance( pointer( event ), cursor ) > 1e-8 ) canvas.onpointermove( event );
 
-			const { color, size, strength, smoothing, simplify, grain, grainScale, grainPattern } = gesture.brush;
-			const tolerance = simplify * canvas.width / canvas.getBoundingClientRect().width / view.scale;
-			const points = simplifyPencilStroke( smoothPencilStroke( pencilPoints( draft ), smoothing ), pixel, tolerance );
+			const { color, size, strength, grain, grainScale, grainPattern } = gesture.brush;
+			const points = cleanStroke( gesture.brush );
 			addShape( { points, closed: false, color, width: size / Math.min( textureWidth, textureHeight ), pencilStroke: true, opacity: strength, grain, grainScale, grainPattern, name: 'Stroke ' + ( shapes.length + 1 ) }, 'stroke' );
 
 		}
@@ -1284,6 +1283,15 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 		refresh();
 
 	};
+	// Stroke smoothing then Simplify, shared by the live draft and the release.
+	function cleanStroke( brush ) {
+
+		const points = pencilPoints( draft );
+		if ( ! brush ) return points;
+		const tolerance = brush.simplify * canvas.width / canvas.getBoundingClientRect().width / view.scale;
+		return simplifyPencilStroke( smoothPencilStroke( points, brush.smoothing ), pixel, tolerance );
+
+	}
 	canvas.onpointercancel = () => {
 
 		if ( gesture ) ( { shapes, brushStrokes, active, vertex, referencePlacement } = gesture.before );

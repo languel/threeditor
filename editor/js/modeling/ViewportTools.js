@@ -1,14 +1,14 @@
-import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=asset-picker-glyphs';
+import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=live-simplify';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=texture-projection';
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
 import { grainOpacity } from './PencilGrain.js?v=texture-projection';
-import { TexturePaintStroke } from './TexturePaint.js?v=asset-picker-glyphs';
+import { TexturePaintStroke } from './TexturePaint.js?v=live-simplify';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanShading } from '../ViewportShading.js?v=live-preview';
-import { formatCombo } from '../Keymap.js?v=param-links';
+import { formatCombo } from '../Keymap.js?v=live-simplify';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=user-data-section-2';
 import * as THREE from 'three';
@@ -20,7 +20,7 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=asset-picker-glyphs';
+import { openMaskEditor } from './MaskEditor.js?v=live-simplify';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from '../TransformOptions.js?v=pivots-1';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
@@ -2239,6 +2239,32 @@ export class ViewportTools {
 
 	}
 
+	// Stroke smoothing, then Simplify: drop the points the line doesn't need,
+	// keeping it within the tolerance in screen pixels. The live preview runs
+	// this too, so the stroke looks the same before and after release.
+	cleanPencilMark( stroke, mark, points, samples, closed = false ) {
+
+		const style = stroke.style;
+		if ( ! ( style.smoothing > 0 || style.simplify > 0 ) || ! ( stroke.plane || ! mark.draped && stroke.orientation !== 'strokeDepth' ) ) return { points, samples };
+		points = smoothPencilStroke( points, style.smoothing, 2, mark.anchors );
+		const frame = this.layout.frames.find( frame => frame.key === stroke.frameKey );
+		if ( frame ) {
+
+			const reduced = simplifyPencilStroke( points, point => this.project( mark.receiver.localToWorld( new THREE.Vector3( ...point ) ), frame ),
+				style.simplify, closed, mark.anchors );
+			if ( reduced !== points ) {
+
+				const kept = new Set( reduced );
+				samples = samples.filter( ( _, i ) => kept.has( points[ i ] ) );
+				points = reduced;
+
+			}
+
+		}
+		return { points, samples };
+
+	}
+
 	refreshPaintPreview() {
 
 		const { marks, color, opacity, diameter } = this.stroke;
@@ -2250,7 +2276,8 @@ export class ViewportTools {
 				mark.preview?.removeFromParent();
 				mark.preview?.geometry.dispose();
 				mark.preview?.material.dispose();
-				mark.preview = this.pencilObject( this.stroke, mark.points, mark.samples, false );
+				const { points, samples } = mark.points ? this.cleanPencilMark( this.stroke, mark, mark.points, mark.samples ) : mark;
+				mark.preview = this.pencilObject( this.stroke, points, samples, false );
 				mark.preview.userData.runtimeOnly = true;
 				mark.receiver.add( mark.preview );
 				mark.uploaded = mark.positions.length;
@@ -2329,25 +2356,7 @@ export class ViewportTools {
 					Math.hypot( stroke.sampler.x - stroke.startPixel[ 0 ], stroke.sampler.y - stroke.startPixel[ 1 ] ) < 10;
 				let points = closed ? mark.points.slice( 0, -1 ) : mark.points;
 				let samples = closed ? mark.samples.slice( 0, -1 ) : mark.samples;
-				if ( points && stroke.style && ( stroke.plane || ! mark.draped && stroke.orientation !== 'strokeDepth' ) ) {
-
-					const frame = this.layout.frames.find( frame => frame.key === stroke.frameKey );
-					points = smoothPencilStroke( points, stroke.style.smoothing, 2, mark.anchors );
-					if ( frame ) {
-
-						const reduced = simplifyPencilStroke( points, point => this.project( mark.receiver.localToWorld( new THREE.Vector3( ...point ) ), frame ),
-							stroke.style.simplify, closed, mark.anchors );
-						if ( reduced !== points ) {
-
-							const kept = new Set( reduced );
-							samples = samples.filter( ( _, i ) => kept.has( points[ i ] ) );
-							points = reduced;
-
-						}
-
-					}
-
-				}
+				if ( points && stroke.style ) ( { points, samples } = this.cleanPencilMark( stroke, mark, points, samples, closed ) );
 				const object = stroke.style ? this.pencilObject( stroke, points, samples, closed ) :
 					points ? surfacePath( points, stroke.color, closed, stroke.opacity ) :
 					mark.colors ? surfacePaint( mark.positions, stroke.colorJitter > 0 ? '#ffffff' : stroke.color, 1, mark.colors ) :

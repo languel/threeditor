@@ -7,6 +7,19 @@ import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
+
+// A selects what the current mode works on: in Pencil mode every visible
+// Pencil stroke (strokes drawn on a surface are that object's children),
+// otherwise the scene's top-level objects.
+function selectAllTargets( editor ) {
+
+	const selectable = object => isVisible( object ) && ! hasRestriction( object, 'unselectable' );
+	if ( editor.viewTools.mode !== 'pencil' ) return editor.scene.children.filter( selectable );
+	const strokes = [];
+	editor.scene.traverseVisible( object => { if ( object.userData.pencilStroke && selectable( object ) ) strokes.push( object ); } );
+	return strokes;
+
+}
 import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=user-data-section-2';
 import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
 import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=user-data-section-2';
@@ -390,7 +403,7 @@ class Keymap {
    case 'translate':case 'rotate':case 'scale': if(this.preset!=='blender'||e.transformGizmoMode!=='combined')s.transformModeChanged.dispatch(id);if(this.preset==='blender')e.modalTransform?.start(id);break;
    case 'undo':e.undo();break;case 'redo':e.redo();break;
    case 'delete':case 'deleteBack':{if(e.viewTools.armature.mode)break;if(e.modeling?.editMode){const m=e.modeling;if(m.canEdit()&&m.data.kind!=='vertices'&&m.indices.length)m.removeSelection();break;}const cmds=[];for(const obj of e.selector.selection){if(!obj.parent)continue;cmds.push(new RemoveObjectCommand(e,obj));if(obj.isSpotLight||obj.isDirectionalLight)cmds.push(new RemoveObjectCommand(e,obj.target));}if(cmds.length)e.execute(cmds.length===1?cmds[0]:new MultiCmdsCommand(e,cmds));break;}
-   case 'selectAll':{if(e.viewTools.armature.mode){e.viewTools.armature.selectAll(true);break;}if(e.modeling?.editMode){e.modeling.selectPoints(true);break;}const objects=e.scene.children.filter(o=>isVisible(o)&&!hasRestriction(o,'unselectable'));if(this.preset==='basic'&&objects.length&&objects.every(o=>e.selector.selection.includes(o)))e.deselect();else e.selector.setSelection(objects);break;}
+   case 'selectAll':{if(e.viewTools.armature.mode){e.viewTools.armature.selectAll(true);break;}if(e.modeling?.editMode){e.modeling.selectPoints(true);break;}const objects=selectAllTargets(e);if(this.preset==='basic'&&objects.length&&objects.every(o=>e.selector.selection.includes(o)))e.deselect();else e.selector.setSelection(objects);break;}
    case 'selectNone':if(e.viewTools.armature.mode)e.viewTools.armature.selectAll(false);else if(e.modeling?.editMode)e.modeling.selectPoints(false);else e.deselect();break;
    case 'focus':{
     if ( e.viewportSplit && pane && e.selected ) e.controls.setCamera( this.useDirectorView( pane ) );

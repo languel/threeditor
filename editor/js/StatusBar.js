@@ -1,4 +1,4 @@
-import { formatCombo } from './Keymap.js?v=param-links';
+import { formatCombo } from './Keymap.js?v=live-simplify';
 
 // A Blender-style status bar along the bottom of the window. While a mode
 // such as fly navigation or a modal transform is running, it shows that

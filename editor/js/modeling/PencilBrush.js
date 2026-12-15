@@ -617,7 +617,7 @@ export function brushPalette( editor, host, changed = () => {}, {
 			[ 'guideAngle', 'Guide angle (°)', 'rotate', -180, 180, 1 ],
 			[ 'stabilizeRadius', 'Stabilizer radius (px)', 'brushWidth', 1, 100, 1 ],
 			[ 'smoothing', 'Stroke smoothing', 'sculptSmooth', 0, 1, .05 ],
-			[ 'simplify', 'Simplify tolerance (px)', 'toolPath', 0, 10, .25 ]
+			[ 'simplify', 'Simplify tolerance (px)', 'toolPath', 0, 40, .5 ]
 		] ) {
 
 			if ( ! curveCleanup && ( key === 'smoothing' || key === 'simplify' ) ) continue;

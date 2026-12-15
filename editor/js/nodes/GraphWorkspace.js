@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=param-links';
+import { comboFromEvent } from '../Keymap.js?v=live-simplify';
 
 export function bindGraphHistory( editor, panel ) {
 

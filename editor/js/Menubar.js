@@ -2,12 +2,12 @@ import { WorkspaceTabs } from './WorkspaceTabs.js?v=asset-picker-glyphs';
 import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=user-data-section-2';
-import { MenubarEdit } from './Menubar.Edit.js?v=param-links';
+import { MenubarEdit } from './Menubar.Edit.js?v=live-simplify';
 import { MenubarFile } from './Menubar.File.js?v=lighting-examples';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=asset-picker-glyphs';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=param-links';
+import { formatCombo } from './Keymap.js?v=live-simplify';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 

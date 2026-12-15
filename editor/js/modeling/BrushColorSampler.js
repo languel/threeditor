@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=asset-picker-glyphs';
+import { pencilBrush } from './PencilBrush.js?v=live-simplify';
 
 export function createBrushColorSampler( editor ) {
 
