@@ -4296,7 +4296,20 @@ body.translucent-panels:not(.workspace-split) #workspace-viewport #viewport .vie
 .viewport-pencil-controls .pencil-stroke-options select { max-width: none; }
 .viewport-pencil-controls .pencil-tip-picker button { width: auto; height: auto; padding: 2px; }
 .pencil-tip-picker .pencil-brush-presets { grid-template-columns: repeat(2, max-content); }
-.pencil-tip-picker .pencil-brush-presets .model-control-button { display: flex; gap: 5px; }
+/* Beats the toolbox's 25px glyph buttons and the compact style's button cells:
+   each preset is a stroke swatch with its name beside it. */
+.pencil-tip-picker .pencil-brush-presets .Button.model-control-button {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 6px;
+	width: auto;
+	min-width: 0;
+	height: auto;
+	padding: 2px 8px 2px 2px;
+	white-space: nowrap;
+	text-align: start;
+}
 .pencil-tip-picker .pencil-brush-presets .model-control-label { display: inline; }
 .pencil-dropdown-menu:popover-open {
 	position: fixed;
