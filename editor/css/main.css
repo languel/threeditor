@@ -2394,12 +2394,12 @@ input[type="range"]:focus-visible { outline: 1px solid var(--theme-accent); outl
 	padding: 12px;
 }
 
-.modeling-panel p {
+.modeling-panel p, .element-host p {
 	margin: 7px 0;
 	font-size: 12px;
 }
 
-.modeling-panel label {
+.modeling-panel label, .element-host label {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -2408,7 +2408,7 @@ input[type="range"]:focus-visible { outline: 1px solid var(--theme-accent); outl
 	font-size: 12px;
 }
 
-.modeling-panel input[type=number] {
+.modeling-panel input[type=number], .element-host input[type=number] {
 	max-width: 88px;
 }
 
@@ -2425,6 +2425,58 @@ input[type="range"]:focus-visible { outline: 1px solid var(--theme-accent); outl
 
 .modeling-coordinates input[type=number] {
 	width: 62px;
+}
+
+/* An element's own settings (Pencil stroke, path, shape), kept editable after creation.
+   A collapsible section like User data; rows line up with the sidebar rows above:
+   glyph and name in the label column, the value where other rows put theirs. */
+.element-host:empty { display: none; }
+.element-host { margin: 4px 0 8px; }
+.element-properties > summary { padding: 4px 0; }
+.element-property-fields { display: flex; flex-direction: column; margin-top: 2px; }
+body[data-ui-style] .element-property-fields > label.model-control-field,
+.element-property-fields > label.model-control-field {
+	position: relative;
+	display: grid !important;
+	grid-template-columns: 15px 94px minmax(0, 1fr);
+	column-gap: 6px;
+	align-items: center;
+	justify-items: start;
+	width: 100% !important;
+	height: 25px !important;
+	margin: 1px 0;
+	padding: 0;
+	border-radius: 4px;
+	box-sizing: border-box;
+	place-items: center start;
+}
+body[data-ui-style] .element-properties .model-control-label,
+.element-properties .model-control-label { display: inline; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+.element-property-fields > label > * { justify-self: start; }
+.element-property-fields input[type=number] { width: 92px; max-width: 92px; }
+.element-property-fields input[type=color] { width: 92px; }
+.element-property-fields select { width: auto; max-width: 100%; margin: 0; }
+.element-property-fields > label:has(input[type=checkbox]) { cursor: pointer; }
+body[data-ui-style] .element-properties > .Button.model-control-button,
+body .element-properties > .Button.model-control-button {
+	display: grid;
+	grid-template-columns: 15px minmax(0, 1fr);
+	column-gap: 6px;
+	align-items: center;
+	justify-items: start;
+	width: 100%;
+	height: 25px;
+	margin: 1px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	text-align: start;
+}
+body[data-ui-style] .element-properties > .Button.model-control-button .model-control-label { display: inline; margin: 0; }
+body[data-ui-style] .element-properties > .Button.model-control-button:hover,
+.element-property-fields > label:has(input[type=checkbox]):hover {
+	background: color-mix(in srgb, var(--theme-accent), transparent 90%);
 }
 
 .viewport-glyph-select { position: relative; display: inline-flex; vertical-align: middle; }

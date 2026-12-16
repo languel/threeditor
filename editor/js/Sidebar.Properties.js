@@ -3,10 +3,10 @@ import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=smooth-simplify';
+import { SidebarObject } from './Sidebar.Object.js?v=element-rows';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=param-links';
 import { SidebarMaterial } from './Sidebar.Material.js?v=param-links';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=smooth-simplify';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=element-rows';
 import { editableMesh } from './modeling/ModelViewport.js?v=smooth-simplify';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';

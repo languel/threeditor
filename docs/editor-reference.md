@@ -544,6 +544,12 @@ References name objects by name when the name is unique, otherwise by uuid, so r
 
 The **Sculpt brush** button in the left tool strip, under Pencil, turns on your last brush inside Edit Mode (entering it if needed), so you can move points and brush without changing mode. Click it again, or click **Select**, to go back to selecting. **Sculpt** in the mode menu is still there as its own mode and always starts on Grab.
 
+**Editing elements after creation.** The settings a Pencil stroke, path or shape was made with stay editable, in the **Object** tab below Render Order and in the **Modeling** tab:
+- A **Pencil stroke** has Color, Width, Strength, Hardness, Grain, Grain scale, Grain pattern, Tip aspect, Tip angle, Start and End taper, Smooth curve and Closed path. **Width** scales the whole stroke and keeps its pressure variation. **Apply current Pencil brush style** copies the current brush's style (not its size) onto the stroke.
+- A **path** has Smooth curve, Closed path and Constrain to local XY; a **shape** has Smooth curve and Extrusion depth.
+- With several elements of the same kind selected, a change applies to all of them. Each change is one undo step.
+- In Edit Mode, the Modeling tab shows the selected points' position, as their median when several are selected (a change moves them all by the same amount, as in Blender). For a Pencil stroke it also shows their **Width** and **Opacity**, the average of the selection; a change sets each selected point.
+
 Sculpt brushes for Pencil strokes, paths and shapes (and the Image & Vector editor's outlines) match ArtistModelStudio's:
 - **Grab**, **Push**, **Smooth**, **Relax**, **Pinch**, **Twist** and **Jitter** move points.
 - **Simplify** removes points under the brush and keeps the shape. **Resample** adds evenly spaced points under it, which helps before pushing or twisting a sparse stroke.

@@ -7,6 +7,7 @@ import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=smooth-simplify';
 import { editableMesh } from './modeling/ModelViewport.js?v=smooth-simplify';
 import { modelButton, modelField } from './modeling/ModelControls.js?v=asset-picker-glyphs';
+import { addElementProperties, addPointProperties } from './modeling/ElementProperties.js?v=element-rows';
 
 function element( tag, text, parent ) {
 
@@ -60,6 +61,7 @@ export function SidebarModeling( editor ) {
 		if ( tools.object !== object ) {
 
 			modelButton( body, 'Edit points', 'editMode', () => run( () => tools.start( object ) ) );
+			addElementProperties( editor, body, run );
 			return;
 
 		}
@@ -77,49 +79,32 @@ export function SidebarModeling( editor ) {
 			'Shift-click to extend the selection. Use the viewport gizmo to move, rotate, or scale points.', body ).className = 'modeling-instructions';
 		const count = element( 'output', indices.length ? indices.length + ' selected' : data.points.length + ' points', body );
 		count.className = 'modeling-instructions';
-		if ( indices.length === 1 ) {
+		if ( indices.length ) {
 
+			// The selected points' position: with several selected it is their
+			// median, and a change moves them all by the same amount, as in Blender.
 			const coords = element( 'div', null, body );
 			coords.className = 'modeling-coordinates';
 			for ( const [ i, axis ] of ( tools.planar ? [ 'X', 'Y' ] : [ 'X', 'Y', 'Z' ] ).entries() ) {
 
-				field( axis, '', coords, 'number', Number( data.points[ indices[ 0 ] ][ i ].toFixed( 4 ) ), value => run( () => {
+				const values = indices.map( index => data.points[ index ][ i ] ).sort( ( a, b ) => a - b );
+				const median = values[ Math.floor( values.length / 2 ) ];
+				field( indices.length > 1 ? 'Median ' + axis : axis, '', coords, 'number', Number( median.toFixed( 4 ) ), value => run( () => {
 
-					if ( Number.isFinite( value ) ) tools.edit( 'Set point coordinate', next => { next.points[ indices[ 0 ] ][ i ] = value; } );
+					if ( Number.isFinite( value ) ) tools.edit( 'Set point coordinate', next => { for ( const index of indices ) next.points[ index ][ i ] += value - median; } );
 
 				} ) );
 
 			}
+			addPointProperties( editor, body, run );
 
 		}
-		if ( data.kind === 'path' || data.kind === 'shape' ) {
-
-			field( 'Smooth curve', 'toolPath', body, 'checkbox', data.smooth, value => tools.edit( 'Set curve interpolation', next => { next.smooth = value; } ) );
-			if ( data.kind === 'path' ) {
-
-				field( 'Closed path', 'toolMask', body, 'checkbox', data.closed, value => tools.edit( 'Set path closure', next => { next.closed = value; } ) );
-				field( 'Constrain to local XY', 'toolGrid', body, 'checkbox', data.planar, value => tools.edit( 'Set path editing plane', next => {
-
-					next.planar = value;
-					if ( value ) next.points.forEach( point => { point[ 2 ] = 0; } );
-
-				} ) );
-
-			} else {
-
-				field( 'Extrusion depth', 'extrude', body, 'number', data.depth, value => run( () => {
-
-					if ( ! Number.isFinite( value ) || value < 0 ) throw new Error( 'Enter a depth of zero or greater.' );
-					tools.edit( 'Set shape depth', next => { next.depth = value; } );
-
-				} ) ).min = 0;
-
-			}
-		}
+		addElementProperties( editor, body, run );
 
 	}
 
 	tools.onChange = draw;
+	editor.signals.geometryChanged.add( object => { if ( object === editor.selected && tools.object !== object ) draw(); } );
 	editor.signals.objectSelected.add( () => { status.textContent = ''; draw(); } );
 	editor.signals.objectChanged.add( ( object, attribute ) => {
 

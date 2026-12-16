@@ -10,6 +10,7 @@ import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
 import { createUserDataSection } from './UserDataSection.js';
+import { addElementProperties } from './modeling/ElementProperties.js?v=element-rows';
 import { UIBoolean } from './libs/ui.three.js?v=param-links';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js?v=smooth-simplify';
@@ -620,6 +621,31 @@ function SidebarObject( editor ) {
 	objectRenderOrderRow.add( objectRenderOrder );
 
 	container.add( objectRenderOrderRow );
+
+	// The settings the selected element was created with (Pencil stroke
+	// brush, path or shape options), editable here as in the Modeling tab.
+	const elementHost = document.createElement( 'div' );
+	elementHost.className = 'element-host';
+	container.dom.append( elementHost );
+	function updateElement() {
+
+		elementHost.replaceChildren();
+		const object = editor.selected;
+		if ( ! object || hasRestriction( object, 'locked' ) ) return;
+		const status = document.createElement( 'p' );
+		status.setAttribute( 'role', 'status' );
+		const run = action => {
+
+			try { status.textContent = ''; action(); }
+			catch ( error ) { status.textContent = error.message; }
+
+		};
+		addElementProperties( editor, elementHost, run );
+		if ( elementHost.childElementCount ) elementHost.append( status );
+
+	}
+	signals.objectSelected.add( updateElement );
+	signals.geometryChanged.add( object => { if ( object === editor.selected ) updateElement(); } );
 
 	// user data: a collapsed section at the bottom of the panel (added last).
 
