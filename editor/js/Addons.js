@@ -576,8 +576,10 @@ export class AddonHost {
 
 	// Replace the project add-ons with a loaded project's. files( path ) can
 	// return the source of an add-on saved by path in a project folder; base
-	// resolves relative add-on urls (a project opened from a URL).
-	async loadProject( list = [], { files, base } = {} ) {
+	// resolves relative add-on urls (a project opened from a URL). deferTrust
+	// keeps the question for askPendingTrust(): a play link presents first, and
+	// Play runs only the runtime half, which needs no permission.
+	async loadProject( list = [], { files, base, deferTrust = false } = {} ) {
 
 		this.clearProject();
 		const untrusted = [];
@@ -608,7 +610,16 @@ export class AddonHost {
 
 		}
 		this.changed();
-		if ( untrusted.length ) this.askTrust( untrusted );
+		this.pendingTrust = deferTrust ? untrusted : [];
+		if ( untrusted.length && ! deferTrust ) this.askTrust( untrusted );
+
+	}
+
+	askPendingTrust() {
+
+		const records = ( this.pendingTrust || [] ).filter( record => this.records.get( record.entry.id ) === record && record.status === 'untrusted' );
+		this.pendingTrust = [];
+		if ( records.length ) return this.askTrust( records );
 
 	}
 

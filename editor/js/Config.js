@@ -1,7 +1,11 @@
+// persist: true reads and saves the settings in localStorage, 'read' reads
+// them but keeps changes to this page (a project opened from a play link),
+// false uses the defaults (a portable file).
 function Config( persist = true ) {
 
 	const name = 'threejs-editor';
-	const localStorage = persist ? window.localStorage : null;
+	const saved = persist ? window.localStorage : null;
+	const localStorage = persist === true ? saved : null;
 
 	const userLanguage = navigator.language.split( '-' )[ 0 ];
 
@@ -102,9 +106,9 @@ function Config( persist = true ) {
 
 		localStorage[ name ] = JSON.stringify( storage );
 
-	} else if ( localStorage ) {
+	} else if ( saved && saved[ name ] !== undefined ) {
 
-		const data = JSON.parse( localStorage[ name ] );
+		const data = JSON.parse( saved[ name ] );
 
 		for ( const key in data ) {
 

@@ -11,7 +11,7 @@ import { upgradeModelScript } from './assets/ModelBehavior.js';
 import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
-import { Config } from './Config.js?v=pivots-1';
+import { Config } from './Config.js?v=play-link';
 import { Loader } from './Loader.js?v=user-data-section-2';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
@@ -30,7 +30,9 @@ _DEFAULT_CAMERA.position.set( 0, 5, 10 );
 _DEFAULT_CAMERA.lookAt( new THREE.Vector3() );
 const _ORTHOGRAPHIC_FRUSTUM_SIZE = 100;
 
-function Editor( portable = false ) {
+// linked: a project opened from a #play= link. It is shown, not adopted: the
+// settings and the browser's saved project stay as they were.
+function Editor( portable = false, { linked = false } = {} ) {
 
 	const Signal = signals.Signal; // eslint-disable-line no-undef
 
@@ -136,7 +138,8 @@ function Editor( portable = false ) {
 
 	};
 
-	this.config = new Config( ! portable );
+	this.config = new Config( portable ? false : linked ? 'read' : true );
+	this.linked = linked;
 	this.history = new _History( this );
 	this.selector = new Selector( this );
 	this.storage = new _Storage();
@@ -941,7 +944,7 @@ Editor.prototype = {
 		this.activeDirectorCameraUuid = null;
 		this.secondaryDirectorCamera = null;
 		this.history.clear();
-		this.storage.clear();
+		if ( ! this.linked ) this.storage.clear();
 		this.sourceFiles = new Map();
 
 		this.setCameraType( 'perspective' );
@@ -1093,7 +1096,7 @@ Editor.prototype = {
 		this.config.setKey( 'project/title', json.project?.title || '' );
 		this.config.setKey( 'project/presentation', json.project?.presentation || { mode: 'page' } );
 		this.userProjectPath = json.project?.libraryPath || '';
-		await this.addons?.loadProject( json.addons || json.plugins || [], { files: options.addonFiles, base: options.addonBase } );
+		await this.addons?.loadProject( json.addons || json.plugins || [], { files: options.addonFiles, base: options.addonBase, deferTrust: options.deferTrust } );
 		this.signals.projectLoaded.dispatch( json );
 
 	},

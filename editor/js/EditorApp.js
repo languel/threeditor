@@ -1,7 +1,7 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=smooth-simplify';
+import { Editor } from './Editor.js?v=play-link';
 import { Keymap } from './Keymap.js?v=smooth-simplify';
 import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
@@ -11,7 +11,7 @@ import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
 import { Viewport } from './Viewport.js?v=smooth-simplify';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
-import { Player } from './Player.js?v=addons-2';
+import { Player } from './Player.js?v=play-link';
 import { Sidebar } from './Sidebar.js?v=element-rows';
 import { Menubar } from './Menubar.js?v=smooth-simplify';
 import { StatusBar } from './StatusBar.js?v=smooth-simplify';
@@ -20,7 +20,7 @@ import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';
 import { ContextMenu } from './ContextMenu.js?v=smooth-simplify';
 import { ParameterLinks } from './ParameterLinks.js?v=param-links';
 import { AgentAPI } from './AgentAPI.js?v=smooth-simplify';
-import { AddonHost } from './Addons.js?v=param-links';
+import { AddonHost } from './Addons.js?v=play-link';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
 import { PanelDock } from './PanelDock.js?v=statusbar';
@@ -33,7 +33,8 @@ import { Animation } from './Animation.js?v=param-links';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
-import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
+import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
+import { applyPresentation } from '../../engine/player/Presentation.js';
 
 // Focus rings belong to keyboard navigation. Browsers also show them after
 // any key press on a clicked control (Shift for a shortcut, say), so the
@@ -59,6 +60,69 @@ function installKeyboardFocusRings() {
 
 }
 
+// #play=<url> opens a project straight into presentation, and #edit=<url>
+// into the editor, for links that should show a piece rather than ask
+// questions (a proposal, a review). Neither asks to replace the browser's
+// saved project because neither touches it: nothing is autosaved and
+// settings changes stay on the page. Play runs the add-ons' runtime halves,
+// as published pages do; the editor halves ask once the editor shows.
+function linkedProject( hash ) {
+
+	const mode = hash.slice( 1, 6 );
+	if ( mode !== 'play=' && mode !== 'edit=' ) return null;
+	let file = hash.slice( 6 );
+	if ( /^[a-z]+%3A/i.test( file ) ) file = decodeURIComponent( file );
+	return { file, present: mode === 'play=' };
+
+}
+
+async function openLink( editor, player, { file, present }, finishStartup ) {
+
+	try {
+
+		const response = await fetch( file );
+		if ( ! response.ok ) throw new Error( `${ response.status } ${ response.statusText }` );
+		const json = await response.json();
+		editor.clear();
+		await editor.fromJSON( json, { addonBase: new URL( file, location.href ).href, deferTrust: true } );
+
+	} catch ( error ) {
+
+		finishStartup();
+		appAlert( `Could not open ${ file }: ${ error.message }` );
+		return;
+
+	}
+	finishStartup();
+	if ( ! present ) {
+
+		editor.addons.notify( 'Opened from a link: changes are not saved in this browser. File → Save keeps a copy.' );
+		editor.addons.askPendingTrust();
+		return;
+
+	}
+
+	// The project's own presentation: an experience waits for a click, which
+	// also lets it play sound and go fullscreen.
+	const presentation = applyPresentation( editor.config.getKey( 'project/presentation' ), {
+		title: editor.config.getKey( 'project/title' ) || '',
+		restart: () => location.reload()
+	} );
+	document.body.classList.add( 'presenting' ); // keep the editor out of sight behind the start button
+	await presentation.started;
+	player.present( false );
+
+	editor.signals.stopPlayer.add( function leave() {
+
+		editor.signals.stopPlayer.remove( leave );
+		presentation.dispose();
+		editor.addons.notify( 'Opened from a link: changes are not saved in this browser. File → Save keeps a copy.' );
+		editor.addons.askPendingTrust();
+
+	} );
+
+}
+
 async function startEditor( portable = null ) {
 
 	installEditorConsole();
@@ -70,8 +134,10 @@ async function startEditor( portable = null ) {
 
 	//
 
-	let isLoadingFromHash = false;
-	const editor = new Editor( portable !== null );
+	const playLink = portable ? null : linkedProject( window.location.hash );
+	let isLoadingFromHash = playLink !== null;
+	const editor = new Editor( portable !== null, { linked: playLink !== null } );
+	if ( playLink ) editor.storage.set = editor.storage.clear = () => {}; // the browser's own project stays as it was
 	editor.addons = new AddonHost( editor );
 	Object.defineProperty( editor, 'plugins', { get: () => editor.addons } ); // the name before add-ons
 	editor.projectFolder = new ProjectFolder( editor );
@@ -349,6 +415,13 @@ async function startEditor( portable = null ) {
 		await editor.fromJSON( portable.scene );
 		finishStartup();
 		player.present( false );
+		return editor;
+
+	}
+
+	if ( playLink ) {
+
+		await openLink( editor, player, playLink, finishStartup );
 		return editor;
 
 	}

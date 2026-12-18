@@ -39,7 +39,7 @@ function Player( editor ) {
 	let disposeMediaURLs = () => {};
 	signals.stopPlayer.add( () => { disposeMediaURLs(); disposeMediaURLs = () => {}; } );
 	container.dom.appendChild( player.dom );
-	const exit = editor.portable ? document.createElement( 'button' ) : null;
+	const exit = document.createElement( 'button' ); // the way back to the editor where there is no Escape key
 	if ( exit ) {
 
 		exit.type = 'button';
