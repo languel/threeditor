@@ -207,7 +207,9 @@ export class AddonHost {
 	// --- Trust -----------------------------------------------------------------------
 
 	// Add-ons added in this browser are trusted. Add-ons that arrive inside an
-	// opened project are not, until the user agrees to run them.
+	// opened project are not, until the user agrees to run them, unless their
+	// code was just fetched from this site (sameSite): whoever can publish
+	// there can already change the editor itself, so asking adds nothing.
 	trusted( source ) {
 
 		return ( this.editor.config.getKey( TRUST_KEY ) || [] ).includes( hashSource( source ) );
@@ -245,7 +247,7 @@ export class AddonHost {
 			return;
 
 		}
-		if ( entry.source !== undefined && ! this.trusted( entry.source ) ) {
+		if ( entry.source !== undefined && ! record.sameSite && ! this.trusted( entry.source ) ) {
 
 			record.status = 'untrusted';
 			return;
@@ -533,14 +535,15 @@ export class AddonHost {
 	// with the editor, so a saved copy of its code is replaced by the current
 	// file. If the saved copy was allowed to run, so is the update. Other
 	// add-ons, and any fetch that fails (offline), keep their saved code.
-	async freshSource( source, url ) {
+	async freshSource( source, url, fetched = {} ) {
 
 		if ( source === undefined || ! url ) return source;
 		try {
 
-			if ( new URL( url, document.baseURI ).origin !== location.origin ) return source;
+			if ( ! sameSite( url ) ) return source;
 			const latest = await fetchText( url );
 			if ( latest !== source && this.trusted( source ) ) this.trust( latest );
+			fetched.sameSite = true;
 			return latest;
 
 		} catch {
@@ -593,11 +596,16 @@ export class AddonHost {
 				if ( source === undefined && files && url ) ( { source, handle } = await files( url ) ?? {} );
 				if ( url && base && ! handle ) url = new URL( url, base ).href;
 				// Fetch url-only add-ons now, so they wait for permission like any other code.
-				if ( source === undefined && url ) source = await fetchText( url );
-				else if ( ! handle && ! base ) source = await this.freshSource( source, url );
+				const fetched = {};
+				if ( source === undefined && url ) {
+
+					source = await fetchText( url );
+					fetched.sameSite = sameSite( url );
+
+				} else if ( ! handle && ! base ) source = await this.freshSource( source, url, fetched );
 				const entry = addonEntry( { ...raw, url, source } );
 				if ( this.records.has( entry.id ) ) continue; // a browser add-on of the same id wins
-				const record = { entry, scope: 'project', status: 'inactive', handle, folder: handle ? raw.url : undefined };
+				const record = { entry, scope: 'project', status: 'inactive', handle, folder: handle ? raw.url : undefined, sameSite: fetched.sameSite === true };
 				this.records.set( entry.id, record );
 				await this.activate( record );
 				if ( record.status === 'untrusted' ) untrusted.push( record );
@@ -646,6 +654,13 @@ export class AddonHost {
 		this.changed();
 
 	}
+
+}
+
+// Served from the editor's own site (same origin), as fetchText fetches it.
+function sameSite( url ) {
+
+	return new URL( currentAddonURL( url ), document.baseURI ).origin === location.origin;
 
 }
 
