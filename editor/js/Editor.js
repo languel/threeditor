@@ -61,6 +61,7 @@ function Editor( portable = false, { linked = false } = {} ) {
 		savingStarted: new Signal(),
 		savingFinished: new Signal(),
 		assetsChanged: new Signal(),
+		mediaInputsChanged: new Signal(),
 
 		transformModeChanged: new Signal(),
 		transformGizmoSizeChanged: new Signal(),

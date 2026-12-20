@@ -213,6 +213,7 @@ async function startEditor( portable = null ) {
 
 	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right', true, { collapseBelow: 160 } );
 	editor.modeling.show = () => { sidebar.select( 'scene' ); sidebarDock.toggle( true ); editor.modeling.reveal(); };
+	editor.revealProperties = ( tab = 'objectTab' ) => { sidebar.select( tab ); sidebarDock.toggle( true ); };
 	editor.assetBrowser.reveal = () => { sidebar.select( 'assets' ); sidebarDock.toggle( true ); };
 	editor.assetBrowser.bindViewport( viewport.dom );
 	const timelineDock = new PanelDock( editor, areas.timeline.dom, animationResizer.dom, 'bottom' );

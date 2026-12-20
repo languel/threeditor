@@ -16,6 +16,12 @@ threeditor is a browser-based workspace for making interactive 3D scenes. Arrang
 
 For a smaller example, start with **A spinning cube** under **File → Examples → lessons**. The [lesson guide](editor/examples/lessons/README.md) explains what to look for and how to change each scene.
 
+## Frame a subject
+
+Select the Director or a scene camera and open its Object properties. Choose a **Frame target** or drop an object from the scene tree onto that field. **Frame point** offers the object bounds, its origin and any points exposed by the subject. Leave **Frame height** at zero for automatic sizing.
+
+Use **Frame now** for a single adjustment. **Free** leaves the camera under manual control. **Keep in frame** allows motion within a margin and **Follow** centers the target continuously. Tracking preserves the camera angle. Each camera has independent settings.
+
 ## Explore projection mapping
 
 ![The threeditor viewport and object properties showing projected film fragments in the DDA Gallery](docs/images/gallery-projection.webp)

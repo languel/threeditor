@@ -1,3 +1,4 @@
+import { cameraFraming } from './CameraFraming.js';
 import { createUVWarpControls } from './modeling/UVWarpControls.js?v=addons-r1';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
@@ -241,6 +242,7 @@ function SidebarObject( editor ) {
 	cameraFollow.dom.setAttribute( 'aria-label', 'Follow target' );
 	cameraFollowRow.add( new UIText( 'Follow target' ).setClass( 'Label' ), cameraFollow );
 	container.add( cameraFollowRow );
+	const updateFraming = cameraFraming( editor, container );
 	function setCameraController( changes ) {
 
 		const camera = editor.selected;
@@ -997,6 +999,7 @@ function SidebarObject( editor ) {
 	function updateUI( object ) {
 
 		cameraLens.update( object );
+		updateFraming( object );
 		uvWarp.update( object );
 		updateBody( object );
 

@@ -1,3 +1,4 @@
+import { frameCamera } from '../../engine/camera/Framing.js';
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
 import { createEditWorkspace } from './modeling/EditWorkspace.js?v=smooth-simplify';
 import { transformSnapStep } from './TransformSettings.js?v=live-simplify';
@@ -1628,6 +1629,11 @@ function Viewport( editor ) {
 
 		const width = container.dom.offsetWidth, height = container.dom.offsetHeight;
 		if ( ! width || ! height ) return;
+		for ( const camera of Object.values( editor.cameras ) ) {
+
+			if ( camera.userData.framing?.target ) frameCamera( scene, camera, false, camera === editor.camera ? editor.controls.getCenter( camera ) : null );
+
+		}
 		const frames = layout.update( width, height );
 		const tiled = frames.length > 1 || !! layout.optical ||
 			frames[ 0 ].rect.width !== frames[ 0 ].area.width || frames[ 0 ].rect.height !== frames[ 0 ].area.height;

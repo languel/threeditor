@@ -1,3 +1,4 @@
+import { frameCamera } from '../camera/Framing.js';
 import * as THREE from 'three';
 import { TimelineRuntime } from '../animation/TimelineRuntime.js';
 import { timelineData, timelineEnd } from '../animation/TimelineData.js';
@@ -271,6 +272,7 @@ export class Engine {
 	render( draw = () => this.renderer.render( this.scene, this.camera ) ) {
 
 		const scene = this.scene;
+		frameCamera( scene, this.camera );
 		return withEnabledObjects( scene, () => withArmatureDeformation( THREE, scene, () =>
 			this.renderer ? withShaderGraphs( this.renderer, scene, draw ) : draw() ) );
 

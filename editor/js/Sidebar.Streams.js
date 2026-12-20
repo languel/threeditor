@@ -251,6 +251,8 @@ function SidebarStreams( editor ) {
 
 	function refreshInputs() {
 
+		editor.signals.mediaInputsChanged.dispatch();
+
 		for ( const [ id, item ] of inputs ) {
 
 			if ( ! available.has( id ) ) available.set( id, { id, title: item.title, kind: item.options.camera ? 'webcam' : item.options.microphone ? 'microphone' : item.options.audioOnly ? 'audio' : item.options.still ? 'texture' : 'video', audioOnly: !! item.options.audioOnly } );
@@ -362,6 +364,11 @@ function SidebarStreams( editor ) {
 		return id;
 
 	}
+	// Expose assigned inputs without opening devices or transferring ownership.
+	editor.listMediaInputs = () => [ ...inputs ].filter( ( [ , item ] ) => ! item.busy ).map( ( [ id, item ] ) => ( {
+		id, title: item.title, element: item.media.element, file: item.options.file,
+		kind: item.options.camera ? 'webcam' : item.options.audioOnly ? 'audio' : item.options.still ? 'image' : 'video'
+	} ) );
 	editor.getMediaInput = id => inputs.get( id )?.media.element;
 	editor.getMediaFrame = id => inputs.get( id )?.media.frame;
 	editor.setMediaInputSettings = ( id, values ) => {
