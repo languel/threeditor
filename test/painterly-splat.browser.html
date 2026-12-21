@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painterly Splat · WebGL comparison</title>
+<link rel="icon" href="data:,">
+<style>
+	body { margin: 0; background: #1b1b1b; color: #eee; font: 14px system-ui; }
+	main { height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+	header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; }
+	button { background: none; color: #ddd; border: 0; padding: 6px 10px; font: inherit; cursor: pointer; }
+	button:hover { background: #373737; }
+	button[aria-pressed=true] { background: #ddd; color: #111; border-radius: 4px; }
+	output { margin-left: auto; font-size: 12px; color: #bbb; }
+	canvas { width: 100%; height: 100%; min-width: 0; min-height: 0; }
+</style>
+<main>
+	<header><strong>Painterly Splat</strong><nav></nav><output>Loading Spatial Comp Room…</output></header>
+	<canvas></canvas>
+</main>
+<script type="importmap">
+{ "imports": {
+	"three": "../build/three.module.js", "three/webgpu": "../build/three.webgpu.js", "three/tsl": "../build/three.tsl.js",
+	"three/addons/": "../examples/jsm/",
+	"gaussian-splat-lite": "../engine/vendor/gaussian-splat-lite/gaussian-splat-lite.module.js"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { SplatMesh } from 'gaussian-splat-lite';
+import { OrbitControls } from '../examples/jsm/controls/OrbitControls.js';
+import { SplatHost } from '../engine/assets/SplatHost.js';
+import { modelData, modelObject } from '../editor/js/modeling/ModelGeometry.js';
+import addon from '../addons/painterly-splat.js';
+
+const output = document.querySelector( 'output' );
+async function compare() {
+
+	const canvas = document.querySelector( 'canvas' );
+	const renderer = new THREE.WebGLRenderer( { canvas, reversedDepthBuffer: true } );
+	const scene = new THREE.Scene();
+	scene.background = new THREE.Color( 0x10151d );
+	const camera = new THREE.PerspectiveCamera( 61, 16 / 9, .025, 80 );
+	camera.position.set( 1.38, 1.65, 4.65 );
+	const pivot = new THREE.Vector3( .74, 1.74, 0 );
+	camera.lookAt( pivot );
+	camera.updateMatrixWorld();
+	renderer.setSize( 960, 540, false );
+	const host = new SplatHost();
+	host.ensure( renderer );
+	const response = await fetch( '../editor/examples/gallery/assets/spatialcomproom.spz' );
+	if ( ! response.ok ) throw new Error( 'Missing room scan' );
+	const scan = new SplatMesh( { fileBytes: await response.arrayBuffer(), fileType: 'spz' } );
+	await Promise.all( [ scan.initialized, host.loading ] );
+	scan.rotation.x = Math.PI;
+	scan.position.y = -.09;
+	scene.add( scan );
+	scene.updateMatrixWorld();
+	const draw = () => host.render( renderer, scene, () => renderer.render( scene, camera ) );
+	const splats = host.splatRenderer;
+	await splats.update( { scene, camera } );
+	const gl = renderer.getContext();
+	function pixels( mode, settings = {} ) {
+
+		scene.userData.painterly = { mode, ...settings };
+		draw();
+		const data = new Uint8Array( canvas.width * canvas.height * 4 );
+		gl.readPixels( 0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, data );
+		if ( gl.getError() || renderer.info.programs.some( p => p.diagnostics?.runnable === false ) ) throw new Error( 'WebGL draw failed' );
+		return data;
+
+	}
+	const modes = [ 'Splats', 'Hybrid', 'Brush', 'Lines', 'Charcoal', 'Line Drawing', 'Ink Wash' ];
+	const native = pixels( 'Splats' );
+	const dispose = addon.runtime( { THREE, scene } );
+	const frames = modes.map( mode => pixels( mode ) );
+	const same = ( a, b ) => a.every( ( v, i ) => v === b[ i ] );
+	for ( let i = 0; i < modes.length; i ++ ) {
+
+		if ( frames.slice( 0, i ).some( frame => same( frame, frames[ i ] ) ) ) throw new Error( 'Indistinguishable mode: ' + modes[ i ] );
+		if ( ! same( frames[ i ], pixels( modes[ i ] ) ) ) throw new Error( 'Unstable mode: ' + modes[ i ] );
+
+	}
+	for ( const [ mode, setting ] of [ [ 'Charcoal', 'grain' ], [ 'Line Drawing', 'hatching' ], [ 'Ink Wash', 'water' ], [ 'Ink Wash', 'bleed' ] ] ) {
+
+		if ( same( frames[ modes.indexOf( mode ) ], pixels( mode, { [ setting ]: 0 } ) ) ) throw new Error( 'Inactive control: ' + setting );
+
+	}
+	// Isolate paper detail from scene lighting. A half turn of the camera
+	// should carry the pattern through the same half turn on screen.
+	const saved = camera.quaternion.clone();
+	for ( const mode of [ 'Ink Wash', 'Line Drawing', 'Charcoal' ] ) {
+
+		const base = frames[ modes.indexOf( mode ) ];
+		const scaled = pixels( mode, { paperSize: 2 } );
+		camera.rotateZ( Math.PI );
+		const rolled = pixels( mode );
+		const rolledScaled = pixels( mode, { paperSize: 2 } );
+		camera.quaternion.copy( saved );
+		let error = 0, signal = 0;
+		for ( let i = 0; i < base.length; i += 4 ) {
+
+			const j = base.length - 4 - i;
+			const diff = base[ i ] - scaled[ i ];
+			error += Math.abs( diff - ( rolled[ j ] - rolledScaled[ j ] ) );
+			signal += Math.abs( diff );
+
+		}
+		if ( ! signal || error > .25 * signal ) throw new Error( 'Paper drift in ' + mode );
+
+	}
+	dispose();
+	if ( ! same( native, pixels( 'Brush' ) ) || ! same( native, frames[ 0 ] ) ) throw new Error( 'Native pixels changed' );
+	// Exercise native Pencil ribbons, shared materials and group isolation on
+	// the same WebGL context, without needing a scan in the authored scene.
+	const stage = new THREE.Scene();
+	const view = new THREE.OrthographicCamera( -2, 2, 1, -1, .1, 10 );
+	view.position.z = 4;
+	const source = new THREE.MeshBasicMaterial( { color: 0xa45024 } );
+	const group = new THREE.Group();
+	const ball = new THREE.Mesh( new THREE.SphereGeometry( .74 ), source );
+	ball.position.x = -1;
+	const other = ball.clone();
+	other.position.x = 1;
+	group.add( other );
+	const path = modelData( 'path' );
+	path.pencilBrush = { color: '#224477', hardness: .7, grain: .3, strength: 1,
+		samples: path.points.map( () => ( { radius: .12, normal: [ 0, 0, 1 ], right: [ 1, 0, 0 ], up: [ 0, 1, 0 ] } ) ) };
+	const stroke = modelObject( THREE, path, 'Pencil stroke' );
+	stroke.position.z = 1;
+	stage.add( ball, group, stroke );
+	const snapshot = () => {
+
+		renderer.render( stage, view );
+		const data = new Uint8Array( canvas.width * canvas.height * 4 );
+		gl.readPixels( 0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, data );
+		if ( gl.getError() || ball.material !== source || other.material !== source ) throw new Error( 'Surface state leak' );
+		return data;
+
+	};
+	const plain = snapshot();
+	const remove = addon.runtime( { THREE, scene: stage } );
+	group.userData.painterly = { mode: 'Splats' };
+	stroke.userData.painterly = { mode: 'Splats' };
+	const painted = snapshot();
+	let left = 0, right = 0;
+	for ( let i = 0; i < plain.length; i += 4 ) {
+
+		if ( plain[ i ] === painted[ i ] ) continue;
+		if ( i / 4 % canvas.width < canvas.width / 2 ) left ++;
+		else right ++;
+
+	}
+	if ( ! left || right ) throw new Error( 'Shared material isolation failed' );
+	stroke.userData.painterly.mode = 'Ink Wash';
+	const wash = snapshot();
+	if ( same( painted, wash ) ) throw new Error( 'Pencil override failed' );
+	group.userData.painterly.mode = 'Line Drawing';
+	if ( same( wash, snapshot() ) ) throw new Error( 'Group override failed' );
+	remove();
+	if ( ! same( plain, snapshot() ) ) throw new Error( 'Surface restoration failed' );
+	for ( const o of [ ball, stroke ] ) { o.geometry.dispose(); o.material.map?.dispose(); o.material.dispose(); }
+	output.textContent = 'Spatial Comp Room + meshes + Pencil · WebGL checks passed';
+
+	addon.runtime( { THREE, scene } );
+	const controls = new OrbitControls( camera, canvas );
+	controls.target.copy( pivot );
+	controls.rotateSpeed = .5;
+	controls.update();
+	controls.addEventListener( 'change', draw );
+	splats.onDirty = () => requestAnimationFrame( draw );
+	const buttons = modes.map( mode => {
+
+		const button = document.createElement( 'button' );
+		button.textContent = mode;
+		button.onclick = () => {
+
+			for ( const item of buttons ) item.setAttribute( 'aria-pressed', item === button );
+			scene.userData.painterly = { mode };
+			draw();
+
+		};
+		document.querySelector( 'nav' ).append( button );
+		return button;
+
+	} );
+	buttons[ 2 ].click();
+	new ResizeObserver( () => {
+
+		camera.aspect = canvas.clientWidth / canvas.clientHeight;
+		camera.updateProjectionMatrix();
+		renderer.setSize( canvas.clientWidth, canvas.clientHeight, false );
+		draw();
+
+	} ).observe( canvas );
+
+}
+compare().catch( error => { output.textContent = error.message; console.error( error ); } );
+</script>
+</html>

@@ -1,5 +1,5 @@
 import { UIPanel } from './libs/ui.js';
-import { addonFieldRow } from './AddonFields.js?v=param-links';
+import { addonFieldRow } from './AddonFields.js?v=live-addon-sliders';
 
 // The Properties panel's Add-ons tab: one collapsible section for each add-on
 // section (ctx.addObjectSection) that matches the selected object or the

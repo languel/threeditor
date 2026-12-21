@@ -95,7 +95,7 @@ export function addonFieldRow( editor, field, getObject, keyLabel = field.label 
 
 	const object = () => getObject();
 	let gesture;
-	function change( value, updatable = false ) {
+	function change( value, dragging = false ) {
 
 		const target = object();
 		if ( ! target || Object.is( fieldValue( field, target ), value ) ) return;
@@ -105,10 +105,20 @@ export function addonFieldRow( editor, field, getObject, keyLabel = field.label 
 			return;
 
 		}
-		const command = new SetValueCommand( editor, target, 'userData', writeUserData( target.userData, fieldPath( field ), value ) );
-		command.updatable = updatable;
+		const next = writeUserData( target.userData, fieldPath( field ), value );
+		// Revise only this drag's command, even after a pause. Other fields
+		// also write userData, so time-based merging could join unrelated edits.
+		if ( dragging && gesture?.object === target && editor.history.reviseLast( gesture, () => {
+
+			gesture.newValue = next;
+			gesture.execute();
+
+		} ) ) return;
+
+		const command = new SetValueCommand( editor, target, 'userData', next );
+		command.updatable = false;
 		editor.execute( command, `Set ${ field.label }` );
-		return command;
+		if ( dragging ) gesture = command;
 
 	}
 	control.onChange( () => {
@@ -127,11 +137,34 @@ export function addonFieldRow( editor, field, getObject, keyLabel = field.label 
 		slider = new UIElement( document.createElement( 'input' ) ).setClass( 'script-param-slider' );
 		Object.assign( slider.dom, { type: 'range', min: field.min, max: field.max, step: field.step ?? 'any' } );
 		slider.dom.setAttribute( 'aria-label', field.label + ' slider' );
-		const finish = () => { if ( gesture ) gesture.updatable = false; gesture = undefined; };
-		slider.onInput( () => { gesture ||= change( Number( slider.dom.value ), true ); } );
+		const finish = () => { gesture = undefined; };
+		slider.onInput( () => {
+
+			const value = Number( slider.dom.value );
+			// Keep the readout live even when the row retains focus between clicks.
+			control.setValue( value );
+			change( value, true );
+
+		} );
+		slider.dom.addEventListener( 'pointerdown', finish );
+		slider.dom.addEventListener( 'pointerup', finish );
 		slider.onChange( finish );
 		slider.dom.addEventListener( 'pointercancel', finish );
 		slider.dom.addEventListener( 'blur', finish );
+		// UINumber updates its value while captured but emits change on release.
+		control.dom.addEventListener( 'pointermove', event => {
+
+			if ( control.dom.hasPointerCapture( event.pointerId ) ) change( control.getValue(), true );
+
+		} );
+		control.dom.addEventListener( 'lostpointercapture', finish );
+		control.dom.addEventListener( 'pointerup', finish );
+		control.dom.addEventListener( 'pointercancel', () => {
+
+			change( control.getValue(), true );
+			finish();
+
+		} );
 		view = new UISpan().setClass( 'script-param-slider-group' ).add( slider, control );
 
 	}
@@ -158,7 +191,13 @@ export function addonFieldRow( editor, field, getObject, keyLabel = field.label 
 		const target = object();
 		const visible = !! target && ( field.visible?.( target ) ?? true );
 		row.setDisplay( visible ? '' : 'none' );
-		if ( visible && ! row.dom.contains( document.activeElement ) ) show( fieldValue( field, target ) );
+		if ( visible ) {
+
+			const value = fieldValue( field, target );
+			if ( document.activeElement !== control.dom ) show( value );
+			else if ( slider ) slider.dom.value = value;
+
+		}
 
 	}
 	update();

@@ -196,6 +196,29 @@ The editor's [agent API](development.md#agent-api-and-webmcp) covers add-ons:
 
 Tools that add-ons add with `ctx.addTool` register with WebMCP while the add-on is on and unregister when it turns off. An agent can write an add-on, install it with `threeditor_addon_install`, call its tools, and render the result with `threeditor_render`.
 
+## Painterly Splat
+
+Enable **Painterly Splat** under **File → Add-on Manager…** in Project scope in a WebGL project. Press **N → Painterly**. With nothing selected, set **Mode** for the whole scene. The default is Brush. Meshes, Pencil ribbons, paths, points, sprites and Gaussian splats inherit it automatically. Settings save with the project and run in Play.
+
+Select an object or group and choose **Modifier → Custom** to copy its inherited settings and edit them independently. **Original** bypasses painting for that branch. **Inherit** removes the local override and follows the nearest styled parent or the scene. Check **Editing** to see whose settings the sliders change. The same modifier is available under **Properties → Add-ons → Painterly Modifier**. It is a render effect and leaves the geometry stack and shared source materials intact.
+
+For example, set the scene to Ink Wash, give a group of buildings a Custom Line Drawing style and set a Pencil stroke to Custom Charcoal. A child with its own modifier keeps its style when you change the group.
+
+Surface brushes use the rendered material color, maps, vertex colors and opacity. Their world-space projections blend according to surface orientation. Pencil strokes keep their editable ribbon and alpha texture. Pencil splats use the Gaussian path. Custom shaders, diagnostic materials such as Normals and WebGPU retain their native appearance. Each independently inked group needs its own capture, so grouping objects with the same look saves GPU memory and render passes. Overlapping transparent surfaces in one drawing pass share the captured color.
+
+- **Brush** stamps one of 144 generated marks on each selected Gaussian. Auto, Paint and Drawing choose tools by projected shape, width, opacity and brightness. Choose a specific brush to use it throughout. Density thins the marks without changing their size.
+- **Hybrid** blends the marks with the original Gaussian layer. **Original** restores the native renderer for comparison.
+- **Line art** adds ink to Brush or Hybrid. **Lines** isolates the edges on a paper-colored surface. Ink uses a live screen-space gradient of the source image, capped at 768 pixels for splats and 1440 for surfaces on the long side. The marks follow the view and do not create editable 3D paths.
+- **Charcoal** builds dark tones with directional rubbing and paper grain. **Line Drawing** adds crosshatching in the shadows. Lower Hatching to leave more paper visible.
+- **Ink Wash** simulates pigment settling on damp paper. Water sets how much pigment can move. Bleed sets how far it spreads. Grain breaks up the wash and Strength adjusts its optical density.
+- **Brush Color** and **Brush Focus** adjust painted marks. Place the editor's 3D cursor and click **Focus at 3D Cursor** to store that world position. Depth bloom enlarges strokes away from the focus plane. Bokeh rounds bright highlights. Set Depth bloom to zero to turn the effect off.
+
+Paper grain, hatching and wash patterns are anchored in world space on surfaces and each Gaussian before blending. **Paper scale** controls their size in scene units. Larger values make the pattern coarser. The three drawing modes sample the projected subject at up to 1440 pixels on the long side. Ink Wash adapts the wetness, pigment exchange and light absorption model in SketchCam's `InkWashShaders.metal` (Liubomir Borissov, MIT). Five transport steps run from a fresh deposit for each view, with a paper-driven flow field. This keeps still frames repeatable and prevents trails when the camera moves. SketchCam's persistent canvas, pressure solver and optical flow are outside this renderer.
+
+This [single-file add-on](../addons/painterly-splat.js) implements the rendering ideas described by [Painterly Splat](https://github.com/glaseagle/painterly-splat) independently. It uses threeditor's existing loaders and `gaussian-splat-lite` shaders with no extra downloads. WebGPU keeps the native render. The engine's `SplatHost` dispatches `beforeSplatRender` on the scene with `renderer` and `splatRenderer` before each draw. The add-on uses that event to style the active WebGL material and restores it when disabled.
+
+Run `npm start` and open [the WebGL comparison](http://localhost:5300/test/painterly-splat.browser.html) to check mesh and Pencil isolation, mode switching and native pixel restoration on the [bundled room scan](../editor/examples/gallery/README.md). Drag to orbit and use the buttons to compare modes.
+
 ## Example: Shrinkwrap
 
 [`addons/shrinkwrap.js`](../addons/shrinkwrap.js) wraps one mesh onto the surface of another. It is built only on this API and serves as the add-on system's end-to-end test.

@@ -77,6 +77,8 @@ export class SplatHost {
 		sr.parent = scene;
 		try {
 
+			// Let scene add-ons style the active material, including in split views and Play.
+			scene.dispatchEvent( { type: 'beforeSplatRender', splatRenderer: sr, renderer } );
 			draw();
 
 		} finally {
