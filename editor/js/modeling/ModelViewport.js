@@ -2550,6 +2550,7 @@ export class ModelViewport {
 
 		const controls = this.editor.controls;
 		if ( this.editor.viewportShading === 'preview' || controls?.navigationGesture( event ) ) return;
+		if ( this.editor.viewTools?.poseGrab.pointerDown( event ) ) return;
 		const regionSelect = this.selectionTool !== 'select' || controls?.emptySpaceDrag() === 'select' && event.pointerType !== 'touch';
 		if ( ! this.editMode && regionSelect && ! this.editor.viewTools?.mode && ! this.editor.editWorkspace?.exclusive &&
 			! this.editor.modalTransform?.active && ! this.editor.flyControls?.active && ! this.drag && event.button === 0 && ! event.altKey &&

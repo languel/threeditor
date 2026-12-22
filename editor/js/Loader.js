@@ -15,6 +15,7 @@ import { splatScript, splatFileType } from './assets/SplatObjects.js?v=splat-fil
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { GLTFImportDialog } from './GLTFImportDialog.js';
+import { importMotion } from './rigging/MotionTools.js';
 
 import { unzipSync, strFromU8 } from 'three/addons/libs/fflate.module.js';
 import { appAlert } from './AppDialog.js?v=app-dialogs-2';
@@ -369,6 +370,22 @@ function Loader( editor ) {
 
 				}, false );
 				reader.readAsArrayBuffer( file );
+
+				break;
+
+			}
+
+			case 'bvh':
+
+			{
+
+				reader.addEventListener( 'load', function ( event ) {
+
+					try { importMotion( editor, event.target.result, { name: filename.replace( /\.bvh$/i, '' ) } ); }
+					catch ( error ) { appAlert( error.message ); }
+
+				}, false );
+				reader.readAsText( file );
 
 				break;
 

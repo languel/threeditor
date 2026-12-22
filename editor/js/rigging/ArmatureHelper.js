@@ -93,7 +93,8 @@ export function createBoneHelper( editor, bone ) {
 		const rest = editing ? workspace.restFor( bone ) : bone.userData.armatureBone;
 		this.matrix.copy( bone.matrixWorld ).scale( scale.setScalar( rest.length ) );
 		this.matrixWorldNeedsUpdate = true;
-		this.material.color.setHex( editor.selected === bone ? 0x65b5ff : editor.selector.selection.includes( bone ) ? 0x4089c1 : 0xaeb8c8 );
+		const pinned = armatureOf( bone )?.userData.armature.pins?.includes( bone.uuid );
+		this.material.color.setHex( editor.selected === bone ? 0x65b5ff : editor.selector.selection.includes( bone ) ? 0x4089c1 : pinned ? 0xffa84d : 0xaeb8c8 );
 		const visible = helper.visible && editor.selector.selection.includes( bone ) && rest.deform !== false &&
 			armatureOf( bone )?.userData.armature.showBoneEnvelopes;
 		if ( visible && guideRest !== rest ) {

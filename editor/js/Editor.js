@@ -12,9 +12,9 @@ import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
 import { Config } from './Config.js?v=play-link';
-import { Loader } from './Loader.js?v=user-data-section-2';
+import { Loader } from './Loader.js?v=pose-grab';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
-import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
+import { createBoneHelper } from './rigging/ArmatureHelper.js?v=pose-grab';
 import { releaseArmatureGeometry } from '../../engine/rigging/ArmatureDeformation.js';
 import { releaseSceneGeometry } from '../../engine/nodes/SceneGeometryNodes.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';
@@ -242,7 +242,7 @@ Editor.prototype = {
 
 		var scope = this;
 
-		object.traverse( function ( child ) {
+		this.batchHelpers( () => object.traverse( function ( child ) {
 
 			if ( child.userData.runtimeOnly ) return;
 			if ( child.geometry !== undefined ) scope.addGeometry( child.geometry );
@@ -251,7 +251,7 @@ Editor.prototype = {
 			scope.addCamera( child );
 			scope.addHelper( child );
 
-		} );
+		} ) );
 
 		if ( parent === undefined ) {
 
@@ -565,6 +565,25 @@ Editor.prototype = {
 		};
 
 	}(),
+
+	// Each new helper redraws the viewport. A skeleton adds one per bone, so
+	// hold those redraws back. The caller dispatches sceneGraphChanged after.
+	batchHelpers: function ( callback ) {
+
+		const signal = this.signals.showHelpersChanged;
+		const wasActive = signal.active;
+		signal.active = false;
+		try {
+
+			callback();
+
+		} finally {
+
+			signal.active = wasActive;
+
+		}
+
+	},
 
 	removeHelper: function ( object ) {
 

@@ -24,6 +24,14 @@ export { bakeAnimation, bakeStrip } from './animation/KeyBake.js';
 export { addStrip, editStrip, editTrack, makeAction, unlinkAction, duplicateLinked } from './animation/TimelineEdit.js';
 export { timelineBinding, availableTargets, registerUserDataTargets, readUserData, writeUserData } from './animation/TimelineBindings.js';
 
+// Rigs and captured motion
+export { armatureBones, armatureOf, findBone, isArmature } from './rigging/Armature.js';
+export { MotionSampler } from './rigging/MotionSampler.js';
+export { armatureFromBVH, armatureFromSkeleton } from './rigging/SkeletonImport.js';
+export { humanoidParts, pairHumanoids } from './rigging/Humanoid.js';
+export { retargetMotion } from './rigging/Retarget.js';
+export { BodyPoser, pinnableBones } from './rigging/BodyPoser.js';
+
 // Camera, streams and input
 export { createCameraController } from './camera/CameraController.js';
 export { StreamRouter } from './streams/StreamRouter.js';

@@ -29,6 +29,7 @@ import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
 import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=user-data-section-2';
+import { PoseGrab } from '../rigging/PoseGrab.js';
 import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=asset-picker-glyphs';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
@@ -69,6 +70,7 @@ export class ViewportTools {
 		Object.assign( this, { editor, viewport, layout, render } );
 		this.weightPaint = new ArmatureWeightPaint( this );
 		this.armature = new ArmatureWorkspace( editor, action => this.run( action ) );
+		this.poseGrab = new PoseGrab( this );
 		viewport.addEventListener( 'pointerleave', () => { if ( this.brushCursor ) { this.brushCursor = null; this.draw(); } } );
 		this.mode = '';
 		this.points = [];
@@ -806,6 +808,7 @@ export class ViewportTools {
 		}
 		if ( this.armature.mode === 'pose' ) {
 
+			this.poseGrab.buildControls( parent );
 			modelButton( parent, 'Clear Pose Transforms', 'undo', () => this.run( () => this.armature.clearPose( 'all' ) ) );
 			return;
 
@@ -1655,6 +1658,7 @@ export class ViewportTools {
 
 	pointerMove( event ) {
 
+		if ( this.poseGrab.drag ) return this.poseGrab.pointerMove( event );
 		if ( this.mode === 'weights' ) return this.weightPaint.pointerMove( event );
 		const pointer = this.pointer;
 		if ( ! pointer && [ 'paint', 'pencil' ].includes( this.mode ) ) {
@@ -2313,6 +2317,7 @@ export class ViewportTools {
 
 	pointerEnd( event ) {
 
+		if ( this.poseGrab.drag ) return this.poseGrab.pointerEnd( event );
 		if ( this.mode === 'weights' ) return this.weightPaint.pointerEnd( event );
 		if ( this.pointer?.id !== event.pointerId ) return;
 		event.stopImmediatePropagation();
