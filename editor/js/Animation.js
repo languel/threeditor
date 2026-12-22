@@ -13,7 +13,9 @@ import { clipRepeat, clipSceneTime, clipSceneTimes, clipSourceTime, clipTracks, 
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
+import { chainStrips } from '../../engine/animation/StripChain.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
+import { simplifyKeys, smoothKeys } from '../../engine/animation/KeyRefine.js';
 import { copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
@@ -123,6 +125,8 @@ function Animation( editor ) {
 		setParam: ( ...args ) => editor.assetBrowser?.runtime?.setPreviewParam?.( ...args )
 	};
 	const runtime = new TimelineRuntime( context );
+	let chainOverlap = .5;
+	const refineSize = { smooth: .25, exaggerate: 1 }; // seconds
 	const setting = ( key, fallback ) => editor.config.getKey( 'settings/' + key ) ?? fallback;
 	const markers = () => data().markers || [];
 
@@ -311,19 +315,30 @@ function Animation( editor ) {
 			ui.check( 'Reversed', values.reverse, reverse => run( 'Reverse strip', { reverse } ) );
 			ui.check( 'Mirrored', values.mirror, mirror => run( 'Mirror strip', { mirror } ) );
 			ui.check( 'Muted', values.mute, mute => run( 'Mute strip', { mute } ) );
+			if ( values.blend === 'replace' ) {
+
+				ui.heading( 'Place on Floor' );
+				ui.number( 'Move X', Number( values.moveX.toFixed( 4 ) ), moveX => run( 'Move strip on floor', { moveX } ), { step: .1 } );
+				ui.number( 'Move Z', Number( values.moveZ.toFixed( 4 ) ), moveZ => run( 'Move strip on floor', { moveZ } ), { step: .1 } );
+				ui.number( 'Turn', Number( values.turn.toFixed( 2 ) ), turn => run( 'Turn strip on floor', { turn } ), { step: 5, unit: '°' } );
+
+			}
+			ui.heading( 'Sequence' );
+			ui.number( 'Blend Between', chainOverlap, overlap => { chainOverlap = Math.max( 0, overlap ); }, { min: 0, step: .1, unit: 's' } );
 			ui.divider();
 
 		}
 		ui.rows( [
 			[ 'duplicate', 'Duplicate', 'duplicate', shortcut( 'markerDuplicate' ), ! entry ],
 			[ 'linked', 'Duplicate Linked', 'link', shortcut( 'stripDuplicateLinked' ), ! entry ],
+			[ 'chain', 'Place End to End', 'jumpEnd', '', strips.size < 2 ],
 			[ 'single', 'Make Single User', 'edit', '', ! entry?.action ],
 			[ 'action', 'Store as Action', 'save', '', ! entry?.tracks?.length ],
 			[ 'bake', 'Bake to Keys', 'keyframe', '', ! capturedStrips().length ],
 			[ 'split', 'Split at Playhead', 'splitTool', shortcut( 'stripSplit' ), ! entry ],
 			[ 'delete', 'Delete', 'delete', shortcut( 'markerDelete' ), ! entry ]
 		], null, value => ( {
-			duplicate: () => duplicateStrips( false ), linked: () => duplicateStrips( true ), split: splitStrips, delete: deleteStrips, bake: bakeStrips,
+			duplicate: () => duplicateStrips( false ), linked: () => duplicateStrips( true ), split: splitStrips, delete: deleteStrips, bake: bakeStrips, chain: placeEndToEnd,
 			single: () => modifyStrips( 'Make single user', ( doc, id ) => unlinkAction( doc, id ) ),
 			action: () => modify( 'Store as action', doc => makeAction( doc, entry.id, MathUtils.generateUUID() ) )
 		} )[ value ](), { menu: true } );
@@ -367,6 +382,12 @@ function Animation( editor ) {
 		ui.segmented( [ [ 'in', 'Ease In' ], [ 'out', 'Ease Out' ], [ 'inOut', 'In & Out' ] ], () => false, style( 'Set keyframe easing', 'easing' ), 'Easing direction' );
 		ui.heading( 'Bézier Handles' );
 		ui.segmented( HANDLE_TYPES.map( name => [ name, titled( name ) ] ), () => false, style( 'Set keyframe handles', 'handles' ), 'Bézier handles' );
+		ui.heading( 'Refine' );
+		ui.segmented( [ [ 'smooth', 'Smooth' ], [ 'exaggerate', 'Exaggerate' ], [ 'simplify', 'Simplify' ] ], () => false, how => editKeys( { smooth: 'Smooth keyframes', exaggerate: 'Exaggerate keyframes', simplify: 'Simplify keyframes' }[ how ], ( doc, keys ) =>
+			how === 'simplify' ? void simplifyKeys( doc, keys ) : // the selection stays whole, so that undo gives it back
+				smoothKeys( doc, keys, how === 'smooth' ? { amount: .5, size: refineSize.smooth } : { amount: - .25, size: refineSize.exaggerate } ) ), 'Refine' );
+		ui.number( 'Smooth Over', refineSize.smooth, size => { refineSize.smooth = Math.max( .01, size ); }, { min: .01, step: .05, unit: 's' } );
+		ui.number( 'Exaggerate Over', refineSize.exaggerate, size => { refineSize.exaggerate = Math.max( .01, size ); }, { min: .01, step: .1, unit: 's' } );
 		ui.heading( 'Type' );
 		ui.rows( keyTypes, () => false, type => editKeys( 'Set keyframe type', ( doc, keys ) => setKeyStyle( doc, keys, { type } ) ) );
 		ui.divider();
@@ -777,6 +798,24 @@ function Animation( editor ) {
 		const chosen = [ ...strips ];
 		if ( ! chosen.length || recording ) return;
 		modify( name, doc => { for ( const id of chosen ) if ( doc.clips.some( clip => clip.id === id ) ) change( doc, id ); } );
+
+	}
+
+	function placeEndToEnd() {
+
+		if ( recording ) return;
+		const doc = structuredClone( data() );
+		try {
+
+			if ( ! chainStrips( doc, [ ...strips ], runtime, { overlap: chainOverlap } ).length ) return notice( 'Select two or more strips of the same figure' );
+
+		} catch ( error ) {
+
+			return notice( error.message );
+
+		}
+		commit( doc, 'Place strips end to end' );
+		refresh();
 
 	}
 
@@ -2314,6 +2353,7 @@ function Animation( editor ) {
 			return structuredClone( result );
 
 		},
+		chain: ( ids, options ) => editor.timeline.edit( 'Place strips end to end', doc => chainStrips( doc, ids, runtime, options ) ),
 		sources: stripSources,
 		get curves() { return curves; },
 		read: target => timelineBinding( context, target )?.read(), objectOf: uuid => context.object( uuid ),

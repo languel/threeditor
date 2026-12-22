@@ -31,6 +31,13 @@ const choice = ( name, options ) => ( doc, clip, value ) => {
 	else clip[ name ] = value;
 
 };
+const place = name => ( doc, clip, value ) => {
+
+	const move = { x: 0, z: 0, turn: 0, ...clip.move, [ name ]: value };
+	if ( move.x || move.z || move.turn ) clip.move = move;
+	else delete clip.move;
+
+};
 const seconds = name => ( doc, clip, value ) => { clip[ name ] = clamp( value, 0, clip.duration ); };
 
 // Fix the length of one cycle before an edit that depends on it.
@@ -66,6 +73,8 @@ const fields = {
 		flag( 'reverse' )( doc, clip, value );
 
 	},
+	// The strip's place on the floor; see StripMove.js.
+	moveX: place( 'x' ), moveZ: place( 'z' ), turn: place( 'turn' ),
 	influence: ( doc, clip, value ) => { clip.influence = clamp( value, 0, 1 ); },
 	fadeIn: seconds( 'fadeIn' ), fadeOut: seconds( 'fadeOut' ),
 	blend: choice( 'blend', BLEND_MODES ), extrapolate: choice( 'extrapolate', EXTRAPOLATION ),
@@ -77,7 +86,7 @@ const fields = {
 
 	}
 };
-const numeric = new Set( [ 'start', 'layer', 'scale', 'repeat', 'duration', 'influence', 'fadeIn', 'fadeOut' ] );
+const numeric = new Set( [ 'start', 'layer', 'scale', 'repeat', 'duration', 'influence', 'fadeIn', 'fadeOut', 'moveX', 'moveZ', 'turn' ] );
 export const STRIP_FIELDS = Object.keys( fields );
 
 export function editStrip( doc, id, patch ) {
@@ -109,7 +118,8 @@ export function trimStripStart( clip, time ) {
 }
 
 export const stripValues = clip => ( { scale: clipScale( clip ), repeat: clipRepeat( clip ), reverse: !! clip.reverse, blend: clip.blend ?? 'replace',
-	extrapolate: clip.extrapolate ?? 'nothing', influence: clip.influence ?? 1, layer: clip.layer ?? 0, mute: !! clip.mute, mirror: !! clip.mirror } );
+	extrapolate: clip.extrapolate ?? 'nothing', influence: clip.influence ?? 1, layer: clip.layer ?? 0, mute: !! clip.mute, mirror: !! clip.mirror,
+	moveX: clip.move?.x ?? 0, moveZ: clip.move?.z ?? 0, turn: clip.move?.turn ?? 0 } );
 
 export function editTrack( doc, layer, patch ) {
 
