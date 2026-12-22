@@ -3,7 +3,7 @@ import { modelButton, modelField } from '../modeling/ModelControls.js?v=asset-pi
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones } from '../../../engine/rigging/Armature.js';
 import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
-import { beginBodyPose, posePins, setPosePins, togglePosePins } from './BodyPoseTools.js';
+import { beginBodyPose, correctionReach, posePins, saveCorrectedMotion, setPosePins, togglePosePins } from './BodyPoseTools.js?v=motion-layers';
 
 const dragDistance = 3;
 
@@ -44,6 +44,16 @@ export class PoseGrab {
 		setting( 'Joint Limits', 'rotate', 'settings/poseLimits', 'Stop shoulders, hips, wrists, ankles and the head where a body would.' );
 		modelButton( parent, 'Pin or Unpin Hand or Foot', 'uvPin', () => view.run( () => togglePosePins( editor, armature.rig, armature.selectedBones ) ) );
 		if ( posePins( armature.rig ).length ) modelButton( parent, 'Clear Pins', 'delete', () => view.run( () => setPosePins( editor, armature.rig, [] ) ) );
+
+		setting( 'Correct Motion', 'layers', 'settings/poseCorrections', 'Over captured or keyed motion, keep each drag as a correction on a strip above it.' );
+		const reach = modelField( parent, 'Correction Reach', 'timelineSnap', 'number', Number.isFinite( correctionReach( editor ) ) ? correctionReach( editor ) : 0 );
+		Object.assign( reach, { min: 0, step: .1, title: 'Seconds a correction eases in and out. 0 covers the whole take.' } );
+		reach.onchange = () => {
+
+			if ( reach.valueAsNumber >= 0 ) editor.config.setKey( 'settings/correctionReach', reach.valueAsNumber );
+
+		};
+		modelButton( parent, 'Save Corrected Motion as Clip', 'save', () => view.run( () => saveCorrectedMotion( editor, armature.rig ) ) );
 
 	}
 

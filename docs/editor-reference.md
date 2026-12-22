@@ -100,9 +100,19 @@ In **Pose Mode**, drag a joint in the viewport and the body follows. A hand or f
 
 To keep a hand or foot in place, select it and click **Pin or Unpin Hand or Foot** in the tool options. Pinned bones are orange and are saved with the project. A drag stops where a pin would have to give. **Joint Limits** stops shoulders, hips, wrists, ankles, and the head at the range of a body. Captured poses already past that range are not snapped back. Turn off **Grab Joints** to box-select over a figure.
 
-Whole-body dragging needs a humanoid with recognizable hand and foot names. Other armatures turn or move the bone you drag. Over a motion clip, key the pose to keep it. Without a key, the clip takes over again when the playhead moves.
+Whole-body dragging needs a humanoid with recognizable hand and foot names. Other armatures turn or move the bone you drag.
 
 The editor API and WebMCP expose `threeditor_armature_grab_joint` and `threeditor_armature_set_pins`.
+
+### Correct a motion
+
+Over captured or keyed motion, a drag becomes a correction. It goes on a **Combine** strip above the motion, and the motion itself is not changed. **Correction Reach** in the tool options sets how many seconds the correction eases in and out. Enter 0 to shift the whole take. More drags add to the same strip. Mute that strip to compare with the original, or edit its keys in the timeline. If you move the motion strip, move its corrections strip with it.
+
+**Save Corrected Motion as Clip** records the result as a new clip on the figure. The new clip replaces the old strips in the timeline, which stay there muted. Constraints and IK are not recorded.
+
+Turn off **Correct Motion** to pose without a correction. The motion then takes over again when the playhead moves, unless you key the pose.
+
+Agents use `threeditor_armature_grab_joint` with `reach`, then `threeditor_armature_save_motion`.
 
 ### Motion capture
 

@@ -2218,6 +2218,7 @@ function Animation( editor ) {
 		get recording() { return Boolean( recording ); },
 		get playing() { return playing; },
 		get time() { return time; },
+		get previewing() { return previewing; },
 		get view() { return mode; },
 		seek, setView, editClip, setDriver, driverFor,
 		// Edit the timeline document as one undo step, for agent tools and add-ons.

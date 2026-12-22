@@ -17,6 +17,7 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 
 - Captured motion lives in `engine/rigging/`: `SkeletonImport.js` (BVH and native skeletons to armatures), `Humanoid.js` (body parts from names and hierarchy), `Retarget.js`, and `MotionSampler.js`. `editor/js/rigging/MotionTools.js` holds the undoable edits shared by the Armature tab and the agent tools. `Editor.batchHelpers` holds back the redraw each new helper triggers. Use it whenever many bones gain or lose helpers.
 - Whole-body posing: `engine/rigging/BodyPoser.js` solves a drag from the pose at grab time, with ranges in `JointLimits.js`. `editor/js/rigging/PoseGrab.js` handles the pointer and `BodyPoseTools.js` the undo step. `ModelViewport.pointerDown` offers it each press before box select. Pins are bone UUIDs in `rig.userData.armature.pins`.
+- Corrections: `engine/rigging/MotionLayers.js` writes a grab over motion to a `combine` strip marked `corrects: <strip id>`, and records the layers as one clip. `BodyPoseTools.js` picks this path when `editor.timeline.previewing` is true and a strip moves the rig.
 
 ## Add-ons, project folders and presentation
 
