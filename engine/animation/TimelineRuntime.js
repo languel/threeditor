@@ -2,6 +2,7 @@ import { Euler, PropertyBinding, Quaternion } from 'three';
 import { hasRestriction } from '../scene/ObjectRestrictions.js';
 import { boneFromLocal, boneMirror, boneProperties, boneToLocal, findRigBone, mirrorBone, mirrorFrames, resolveBone } from './BoneChannels.js';
 import { blendStrip, solveStrip, stripOffset } from './StripBlend.js';
+import { moveValue, nodeMove, topBones } from './StripMove.js';
 import { timelineBinding } from './TimelineBindings.js';
 import { trackValue } from './TimelineCurves.js';
 import { clipTracks, targetId } from './TimelineData.js';
@@ -66,7 +67,7 @@ export class TimelineRuntime {
 			for ( const { target } of tracks ) {
 
 				if ( target.kind === 'object' && ( target.property === 'quaternion' ||
-					target.property === 'rotation' && ( clip.blend ?? 'replace' ) !== 'replace' ) && ! Number.isInteger( target.component ) ) turned.add( target.object );
+					target.property === 'rotation' && ( ( clip.blend ?? 'replace' ) !== 'replace' || clip.move?.turn ) ) && ! Number.isInteger( target.component ) ) turned.add( target.object );
 				else if ( target.kind === 'bone' && target.property === 'quaternion' ) {
 
 					const found = this.boneChannel( context, clip, target );
@@ -90,11 +91,12 @@ export class TimelineRuntime {
 		for ( const { strip: { clip, sourceTime, weight }, imported, tracks } of plays ) {
 
 			if ( clip.id === until ) break;
-			const blend = clip.blend ?? 'replace';
+			const blend = clip.blend ?? 'replace', move = clip.move && blend === 'replace' && this.mover( context, clip, imported, tracks );
 			for ( const channel of imported || [] ) {
 
 				let value = channel.sample( sourceTime );
 				if ( blend !== 'replace' ) value = stripOffset( channel.reference ??= channel.first(), value, blend, channel.property );
+				if ( move ) value = move( channel.object, channel.property, value );
 				put( channel.id, channel, { value, weight, blend } );
 
 			}
@@ -109,6 +111,7 @@ export class TimelineRuntime {
 					if ( ! found ) continue;
 					if ( found.mirror ) value = found.mirror( target.property, value );
 					value = boneToLocal( found.bone, target.property, value, blend !== 'replace' );
+					if ( move ) value = move( found.bone.uuid, found.property, value );
 					put( found.id, found, { value, weight, blend } );
 
 				} else if ( target.kind === 'object' && target.property === 'rotation' && ! Number.isInteger( target.component ) && turned.has( target.object ) ) {
@@ -116,14 +119,79 @@ export class TimelineRuntime {
 					const object = context.object( target.object );
 					if ( ! object ) continue;
 					const rotated = transform( object, 'quaternion' );
-					put( targetId( rotated ), { target: rotated, property: 'quaternion' }, { value: toQuaternion( value, object.rotation.order ), weight, blend } );
+					value = toQuaternion( value, object.rotation.order );
+					if ( move ) value = move( target.object, 'quaternion', value );
+					put( targetId( rotated ), { target: rotated, property: 'quaternion' }, { value, weight, blend } );
 
-				} else put( id, { target, property: target.property }, { value, weight, blend } );
+				} else {
+
+					if ( move && target.kind === 'object' && ! Number.isInteger( target.component ) ) value = move( target.object, target.property, value );
+					put( id, { target, property: target.property }, { value, weight, blend } );
+
+				}
+
+			}
+			// A bone that the strip leaves alone still has to move with the phrase.
+			for ( const { node, property, value } of move ? move.rest() : [] ) {
+
+				const target = transform( node, property );
+				put( targetId( target ), { target, property }, { value, weight, blend } );
 
 			}
 
 		}
 		return values;
+
+	}
+
+	// Moves a strip's values to its place on the floor: the top bones of its rig,
+	// or the objects it animates themselves. undo takes them back.
+	mover( context, clip, imported, tracks, undo = false ) {
+
+		const matrices = new Map(), done = new Set(), tops = [];
+		const add = ( root, node ) => matrices.set( node.uuid, nodeMove( root, node, clip.move, undo ) );
+		const own = new Set( [ ...( imported || [] ).filter( channel => channel.property === 'position' ).map( channel => channel.object ),
+			...tracks.filter( ( { target } ) => target.kind === 'object' && target.property === 'position' ).map( ( { target } ) => target.object ) ] );
+		const rigs = new Set( [ clip.animation && ( clip.target || clip.animation.object ), ...tracks.map( ( { target } ) => target.kind === 'bone' ? clip.target || target.object : null ) ].filter( Boolean ) );
+		for ( const id of rigs ) {
+
+			const root = context.object( id );
+			if ( ! root || own.has( id ) ) continue;
+			for ( const bone of topBones( root ) ) {
+
+				add( root, bone );
+				tops.push( bone );
+
+			}
+
+		}
+		for ( const id of own ) {
+
+			const object = context.object( id );
+			if ( object && ! object.isBone ) add( object, object );
+
+		}
+		const move = ( id, property, value ) => {
+
+			const matrix = matrices.get( id );
+			if ( ! matrix ) return value;
+			done.add( id + property );
+			return moveValue( matrix, property, value );
+
+		};
+		move.rest = () => {
+
+			// A strip that only waves an arm has no place on the floor to change.
+			if ( ! done.size && ! own.size ) return [];
+			return tops.flatMap( node => [ 'position', 'quaternion' ].filter( property => ! done.has( node.uuid + property ) ).map( property => {
+
+				const value = this.bound.get( targetId( transform( node, property ) ) )?.base ?? node[ property ].toArray();
+				return { node, property, value: moveValue( matrices.get( node.uuid ), property, value ) };
+
+			} ) );
+
+		};
+		return move;
 
 	}
 
@@ -170,6 +238,17 @@ export class TimelineRuntime {
 
 		const blend = clip.blend ?? 'replace';
 		const strip = activeStrips( data, time ).find( strip => strip.clip.id === clip.id );
+		if ( blend === 'replace' && clip.move ) {
+
+			// The strip's place on the floor is added on playback, so leave it out of the key.
+			const object = this.context.object( target.object ), back = this.mover( this.context, clip, clip.animation && this.importedChannels( clip ), [ ...clipTracks( data, clip ), { target } ], true );
+			const found = target.kind === 'bone' && this.boneChannel( this.context, { ...clip, mirror: false }, target );
+			if ( found ) return boneFromLocal( found.bone, target.property, back( found.bone.uuid, found.property, boneToLocal( found.bone, target.property, value ) ) );
+			if ( target.kind !== 'object' || ! object || Number.isInteger( target.component ) ) return value;
+			if ( target.property === 'rotation' ) return toEuler( back( target.object, 'quaternion', toQuaternion( value, object.rotation.order ) ), object.rotation.order );
+			return back( target.object, target.property, value );
+
+		}
 		if ( blend === 'replace' || ! strip ) return value;
 		const bone = target.kind === 'bone' && this.boneChannel( this.context, { ...clip, mirror: false }, target );
 		const object = target.kind === 'object' && this.context.object( target.object );

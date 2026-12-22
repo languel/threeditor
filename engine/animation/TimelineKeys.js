@@ -19,7 +19,7 @@ const sceneToSource = ( clip, by ) => by / clipScale( clip ) * ( clip.reverse ? 
 
 // The tracks that groups name, each with its chosen keys. Strips that share an
 // action share its keys, so each track is listed once, under the first strip.
-function chosenKeys( doc, groups ) {
+export function chosenKeys( doc, groups ) {
 
 	const found = new Map();
 	for ( const { strip, channel, times } of groups ) {
