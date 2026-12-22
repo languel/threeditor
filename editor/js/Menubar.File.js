@@ -3,7 +3,7 @@ import { PropertyBinding } from 'three';
 import { createExampleLibrary } from './ExampleLibrary.js?v=lighting-examples';
 import { openAssetBrowser } from './AssetBrowser.js';
 import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
-import { openAddonManager } from './AddonManager.js?v=asset-picker-glyphs';
+import { openAddonManager } from './AddonManager.js?v=gnm-character';
 
 function MenubarFile( editor ) {
 
