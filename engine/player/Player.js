@@ -255,16 +255,19 @@ export class Player {
 	follow( clock ) {
 
 		this.clock = clock;
+		this.clockTime = undefined;
 
 	}
 
 	// Small steps forward play as usual. A jump, a step back or an edit seeks,
-	// which calls seek( engine, time ) on add-on systems.
+	// which calls seek( engine, time ) on add-on systems. Steps are measured on the
+	// clock, so a system that loops by seeking the engine back keeps its own time.
 	advance( { time, playing, changed }, delta ) {
 
-		const { engine } = this, step = time - engine.time;
+		const { engine } = this, step = time - this.clockTime; // NaN on the first call
+		this.clockTime = time;
 		if ( playing && ! changed && step > 0 && step < .25 ) return engine.update( step );
-		if ( changed || Math.abs( step ) > 1e-9 ) engine.seek( time );
+		if ( changed || ! ( Math.abs( step ) < 1e-9 ) ) engine.seek( time );
 		engine.controller?.update( delta ); // orbiting still works on a still frame
 
 	}

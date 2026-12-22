@@ -214,13 +214,21 @@ test( 'a followed clock plays small steps and seeks jumps, steps back and edits'
 	engine.use( { update: ( e, time, delta ) => calls.push( [ 'update', time, delta ] ), seek: ( e, time ) => calls.push( [ 'seek', time ] ) } );
 	await engine.load( {} );
 	engine.start();
-	const advance = clock => Player.prototype.advance.call( { engine }, clock, .016 );
+	const player = { engine }, advance = clock => Player.prototype.advance.call( player, clock, .016 );
 	advance( { time: 4, playing: false } );
 	advance( { time: 4, playing: false } );
 	advance( { time: 4.125, playing: true } );
 	advance( { time: 1, playing: true } );
 	advance( { time: 1, playing: false, changed: true } );
 	assert.deepEqual( calls, [ [ 'seek', 4 ], [ 'update', 4.125, .125 ], [ 'seek', 1 ], [ 'seek', 1 ] ] );
+
+	// A system that loops by seeking the engine back is not pulled forward again.
+	engine.use( { update: ( e, time ) => { if ( time >= 2 ) e.seek( time - 2 ); } } );
+	advance( { time: 1.9, playing: false } );
+	calls.length = 0;
+	for ( const time of [ 2.1, 2.2, 2.3 ] ) advance( { time, playing: true } );
+	assert.ok( Math.abs( engine.time - .3 ) < 1e-9 );
+	assert.deepEqual( calls.map( call => call[ 0 ] ), [ 'update', 'seek', 'update', 'update' ] );
 	engine.stop();
 
 } );
