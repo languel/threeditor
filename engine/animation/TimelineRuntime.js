@@ -3,7 +3,8 @@ import { hasRestriction } from '../scene/ObjectRestrictions.js';
 import { boneFromLocal, boneMirror, boneProperties, boneToLocal, findRigBone, mirrorBone, mirrorFrames, resolveBone } from './BoneChannels.js';
 import { blendStrip, solveStrip, stripOffset } from './StripBlend.js';
 import { timelineBinding } from './TimelineBindings.js';
-import { clipTracks, targetId, valueAt } from './TimelineData.js';
+import { trackValue } from './TimelineCurves.js';
+import { clipTracks, targetId } from './TimelineData.js';
 import { activeStrips } from './TimelineStrips.js';
 import { compileExpression } from '../nodes/MathExpression.js';
 import { expressionMath } from '../nodes/ValueNodes.js';
@@ -101,7 +102,7 @@ export class TimelineRuntime {
 
 				const { target } = track, id = idOf( target );
 				if ( except?.has( id ) || ! track.keys.length ) continue;
-				let value = valueAt( track.keys, sourceTime, target.property === 'quaternion' );
+				let value = trackValue( track, sourceTime );
 				if ( target.kind === 'bone' ) {
 
 					const found = this.boneChannel( context, clip, target );

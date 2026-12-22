@@ -45,7 +45,7 @@ The script player binds `this` to the script's object. It provides `THREE`, `sce
 
 The **bottom timeline** arranges parameter clips and imported animation clips on a shared clock. The **Timeline parameter** dropdown lists channels for the selection, grouped by object name when several objects are selected. Channels include transforms, camera and light settings, materials, texture settings, morph weights, shader uniforms, and declared Script parameters. Scene channels include background, fog, Bloom, and Focus.
 
-Use the animation view menu to switch between **Timeline**, **Dope Sheet**, **Curve Editor**, **Nonlinear Animation**, and **Drivers**. They use the same clips and playhead. The Dope Sheet shows every key, as described below. In the Curve Editor, choose a clip and numeric track, then click a key to edit its value and interpolation. Bézier keys accept incoming and outgoing slopes in units per second.
+Use the animation view menu to switch between **Timeline**, **Dope Sheet**, **Curve Editor**, **Nonlinear Animation**, and **Drivers**. They use the same clips and playhead. The Dope Sheet shows every key, as described below. The Curve Editor shows how values change between keys, also described below.
 
 The **Dope Sheet** lists strips, objects, bones and channels under a summary row. Click a triangle to open a row, and click a name to select all its keys. **Filter channels** and **View → Only Show Selected** narrow the list.
 
@@ -53,6 +53,14 @@ The **Dope Sheet** lists strips, objects, bones and channels under a summary row
 - Drag a selected key to move the whole selection. **Alt+drag** stretches it away from its far end. Keys replace others they land on.
 - **Ctrl+C** and **Ctrl+V** copy keys and paste them at the playhead. **Shift+D** duplicates and **X** deletes. The **Key** menu also sets interpolation and key type, and scales from the playhead.
 - Captured motion shows as gray keys that can't be edited. Select its strip, then choose **Key → Bake Strip to Keys**. Baking drops samples that interpolation recreates within 0.25° for each bone. Strips baked together from one capture share their keys.
+
+The **Curve Editor** draws the channels picked in the list on its left. Click a channel to show it, Shift-click to show several, and use **X**, **Y** and **Z** to hide parts. Rotations show in degrees.
+
+- Drag a point to change its time and value, and hold Shift while dragging to change only one. Box select, copy, paste and the other Dope Sheet shortcuts work here too. **Ctrl+click** a curve to add a key.
+- **Key → Interpolation** sets linear, Bézier or hold. **Easing** has Blender's curves, such as Back, Bounce and Elastic, with **Ease In**, **Ease Out** or both.
+- Selected Bézier keys show handles. **Auto** handles follow the keys around them without overshooting. Dragging one makes it **Aligned**; **Free** turns each side on its own. Handles set the slope, and their length is fixed. Quaternion rotations have easing but no Bézier handles.
+- The **Modifiers** menu (the wrench) changes the shown channels without touching their keys. **Cycles** repeats past the first and last keys, and **Offset** carries on from where each cycle ended. **Noise** adds random motion that is the same on every playback. **Stepped** holds each value for a number of frames.
+- **Alt+wheel** zooms values, a two-finger swipe pans, and **Home** fits everything.
 
 **Nonlinear Animation** shows a row for each track, with the top track lying over the ones below. **Add Strip** places a stored action or captured motion at the playhead. Drag a strip to move it, or drop it on another track. Drag an end to trim it, and hold **Alt** while dragging an end to stretch it. **Scale**, **Repeat**, **Influence** and the fades sit in the bar above the tracks. The **Strip** menu sets blending, what the strip holds outside its time, reversed and mirrored playback, and muting. **M** and **S** on a track mute or solo it, and a double-click renames it. Over the timeline, **Shift+D** duplicates the selected strips, **Alt+D** duplicates them so that they share keys, **Y** splits at the playhead, **H** mutes and **X** deletes.
 

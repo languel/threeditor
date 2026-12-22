@@ -222,6 +222,10 @@ A strip plays one of three things: its own `tracks`, a shared action (`action: i
 
 Change these with `editStrip( doc, id, { scale, repeat, … } )` on a copy of the document. `addStrip`, `duplicateLinked`, `makeAction`, `unlinkAction` and `editTrack` cover the other edits, and the editor and its agent tools use the same functions.
 
+A key is `{ time, value, interpolation }`. `interpolation` is `linear`, `ease`, `hold`, `bezier`, or an easing curve (`sine`, `quad`, `cubic`, `quart`, `quint`, `expo`, `circ`, `back`, `bounce`, `elastic`) with `easing: 'in'` or `'out'`; without `easing` it acts on both ends. Bézier keys on numbers and vectors take `handles: 'auto'`, or slopes per second in `inTangent` and `outTangent`, as a list for a vector.
+
+A track can carry `modifiers`, set with `setModifiers( doc, stripId, targetId( target ), list )`: `{ type: 'cycles', mode: 'repeat' | 'offset' | 'mirror', before, after }`, `{ type: 'noise', strength, size, seed }` and `{ type: 'stepped', step }`. They apply in the order stepped, cycles, noise, and give the same result on every playback.
+
 `findKeys( doc, { strips, channels?, from?, to? } )` chooses keys by scene time. Pass what it returns to `moveKeys( doc, keys, { offset, scale, pivot } )`, `setKeyStyle`, `copyKeys` or `deleteKeys`, and paste a copy with `pasteKeys( doc, copied, time )`. To edit captured motion, `bakeAnimation( object, clip, { angle, distance } )` returns keyed tracks without the samples that interpolation recreates, and `bakeStrip( doc, id, tracks )` puts them on the strip.
 
 ```js

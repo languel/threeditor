@@ -80,8 +80,8 @@ test( 'interpolation and key type apply to every chosen key', () => {
 	setKeyStyle( data, findKeys( data, { strips: [ 'a' ], channels: [ X ], from: 2 } ), { interpolation: 'ease', type: 'extreme' } );
 	assert.deepEqual( data.clips[ 0 ].tracks[ 0 ].keys.map( key => [ key.interpolation, key.type ] ), [ [ 'linear', undefined ], [ 'ease', 'extreme' ], [ 'ease', 'extreme' ] ] );
 	setKeyStyle( data, pick( data ), { interpolation: 'bezier', type: 'keyframe' } );
-	assert.equal( data.clips[ 0 ].tracks[ 0 ].keys[ 1 ].interpolation, 'ease', 'vectors have no Bézier handles' );
-	assert.throws( () => setKeyStyle( data, pick( data ), { interpolation: 'bounce' } ), /must be one of/ );
+	assert.deepEqual( [ data.clips[ 0 ].tracks[ 0 ].keys[ 1 ].interpolation, data.clips[ 0 ].tracks[ 0 ].keys[ 1 ].handles ], [ 'bezier', 'auto' ] );
+	assert.throws( () => setKeyStyle( data, pick( data ), { interpolation: 'wobble' } ), /must be one of/ );
 
 } );
 
