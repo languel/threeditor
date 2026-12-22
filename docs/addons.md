@@ -221,17 +221,24 @@ Run `npm start` and open [the WebGL comparison](http://localhost:5300/test/paint
 
 ## Motion Director
 
-[`addons/motion-director.js`](../addons/motion-director.js) directs generated movement for a humanoid armature. The model runs on your computer through the [Kimodo server](../tools/kimodo/README.md).
+[`addons/motion-director.js`](../addons/motion-director.js) directs generated movement for a humanoid armature. Choose the model under **Takes**:
+
+| Model | Runs | Follows |
+| --- | --- | --- |
+| ARDY Mini | In the browser, on WebGPU. It needs no server. Click **Download** once to fetch about 690 MB, or 725 MB on some graphics hardware. | The description. A take starts at the beginning of the floor path. |
+| Kimodo | On your computer, through the [Kimodo server](../tools/kimodo/README.md). | The description, the floor path and the poses. |
+
+Nothing downloads until you click **Download**. The model stays in that browser until you click **Remove download**, or the browser clears it. ARDY Mini has its own [terms](../addons/vendor/ardy-mini/README.md), which include Meta's Llama 3 license.
 
 1. Enable **Motion Director** in **File → Add-on Manager…**, select the armature and open **N → Motion**.
 2. Describe the movement and set its length, up to 10 seconds.
-3. Choose a **Floor path** to send the figure along a drawn path or pencil stroke, at an even speed. **Face along it** also turns the body.
-4. To make the take pass through a pose, move the playhead, pose the figure and click **Add pose at playhead**. With a floor path, the pose moves onto the path.
+3. With Kimodo, choose a **Floor path** to send the figure along a drawn path or pencil stroke, at an even speed. **Face along it** also turns the body.
+4. To make a Kimodo take pass through a pose, move the playhead, pose the figure and click **Add pose at playhead**. With a floor path, the pose moves onto the path.
 5. Click **Generate take**. The take becomes a captured strip and the seed goes up by one, so the next click gives a variation. Earlier takes stay on the timeline, muted. Pick one under **Takes**.
 
-A take is ordinary captured motion. Trim, offset, mirror, layer or retarget it like an imported BVH. The direction saves with the armature, so it can be written where the server isn't running and generated later.
+A take is ordinary captured motion. Trim, offset, mirror, layer or retarget it like an imported BVH. The direction saves with the armature, so it can be written on one device and generated on another.
 
-Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_generate` and `_choose_take`. Another model can take Kimodo's place by answering `/skeleton` and `/generate` as [`server.py`](../tools/kimodo/server.py) does.
+Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_generate` and `_choose_take`. Agents can't start the ARDY Mini download. Another model can take Kimodo's place by answering `/skeleton` and `/generate` as [`server.py`](../tools/kimodo/server.py) does.
 
 ## Example: Shrinkwrap
 
