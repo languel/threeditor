@@ -15,6 +15,7 @@ import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
 import { chainStrips } from '../../engine/animation/StripChain.js';
+import { plantStrips } from '../../engine/animation/PlantFeet.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
 import { simplifyKeys, smoothKeys } from '../../engine/animation/KeyRefine.js';
 import { copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
@@ -127,7 +128,7 @@ function Animation( editor ) {
 	};
 	const runtime = new TimelineRuntime( context );
 	const trace = new MotionTrace( runtime );
-	let chainOverlap = .5;
+	let chainOverlap = .5, chainPlants = true;
 	const refineSize = { smooth: .25, exaggerate: 1 }; // seconds
 	const setting = ( key, fallback ) => editor.config.getKey( 'settings/' + key ) ?? fallback;
 	const markers = () => data().markers || [];
@@ -327,6 +328,7 @@ function Animation( editor ) {
 			}
 			ui.heading( 'Sequence' );
 			ui.number( 'Blend Between', chainOverlap, overlap => { chainOverlap = Math.max( 0, overlap ); }, { min: 0, step: .1, unit: 's' } );
+			ui.check( 'Plant Feet', chainPlants, plant => { chainPlants = plant; } );
 			ui.divider();
 
 		}
@@ -334,13 +336,14 @@ function Animation( editor ) {
 			[ 'duplicate', 'Duplicate', 'duplicate', shortcut( 'markerDuplicate' ), ! entry ],
 			[ 'linked', 'Duplicate Linked', 'link', shortcut( 'stripDuplicateLinked' ), ! entry ],
 			[ 'chain', 'Place End to End', 'jumpEnd', '', strips.size < 2 ],
+			[ 'plant', 'Plant Feet', 'groundPlane', '', ! entry ],
 			[ 'single', 'Make Single User', 'edit', '', ! entry?.action ],
 			[ 'action', 'Store as Action', 'save', '', ! entry?.tracks?.length ],
 			[ 'bake', 'Bake to Keys', 'keyframe', '', ! capturedStrips().length ],
 			[ 'split', 'Split at Playhead', 'splitTool', shortcut( 'stripSplit' ), ! entry ],
 			[ 'delete', 'Delete', 'delete', shortcut( 'markerDelete' ), ! entry ]
 		], null, value => ( {
-			duplicate: () => duplicateStrips( false ), linked: () => duplicateStrips( true ), split: splitStrips, delete: deleteStrips, bake: bakeStrips, chain: placeEndToEnd,
+			duplicate: () => duplicateStrips( false ), linked: () => duplicateStrips( true ), split: splitStrips, delete: deleteStrips, bake: bakeStrips, chain: placeEndToEnd, plant: plantFeetOfStrips,
 			single: () => modifyStrips( 'Make single user', ( doc, id ) => unlinkAction( doc, id ) ),
 			action: () => modify( 'Store as action', doc => makeAction( doc, entry.id, MathUtils.generateUUID() ) )
 		} )[ value ](), { menu: true } );
@@ -816,8 +819,41 @@ function Animation( editor ) {
 			return notice( error.message );
 
 		}
+		let slide;
+		// Figures without two legs just chain.
+		if ( chainPlants ) try { slide = plantSelected( doc ); } catch { /* */ }
 		commit( doc, 'Place strips end to end' );
 		refresh();
+		if ( slide ) notice( slide );
+
+	}
+
+	function plantSelected( doc ) {
+
+		const planted = plantStrips( doc, [ ...strips ].filter( id => doc.clips.some( clip => clip.id === id ) ), runtime, MathUtils.generateUUID );
+		if ( ! planted.length ) throw new Error( 'Select strips that move a figure' );
+		const total = when => planted.reduce( ( sum, { slide } ) => sum + slide[ when ], 0 ).toFixed( 2 );
+		return `Feet slide ${ total( 'after' ) } instead of ${ total( 'before' ) }`;
+
+	}
+
+	function plantFeetOfStrips() {
+
+		if ( recording ) return;
+		const doc = structuredClone( data() );
+		let slide;
+		try {
+
+			slide = plantSelected( doc );
+
+		} catch ( error ) {
+
+			return notice( error.message );
+
+		}
+		commit( doc, 'Plant feet' );
+		refresh();
+		notice( slide );
 
 	}
 
@@ -2356,6 +2392,7 @@ function Animation( editor ) {
 
 		},
 		chain: ( ids, options ) => editor.timeline.edit( 'Place strips end to end', doc => chainStrips( doc, ids, runtime, options ) ),
+		plant: ( ids, options ) => editor.timeline.edit( 'Plant feet', doc => plantStrips( doc, ids, runtime, MathUtils.generateUUID, options ) ),
 		sources: stripSources,
 		get curves() { return curves; },
 		trace, // reads where objects are at other times

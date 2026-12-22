@@ -9,7 +9,7 @@ export function boneSide( name ) {
 
 	const text = plain( name );
 	const match = /^(left|right)/i.exec( text ) ?? /(?:^|[ ._-])(left|right|l|r)(?:$|[ ._-])/i.exec( text ) ??
-		/[a-z0-9](Left|Right)(?:$|[ ._\d-])/.exec( text ) ?? cmu.exec( text ) ?? /[a-z]([LR])$/.exec( text ) ?? /^([LR])(?=[A-Z][a-z])/.exec( text );
+		/[a-z0-9](Left|Right)(?:$|[ ._\d-])/.exec( text ) ?? /[ ._-](Left|Right)(?=[A-Z])/.exec( text ) ?? cmu.exec( text ) ?? /[a-z]([LR])$/.exec( text ) ?? /^([LR])(?=[A-Z][a-z])/.exec( text );
 	return match ? match[ 1 ][ 0 ].toLowerCase() : null;
 
 }

@@ -19,7 +19,7 @@ import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';
 import { ContextMenu } from './ContextMenu.js?v=smooth-simplify';
 import { ParameterLinks } from './ParameterLinks.js?v=param-links';
-import { AgentAPI } from './AgentAPI.js?v=motion-paths';
+import { AgentAPI } from './AgentAPI.js?v=plant-feet';
 import { AddonHost } from './Addons.js?v=live-addon-sliders';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
@@ -29,7 +29,7 @@ import { WorkspaceEditors } from './WorkspaceEditors.js?v=asset-picker-glyphs';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
 import { CodePanel } from './CodePanel.js?v=asset-picker-glyphs';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=motion-paths';
+import { Animation } from './Animation.js?v=plant-feet';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';

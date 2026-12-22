@@ -187,7 +187,7 @@ test( 'Converting a skinned model keeps its surface and its clips', () => {
 
 test( 'Body parts are found under common naming styles', () => {
 
-	const sides = [ 'mixamorig:LeftHand', 'Hand.L', 'hand_l', 'LeftForeArm', 'ShoulderL', 'lfemur', 'Bip01 L Thigh', 'J_Bip_L_Hand' ];
+	const sides = [ 'mixamorig:LeftHand', 'Hand.L', 'hand_l', 'LeftForeArm', 'ShoulderL', 'lfemur', 'Bip01 L Thigh', 'J_Bip_L_Hand', 'Neo_LeftUpLeg' ];
 	assert.deepEqual( sides.map( boneSide ), sides.map( () => 'l' ) );
 	assert.deepEqual( [ 'Spine', 'Collar', 'Lower', 'Root', 'pelvis', 'Head' ].map( boneSide ), Array( 6 ).fill( null ) );
 	const { rig } = armatureFromBVH( THREE, BVHLoader, performerBVH() );

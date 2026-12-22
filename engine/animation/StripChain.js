@@ -40,13 +40,18 @@ function traveler( doc, clip, runtime, root ) {
 
 }
 
+const overlaps = ( clip, start, duration ) => clip.start < start + duration && clip.start + clip.duration > start;
+
 // Play strips one after another. Strips for the same performer overlap by
 // overlap seconds and cross-fade, and each is moved and turned on the floor to
 // carry on from where the one before it is. Other performers chain on their own.
 export function chainStrips( doc, ids, runtime, { overlap = .5, align = true } = {} ) {
 
 	const performers = new Map();
-	for ( const clip of ids.map( id => findStrip( doc, id ) ).sort( ( a, b ) => a.start - b.start ) ) {
+	// Corrections go along with their phrase, and planted feet no longer fit once phrases move.
+	const phrases = ids.map( id => findStrip( doc, id ) ).filter( clip => ! clip.plants && ! clip.corrects );
+	const before = new Map( phrases.map( clip => [ clip.id, clip.start ] ) ), figures = new Set( phrases.map( clip => stripPerformer( doc, clip ) ) );
+	for ( const clip of phrases.sort( ( a, b ) => a.start - b.start ) ) {
 
 		const id = stripPerformer( doc, clip );
 		performers.set( id, [ ...( performers.get( id ) ?? [] ), clip ] );
@@ -79,6 +84,8 @@ export function chainStrips( doc, ids, runtime, { overlap = .5, align = true } =
 		chained.push( clip );
 
 	}
+	for ( const clip of doc.clips ) if ( before.has( clip.corrects ) ) clip.start += findStrip( doc, clip.corrects ).start - before.get( clip.corrects );
+	if ( chained.length ) doc.clips = doc.clips.filter( clip => ! ( clip.plants && figures.has( clip.plants ) && phrases.some( phrase => overlaps( clip, before.get( phrase.id ), phrase.duration ) ) ) );
 	return chained;
 
 }

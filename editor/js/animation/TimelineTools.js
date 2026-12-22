@@ -87,6 +87,15 @@ export function addTimelineTools( editor, add ) {
 	add( 'timeline_chain_strips', 'Play strips one after another, in order of their start. Strips of the same figure overlap and cross-fade, and each is moved and turned on the floor (moveX, moveZ, turn) to carry on from where the one before it is. Returns the strips that changed. Supports undo.', {
 		strips: { type: 'array', items: str, minItems: 2 }, overlap: number( 'Seconds of cross-fade. Default 0.5', { minimum: 0 } ), align: { type: 'boolean', description: 'Match place and facing. Default true' }
 	}, [ 'strips' ], ( { strips, ...options } ) => editor.timeline.chain( strips, options ).map( summary ) );
+	add( 'timeline_plant_feet', 'Stop the feet of a figure from sliding while they are on the floor, above all where strips cross-fade. Finds the steps in each strip and writes leg corrections on a strip of their own above, leaving the motion as it is. Run it again after moving or editing the strips; it replaces its earlier result. Needs a figure with two arms and two legs. Returns the steps found and how far the feet slid before and after, in world units. Supports undo.', {
+		strips: { type: 'array', items: str, minItems: 1, description: 'The strips to cover, from the start of the first to the end of the last' }, limit: number( 'Farthest a foot may be moved, as a share of the leg. Default 0.25', { minimum: 0, maximum: 1 } )
+	}, [ 'strips' ], ( { strips, ...options } ) => {
+
+		const planted = editor.timeline.plant( strips, options );
+		if ( ! planted.length ) throw new Error( 'These strips move no figure with an armature.' );
+		return planted.map( ( { object, strip, steps, slide } ) => ( { object, strip: strip?.id, steps, slide } ) );
+
+	} );
 	add( 'timeline_refine_keys', 'Smooth, exaggerate or simplify keyframes: every key of the given strips, or only those on some targets or between two scene times. smooth pulls keys toward the average around them, exaggerate pushes them away from it, and simplify removes keys that straight interpolation recreates. Captured motion needs timeline_bake_strip first. Supports undo.', {
 		strips: { type: 'array', items: str, minItems: 1 }, targets: { type: 'array', items: target }, from: number( 'First scene second to include' ), to: number( 'Last scene second to include' ),
 		operation: { type: 'string', enum: [ 'smooth', 'exaggerate', 'simplify' ] }, amount: number( 'smooth: 0 to 1, default 0.5. exaggerate: 0.25 makes departures from the average a quarter larger, the default', { minimum: 0 } ),

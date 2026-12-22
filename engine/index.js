@@ -22,6 +22,7 @@ export { activeStrips } from './animation/TimelineStrips.js';
 export { copyKeys, deleteKeys, findKeys, moveKeys, pasteKeys, setKeyStyle } from './animation/TimelineKeys.js';
 export { smoothKeys, simplifyKeys } from './animation/KeyRefine.js';
 export { chainStrips } from './animation/StripChain.js';
+export { plantFeet, plantStrips } from './animation/PlantFeet.js';
 export { MotionTrace } from './animation/MotionTrace.js';
 export { setModifiers, trackValue } from './animation/TimelineCurves.js';
 export { bakeAnimation, bakeStrip } from './animation/KeyBake.js';
