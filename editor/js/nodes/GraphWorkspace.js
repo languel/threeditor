@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=dope-sheet';
+import { comboFromEvent } from '../Keymap.js?v=curve-editor';
 
 export function bindGraphHistory( editor, panel ) {
 

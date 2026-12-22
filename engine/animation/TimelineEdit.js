@@ -1,3 +1,4 @@
+import { EASING_CURVES } from './Easing.js';
 import { BLEND_MODES } from './StripBlend.js';
 import { clipCycle, clipRepeat, clipScale, clipSourceTime, clipTracks, putKey, targetId } from './TimelineData.js';
 import { EXTRAPOLATION } from './TimelineStrips.js';
@@ -187,7 +188,7 @@ export function duplicateLinked( doc, stripId, { id, actionId, start, ...setting
 
 }
 
-export const INTERPOLATIONS = [ 'linear', 'ease', 'bezier', 'hold' ];
+export const INTERPOLATIONS = [ 'linear', 'ease', 'bezier', 'hold', ...EASING_CURVES ];
 
 const sameShape = ( a, b ) => Array.isArray( a ) ? Array.isArray( b ) && a.length === b.length && b.every( Number.isFinite ) : typeof a === typeof b && ( typeof b !== 'number' || Number.isFinite( b ) );
 

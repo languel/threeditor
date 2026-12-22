@@ -1,4 +1,6 @@
-import { clipCycle, clipRepeat, clipScale, clipSceneTime, clipSourceTime, clipTracks, targetId } from './TimelineData.js';
+import { EASING_DIRECTIONS } from './Easing.js';
+import { fromCurve, keyCurves } from './TimelineCurves.js';
+import { clipCycle, clipRepeat, clipScale, clipSceneTime, clipSourceTime, clipTracks, handleSlope, targetId } from './TimelineData.js';
 import { findStrip, INTERPOLATIONS } from './TimelineEdit.js';
 
 // Edits to many keys at once, as the Dope Sheet and agent tools make them.
@@ -6,6 +8,8 @@ import { findStrip, INTERPOLATIONS } from './TimelineEdit.js';
 // targetId(), and a Set of key times in the strip's source seconds. The edits
 // change the document they are given, and return the groups to select next.
 
+// 'vector' handles point straight at the next key.
+export const HANDLE_TYPES = [ 'auto', 'aligned', 'free', 'vector' ];
 export const KEY_TYPES = [ 'keyframe', 'breakdown', 'movingHold', 'extreme', 'jitter', 'generated' ];
 
 const stamp = time => Math.round( time * 1e6 );
@@ -140,18 +144,74 @@ export function deleteKeys( doc, groups ) {
 
 }
 
-export function setKeyStyle( doc, groups, { interpolation, type } ) {
+// Bézier handles only change numbers and vectors; rotations keep to slerp.
+// Slopes for every part of a key, one number or a list, as they are now.
+function slopes( track, key, side ) {
+
+	const index = track.keys.indexOf( key );
+	return Array.isArray( key.value ) ? key.value.map( ( _, part ) => handleSlope( track.keys, index, side, part ) ) : handleSlope( track.keys, index, side );
+
+}
+
+function setHandles( track, key, handles ) {
+
+	const before = slopes( track, key, 'in' ), after = slopes( track, key, 'out' );
+	if ( handles === 'auto' || handles === 'vector' ) {
+
+		delete key.inTangent;
+		delete key.outTangent;
+		if ( handles === 'auto' ) key.handles = handles;
+		else delete key.handles;
+		return;
+
+	}
+	const middle = ( a, b ) => ( a + b ) / 2;
+	const shared = Array.isArray( after ) ? after.map( ( value, i ) => middle( before[ i ], value ) ) : middle( before, after );
+	key.handles = handles;
+	key.inTangent = handles === 'aligned' ? shared : before;
+	key.outTangent = handles === 'aligned' ? structuredClone( shared ) : after;
+
+}
+
+// Turn one handle of a key to a slope in source units per second. An aligned
+// key turns both; an automatic one becomes aligned.
+export function setHandleSlope( track, key, side, slope, part ) {
+
+	const free = key.handles === 'free' || key.handles === undefined;
+	const values = { in: slopes( track, key, 'in' ), out: slopes( track, key, 'out' ) };
+	for ( const name of free ? [ side ] : [ 'in', 'out' ] ) {
+
+		if ( part === undefined ) values[ name ] = slope;
+		else values[ name ][ part ] = slope;
+
+	}
+	key.handles = free ? 'free' : 'aligned';
+	key.inTangent = values.in;
+	key.outTangent = values.out;
+
+}
+
+export function setKeyStyle( doc, groups, { interpolation, easing, handles, type } ) {
+
+	if ( easing !== undefined && ! EASING_DIRECTIONS.includes( easing ) ) throw new Error( `easing must be one of: ${ EASING_DIRECTIONS.join( ', ' ) }.` );
+	if ( handles !== undefined && ! HANDLE_TYPES.includes( handles ) ) throw new Error( `handles must be one of: ${ HANDLE_TYPES.join( ', ' ) }.` );
 
 	if ( interpolation !== undefined && ! INTERPOLATIONS.includes( interpolation ) ) throw new Error( `interpolation must be one of: ${ INTERPOLATIONS.join( ', ' ) }.` );
 	if ( type !== undefined && ! KEY_TYPES.includes( type ) ) throw new Error( `type must be one of: ${ KEY_TYPES.join( ', ' ) }.` );
-	for ( const { keys } of chosenKeys( doc, groups ) ) for ( const key of keys ) {
+	for ( const { track, keys } of chosenKeys( doc, groups ) ) for ( const key of keys ) {
 
 		if ( type === 'keyframe' ) delete key.type;
 		else if ( type ) key.type = type;
+		const curved = track.target.property !== 'quaternion' && ( Number.isFinite( key.value ) || Array.isArray( key.value ) && key.value.every( Number.isFinite ) );
+		if ( easing === 'inOut' ) delete key.easing;
+		else if ( easing ) key.easing = easing;
+		if ( handles && curved ) setHandles( track, key, handles );
 		if ( ! interpolation ) continue;
-		// Only numbers have Bézier handles, and names and switches can only hold.
+		// Names and switches can only hold.
 		const mixes = Number.isFinite( key.value ) || Array.isArray( key.value ) || /^#[\da-f]{6}$/i.test( key.value );
-		if ( mixes && ( interpolation !== 'bezier' || Number.isFinite( key.value ) ) ) key.interpolation = interpolation;
+		if ( ! mixes || interpolation === 'bezier' && ! curved ) continue;
+		key.interpolation = interpolation;
+		if ( interpolation === 'bezier' && ! handles && ! key.handles && key.inTangent === undefined && key.outTangent === undefined ) key.handles = 'auto';
 
 	}
 	return groups;
@@ -191,6 +251,27 @@ export function pasteKeys( doc, copied, at, { strip, object } = {} ) {
 		placeKeys( track, placed );
 		fitStrip( doc, clip, placed.reduce( ( last, key ) => Math.max( last, key.time ), - Infinity ) );
 		groups.push( { strip: clip.id, channel, times: new Set( placed.map( key => key.time ) ) } );
+
+	}
+	return groups;
+
+}
+
+// Raise the values of keys by an amount in curve units, which are degrees for
+// rotations. partsOf( strip, channel, time ) can name the parts to change.
+export function raiseKeys( doc, groups, by, partsOf ) {
+
+	for ( const { clip, channel, track, keys } of chosenKeys( doc, groups ) ) {
+
+		const values = keyCurves( track );
+		const next = track.keys.map( ( key, i ) => {
+
+			if ( ! keys.has( key ) || ! values[ i ].every( Number.isFinite ) ) return key;
+			const parts = partsOf?.( clip.id, channel, key.time );
+			return { ...key, value: fromCurve( track.target, values[ i ].map( ( value, part ) => ! parts || parts.has( part ) ? value + by : value ), key.value ) };
+
+		} );
+		track.keys = next; // a new list, because curve values are remembered by list
 
 	}
 	return groups;
