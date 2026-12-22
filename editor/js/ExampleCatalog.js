@@ -21,6 +21,9 @@ const exampleCatalog = [
 		{ title: 'One-line portrait', file: 'examples/streams/one-line.app.json' },
 		{ title: 'Serpentine particles', file: 'examples/streams/serpentine-particles.app.json' }
 	] },
+	{ title: 'Phone capture', children: [
+		{ title: 'Face in one line', file: 'examples/phone/face-line.app.json' }
+	] },
 	{ title: 'Lighting', children: [
 		{ title: 'Pool of light', file: 'examples/lighting/pool-of-light.app.json' },
 		{ title: 'Soft horizon', file: 'examples/lighting/soft-horizon.app.json' },
