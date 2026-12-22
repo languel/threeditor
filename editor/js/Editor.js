@@ -11,7 +11,7 @@ import { upgradeModelScript } from './assets/ModelBehavior.js';
 import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
-import { Config } from './Config.js?v=play-link';
+import { Config } from './Config.js?v=motion-paths';
 import { Loader } from './Loader.js?v=pose-grab';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=pose-grab';

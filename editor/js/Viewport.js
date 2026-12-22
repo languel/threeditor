@@ -18,8 +18,9 @@ import { UIPanel } from './libs/ui.js';
 import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
-import { ViewportOrigins } from './Viewport.Origins.js?v=origin-dot';
-import { ViewportControls } from './Viewport.Controls.js?v=smooth-simplify';
+import { ViewportOrigins } from './Viewport.Origins.js?v=motion-paths';
+import { MotionPaths } from './animation/MotionPaths.js?v=motion-paths';
+import { ViewportControls } from './Viewport.Controls.js?v=motion-paths';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=smooth-simplify';
@@ -242,6 +243,7 @@ function Viewport( editor ) {
 	const armature = editor.viewTools.armature;
 	sceneHelpers.add( model.proxy );
 	const origins = new ViewportOrigins( editor, sceneHelpers );
+	const motionPaths = new MotionPaths( editor, sceneHelpers );
 	let gizmoDrag, cancelGizmoDrag = false;
 	const proportional = new ProportionalObjects( editor );
 	let proportionalCircle;
@@ -1590,6 +1592,7 @@ function Viewport( editor ) {
 
 		if ( renderer === null ) return;
 		origins.update( renderer );
+		motionPaths.update( renderer );
 		const helper = transformControls.getHelper();
 		const candidate = transformControls.object;
 		if ( helper.visible && candidate?.parent ) {

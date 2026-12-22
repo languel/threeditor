@@ -10,6 +10,7 @@ import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { clipRepeat, clipSceneTime, clipSceneTimes, clipSourceTime, clipTracks, editTimelineClip, markerCamera, putKey, targetId, timelineData, timelineEnd, timelineFrameRange } from '../../engine/animation/TimelineData.js';
+import { MotionTrace } from '../../engine/animation/MotionTrace.js';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
@@ -125,6 +126,7 @@ function Animation( editor ) {
 		setParam: ( ...args ) => editor.assetBrowser?.runtime?.setPreviewParam?.( ...args )
 	};
 	const runtime = new TimelineRuntime( context );
+	const trace = new MotionTrace( runtime );
 	let chainOverlap = .5;
 	const refineSize = { smooth: .25, exaggerate: 1 }; // seconds
 	const setting = ( key, fallback ) => editor.config.getKey( 'settings/' + key ) ?? fallback;
@@ -2356,6 +2358,7 @@ function Animation( editor ) {
 		chain: ( ids, options ) => editor.timeline.edit( 'Place strips end to end', doc => chainStrips( doc, ids, runtime, options ) ),
 		sources: stripSources,
 		get curves() { return curves; },
+		trace, // reads where objects are at other times
 		read: target => timelineBinding( context, target )?.read(), objectOf: uuid => context.object( uuid ),
 		commands: {
 			animationPlayReverse: () => togglePlayback( - 1 ), frameStepBack: () => stepFrame( - 1 ), frameStepForward: () => stepFrame( 1 ),

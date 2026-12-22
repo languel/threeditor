@@ -1,15 +1,15 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=pose-grab';
-import { Keymap } from './Keymap.js?v=phrase-tools';
+import { Editor } from './Editor.js?v=motion-paths';
+import { Keymap } from './Keymap.js?v=motion-paths';
 import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=asset-picker-glyphs';
 import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=motion-layers';
+import { Viewport } from './Viewport.js?v=motion-paths';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
 import { Player } from './Player.js?v=timeline-scrub';
 import { Sidebar } from './Sidebar.js?v=pose-grab';
@@ -19,7 +19,7 @@ import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';
 import { ContextMenu } from './ContextMenu.js?v=smooth-simplify';
 import { ParameterLinks } from './ParameterLinks.js?v=param-links';
-import { AgentAPI } from './AgentAPI.js?v=phrase-tools';
+import { AgentAPI } from './AgentAPI.js?v=motion-paths';
 import { AddonHost } from './Addons.js?v=live-addon-sliders';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
@@ -29,7 +29,7 @@ import { WorkspaceEditors } from './WorkspaceEditors.js?v=asset-picker-glyphs';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
 import { CodePanel } from './CodePanel.js?v=asset-picker-glyphs';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=phrase-tools';
+import { Animation } from './Animation.js?v=motion-paths';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';

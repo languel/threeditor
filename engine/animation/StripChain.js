@@ -1,7 +1,8 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { clipTracks, targetId } from './TimelineData.js';
 import { findStrip } from './TimelineEdit.js';
-import { floorFrame, solveMove, topBones } from './StripMove.js';
+import { travelingBone } from './MotionTrace.js';
+import { floorFrame, solveMove } from './StripMove.js';
 
 // The rig or object a strip performs on.
 export function stripPerformer( doc, clip ) {
@@ -31,20 +32,11 @@ function floorPose( doc, clip, time, runtime, root, node ) {
 
 }
 
-// The highest bone whose place changes, often the hips, or else a top bone.
+// The bone that carries a strip's performer across the floor.
 function traveler( doc, clip, runtime, root ) {
 
 	const values = runtime.collect( { fps: doc.fps, actions: doc.actions, clips: [ { ...clip, influence: 1, fadeIn: 0, fadeOut: 0, move: undefined, mute: false } ] }, clip.start );
-	const places = object => values.has( targetId( { kind: 'object', object: object.uuid, property: 'position' } ) );
-	const tops = topBones( root );
-	if ( places( root ) || ! tops.length ) return root;
-	for ( let level = tops; level.length; level = level.flatMap( bone => bone.children.filter( child => child.isBone ) ) ) {
-
-		const found = level.find( places );
-		if ( found ) return found;
-
-	}
-	return tops[ 0 ];
+	return travelingBone( root, object => values.has( targetId( { kind: 'object', object: object.uuid, property: 'position' } ) ) );
 
 }
 

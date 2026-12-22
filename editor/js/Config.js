@@ -54,6 +54,11 @@ function Config( persist = true ) {
 		'settings/overlayOutline': true,
 		'settings/overlayAxisX': true,
 		'settings/overlayAxisZ': true,
+		'settings/overlayMotionPaths': false,
+		'settings/motionPathSeconds': 1.5,
+		'settings/overlayGhosts': false,
+		'settings/ghostCount': 3,
+		'settings/ghostStep': 6, // frames
 		'settings/viewportToolbar': true,
 		'settings/gridStep': 1,
 		'settings/modelPlacement': 'object',

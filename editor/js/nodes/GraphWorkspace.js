@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=phrase-tools';
+import { comboFromEvent } from '../Keymap.js?v=motion-paths';
 
 export function bindGraphHistory( editor, panel ) {
 

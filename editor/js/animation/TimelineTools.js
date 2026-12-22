@@ -158,6 +158,24 @@ export function addTimelineTools( editor, add ) {
 		return doc.markers;
 
 	} ) );
+	add( 'timeline_trace', 'Read the path of objects or bones through the timeline without moving the playhead: world positions at even steps, distance traveled, and top speed. For a whole figure, give its rig, and its hips or other traveling bone is followed. Drivers, constraints, IK and physics are left out.', {
+		objects: { type: 'array', items: str, minItems: 1, description: 'Object or bone uuids' }, from: number( 'Scene seconds', { minimum: 0 } ), to: number( 'Scene seconds', { minimum: 0 } ), step: number( 'Seconds between samples. Default 0.25', { exclusiveMinimum: 0 } )
+	}, [ 'objects', 'from', 'to' ], ( { objects, from, to, step = .25 } ) => {
+
+		const { trace } = editor.timeline, { fps } = timelineData( editor.scene ), stride = Math.max( 1, Math.round( step * fps ) );
+		if ( ! ( to > from ) || ( to - from ) * fps / stride * objects.length > 5000 ) throw new Error( 'Choose a range of at most 5000 samples, with to after from.' );
+		return objects.map( uuid => {
+
+			const object = editor.objectByUuid( uuid );
+			if ( ! object ) throw new Error( `Object ${ uuid } was not found.` );
+			const node = object.isBone ? object : trace.traveler( object ), flat = trace.path( node, Math.round( from * fps ), Math.round( to * fps ), stride );
+			const positions = Array.from( { length: flat.length / 3 }, ( _, i ) => flat.slice( i * 3, i * 3 + 3 ).map( value => Math.round( value * 1e4 ) / 1e4 ) );
+			const legs = positions.slice( 1 ).map( ( place, i ) => Math.hypot( ...place.map( ( value, axis ) => value - positions[ i ][ axis ] ) ) );
+			return { object: uuid, follows: node.name || node.type, step: stride / fps, distance: legs.reduce( ( sum, leg ) => sum + leg, 0 ), topSpeed: legs.reduce( ( top, leg ) => Math.max( top, leg ), 0 ) * fps / stride, positions };
+
+		} );
+
+	}, true );
 	add( 'timeline_seek', 'Move the playhead to a time in seconds and show the scene there.', { time: number( 'Scene seconds', { minimum: 0 } ) }, [ 'time' ], ( { time } ) => {
 
 		editor.timeline.seek( time );

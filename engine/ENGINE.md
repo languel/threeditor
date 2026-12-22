@@ -247,6 +247,8 @@ A track can carry `modifiers`, set with `setModifiers( doc, stripId, targetId( t
 
 `chainStrips( doc, ids, runtime, { overlap, align } )` plays strips one after another. Strips of one figure cross-fade over `overlap` seconds, and each gets a `move` that carries on from the place and facing of the one before. `runtime` is a `TimelineRuntime` on the same scene.
 
+`new MotionTrace( runtime )` reads where things are at other times without posing the scene: `trace.path( node, from, to, step )` gives world positions between two frames, and `trace.at( nodes, frame )` gives world matrices. Call `trace.clear()` after changing the scene. Edits to the timeline are noticed. Drivers, constraints, IK and physics are left out.
+
 `smoothKeys( doc, keys, { amount, size } )` pulls keys toward the average within `size` seconds on each side, or pushes them away when `amount` is negative. `simplifyKeys( doc, keys, { angle, distance } )` removes keys that straight interpolation recreates.
 
 `findKeys( doc, { strips, channels?, from?, to? } )` chooses keys by scene time. Pass what it returns to `moveKeys( doc, keys, { offset, scale, pivot } )`, `setKeyStyle`, `copyKeys` or `deleteKeys`, and paste a copy with `pasteKeys( doc, copied, time )`. To edit captured motion, `bakeAnimation( object, clip, { angle, distance } )` returns keyed tracks without the samples that interpolation recreates, and `bakeStrip( doc, id, tracks )` puts them on the strip.

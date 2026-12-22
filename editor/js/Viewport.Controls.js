@@ -2,7 +2,7 @@ import { shadingModes } from './ViewportShading.js?v=preview-menu';
 import { icon } from './Glyphs.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { hasLightView } from '../../engine/modeling/LightView.js';
-import { formatCombo } from './Keymap.js?v=phrase-tools';
+import { formatCombo } from './Keymap.js?v=motion-paths';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
 import { ViewportParameters } from './Viewport.Parameters.js?v=component-layout';
 
@@ -24,6 +24,13 @@ const overlayGroups = [
 		[ 'settings/overlayExtras', 'Extras' ],
 		[ 'settings/overlayOutline', 'Outline Selected' ],
 		[ 'settings/showTransformGizmo', 'Transform Gizmo', 'showTransformGizmo' ]
+	] ],
+	[ 'Motion', [
+		[ 'settings/overlayMotionPaths', 'Motion Paths' ],
+		[ 'settings/motionPathSeconds', 'Seconds Each Way', { min: .1, max: 60, step: .5 } ],
+		[ 'settings/overlayGhosts', 'Ghosts' ],
+		[ 'settings/ghostCount', 'Ghosts Each Way', { min: 1, max: 20, step: 1 } ],
+		[ 'settings/ghostStep', 'Frames Apart', { min: 1, max: 240, step: 1 } ]
 	] ]
 ];
 
@@ -59,6 +66,22 @@ function buildOverlayMenu( editor ) {
 
 			const label = document.createElement( 'label' );
 			const box = document.createElement( 'input' );
+			if ( typeof kind === 'object' ) {
+
+				Object.assign( box, { type: 'number', ...kind } );
+				box.onchange = () => {
+
+					if ( Number.isFinite( box.valueAsNumber ) ) editor.config.setKey( key, Math.max( kind.min, Math.min( kind.max, kind.step === 1 ? Math.round( box.valueAsNumber ) : box.valueAsNumber ) ) );
+					box.value = editor.config.getKey( key );
+					editor.signals.viewportOverlaysChanged.dispatch();
+
+				};
+				label.append( document.createTextNode( caption ), box );
+				grid.append( label );
+				boxes.push( [ box, key ] );
+				continue;
+
+			}
 			box.type = 'checkbox';
 			box.onchange = () => {
 
@@ -100,7 +123,8 @@ function buildOverlayMenu( editor ) {
 		const enabled = editor.viewportOverlays;
 		for ( const [ box, key ] of boxes ) {
 
-			box.checked = editor.config.getKey( key ) !== false;
+			if ( box.type === 'number' ) box.value = editor.config.getKey( key );
+			else box.checked = editor.config.getKey( key ) !== false;
 			box.disabled = ! enabled;
 
 		}

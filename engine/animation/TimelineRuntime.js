@@ -94,6 +94,7 @@ export class TimelineRuntime {
 			const blend = clip.blend ?? 'replace', move = clip.move && blend === 'replace' && this.mover( context, clip, imported, tracks );
 			for ( const channel of imported || [] ) {
 
+				if ( except?.has( channel.id ) ) continue;
 				let value = channel.sample( sourceTime );
 				if ( blend !== 'replace' ) value = stripOffset( channel.reference ??= channel.first(), value, blend, channel.property );
 				if ( move ) value = move( channel.object, channel.property, value );
@@ -324,7 +325,7 @@ export class TimelineRuntime {
 				const binding = bind ? bind() : timelineBinding( this.context, target );
 				const base = binding?.read();
 				if ( base === undefined ) continue;
-				state = { binding, base, last: base };
+				state = { binding, base, last: base, target };
 				this.bound.set( id, state );
 
 			}

@@ -18,7 +18,7 @@ function sprite( draw ) {
 
 }
 
-const dot = sprite( context => {
+export const dot = sprite( context => {
 
 	context.fillStyle = '#fff';
 	context.beginPath();
@@ -40,7 +40,7 @@ const ring = sprite( context => {
 
 } );
 
-function points( map, size ) {
+export function points( map, size ) {
 
 	const geometry = new THREE.BufferGeometry();
 	geometry.setAttribute( 'position', new THREE.Float32BufferAttribute( [], 3 ) );
@@ -86,19 +86,19 @@ export class ViewportOrigins {
 			colors.push( ...( object === editor.selected ? active : selected ).toArray() );
 
 		}
-		set( this.origins, positions, colors );
+		setPoints( this.origins, positions, colors );
 		// The pivot shows where rotation and scale are centered when that isn't
 		// the one origin already marked.
 		let pivot = null;
 		if ( show && model?.editMode && model.object && model.indices.length ) pivot = model.proxy.position;
 		else if ( show && selection.length && editor.selector.usesGroupPivot() ) pivot = editor.selector.group.position;
-		set( this.pivot, pivot ? pivot.toArray() : [], pivot ? [ 1, 1, 1 ] : [] );
+		setPoints( this.pivot, pivot ? pivot.toArray() : [], pivot ? [ 1, 1, 1 ] : [] );
 
 	}
 
 }
 
-function set( object, positions, colors ) {
+export function setPoints( object, positions, colors ) {
 
 	const geometry = object.geometry;
 	geometry.setAttribute( 'position', new THREE.Float32BufferAttribute( positions, 3 ) );
