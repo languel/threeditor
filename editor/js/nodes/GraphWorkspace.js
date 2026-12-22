@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=nla-strips';
+import { comboFromEvent } from '../Keymap.js?v=dope-sheet';
 
 export function bindGraphHistory( editor, panel ) {
 

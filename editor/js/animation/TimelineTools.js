@@ -1,8 +1,10 @@
 import { MathUtils } from 'three';
 import { availableTargets } from '../../../engine/animation/TimelineBindings.js';
+import { bakeAnimation, bakeStrip } from '../../../engine/animation/KeyBake.js';
 import { BLEND_MODES } from '../../../engine/animation/StripBlend.js';
-import { timelineData } from '../../../engine/animation/TimelineData.js';
+import { targetId, timelineData } from '../../../engine/animation/TimelineData.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, INTERPOLATIONS, makeAction, setKeys, unlinkAction } from '../../../engine/animation/TimelineEdit.js';
+import { deleteKeys, findKeys, KEY_TYPES, keySpan, moveKeys, setKeyStyle } from '../../../engine/animation/TimelineKeys.js';
 import { EXTRAPOLATION } from '../../../engine/animation/TimelineStrips.js';
 
 // Agent tools for the timeline. Each one is the same edit the Nonlinear
@@ -91,6 +93,37 @@ export function addTimelineTools( editor, add ) {
 		return editor.timeline.edit( 'Set keyframes', doc => setKeys( doc, strip, { target, keys, replace, example } ) );
 
 	} );
+	add( 'timeline_edit_keys', 'Change many keyframes at once: every key of the given strips, or only those on some targets or between two scene times. scale stretches around pivot, then offset moves; both take scene seconds. interpolation and type restyle them; delete removes them. Keys replace others they land on. Supports undo.', {
+		strips: { type: 'array', items: str, minItems: 1 }, targets: { type: 'array', items: target }, from: number( 'First scene second to include' ), to: number( 'Last scene second to include' ),
+		offset: number( 'Seconds to move by' ), scale: number( 'Stretch factor', { minimum: 0 } ), pivot: number( 'Scene seconds that stay put while scaling. Default: the first chosen key' ),
+		interpolation: { type: 'string', enum: INTERPOLATIONS }, type: { type: 'string', enum: KEY_TYPES }, delete: flag
+	}, [ 'strips' ], ( { strips, targets, from, to, offset, scale, pivot, interpolation, type, delete: remove } ) => editor.timeline.edit( remove ? 'Delete keyframes' : 'Edit keyframes', doc => {
+
+		let keys = findKeys( doc, { strips, channels: targets?.map( targetId ), from, to } );
+		const span = keySpan( doc, keys );
+		if ( ! span ) throw new Error( 'No keyframes match. Captured motion has none until timeline_bake_strip turns it into keys.' );
+		if ( remove ) deleteKeys( doc, keys );
+		else {
+
+			if ( interpolation || type ) setKeyStyle( doc, keys, { interpolation, type } );
+			if ( offset || scale !== undefined ) keys = moveKeys( doc, keys, { offset, scale, pivot: pivot ?? span.start } );
+
+		}
+		return { changed: span.count, ...( remove ? {} : keySpan( doc, keys ) ) };
+
+	} ) );
+	add( 'timeline_bake_strip', 'Turn a strip of captured motion into editable keyframes, leaving out samples that straight interpolation recreates. Bones become channels relative to the rest pose. The strip must use replace blending. Supports undo.', {
+		id: str, angle: number( 'Largest rotation error per bone in degrees. Default 0.25', { minimum: 0 } ), distance: number( 'Largest position or scale error, as a share of how far the channel moves. Default 0.002', { minimum: 0 } )
+	}, [ 'id' ], ( { id, angle, distance } ) => editor.timeline.edit( 'Bake strip to keys', doc => {
+
+		const source = doc.clips.find( clip => clip.id === id )?.animation, owner = source && editor.objectByUuid( source.object );
+		const animation = owner?.animations.find( item => item.uuid === source.clip );
+		if ( ! animation ) throw new Error( 'This strip plays no captured motion.' );
+		const { tracks, skipped } = bakeAnimation( owner, animation, { angle, distance } );
+		bakeStrip( doc, id, tracks );
+		return { channels: tracks.length, keys: tracks.reduce( ( sum, track ) => sum + track.keys.length, 0 ), skipped };
+
+	} ) );
 	add( 'timeline_set_markers', 'Replace the timeline markers. A marker with a camera uuid cuts to that camera. Supports undo.', {
 		markers: { type: 'array', items: { type: 'object', required: [ 'frame', 'name' ], properties: { id: str, frame: { type: 'integer', minimum: 0 }, name: str, camera: str } } }
 	}, [ 'markers' ], ( { markers } ) => editor.timeline.edit( 'Set markers', doc => {

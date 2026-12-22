@@ -1,4 +1,4 @@
-import { MathUtils } from 'three';
+import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
 import { icon } from './Glyphs.js?v=asset-picker-glyphs';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
@@ -13,6 +13,10 @@ import { clipRepeat, clipSceneTime, clipSceneTimes, clipSourceTime, clipTracks, 
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
+import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
+import { copyKeys, deleteKeys, keySpan, moveKeys, pasteKeys, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
+import { buildRows } from './animation/DopeRows.js';
+import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
 import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=param-links';
 
@@ -99,6 +103,7 @@ function Animation( editor ) {
 	let selection, channel, keyTime, draft, lastFrame;
 	let strips = new Set(); // every strip selected in the Nonlinear view; selection is the active one
 	let mode = 'timeline';
+	let keySelection = new Map(), copiedKeys, dopeRoot, dopeKey; // the Dope Sheet's selected keys, and its rows
 	const curveControls = element( 'div', panel );
 	curveControls.className = 'scene-timeline-bar';
 	const curveClip = element( 'select', curveControls );
@@ -270,6 +275,7 @@ function Animation( editor ) {
 
 		ui.check( 'Show Seconds', setting( 'timelineShowSeconds', false ), value => set( 'timelineShowSeconds', value ) );
 		ui.check( 'Show Markers', setting( 'timelineShowMarkers', true ), value => set( 'timelineShowMarkers', value ) );
+		if ( mode === 'dope' ) ui.check( 'Only Show Selected', setting( 'timelineOnlySelected', false ), value => set( 'timelineOnlySelected', value ) );
 		ui.divider();
 		ui.rows( [ [ 'all', 'Frame All', 'fit', shortcut( 'frameAll' ) ] ], null, () => { ui.close(); frameAll(); }, { menu: true } );
 
@@ -321,10 +327,11 @@ function Animation( editor ) {
 			[ 'linked', 'Duplicate Linked', 'link', shortcut( 'stripDuplicateLinked' ), ! entry ],
 			[ 'single', 'Make Single User', 'edit', '', ! entry?.action ],
 			[ 'action', 'Store as Action', 'save', '', ! entry?.tracks?.length ],
+			[ 'bake', 'Bake to Keys', 'keyframe', '', ! capturedStrips().length ],
 			[ 'split', 'Split at Playhead', 'splitTool', shortcut( 'stripSplit' ), ! entry ],
 			[ 'delete', 'Delete', 'delete', shortcut( 'markerDelete' ), ! entry ]
 		], null, value => ( {
-			duplicate: () => duplicateStrips( false ), linked: () => duplicateStrips( true ), split: splitStrips, delete: deleteStrips,
+			duplicate: () => duplicateStrips( false ), linked: () => duplicateStrips( true ), split: splitStrips, delete: deleteStrips, bake: bakeStrips,
 			single: () => modifyStrips( 'Make single user', ( doc, id ) => unlinkAction( doc, id ) ),
 			action: () => modify( 'Store as action', doc => makeAction( doc, entry.id, MathUtils.generateUUID() ) )
 		} )[ value ](), { menu: true } );
@@ -348,6 +355,31 @@ function Animation( editor ) {
 		}
 
 	}, { chevron: false } );
+	const keyMenu = menuButton( bar, 'Key', ui => {
+
+		const none = ! keySelection.size;
+		ui.rows( [
+			[ 'copy', 'Copy', 'copy', shortcut( 'keysCopy' ), none ],
+			[ 'paste', 'Paste at Playhead', 'paste', shortcut( 'keysPaste' ), ! copiedKeys ],
+			[ 'duplicate', 'Duplicate', 'duplicate', shortcut( 'markerDuplicate' ), none ],
+			[ 'delete', 'Delete', 'delete', shortcut( 'markerDelete' ), none ],
+			[ 'bake', 'Bake Strip to Keys', 'keyframe', '', ! capturedStrips().length ]
+		], null, value => ( { copy: copySelectedKeys, paste: pasteCopiedKeys, duplicate: duplicateKeys, delete: deleteSelectedKeys, bake: bakeStrips } )[ value ](), { menu: true } );
+		if ( none ) return;
+		ui.heading( 'Interpolation' );
+		ui.segmented( [ [ 'linear', 'Linear' ], [ 'ease', 'Ease' ], [ 'bezier', 'Bézier' ], [ 'hold', 'Hold' ] ], () => false,
+			interpolation => editKeys( 'Set keyframe interpolation', ( doc, keys ) => setKeyStyle( doc, keys, { interpolation } ) ), 'Interpolation' );
+		ui.heading( 'Type' );
+		ui.rows( keyTypes, () => false, type => editKeys( 'Set keyframe type', ( doc, keys ) => setKeyStyle( doc, keys, { type } ) ) );
+		ui.divider();
+		ui.number( 'Scale from Playhead', 1, scale => editKeys( 'Scale keyframes', ( doc, keys ) => moveKeys( doc, keys, { scale, pivot: time, snap: true } ) ), { min: 0, step: .1 } );
+
+	}, { chevron: false } );
+	const keyFilter = element( 'input', bar );
+	keyFilter.type = 'search';
+	keyFilter.placeholder = 'Filter channels';
+	keyFilter.setAttribute( 'aria-label', 'Filter channels' );
+	keyFilter.oninput = () => drawLanes();
 	const playbackMenu = menuButton( bar, 'Playback', ui => {
 
 		ui.heading( 'Sync' );
@@ -421,7 +453,7 @@ function Animation( editor ) {
 	const status = element( 'output', bar );
 	status.className = 'scene-timeline-status';
 	status.setAttribute( 'aria-live', 'polite' );
-	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
+	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
 		frame.parentElement, range, fps.parentElement, addClipButton, readout, status );
 
 	function notice( text ) {
@@ -764,6 +796,180 @@ function Animation( editor ) {
 	}
 
 	// Actions and captured clips that can be placed as strips.
+	// Dope Sheet: edits to every selected key as one undo step.
+	function selectKeys( groups, how, row ) {
+
+		if ( row?.clip && selection !== row.clip.id ) selectClip( row.clip.id );
+		keySelection = mergeSelection( keySelection, groups, how );
+		channel = keyTime = undefined;
+		if ( keySelection.size ) markerSelection = new Set();
+		refresh();
+
+	}
+
+	function editKeys( name, change ) {
+
+		if ( ! keySelection.size || recording ) return;
+		modify( name, doc => { keySelection = selectionOf( change( doc, [ ...keySelection.values() ] ) ); } );
+		channel = keyTime = undefined;
+		refresh();
+
+	}
+
+	function deleteSelectedKeys() {
+
+		editKeys( 'Delete keyframes', deleteKeys );
+
+	}
+
+	function copySelectedKeys() {
+
+		copiedKeys = copyKeys( data(), [ ...keySelection.values() ] ) ?? copiedKeys;
+
+	}
+
+	function pasteCopiedKeys() {
+
+		if ( ! copiedKeys || recording ) return;
+		const doc = structuredClone( data() ), pasted = pasteKeys( doc, copiedKeys, snapTime( time ) );
+		if ( ! pasted.length ) return notice( 'Place the playhead inside the strips the keys came from' );
+		keySelection = selectionOf( pasted );
+		commit( doc, 'Paste keyframes' );
+		refresh();
+
+	}
+
+	function duplicateKeys() {
+
+		const step = 1 / data().fps, span = keySpan( data(), [ ...keySelection.values() ] );
+		// The copies land at the playhead, one frame on if that is where they are.
+		const at = span && Math.abs( snapTime( time ) - span.start ) < step / 2 ? span.start + step : snapTime( time );
+		editKeys( 'Duplicate keyframes', ( doc, keys ) => {
+
+			const pasted = pasteKeys( doc, copyKeys( doc, keys ), at );
+			return pasted.length ? pasted : keys;
+
+		} );
+
+	}
+
+	const capturedStrips = () => data().clips.filter( clip => clip.animation && strips.has( clip.id ) );
+	const captureOf = ( { animation } ) => context.object( animation.object )?.animations.find( item => item.uuid === animation.clip );
+
+	function bakeStrips() {
+
+		const chosen = capturedStrips(), sources = Map.groupBy( chosen, ( { animation } ) => animation.object + animation.clip );
+		if ( ! chosen.length || recording ) return;
+		let skipped = 0, keys = 0;
+		try {
+
+			modify( chosen.length === 1 ? 'Bake strip to keys' : 'Bake strips to keys', doc => {
+
+				for ( const clips of sources.values() ) {
+
+					const animation = captureOf( clips[ 0 ] );
+					if ( ! animation ) throw new Error( 'The captured motion is missing.' );
+					const baked = bakeAnimation( context.object( clips[ 0 ].animation.object ), animation );
+					skipped += baked.skipped.length;
+					keys += baked.tracks.reduce( ( sum, track ) => sum + track.keys.length, 0 );
+					// Strips that played one capture go on sharing its keys.
+					const action = clips.length > 1 && { id: MathUtils.generateUUID(), name: animation.name || clips[ 0 ].name, tracks: baked.tracks };
+					if ( action ) doc.actions = [ ...( doc.actions ?? [] ), action ];
+					for ( const { id } of clips ) {
+
+						const strip = bakeStrip( doc, id, baked.tracks );
+						if ( action ) Object.assign( strip, { action: action.id, tracks: [] } );
+
+					}
+
+				}
+
+			} );
+			notice( keys + ' keys' + ( skipped ? ', ' + skipped + ' channels left out' : '' ) );
+
+		} catch ( error ) {
+
+			notice( error.message );
+
+		}
+
+	}
+
+	// Names a track for the Dope Sheet's rows. objects maps uuids to scene objects.
+	function describeTrack( objects, entry, track ) {
+
+		let object, bone, property;
+		if ( track.target ) {
+
+			object = track.target.bone && entry.target || track.target.object;
+			bone = track.target.bone;
+			property = bone ? track.target.property : targetLabel( track.target );
+
+		} else {
+
+			const parsed = PropertyBinding.parseTrackName( track.name ), source = objects.get( entry.animation.object );
+			const node = objects.get( parsed.nodeName ) ?? ( source && PropertyBinding.findNode( source, parsed.nodeName ) );
+			object = node && ! node.isBone && node !== source ? node.uuid : entry.target || entry.animation.object;
+			bone = node?.isBone ? node.name : undefined;
+			property = [ parsed.objectName, parsed.propertyName, parsed.propertyIndex ].filter( part => part !== undefined ).join( ' ' );
+
+		}
+		const found = objects.get( object ) ?? context.object( object );
+		return { object, objectName: found?.name || found?.type || 'Missing object', bone, property };
+
+	}
+
+	function dopeRows() {
+
+		const doc = data(), only = setting( 'timelineOnlySelected', false ) ? new Set() : undefined;
+		// A selected bone shows its rig's channels.
+		if ( only ) for ( let object of editor.selector.selection ) for ( ; object; object = object.parent ) only.add( object.uuid );
+		const key = JSON.stringify( [ keyFilter.value, only && [ ...only ] ] );
+		if ( dopeRoot?.doc !== doc || dopeKey !== key ) {
+
+			const objects = new Map();
+			editor.scene.traverse( object => objects.set( object.uuid, object ) );
+			dopeRoot = buildRows( doc, { describe: ( entry, track ) => describeTrack( objects, entry, track ), capture: captureOf, filter: keyFilter.value, only } );
+			dopeRoot.doc = doc;
+			dopeKey = key;
+
+		}
+		return dopeRoot;
+
+	}
+
+	const dope = createDopeSheet( lanes, {
+		select: selectKeys, snap: snapDrag, notice, busy: () => !! recording,
+		// A pressed key also becomes the one the inspector edits, and moves the playhead to it.
+		activate: ( group, at ) => {
+
+			selectClip( group.strip );
+			channel = group.channel;
+			keyTime = [ ...group.times ][ 0 ];
+			seek( at );
+			refresh();
+
+		},
+		move: edit => editKeys( edit.scale === undefined ? 'Move keyframes' : 'Stretch keyframes', ( doc, keys ) => moveKeys( doc, keys, { ...edit, snap: edit.scale !== undefined } ) )
+	} );
+
+	function selectAllIn( how ) {
+
+		if ( mode === 'nla' ) {
+
+			strips = new Set( data().clips.map( clip => clip.id ).filter( id => how === 'all' || how === 'invert' && ! strips.has( id ) ) );
+			selection = [ ...strips ].at( - 1 );
+			refresh();
+
+		} else if ( mode === 'dope' ) {
+
+			const all = dope.all();
+			selectKeys( how === 'invert' ? mergeSelection( all, keySelection, 'remove' ) : how === 'all' ? all : new Map(), 'set' );
+
+		}
+
+	}
+
 	function stripSources() {
 
 		const captured = [];
@@ -1057,6 +1263,7 @@ function Animation( editor ) {
 		curveControls.hidden = curve.dom.hidden = ! graph;
 		drivers.hidden = mode !== 'drivers';
 		stripMenu.hidden = addStripMenu.hidden = mode !== 'nla';
+		keyMenu.hidden = keyFilter.hidden = mode !== 'dope';
 		lanes.hidden = graph || mode === 'drivers';
 		if ( graph ) {
 
@@ -1697,7 +1904,12 @@ function Animation( editor ) {
 
 			}
 		} );
-		else for ( const entry of data().clips ) {
+		else if ( mode === 'dope' ) {
+
+			lanes.append( dope.dom );
+			dope.show( { root: dopeRows(), selection: keySelection, start: viewStart, span, time, header: ruler.parentElement.offsetHeight, above: lanes.querySelector( '.scene-timeline-markers' )?.offsetHeight ?? 0, filtered: !! keyFilter.value } );
+
+		} else for ( const entry of data().clips ) {
 
 			const lane = row( entry.name, entry.id === selection ? 'selected' : '' );
 			const clipButton = button( lane, entry.name, null );
@@ -1718,7 +1930,7 @@ function Animation( editor ) {
 				modify( 'Move timeline clip', doc => doc.clips.find( clip => clip.id === entry.id ).start = start );
 
 			}, entry );
-			if ( mode !== 'dope' && entry.id !== selection ) continue;
+			if ( entry.id !== selection ) continue;
 			for ( const track of clipTracks( data(), entry ) ) {
 
 				const object = context.object( track.target.object );
@@ -2023,10 +2235,12 @@ function Animation( editor ) {
 			animationPlayReverse: () => togglePlayback( - 1 ), frameStepBack: () => stepFrame( - 1 ), frameStepForward: () => stepFrame( 1 ),
 			keyframePrevious: () => jumpKeyframe( - 1 ), keyframeNext: () => jumpKeyframe( 1 ),
 			frameJumpStart: () => jumpEndpoint( false ), frameJumpEnd: () => jumpEndpoint( true ),
-			// One set of keys acts on the selected markers, or else on the selected strips.
+			// One set of keys acts on the selected markers, or else on the selected strips or keyframes.
 			markerAdd: addMarker, markerRename: renameMarker,
-			markerDelete: () => mode === 'nla' && ! markerSelection.size ? deleteStrips() : deleteMarkers(),
-			markerDuplicate: () => mode === 'nla' && ! markerSelection.size ? duplicateStrips( false ) : duplicateMarkers(),
+			markerDelete: () => markerSelection.size ? deleteMarkers() : mode === 'nla' ? deleteStrips() : mode === 'dope' && deleteSelectedKeys(),
+			markerDuplicate: () => markerSelection.size ? duplicateMarkers() : mode === 'nla' ? duplicateStrips( false ) : mode === 'dope' && duplicateKeys(),
+			keysCopy: () => { if ( mode === 'dope' ) copySelectedKeys(); }, keysPaste: () => { if ( mode === 'dope' ) pasteCopiedKeys(); },
+			timelineSelectAll: () => selectAllIn( 'all' ), timelineSelectNone: () => selectAllIn( 'none' ), timelineInvertSelection: () => selectAllIn( 'invert' ),
 			stripDuplicateLinked: () => { if ( mode === 'nla' ) duplicateStrips( true ); },
 			stripSplit: () => { if ( mode === 'nla' ) splitStrips(); },
 			stripMute: () => { if ( mode === 'nla' ) toggleMute(); },

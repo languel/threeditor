@@ -2,7 +2,7 @@ import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=play-link';
-import { Keymap } from './Keymap.js?v=nla-strips';
+import { Keymap } from './Keymap.js?v=dope-sheet';
 import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
@@ -19,7 +19,7 @@ import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';
 import { ContextMenu } from './ContextMenu.js?v=smooth-simplify';
 import { ParameterLinks } from './ParameterLinks.js?v=param-links';
-import { AgentAPI } from './AgentAPI.js?v=nla-strips';
+import { AgentAPI } from './AgentAPI.js?v=dope-sheet';
 import { AddonHost } from './Addons.js?v=live-addon-sliders';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
@@ -29,7 +29,7 @@ import { WorkspaceEditors } from './WorkspaceEditors.js?v=asset-picker-glyphs';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=mesh-operations';
 import { CodePanel } from './CodePanel.js?v=asset-picker-glyphs';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=nla-strips';
+import { Animation } from './Animation.js?v=dope-sheet';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
