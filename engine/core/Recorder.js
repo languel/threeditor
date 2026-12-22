@@ -14,7 +14,18 @@ function same( a, b, tolerance ) {
 
 // Euler angles jump by 2π at ±π. Shift each sample next to the previous one so
 // linear interpolation between keys takes the short way round.
-function unwrap( previous, next ) {
+// Near a quarter turn on the middle axis the same rotation can also be written
+// another way, half a turn off on the outer axes; use whichever is closer.
+function unwrap( previous, next, order = 'XYZ' ) {
+
+	const middle = 'XYZ'.indexOf( order[ 1 ] );
+	const near = angles => shift( previous, angles ), distance = angles => angles.reduce( ( sum, angle, i ) => sum + Math.abs( angle - previous[ i ] ), 0 );
+	const plain = near( next ), other = near( next.map( ( angle, i ) => i === middle ? Math.PI - angle : angle + Math.PI ) );
+	return distance( other ) < distance( plain ) - 1e-6 ? other : plain;
+
+}
+
+function shift( previous, next ) {
 
 	return next.map( ( angle, i ) => {
 
@@ -170,7 +181,7 @@ export class Recorder {
 			const last = channel.keys.at( - 1 );
 			if ( last && Math.abs( last.time - time ) < 1e-9 ) channel.keys.pop();
 			const previous = channel.keys.at( - 1 )?.value;
-			if ( channel.target.property === 'rotation' && Array.isArray( previous ) ) value = unwrap( previous, value );
+			if ( channel.target.property === 'rotation' && Array.isArray( previous ) ) value = unwrap( previous, value, this.engine.scene.getObjectByProperty( 'uuid', channel.target.object )?.rotation.order );
 			channel.keys.push( { time, value, interpolation: 'linear' } );
 
 		}

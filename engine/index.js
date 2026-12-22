@@ -39,5 +39,9 @@ export { createCameraController } from './camera/CameraController.js';
 export { StreamRouter } from './streams/StreamRouter.js';
 export { MediaStreams } from './streams/MediaStreams.js';
 
+// Capture from a phone or webcam
+export { CaptureSession } from './capture/CaptureSession.js';
+export { FaceCapture } from './capture/FaceCapture.js';
+
 // Scripts
 export { scriptParams } from './scripting/ScriptParams.js';

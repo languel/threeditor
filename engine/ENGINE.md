@@ -170,6 +170,20 @@ engine.use( new TakePlayback( take, { offset: engine.time } ) );                
 
 While a clip drives a property, pause anything else that writes to it, such as a camera controller. When the clip ends, the timeline restores the value from before the clip.
 
+### Live capture
+
+`FaceCapture` moves a head and the landmarks on it from the `vision.face.landmarks` stream. The landmarks are children of the head with `userData.landmark`, a MediaPipe face landmark number; paired names end in `.L` and `.R`. `CaptureSession` records what a driver like this moves, keeps each take as a timeline clip, and plays the chosen one in a loop.
+
+```js
+const face = new FaceCapture( { streams: engine.streams, scene, settings: { head: head.uuid } } );
+const session = new CaptureSession( engine, face, { name: 'Face', onChange: timeline => save( timeline ) } );
+engine.use( session );
+session.goLive();
+session.record( 10 ); // seconds
+```
+
+A driver is any `{ targets(), update( delta ), ready }`. With `scene.userData.capture = { mode: 'face', head: uuid }`, `playApp` adds the camera and recording controls. They emit `capture.calibrate` when the performer sets a neutral pose and `capture.change` when the takes change.
+
 ## Player
 
 `Player` plays an editor export and owns the renderer, canvas, and loop. It adds projector output, post-processing, compositor graphs, lens rendering, and splat rendering.

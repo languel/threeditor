@@ -36,6 +36,8 @@ async function playApp( json, importModule, { container = document.body, fullWin
 	resize();
 	container.appendChild( player.dom );
 	const closeInputs = controls && mountPlayerStreams( container, scene, player.streams );
+	const { mountCapture } = controls && scene.userData.capture ? await import( '../capture/CapturePanel.js' ) : {};
+	const closeCapture = mountCapture?.( container, player );
 	player.presentation = applyPresentation( presentation, {
 		container, title: json.project?.title || '',
 		restart: () => { player.stop(); player.play(); }
@@ -51,6 +53,7 @@ async function playApp( json, importModule, { container = document.body, fullWin
 		window.removeEventListener( 'resize', resize );
 		observer?.disconnect();
 		if ( closeInputs ) closeInputs();
+		closeCapture?.();
 		player.presentation.dispose();
 		player.dispose();
 		player.dom.remove();
