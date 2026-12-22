@@ -9,7 +9,9 @@ import { applyPresentation } from './Presentation.js';
 // return the Player. Published pages call this from index.html.
 // presentation overrides json.project.presentation (see Presentation.js);
 // resolveAddon resolves relative add-on urls (default: against the page).
-async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true, presentation = json.project?.presentation, resolveAddon, resolvePlugin } = {} ) {
+// autoplay: false loads the piece and leaves it still. player.close() ends it
+// and releases everything, for pages that open one piece after another.
+async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true, presentation = json.project?.presentation, autoplay = true, resolveAddon, resolvePlugin } = {} ) {
 
 	resolveAddon ??= resolvePlugin; // the name before add-ons
 
@@ -33,15 +35,29 @@ async function playApp( json, importModule, { container = document.body, fullWin
 		player.setSize( container.clientWidth, container.clientHeight );
 	resize();
 	container.appendChild( player.dom );
-	if ( controls ) mountPlayerStreams( container, scene, player.streams );
+	const closeInputs = controls && mountPlayerStreams( container, scene, player.streams );
 	player.presentation = applyPresentation( presentation, {
 		container, title: json.project?.title || '',
 		restart: () => { player.stop(); player.play(); }
 	} );
-	await player.presentation.started;
-	player.play();
+	const observer = fullWindow ? null : new ResizeObserver( resize );
 	if ( fullWindow ) window.addEventListener( 'resize', resize );
-	else new ResizeObserver( resize ).observe( container );
+	else observer.observe( container );
+	let closed = false;
+	player.close = () => {
+
+		if ( closed ) return;
+		closed = true;
+		window.removeEventListener( 'resize', resize );
+		observer?.disconnect();
+		if ( closeInputs ) closeInputs();
+		player.presentation.dispose();
+		player.dispose();
+		player.dom.remove();
+
+	};
+	await player.presentation.started;
+	if ( autoplay && ! closed ) player.play();
 	return player;
 
 }

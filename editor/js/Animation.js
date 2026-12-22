@@ -14,13 +14,15 @@ import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
-import { copyKeys, deleteKeys, keySpan, moveKeys, pasteKeys, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
-import { buildRows } from './animation/DopeRows.js';
+import { copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
+import { EASING_CURVES } from '../../engine/animation/Easing.js';
+import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
+import { createCurveEditor } from './animation/CurveEditor.js';
+import { buildRows, groupId } from './animation/DopeRows.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
 import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=param-links';
 
-import { createCurveView } from './animation/AnimationCurveView.js?v=nla-strips';
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
 import { compileDriver, DRIVER_HELP, evaluateNumber } from '../../engine/animation/DriverExpression.js';
@@ -104,16 +106,6 @@ function Animation( editor ) {
 	let strips = new Set(); // every strip selected in the Nonlinear view; selection is the active one
 	let mode = 'timeline';
 	let keySelection = new Map(), copiedKeys, dopeRoot, dopeKey; // the Dope Sheet's selected keys, and its rows
-	const curveControls = element( 'div', panel );
-	curveControls.className = 'scene-timeline-bar';
-	const curveClip = element( 'select', curveControls );
-	curveClip.setAttribute( 'aria-label', 'Curve clip' );
-	curveClip.onchange = () => { selectClip( curveClip.value ); refresh(); };
-	const curveTrack = element( 'select', curveControls );
-	curveTrack.setAttribute( 'aria-label', 'Curve track' );
-	curveTrack.onchange = () => { channel = curveTrack.value; keyTime = undefined; refresh(); };
-	const curve = createCurveView( ( key, at ) => { keyTime = key; seek( at ); refresh(); } );
-	panel.append( curve.dom );
 	const drivers = element( 'div', panel );
 	drivers.className = 'animation-driver-list';
 	const driverStatus = element( 'output', drivers );
@@ -275,7 +267,7 @@ function Animation( editor ) {
 
 		ui.check( 'Show Seconds', setting( 'timelineShowSeconds', false ), value => set( 'timelineShowSeconds', value ) );
 		ui.check( 'Show Markers', setting( 'timelineShowMarkers', true ), value => set( 'timelineShowMarkers', value ) );
-		if ( mode === 'dope' ) ui.check( 'Only Show Selected', setting( 'timelineOnlySelected', false ), value => set( 'timelineOnlySelected', value ) );
+		if ( showsKeys() ) ui.check( 'Only Show Selected', setting( 'timelineOnlySelected', false ), value => set( 'timelineOnlySelected', value ) );
 		ui.divider();
 		ui.rows( [ [ 'all', 'Frame All', 'fit', shortcut( 'frameAll' ) ] ], null, () => { ui.close(); frameAll(); }, { menu: true } );
 
@@ -367,12 +359,57 @@ function Animation( editor ) {
 		], null, value => ( { copy: copySelectedKeys, paste: pasteCopiedKeys, duplicate: duplicateKeys, delete: deleteSelectedKeys, bake: bakeStrips } )[ value ](), { menu: true } );
 		if ( none ) return;
 		ui.heading( 'Interpolation' );
-		ui.segmented( [ [ 'linear', 'Linear' ], [ 'ease', 'Ease' ], [ 'bezier', 'Bézier' ], [ 'hold', 'Hold' ] ], () => false,
-			interpolation => editKeys( 'Set keyframe interpolation', ( doc, keys ) => setKeyStyle( doc, keys, { interpolation } ) ), 'Interpolation' );
+		const style = ( name, setting ) => value => editKeys( name, ( doc, keys ) => setKeyStyle( doc, keys, { [ setting ]: value } ) );
+		const titled = value => value[ 0 ].toUpperCase() + value.slice( 1 );
+		ui.segmented( [ [ 'linear', 'Linear' ], [ 'ease', 'Ease' ], [ 'bezier', 'Bézier' ], [ 'hold', 'Hold' ] ], () => false, style( 'Set keyframe interpolation', 'interpolation' ), 'Interpolation' );
+		ui.heading( 'Easing' );
+		for ( let i = 0; i < EASING_CURVES.length; i += 5 ) ui.segmented( EASING_CURVES.slice( i, i + 5 ).map( name => [ name, titled( name ) ] ), () => false, style( 'Set keyframe easing', 'interpolation' ), 'Easing' );
+		ui.segmented( [ [ 'in', 'Ease In' ], [ 'out', 'Ease Out' ], [ 'inOut', 'In & Out' ] ], () => false, style( 'Set keyframe easing', 'easing' ), 'Easing direction' );
+		ui.heading( 'Bézier Handles' );
+		ui.segmented( HANDLE_TYPES.map( name => [ name, titled( name ) ] ), () => false, style( 'Set keyframe handles', 'handles' ), 'Bézier handles' );
 		ui.heading( 'Type' );
 		ui.rows( keyTypes, () => false, type => editKeys( 'Set keyframe type', ( doc, keys ) => setKeyStyle( doc, keys, { type } ) ) );
 		ui.divider();
 		ui.number( 'Scale from Playhead', 1, scale => editKeys( 'Scale keyframes', ( doc, keys ) => moveKeys( doc, keys, { scale, pivot: time, snap: true } ) ), { min: 0, step: .1 } );
+
+	}, { chevron: false } );
+	// Modifiers act on every channel shown in the Curve Editor.
+	const modifierMenu = menuButton( bar, 'Modifiers', ui => {
+
+		const rows = curves.shown;
+		if ( ! rows.length ) return ui.heading( 'Choose a channel first' );
+		const current = rows[ 0 ].track.modifiers ?? [];
+		const update = change => modify( 'Edit curve modifiers', doc => {
+
+			for ( const row of rows ) {
+
+				const list = structuredClone( row.track.modifiers ?? [] );
+				setModifiers( doc, row.clip.id, row.channel, change( list ) );
+
+			}
+
+		} );
+		const patch = ( type, values ) => update( list => list.map( item => item.type === type ? { ...item, ...values } : item ) );
+		for ( const [ type, label ] of [ [ 'cycles', 'Cycles' ], [ 'noise', 'Noise' ], [ 'stepped', 'Stepped' ] ] ) {
+
+			const own = current.find( item => item.type === type );
+			ui.check( label, own, on => update( list => [ ...list.filter( item => item.type !== type ), ...( on ? [ { type, ...MODIFIERS[ type ] } ] : [] ) ] ) );
+			if ( ! own ) continue;
+			if ( type === 'cycles' ) {
+
+				ui.segmented( CYCLE_MODES.map( mode => [ mode, mode[ 0 ].toUpperCase() + mode.slice( 1 ) ] ), mode => own.mode === mode, mode => patch( type, { mode } ), 'Cycle mode' );
+				ui.check( 'Before First Key', own.before, before => patch( type, { before } ) );
+				ui.check( 'After Last Key', own.after, after => patch( type, { after } ) );
+
+			} else if ( type === 'noise' ) {
+
+				ui.number( 'Strength', own.strength, strength => patch( type, { strength } ), { step: .1 } );
+				ui.number( 'Size', own.size, size => patch( type, { size: Math.max( .01, size ) } ), { min: .01, step: .1, unit: 's' } );
+				ui.number( 'Seed', own.seed, seed => patch( type, { seed: Math.round( seed ) } ) );
+
+			} else ui.number( 'Hold', Math.round( own.step * data().fps ), frames => patch( type, { step: Math.max( 1, frames ) / data().fps } ), { min: 1, unit: 'frames' } );
+
+		}
 
 	}, { chevron: false } );
 	const keyFilter = element( 'input', bar );
@@ -453,7 +490,7 @@ function Animation( editor ) {
 	const status = element( 'output', bar );
 	status.className = 'scene-timeline-status';
 	status.setAttribute( 'aria-live', 'polite' );
-	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
+	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, modifierMenu, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
 		frame.parentElement, range, fps.parentElement, addClipButton, readout, status );
 
 	function notice( text ) {
@@ -797,6 +834,8 @@ function Animation( editor ) {
 
 	// Actions and captured clips that can be placed as strips.
 	// Dope Sheet: edits to every selected key as one undo step.
+	const showsKeys = () => mode === 'dope' || mode === 'curves';
+
 	function selectKeys( groups, how, row ) {
 
 		if ( row?.clip && selection !== row.clip.id ) selectClip( row.clip.id );
@@ -810,7 +849,12 @@ function Animation( editor ) {
 	function editKeys( name, change ) {
 
 		if ( ! keySelection.size || recording ) return;
-		modify( name, doc => { keySelection = selectionOf( change( doc, [ ...keySelection.values() ] ) ); } );
+		modify( name, doc => {
+
+			const keys = [ ...keySelection.values() ];
+			keySelection = selectionOf( change( doc, keys ) ?? keys );
+
+		} );
 		channel = keyTime = undefined;
 		refresh();
 
@@ -938,20 +982,76 @@ function Animation( editor ) {
 
 	}
 
+	function activateKey( group, at ) {
+
+		selectClip( group.strip );
+		channel = group.channel;
+		keyTime = [ ...group.times ][ 0 ];
+		seek( at );
+		refresh();
+
+	}
+
 	const dope = createDopeSheet( lanes, {
 		select: selectKeys, snap: snapDrag, notice, busy: () => !! recording,
 		// A pressed key also becomes the one the inspector edits, and moves the playhead to it.
-		activate: ( group, at ) => {
-
-			selectClip( group.strip );
-			channel = group.channel;
-			keyTime = [ ...group.times ][ 0 ];
-			seek( at );
-			refresh();
-
-		},
+		activate: ( group, at ) => activateKey( group, at ),
 		move: edit => editKeys( edit.scale === undefined ? 'Move keyframes' : 'Stretch keyframes', ( doc, keys ) => moveKeys( doc, keys, { ...edit, snap: edit.scale !== undefined } ) )
 	} );
+
+	const curves = createCurveEditor( lanes, {
+		select: ( groups, how, row ) => {
+
+			selectKeys( groups, how, row );
+			return keySelection;
+
+		},
+		snap: snapDrag, busy: () => !! recording,
+		activate: ( group, at ) => activateKey( group, at ),
+		edit: ( name, change ) => {
+
+			editKeys( name, change );
+			return keySelection;
+
+		},
+		move: ( doc, keys, { offset, by }, partsOf ) => {
+
+			if ( by ) raiseKeys( doc, keys, by, partsOf );
+			return offset ? moveKeys( doc, keys, { offset } ) : keys;
+
+		},
+		turn: ( doc, row, at, side, slope, part ) => {
+
+			const track = clipTracks( doc, findStrip( doc, row.clip.id ) ).find( track => targetId( track.target ) === row.channel );
+			setHandleSlope( track, track.keys.find( key => key.time === at ), side, slope, part );
+
+		},
+		insert: ( row, at ) => modify( 'Insert keyframe', doc => {
+
+			const strip = findStrip( doc, row.clip.id ), source = clipSourceTime( strip, snapTime( at ) );
+			const track = clipTracks( doc, strip ).find( track => targetId( track.target ) === row.channel );
+			const before = track.keys.findLast( key => key.time <= source ) ?? track.keys[ 0 ];
+			// The curve without its modifiers, which still apply on top.
+			putKey( track, source, trackValue( { ...track, modifiers: undefined }, source ), before.interpolation );
+			const key = track.keys.find( key => Math.abs( key.time - source ) < 1e-6 );
+			if ( key.interpolation === 'bezier' && ! key.handles && key.inTangent === undefined ) key.handles = 'auto';
+			keySelection = selectionOf( [ { strip: strip.id, channel: row.channel, times: new Set( [ key.time ] ) } ] );
+
+		} )
+	} );
+	// The wheel zooms and pans time, as in the other views. Alt+wheel zooms values, and a swipe pans both.
+	curves.dom.addEventListener( 'wheel', event => {
+
+		if ( event.target.closest( '.curve-editor-channels' ) ) return event.stopPropagation();
+		const gesture = readWheel( event );
+		if ( event.altKey ) curves.zoomValues( Math.exp( - ( event.deltaY || event.deltaX ) * .002 ), event.clientY );
+		else if ( ! gesture.zoom && gesture.y ) curves.panValues( gesture.y );
+		else return;
+		event.preventDefault();
+		event.stopPropagation();
+		if ( ! event.altKey && gesture.x ) panView( gesture.x );
+
+	}, { passive: false } );
 
 	function selectAllIn( how ) {
 
@@ -961,9 +1061,9 @@ function Animation( editor ) {
 			selection = [ ...strips ].at( - 1 );
 			refresh();
 
-		} else if ( mode === 'dope' ) {
+		} else if ( showsKeys() ) {
 
-			const all = dope.all();
+			const all = mode === 'curves' ? curves.all() : dope.all();
 			selectKeys( how === 'invert' ? mergeSelection( all, keySelection, 'remove' ) : how === 'all' ? all : new Map(), 'set' );
 
 		}
@@ -1209,18 +1309,6 @@ function Animation( editor ) {
 
 	}
 
-	function numericTracks() {
-
-		return ( clip() ? clipTracks( data(), clip() ) : [] ).filter( track => track.keys.length && track.keys.every( key => Number.isFinite( key.value ) ) );
-
-	}
-
-	function refreshCurve() {
-
-		curve.update( clip(), numericTracks().find( track => targetId( track.target ) === channel ), keyTime, time );
-
-	}
-
 	function refreshDrivers() {
 
 		const target = chosenTarget();
@@ -1259,21 +1347,11 @@ function Animation( editor ) {
 
 	function refreshEditorView() {
 
-		const graph = mode === 'curves';
-		curveControls.hidden = curve.dom.hidden = ! graph;
 		drivers.hidden = mode !== 'drivers';
 		stripMenu.hidden = addStripMenu.hidden = mode !== 'nla';
-		keyMenu.hidden = keyFilter.hidden = mode !== 'dope';
-		lanes.hidden = graph || mode === 'drivers';
-		if ( graph ) {
-
-			curveClip.replaceChildren( new Option( 'Choose a clip…', '' ), ...data().clips.map( clip => new Option( clip.name, clip.id ) ) );
-			curveClip.value = selection ?? '';
-			curveTrack.replaceChildren( new Option( 'Choose a numeric track…', '' ),
-				...numericTracks().map( track => new Option( targetLabel( track.target ), targetId( track.target ) ) ) );
-			curveTrack.value = channel ?? '';
-
-		}
+		keyMenu.hidden = keyFilter.hidden = ! showsKeys();
+		modifierMenu.hidden = mode !== 'curves';
+		lanes.hidden = mode === 'drivers';
 		if ( mode === 'drivers' ) refreshDrivers();
 
 	}
@@ -1646,7 +1724,6 @@ function Animation( editor ) {
 		rec.title = recording ? 'Stop recording' : 'Record parameter';
 		rec.setAttribute( 'aria-label', rec.title );
 		readout.textContent = recording ? recording.channels.map( sample => targetLabel( sample.target ) ).join( ', ' ) : '';
-		if ( mode === 'curves' ) refreshCurve();
 		const entry = clip();
 		for ( const control of inspector.querySelectorAll( '[data-clip-operation]:not([data-clip-operation="duplicate"])' ) ) {
 
@@ -1711,6 +1788,7 @@ function Animation( editor ) {
 	function frameAll() {
 
 		view = null;
+		if ( mode === 'curves' ) curves.fit();
 		drawLanes();
 
 	}
@@ -1909,6 +1987,12 @@ function Animation( editor ) {
 			lanes.append( dope.dom );
 			dope.show( { root: dopeRows(), selection: keySelection, start: viewStart, span, time, header: ruler.parentElement.offsetHeight, above: lanes.querySelector( '.scene-timeline-markers' )?.offsetHeight ?? 0, filtered: !! keyFilter.value } );
 
+		} else if ( mode === 'curves' ) {
+
+			lanes.append( curves.dom );
+			curves.show( { root: dopeRows(), doc: data(), selection: keySelection, active: selection, channel: selection && channel && groupId( selection, channel ), start: viewStart, span, time,
+				header: ruler.parentElement.offsetHeight, above: lanes.querySelector( '.scene-timeline-markers' )?.offsetHeight ?? 0, filtered: !! keyFilter.value } );
+
 		} else for ( const entry of data().clips ) {
 
 			const lane = row( entry.name, entry.id === selection ? 'selected' : '' );
@@ -1985,13 +2069,6 @@ function Animation( editor ) {
 	function refresh() {
 
 		syncHeader();
-		if ( mode === 'curves' && ! numericTracks().some( track => targetId( track.target ) === channel ) ) {
-
-			const track = numericTracks()[ 0 ];
-			channel = track && targetId( track.target );
-			keyTime = undefined;
-
-		}
 		const previous = targetSelect.value;
 		const selectedObjects = editor.selected ? [ editor.selected ] : editor.selector.selection;
 		choices = selectedObjects.flatMap( object => availableTargets( object, editor.scripts ).map( target => ( {
@@ -2076,20 +2153,27 @@ function Animation( editor ) {
 				const interpolation = element( 'select', inspector );
 				interpolation.disabled = holdsValue( track( entry ).target, selected.value );
 				interpolation.setAttribute( 'aria-label', 'Keyframe interpolation' );
-				interpolation.replaceChildren( new Option( 'Linear', 'linear' ), new Option( 'Ease in/out', 'ease' ), new Option( 'Hold', 'hold' ) );
+				interpolation.replaceChildren( new Option( 'Linear', 'linear' ), new Option( 'Ease in/out', 'ease' ), new Option( 'Hold', 'hold' ), new Option( 'Bézier', 'bezier' ),
+					...EASING_CURVES.map( name => new Option( name[ 0 ].toUpperCase() + name.slice( 1 ), name ) ) );
+				interpolation.options[ 3 ].disabled = typeof selected.value === 'string' || track( entry ).target.property === 'quaternion';
 				if ( Number.isFinite( selected.value ) ) {
 
-					interpolation.add( new Option( 'Bézier', 'bezier' ) );
 					for ( const [ property, label ] of [ [ 'inTangent', 'Incoming slope' ], [ 'outTangent', 'Outgoing slope' ] ] ) {
 
 						number( inspector, label, selected[ property ] ?? '', slope =>
-							edit( 'Edit keyframe tangent', ( item, doc ) => find( item, doc )[ property ] = MathUtils.clamp( slope, -1e8, 1e8 ) ), 'any' );
+							edit( 'Edit keyframe tangent', ( item, doc ) => {
+
+								const key = find( item, doc );
+								key.handles = 'free';
+								key[ property ] = MathUtils.clamp( slope, -1e8, 1e8 );
+
+							} ), 'any' );
 
 					}
 
 				}
 				interpolation.value = selected.interpolation;
-				interpolation.onchange = () => edit( 'Set keyframe interpolation', ( item, doc ) => find( item, doc ).interpolation = interpolation.value );
+				interpolation.onchange = () => modify( 'Set keyframe interpolation', doc => setKeyStyle( doc, [ { strip: entry.id, channel, times: new Set( [ keyTime ] ) } ], { interpolation: interpolation.value } ) );
 				button( inspector, 'Delete keyframe', () => deleteSelection( 'key' ), 'delete' );
 
 			}
@@ -2231,6 +2315,7 @@ function Animation( editor ) {
 
 		},
 		sources: stripSources,
+		get curves() { return curves; },
 		read: target => timelineBinding( context, target )?.read(), objectOf: uuid => context.object( uuid ),
 		commands: {
 			animationPlayReverse: () => togglePlayback( - 1 ), frameStepBack: () => stepFrame( - 1 ), frameStepForward: () => stepFrame( 1 ),
@@ -2238,9 +2323,9 @@ function Animation( editor ) {
 			frameJumpStart: () => jumpEndpoint( false ), frameJumpEnd: () => jumpEndpoint( true ),
 			// One set of keys acts on the selected markers, or else on the selected strips or keyframes.
 			markerAdd: addMarker, markerRename: renameMarker,
-			markerDelete: () => markerSelection.size ? deleteMarkers() : mode === 'nla' ? deleteStrips() : mode === 'dope' && deleteSelectedKeys(),
-			markerDuplicate: () => markerSelection.size ? duplicateMarkers() : mode === 'nla' ? duplicateStrips( false ) : mode === 'dope' && duplicateKeys(),
-			keysCopy: () => { if ( mode === 'dope' ) copySelectedKeys(); }, keysPaste: () => { if ( mode === 'dope' ) pasteCopiedKeys(); },
+			markerDelete: () => markerSelection.size ? deleteMarkers() : mode === 'nla' ? deleteStrips() : showsKeys() && deleteSelectedKeys(),
+			markerDuplicate: () => markerSelection.size ? duplicateMarkers() : mode === 'nla' ? duplicateStrips( false ) : showsKeys() && duplicateKeys(),
+			keysCopy: () => { if ( showsKeys() ) copySelectedKeys(); }, keysPaste: () => { if ( showsKeys() ) pasteCopiedKeys(); },
 			timelineSelectAll: () => selectAllIn( 'all' ), timelineSelectNone: () => selectAllIn( 'none' ), timelineInvertSelection: () => selectAllIn( 'invert' ),
 			stripDuplicateLinked: () => { if ( mode === 'nla' ) duplicateStrips( true ); },
 			stripSplit: () => { if ( mode === 'nla' ) splitStrips(); },

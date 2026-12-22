@@ -20,6 +20,7 @@ export { TimelineRuntime } from './animation/TimelineRuntime.js';
 export { timelineData, timelineEnd, valueAt, putKey, targetId, clipTracks, clipSourceTime, clipSceneTime, clipSceneTimes } from './animation/TimelineData.js';
 export { activeStrips } from './animation/TimelineStrips.js';
 export { copyKeys, deleteKeys, findKeys, moveKeys, pasteKeys, setKeyStyle } from './animation/TimelineKeys.js';
+export { setModifiers, trackValue } from './animation/TimelineCurves.js';
 export { bakeAnimation, bakeStrip } from './animation/KeyBake.js';
 export { addStrip, editStrip, editTrack, makeAction, unlinkAction, duplicateLinked } from './animation/TimelineEdit.js';
 export { timelineBinding, availableTargets, registerUserDataTargets, readUserData, writeUserData } from './animation/TimelineBindings.js';

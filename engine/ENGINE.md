@@ -100,7 +100,7 @@ Read `engine.time` (seconds since `start`), `engine.playing`, and `engine.durati
 - `engine.use( system )` adds a system. A system is an object with any of `start( engine )`, `update( engine, time, delta )`, `seek( engine, time )`, `stop( engine )`, and `dispose( engine )`. Systems run after scripts. `use()` returns a function that removes the system.
 - `engine.setCameraController( engine.camera, { mode, target, follow } )` attaches a camera controller. The modes are `orbit`, `fly`, `firstPerson`, and `thirdPerson`. To drive a camera from your own loop, call `createCameraController( camera, element, options )` and its `update( delta )` yourself.
 - `engine.streams` is a `StreamRouter`. `publish( topic, value )` sets a value, `subscribe( topic, fn )` listens for one, `emit( name, detail )` sends an event, and `on( name, fn )` listens for events (`'*'` for all). Input arrives as the topics `input.key.<code>` and `input.pointer` and as the `keydown`, `pointerdown`, and other events. Logic graphs read and write the same bus.
-- `new MediaStreams( engine.streams )` feeds a webcam or video file onto the bus. Call `await media.start( video, { camera: true } )` or `{ file }`, then `await media.track( 'hand' | 'pose' | 'face' | 'holistic' )`, and `media.tick( performance.now() )` every frame. It publishes `video.frame` and MediaPipe results such as `vision.hand.landmarks`, `vision.pose.landmarks`, and per-point `vision.pose.16.x`. Use a new `<video>` element for each file.
+- `new MediaStreams( engine.streams )` feeds a webcam or video file onto the bus. Call `await media.start( video, { camera: true } )` or `{ file }` (`facingMode: 'user' | 'environment'` picks a phone's front or back camera), then `await media.track( 'hand' | 'pose' | 'face' | 'holistic' )`, and `media.tick( performance.now() )` every frame. It publishes `video.frame` and MediaPipe results such as `vision.hand.landmarks`, `vision.pose.landmarks`, and per-point `vision.pose.16.x`. Use a new `<video>` element for each file.
 
 ## Scripts
 
@@ -186,7 +186,9 @@ player.play();
 
 `player.follow( () => ( { time, playing, changed? } ) )` hands playback to another clock, such as a scrubbed timeline: small steps forward update as usual, and anything else calls `engine.seek( time )`. `player.follow( null )` returns to its own clock.
 
-`player.engine` is the `Engine` underneath, so recorders, systems, and `addScript` work the same way. `player.render( time )` and `await player.renderPrepared( time )` draw a single frame for video export. `playApp( json, importModule?, { container?, controls? } )` does all of this for a full page and returns the player.
+`player.look( element )` gives the viewer an orbiting camera of their own while the piece keeps its camera, its cuts and its pointer input. `element` receives the gestures, so lay it over the canvas. `player.look( null )` returns to the piece's camera. `player.viewCamera` is the camera in use, or `null`.
+
+`player.engine` is the `Engine` underneath, so recorders, systems, and `addScript` work the same way. `player.render( time )` and `await player.renderPrepared( time )` draw a single frame for video export. `playApp( json, importModule?, { container?, controls?, autoplay? } )` does all of this for a full page and returns the player. `autoplay: false` loads the piece without starting it, and `player.close()` ends it and releases its inputs, listeners and canvas.
 
 ## Presentation
 
@@ -219,6 +221,10 @@ A strip plays one of three things: its own `tracks`, a shared action (`action: i
 | `mute` | Leaves the strip out. `timeline.tracks`, a list of `{ layer, name?, mute?, solo? }`, does the same for whole layers. |
 
 Change these with `editStrip( doc, id, { scale, repeat, … } )` on a copy of the document. `addStrip`, `duplicateLinked`, `makeAction`, `unlinkAction` and `editTrack` cover the other edits, and the editor and its agent tools use the same functions.
+
+A key is `{ time, value, interpolation }`. `interpolation` is `linear`, `ease`, `hold`, `bezier`, or an easing curve (`sine`, `quad`, `cubic`, `quart`, `quint`, `expo`, `circ`, `back`, `bounce`, `elastic`) with `easing: 'in'` or `'out'`; without `easing` it acts on both ends. Bézier keys on numbers and vectors take `handles: 'auto'`, or slopes per second in `inTangent` and `outTangent`, as a list for a vector.
+
+A track can carry `modifiers`, set with `setModifiers( doc, stripId, targetId( target ), list )`: `{ type: 'cycles', mode: 'repeat' | 'offset' | 'mirror', before, after }`, `{ type: 'noise', strength, size, seed }` and `{ type: 'stepped', step }`. They apply in the order stepped, cycles, noise, and give the same result on every playback.
 
 `findKeys( doc, { strips, channels?, from?, to? } )` chooses keys by scene time. Pass what it returns to `moveKeys( doc, keys, { offset, scale, pivot } )`, `setKeyStyle`, `copyKeys` or `deleteKeys`, and paste a copy with `pasteKeys( doc, copied, time )`. To edit captured motion, `bakeAnimation( object, clip, { angle, distance } )` returns keyed tracks without the samples that interpolation recreates, and `bakeStrip( doc, id, tracks )` puts them on the strip.
 

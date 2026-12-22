@@ -4,7 +4,9 @@ import { bakeAnimation, bakeStrip } from '../../../engine/animation/KeyBake.js';
 import { BLEND_MODES } from '../../../engine/animation/StripBlend.js';
 import { targetId, timelineData } from '../../../engine/animation/TimelineData.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, INTERPOLATIONS, makeAction, setKeys, unlinkAction } from '../../../engine/animation/TimelineEdit.js';
-import { deleteKeys, findKeys, KEY_TYPES, keySpan, moveKeys, setKeyStyle } from '../../../engine/animation/TimelineKeys.js';
+import { MODIFIERS, setModifiers } from '../../../engine/animation/TimelineCurves.js';
+import { EASING_DIRECTIONS } from '../../../engine/animation/Easing.js';
+import { deleteKeys, findKeys, HANDLE_TYPES, KEY_TYPES, keySpan, moveKeys, setKeyStyle } from '../../../engine/animation/TimelineKeys.js';
 import { EXTRAPOLATION } from '../../../engine/animation/TimelineStrips.js';
 
 // Agent tools for the timeline. Each one is the same edit the Nonlinear
@@ -96,8 +98,9 @@ export function addTimelineTools( editor, add ) {
 	add( 'timeline_edit_keys', 'Change many keyframes at once: every key of the given strips, or only those on some targets or between two scene times. scale stretches around pivot, then offset moves; both take scene seconds. interpolation and type restyle them; delete removes them. Keys replace others they land on. Supports undo.', {
 		strips: { type: 'array', items: str, minItems: 1 }, targets: { type: 'array', items: target }, from: number( 'First scene second to include' ), to: number( 'Last scene second to include' ),
 		offset: number( 'Seconds to move by' ), scale: number( 'Stretch factor', { minimum: 0 } ), pivot: number( 'Scene seconds that stay put while scaling. Default: the first chosen key' ),
-		interpolation: { type: 'string', enum: INTERPOLATIONS }, type: { type: 'string', enum: KEY_TYPES }, delete: flag
-	}, [ 'strips' ], ( { strips, targets, from, to, offset, scale, pivot, interpolation, type, delete: remove } ) => editor.timeline.edit( remove ? 'Delete keyframes' : 'Edit keyframes', doc => {
+		interpolation: { type: 'string', enum: INTERPOLATIONS }, easing: { type: 'string', enum: EASING_DIRECTIONS, description: 'Which end the named easing curves act on' },
+		handles: { type: 'string', enum: HANDLE_TYPES, description: 'Handles of Bézier keys. auto follows the neighboring keys without overshooting.' }, type: { type: 'string', enum: KEY_TYPES }, delete: flag
+	}, [ 'strips' ], ( { strips, targets, from, to, offset, scale, pivot, interpolation, easing, handles, type, delete: remove } ) => editor.timeline.edit( remove ? 'Delete keyframes' : 'Edit keyframes', doc => {
 
 		let keys = findKeys( doc, { strips, channels: targets?.map( targetId ), from, to } );
 		const span = keySpan( doc, keys );
@@ -105,13 +108,17 @@ export function addTimelineTools( editor, add ) {
 		if ( remove ) deleteKeys( doc, keys );
 		else {
 
-			if ( interpolation || type ) setKeyStyle( doc, keys, { interpolation, type } );
+			if ( interpolation || easing || handles || type ) setKeyStyle( doc, keys, { interpolation, easing, handles, type } );
 			if ( offset || scale !== undefined ) keys = moveKeys( doc, keys, { offset, scale, pivot: pivot ?? span.start } );
 
 		}
 		return { changed: span.count, ...( remove ? {} : keySpan( doc, keys ) ) };
 
 	} ) );
+	add( 'timeline_set_modifiers', 'Replace the curve modifiers on one keyed channel of a strip; an empty list removes them. cycles repeats the keys past their ends (offset carries on from where each cycle ended), noise adds repeatable random motion in the channel\'s unit or in degrees for rotations, stepped holds each value for step seconds. The keys stay as they are. Supports undo.', {
+		strip: str, target, modifiers: { type: 'array', items: { type: 'object', required: [ 'type' ], properties: { type: { type: 'string', enum: Object.keys( MODIFIERS ) }, mute: flag, mode: { type: 'string', enum: [ 'repeat', 'offset', 'mirror' ] }, before: flag, after: flag,
+			strength: number( 'noise amount' ), size: number( 'noise: seconds between changes', { exclusiveMinimum: 0 } ), seed: { type: 'integer' }, step: number( 'stepped: seconds', { exclusiveMinimum: 0 } ) } } }
+	}, [ 'strip', 'target', 'modifiers' ], ( { strip, target, modifiers } ) => editor.timeline.edit( 'Edit curve modifiers', doc => setModifiers( doc, strip, targetId( target ), modifiers ).modifiers ?? [] ) );
 	add( 'timeline_bake_strip', 'Turn a strip of captured motion into editable keyframes, leaving out samples that straight interpolation recreates. Bones become channels relative to the rest pose. The strip must use replace blending. Supports undo.', {
 		id: str, angle: number( 'Largest rotation error per bone in degrees. Default 0.25', { minimum: 0 } ), distance: number( 'Largest position or scale error, as a share of how far the channel moves. Default 0.002', { minimum: 0 } )
 	}, [ 'id' ], ( { id, angle, distance } ) => editor.timeline.edit( 'Bake strip to keys', doc => {

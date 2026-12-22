@@ -2983,14 +2983,6 @@ body.translucent-panels:not(.workspace-split) .viewport-visibility-controls {
 .scene-timeline-bar button[aria-pressed="true"] { color: var(--theme-accent); }
 .scene-timeline-lanes { flex: 1; min-height: 0; overflow: auto; --timeline-label: clamp(90px, 17vw, 200px); }
 .scene-timeline [hidden] { display: none !important; }
-.animation-curve-view {
-	display: block;
-	flex: 1;
-	width: 100%;
-	min-height: 70px;
-	background: var(--theme-surface);
-	cursor: crosshair;
-}
 .animation-driver-list { flex: 1; overflow: auto; padding: 8px; }
 .animation-driver-list output { display: block; margin-bottom: 7px; }
 .animation-driver-list input { width: min(320px, 62%); margin-right: 6px; }
@@ -3042,6 +3034,14 @@ body.translucent-panels:not(.workspace-split) .viewport-visibility-controls {
 	overflow: clip;
 }
 .dope-sheet-lane > canvas { position: sticky; display: block; width: 100%; touch-action: none; }
+/* Curve Editor: a channel list beside the curves. */
+.curve-editor-channels { overflow: hidden auto; }
+.curve-editor-channels .dope-sheet-label { position: static; }
+.curve-editor-channel[aria-current="true"] { background: color-mix(in srgb, var(--theme-accent) 24%, transparent); opacity: 1; }
+.curve-editor-channel.flat { opacity: .4; }
+#animation .curve-editor-part { flex: none; width: 16px; height: 16px; padding: 0; border: 0; background: none; font-size: 10px; font-weight: 700; }
+#animation .curve-editor-part:first-of-type { margin-inline-start: auto; }
+#animation .curve-editor-part[aria-pressed="false"] { opacity: .3; }
 .scene-timeline-bar input[aria-label="Filter channels"] { width: 120px; }
 /* Nonlinear Animation: a row per track, strips that overlap stack in lanes. */
 .scene-timeline-strip-row > div { min-height: 24px; }
