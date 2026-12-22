@@ -22,7 +22,8 @@ const exampleCatalog = [
 		{ title: 'Serpentine particles', file: 'examples/streams/serpentine-particles.app.json' }
 	] },
 	{ title: 'Phone capture', children: [
-		{ title: 'Face in one line', file: 'examples/phone/face-line.app.json' }
+		{ title: 'Face in one line', file: 'examples/phone/face-line.app.json' },
+		{ title: 'Body in one line', file: 'examples/phone/body-line.app.json' }
 	] },
 	{ title: 'Lighting', children: [
 		{ title: 'Pool of light', file: 'examples/lighting/pool-of-light.app.json' },

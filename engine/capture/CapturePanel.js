@@ -1,15 +1,18 @@
 import { MediaStreams } from '../streams/MediaStreams.js';
 import { CaptureSession } from './CaptureSession.js';
+import { BodyCapture } from './BodyCapture.js';
 import { FaceCapture } from './FaceCapture.js';
 
 // The controls of a capture project. A scene asks for them with
 //
 //   scene.userData.capture = { mode: 'face', head: uuid }
+//   scene.userData.capture = { mode: 'body', rig: uuid }
 //
 // so the tool and the scene are one project, in the phone view and when published.
 
 const modes = {
-	face: { Driver: FaceCapture, name: 'Face', start: 'Start with my face', waiting: 'Hold the phone so your whole face shows.', calibrate: 'Face forward', countdown: 3, limits: [ 0, 10, 20 ] }
+	face: { Driver: FaceCapture, name: 'Face', start: 'Start with my face', waiting: 'Hold the phone so your whole face shows.', calibrate: 'Face forward', countdown: 3, limits: [ 0, 10, 20 ] },
+	body: { Driver: BodyCapture, name: 'Body', start: 'Start with my body', waiting: 'Stand the phone up and step back until your whole body shows.', calibrate: 'Stand here', countdown: 5, limits: [ 10, 20, 40, 0 ] }
 };
 
 const css = `
@@ -195,7 +198,7 @@ export function mountCapture( container, player ) {
 			counted = media.tracked;
 			since = now;
 			// Begin from the way the performer first looks at the phone.
-			seen = driver.ready ? seen + 1 : 0;
+			seen = driver.neutral ?? driver.ready ? seen + 1 : 0;
 			if ( ! calibrated && phase === 'live' && seen > 2 ) calibrate();
 			show();
 

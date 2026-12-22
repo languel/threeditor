@@ -182,6 +182,8 @@ export class Recorder {
 			if ( last && Math.abs( last.time - time ) < 1e-9 ) channel.keys.pop();
 			const previous = channel.keys.at( - 1 )?.value;
 			if ( channel.target.property === 'rotation' && Array.isArray( previous ) ) value = unwrap( previous, value, this.engine.scene.getObjectByProperty( 'uuid', channel.target.object )?.rotation.order );
+			// q and -q are the same rotation. Keep to one side so keys can be reduced.
+			if ( channel.target.property === 'quaternion' && Array.isArray( previous ) && value.reduce( ( sum, item, i ) => sum + item * previous[ i ], 0 ) < 0 ) value = value.map( item => - item );
 			channel.keys.push( { time, value, interpolation: 'linear' } );
 
 		}
