@@ -36,6 +36,7 @@ class MediaStreams {
 	refreshFrame() { this.#lastFrame = -1; }
 
 	// Input settings: mirror, rotate and crop (fractions trimmed from each edge) applied before routing and tracking.
+	interval = 50; // milliseconds between samples
 	settings = { flipX: false, flipY: false, rotate: 0, left: 0, top: 0, right: 0, bottom: 0 };
 	#canvas = null;
 
@@ -211,7 +212,7 @@ class MediaStreams {
 
 	tick( now ) {
 
-		if ( this.paused || now - this.#lastSample < 50 ) return;
+		if ( this.paused || now - this.#lastSample < this.interval ) return;
 		this.#lastSample = now;
 		const video = this.element;
 		if ( ! video || ( ! this.still && video.readyState < 2 ) ) return;
@@ -230,6 +231,9 @@ class MediaStreams {
 		this.publish( 'video.frame', frame );
 		if ( ! this.tracker ) return;
 		const result = this.tracker.detectForVideo( frame, now );
+		this.tracked = ( this.tracked || 0 ) + 1;
+		// Landmarks are fractions of the image, so their proportions need its size.
+		this.publish( 'vision.video', { width: frame.videoWidth || frame.naturalWidth || frame.width, height: frame.videoHeight || frame.naturalHeight || frame.height } );
 		const first = points => Array.isArray( points?.[ 0 ] ) ? points[ 0 ] : points;
 		if ( this.mode === 'holistic' ) {
 
