@@ -78,7 +78,7 @@ class MediaStreams {
 	#lastFrame = - 1;
 	#lastSample = 0;
 
-	async start( element, { file, image, still, camera, microphone, deviceId } ) {
+	async start( element, { file, image, still, camera, microphone, deviceId, facingMode } ) {
 
 		this.stop();
 		this.paused = false;
@@ -105,7 +105,7 @@ class MediaStreams {
 
 		} else {
 
-			const stream = await navigator.mediaDevices.getUserMedia( { video: camera && deviceId ? { deviceId: { exact: deviceId } } : !! camera, audio: microphone && deviceId ? { deviceId: { exact: deviceId } } : !! microphone } );
+			const stream = await navigator.mediaDevices.getUserMedia( { video: camera && deviceId ? { deviceId: { exact: deviceId } } : camera && facingMode ? { facingMode } : !! camera, audio: microphone && deviceId ? { deviceId: { exact: deviceId } } : !! microphone } );
 			if ( epoch !== this.#epoch ) { stream.getTracks().forEach( track => track.stop() ); return; }
 			this.stream = stream;
 			element.srcObject = stream;

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { timelineData } from '../animation/TimelineData.js';
+import { createCameraController } from '../camera/CameraController.js';
 import { isProjector } from '../assets/Projector.js';
 import { SplatHost } from '../assets/SplatHost.js';
 import { Engine } from '../core/Engine.js';
@@ -94,6 +95,8 @@ export class Player {
 		this.projectorContext = null;
 		this.loadRequest = 0;
 		this.clock = null;
+		this.viewCamera = null; // draws the scene instead of the piece's own camera
+		this.viewController = null;
 
 	}
 
@@ -103,6 +106,7 @@ export class Player {
 
 		const request = ++ this.loadRequest;
 		const project = json.project;
+		this.look( null );
 		this.engine?.dispose();
 		this.engine = null;
 		this.splatHost?.dispose();
@@ -186,6 +190,26 @@ export class Player {
 
 	setClearColor( color ) { this.renderer?.setClearColor( color ); }
 
+	// Look around with an orbiting camera of your own while the piece keeps its
+	// camera, its cuts and its pointer input. element receives the gestures, so
+	// lay it over the canvas to keep them from the piece. look( null ) returns to
+	// the piece's camera.
+	look( element, options = {} ) {
+
+		this.viewController?.dispose();
+		this.viewController = this.viewCamera = null;
+		const source = this.engine?.camera;
+		if ( ! element || ! source || this.opticalSource ) return null;
+		const camera = this.viewCamera = source.clone( false );
+		source.updateWorldMatrix( true, false );
+		source.matrixWorld.decompose( camera.position, camera.quaternion, new THREE.Vector3() );
+		camera.scale.set( 1, 1, 1 );
+		setCameraAspect( camera, this.width / this.height );
+		this.viewController = createCameraController( camera, element, { mode: 'orbit', target: this.engine.cameraTarget, ...options } );
+		return camera;
+
+	}
+
 	withArmaturePose( evaluate ) { return this.engine ? this.engine.withArmaturePose( evaluate ) : evaluate(); }
 
 	setSize( width, height ) {
@@ -194,6 +218,7 @@ export class Player {
 		this.height = height;
 		const camera = this.engine?.camera;
 		if ( camera && ! this.opticalSource ) setCameraAspect( camera, width / height );
+		if ( this.viewCamera ) setCameraAspect( this.viewCamera, width / height );
 		if ( ! this.renderer ) return;
 		this.renderer.setSize( width, height );
 		if ( this.projectorContext ) {
@@ -224,6 +249,7 @@ export class Player {
 			previous = now;
 			if ( this.clock ) this.advance( this.clock(), delta );
 			else engine.update( delta );
+			this.viewController?.update( delta );
 			this.renderFrame( engine.time );
 
 		} );
@@ -297,7 +323,7 @@ export class Player {
 
 		if ( ! this.width || ! this.height ) return;
 		const { renderer, engine, opticalSource } = this;
-		const { scene, camera } = engine;
+		const { scene } = engine, camera = this.viewCamera ?? engine.camera;
 		if ( this.projectorContext ) {
 
 			withArmatureDeformation( THREE, scene, () => drawProjectorOutput( this.projectorContext, opticalSource ) );
@@ -327,6 +353,7 @@ export class Player {
 	dispose() {
 
 		this.stop();
+		this.look( null );
 		this.engine?.dispose();
 		this.engine = null;
 		this.postHost.dispose();

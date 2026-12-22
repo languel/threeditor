@@ -1,3 +1,5 @@
+import { ease } from './Easing.js';
+
 // Timing and interpolation model adapted from ArtistModelStudio's parameter lanes.
 export function timelineData( scene ) {
 
@@ -81,6 +83,32 @@ export function slerpArrays( a, b, t ) {
 
 }
 
+// The slope of a Bézier key's handle, in units per second. part picks one
+// number of a vector. 'auto' handles follow the keys around them without
+// overshooting; a handle without a slope points straight at the next key.
+export function handleSlope( keys, index, side, part ) {
+
+	const key = keys[ index ], before = keys[ index - 1 ], after = keys[ index + 1 ];
+	const read = key => part === undefined ? key.value : key.value[ part ];
+	const slope = ( a, b ) => ( read( b ) - read( a ) ) / ( b.time - a.time );
+	if ( key.handles === 'auto' ) {
+
+		if ( ! before || ! after ) return 0;
+		const left = slope( before, key ), right = slope( key, after );
+		if ( left * right <= 0 ) return 0;
+		const middle = slope( before, after ), limit = 3 * Math.min( Math.abs( left ), Math.abs( right ) );
+		return Math.sign( middle ) * Math.min( Math.abs( middle ), limit );
+
+	}
+	const set = side === 'in' ? key.inTangent : key.outTangent;
+	const own = Array.isArray( set ) ? set[ part ] : part === undefined ? set : undefined;
+	if ( Number.isFinite( own ) ) return own;
+	return side === 'in' ? before ? slope( before, key ) : 0 : after ? slope( key, after ) : 0;
+
+}
+
+const vector = value => Array.isArray( value ) && value.every( Number.isFinite );
+
 // Quaternion keys ([ x, y, z, w ]) need slerp; pass quaternion = true for them.
 export function valueAt( keys, time, quaternion = false ) {
 
@@ -99,19 +127,27 @@ export function valueAt( keys, time, quaternion = false ) {
 	if ( a.interpolation === 'hold' ) return a.value;
 	const length = b.time - a.time;
 	const t = ( time - a.time ) / length;
-	if ( a.interpolation === 'bezier' && Number.isFinite( a.value ) && Number.isFinite( b.value ) ) {
+	if ( a.interpolation === 'bezier' && ! quaternion ) {
 
-		const slope = ( b.value - a.value ) / length;
-		const outgoing = Number.isFinite( a.outTangent ) ? a.outTangent : slope;
-		const incoming = Number.isFinite( b.inTangent ) ? b.inTangent : slope;
-		const u = 1 - t;
-		return u ** 3 * a.value + 3 * u * u * t * ( a.value + outgoing * length / 3 ) +
-			3 * u * t * t * ( b.value - incoming * length / 3 ) + t ** 3 * b.value;
+		const curve = ( from, to, part ) => {
+
+			const u = 1 - t;
+			return u ** 3 * from + 3 * u * u * t * ( from + handleSlope( keys, lo, 'out', part ) * length / 3 ) +
+				3 * u * t * t * ( to - handleSlope( keys, hi, 'in', part ) * length / 3 ) + t ** 3 * to;
+
+		};
+		if ( Number.isFinite( a.value ) && Number.isFinite( b.value ) ) return curve( a.value, b.value );
+		if ( vector( a.value ) && vector( b.value ) && a.value.length === b.value.length ) return a.value.map( ( value, part ) => curve( value, b.value[ part ], part ) );
 
 	}
 	if ( typeof a.value !== 'number' && ! Array.isArray( a.value ) && ! /^#[\da-f]{6}$/i.test( a.value ) ) return a.value;
-	const u = a.interpolation === 'ease' ? t * t * ( 3 - 2 * t ) : t;
-	return quaternion ? slerpArrays( a.value, b.value, u ) : mixTimelineValues( a.value, b.value, u );
+	const u = ease( a.interpolation, a.easing, t );
+	if ( quaternion ) return slerpArrays( a.value, b.value, u );
+	// Easing can overshoot, which numbers can follow and colors can't.
+	const beyond = ( from, to ) => from + ( to - from ) * u;
+	if ( Number.isFinite( a.value ) && Number.isFinite( b.value ) ) return beyond( a.value, b.value );
+	if ( vector( a.value ) && vector( b.value ) && a.value.length === b.value.length ) return a.value.map( ( value, part ) => beyond( value, b.value[ part ] ) );
+	return mixTimelineValues( a.value, b.value, u );
 
 }
 

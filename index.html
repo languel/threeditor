@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
+		<script>
+			// The editor needs more room than a phone has, so phones get the phone
+			// view. Links with a query or hash, and its "Full editor" link, stay here.
+			if ( ! location.search && ! location.hash && Math.min( screen.width, screen.height ) < 600 && matchMedia( '(pointer: coarse)' ).matches ) location.replace( 'phone/' );
+		</script>
 		<base href="editor/">
 		<title>three.js editor</title>
 		<meta charset="utf-8">
@@ -11,7 +16,7 @@
 		<link rel="shortcut icon" href="../files/favicon.ico" media="(prefers-color-scheme: light)" />
 	</head>
 	<body>
-		<link rel="stylesheet" href="css/main.css?v=dope-sheet">
+		<link rel="stylesheet" href="css/main.css?v=curve-editor">
 
 		<script type="importmap">
 			{
@@ -68,7 +73,7 @@
 
 		<script type="module">
 
-			import { startEditor } from './js/EditorApp.js?v=rig-timeline';
+			import { startEditor } from './js/EditorApp.js?v=curve-corrections';
 
 			const editor = await startEditor();
 			if ( new URLSearchParams( location.search ).has( 'threecoder' ) ) {

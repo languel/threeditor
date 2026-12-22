@@ -165,6 +165,9 @@ function createCameraController( camera, element, { mode, target, follow, moveme
 			}
 
 		},
+		get enabled() { return controls.enabled !== false; },
+		set enabled( value ) { controls.enabled = value; }, // let another tool have the gesture
+		get target() { return controls.target; }, // the orbit pivot, in world space
 		dispose() { controls.dispose(); }
 	};
 

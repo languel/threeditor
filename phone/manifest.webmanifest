@@ -1,0 +1,10 @@
+{
+	"name": "threeditor phone view",
+	"short_name": "threeditor",
+	"start_url": "./",
+	"scope": "./",
+	"display": "fullscreen",
+	"background_color": "#1b1c1f",
+	"theme_color": "#1b1c1f",
+	"icons": [ { "src": "../editor/images/icon.png", "type": "image/png", "sizes": "144x144" } ]
+}

@@ -20,6 +20,7 @@ export { TimelineRuntime } from './animation/TimelineRuntime.js';
 export { timelineData, timelineEnd, valueAt, putKey, targetId, clipTracks, clipSourceTime, clipSceneTime, clipSceneTimes } from './animation/TimelineData.js';
 export { activeStrips } from './animation/TimelineStrips.js';
 export { copyKeys, deleteKeys, findKeys, moveKeys, pasteKeys, setKeyStyle } from './animation/TimelineKeys.js';
+export { setModifiers, trackValue } from './animation/TimelineCurves.js';
 export { bakeAnimation, bakeStrip } from './animation/KeyBake.js';
 export { addStrip, editStrip, editTrack, makeAction, unlinkAction, duplicateLinked } from './animation/TimelineEdit.js';
 export { timelineBinding, availableTargets, registerUserDataTargets, readUserData, writeUserData } from './animation/TimelineBindings.js';
@@ -29,6 +30,7 @@ export { armatureBones, armatureOf, findBone, isArmature } from './rigging/Armat
 export { MotionSampler } from './rigging/MotionSampler.js';
 export { armatureFromBVH, armatureFromSkeleton } from './rigging/SkeletonImport.js';
 export { humanoidParts, pairHumanoids } from './rigging/Humanoid.js';
+export { correctMotion, motionStripAt, recordMotion } from './rigging/MotionLayers.js';
 export { retargetMotion } from './rigging/Retarget.js';
 export { BodyPoser, pinnableBones } from './rigging/BodyPoser.js';
 
