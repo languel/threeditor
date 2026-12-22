@@ -96,7 +96,7 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
 - Shift-click an inspector diamond or use **Arm parameter** beside the dropdown to build a set. The timeline lists the armed properties by object. **Record** captures changes to the armed set, or to the dropdown choice when the set is empty. Click an armed property in the timeline to disarm it. Edit values in the inspector, with a gizmo, or through a routed stream, then stop recording to commit the take as one undoable edit.
 - Find GLB clips under **Properties → Animations**. Preview or scrub a clip there, or choose **Add to timeline** to schedule it at the current frame. Try the bundled [spinner model](../test-models/spinner.glb).
 
-Play and playable exports run the saved timeline. Script parameters attached to live asset behaviors can also be previewed while editing.
+Play and playable exports run the saved timeline. While Play runs, drag the playhead or press the timeline's play button and the playing scene follows it, with its scripts, simulations and add-ons. Keys and strips you change show at once. Other scene edits show the next time you start Play. In a split view, play one pane to edit beside it. Script parameters attached to live asset behaviors can also be previewed while editing.
 
 ## Streams and devices
 

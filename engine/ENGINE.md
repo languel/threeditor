@@ -184,6 +184,8 @@ player.setSize( container.clientWidth, container.clientHeight );
 player.play();
 ```
 
+`player.follow( () => ( { time, playing, changed? } ) )` hands playback to another clock, such as a scrubbed timeline: small steps forward update as usual, and anything else calls `engine.seek( time )`. `player.follow( null )` returns to its own clock.
+
 `player.engine` is the `Engine` underneath, so recorders, systems, and `addScript` work the same way. `player.render( time )` and `await player.renderPrepared( time )` draw a single frame for video export. `playApp( json, importModule?, { container?, controls? } )` does all of this for a full page and returns the player.
 
 ## Presentation

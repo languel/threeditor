@@ -11,7 +11,7 @@ import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
 import { Viewport } from './Viewport.js?v=smooth-simplify';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
-import { Player } from './Player.js?v=play-link';
+import { Player } from './Player.js?v=timeline-scrub';
 import { Sidebar } from './Sidebar.js?v=element-rows';
 import { Menubar } from './Menubar.js?v=smooth-simplify';
 import { StatusBar } from './StatusBar.js?v=smooth-simplify';
