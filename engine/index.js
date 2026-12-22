@@ -30,6 +30,7 @@ export { armatureBones, armatureOf, findBone, isArmature } from './rigging/Armat
 export { MotionSampler } from './rigging/MotionSampler.js';
 export { armatureFromBVH, armatureFromSkeleton } from './rigging/SkeletonImport.js';
 export { humanoidParts, pairHumanoids } from './rigging/Humanoid.js';
+export { correctMotion, motionStripAt, recordMotion } from './rigging/MotionLayers.js';
 export { retargetMotion } from './rigging/Retarget.js';
 export { BodyPoser, pinnableBones } from './rigging/BodyPoser.js';
 

@@ -275,6 +275,9 @@ const x = positions[ hand * 3 ];
 | `armatureFromBVH( THREE, BVHLoader, text, { name, scale, fps } )` | `{ rig, clip, scale, height }`. `scale` is detected from the performer's height unless you pass it. |
 | `armatureFromSkeleton( THREE, root, { clips } )` | Converts the native bones under `root` in place and returns the clips rewritten for them. Store the returned clips in place of the originals. |
 | `retargetMotion( THREE, sourceRig, clip, targetRig, { fps, travel, floor, pairs, name } )` | `{ clip, pairs, scale, unmatched }`, with a new clip for the target. Pass `pairs` to match bones yourself. |
+| `motionStripAt( doc, rig, time )` | The strip whose motion the rig is performing, or `undefined`. |
+| `correctMotion( doc, rig, strip, time, changes, { reach, id } )` | Adds a pose change to a `combine` strip above `strip`, and returns that strip. `changes` maps each bone to `{ before, after }` local poses. Set `reach` to `Infinity` to shift the whole take. |
+| `recordMotion( THREE, runtime, doc, rig, { start, duration, fps, name } )` | One `AnimationClip` of what the strips do to the rig, corrections included. Pass a `TimelineRuntime` that nothing else uses. |
 
 `BodyPoser` moves one joint of a humanoid and works out the rest of the body. It reads the rig's pose when you make it and never writes to the rig, so apply the result yourself.
 

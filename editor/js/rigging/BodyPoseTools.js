@@ -5,6 +5,9 @@ import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, armatureOf, isArmature } from '../../../engine/rigging/Armature.js';
 import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
 import { BodyPoser, pinnableBones } from '../../../engine/rigging/BodyPoser.js';
+import { timelineData } from '../../../engine/animation/TimelineData.js';
+import { TimelineRuntime } from '../../../engine/animation/TimelineRuntime.js';
+import { correctMotion, motionStripAt, movesRig, recordMotion } from '../../../engine/rigging/MotionLayers.js';
 import { poseCommands } from './ArmatureTools.js?v=user-data-section-2';
 
 function checkRig( editor, rig ) {
@@ -50,8 +53,51 @@ export function togglePosePins( editor, rig, bones ) {
 
 }
 
+/** The captured or keyed motion the rig is showing at the playhead, if any. */
+export function shownMotion( editor, rig ) {
+
+	return editor.timeline?.previewing ? motionStripAt( timelineData( editor.scene ), rig, editor.timeline.time ) : undefined;
+
+}
+
+/** Seconds a correction eases over on each side. Zero in the settings means the whole take. */
+export function correctionReach( editor ) {
+
+	const reach = editor.config.getKey( 'settings/correctionReach' ) ?? .5;
+	return reach > 0 ? reach : Infinity;
+
+}
+
+/** Save what the rig performs under the playhead, corrections included, as a new clip in place of the old strips. One undo step. */
+export function saveCorrectedMotion( editor, rig, { name } = {} ) {
+
+	checkRig( editor, rig );
+	const data = timelineData( editor.scene ), time = editor.timeline.time;
+	const source = motionStripAt( data, rig, time );
+	if ( ! source ) throw new Error( 'Move the playhead over this figure’s motion first.' );
+	const { start, duration } = source, end = start + duration;
+	const label = name?.trim() || source.name + ' corrected';
+	const context = { scene: editor.scene, scripts: editor.scripts, object: uuid => editor.objectByUuid( uuid ) };
+	const clip = editor.timeline.withBase( () => recordMotion( THREE, new TimelineRuntime( context ), data, rig, { start, duration, name: label } ) );
+	const doc = structuredClone( data );
+	// Only strips that belong to this take step aside. Others on the rig may run on past it.
+	for ( const strip of doc.clips ) if ( strip.id === source.id || strip.corrects === source.id ||
+		( strip.blend ?? 'replace' ) !== 'replace' && movesRig( doc, strip, rig ) && strip.start >= start - 1e-6 && strip.start + strip.duration <= end + 1e-6 ) strip.mute = true;
+	doc.clips.push( { id: THREE.MathUtils.generateUUID(), name: label, start, duration, layer: source.layer ?? 0, tracks: [], animation: { object: rig.uuid, clip: clip.uuid },
+		...( source.extrapolate ? { extrapolate: source.extrapolate } : {} ) } );
+	const commands = editor.timeline.withBase( () => [
+		new SetValueCommand( editor, rig, 'animations', [ ...rig.animations, clip ] ),
+		new SetValueCommand( editor, editor.scene, 'userData', { ...editor.scene.userData, timeline: doc } )
+	] );
+	for ( const command of commands ) command.updatable = false;
+	editor.execute( new MultiCmdsCommand( editor, commands ), 'Save Corrected Motion' );
+	editor.timeline.seek( time );
+	return clip;
+
+}
+
 /** A drag that can be previewed, then committed as one undo step or put back. Points are in world space. */
-export function beginBodyPose( editor, handle, { limits = true } = {} ) {
+export function beginBodyPose( editor, handle, { limits = true, reach = correctionReach( editor ) } = {} ) {
 
 	const rig = armatureOf( handle.bone );
 	checkRig( editor, rig );
@@ -91,6 +137,14 @@ export function beginBodyPose( editor, handle, { limits = true } = {} ) {
 		commit() {
 
 			restore();
+			const motion = changes.size && editor.config.getKey( 'settings/poseCorrections' ) !== false && shownMotion( editor, rig );
+			if ( motion ) {
+
+				const edits = new Map( [ ...changes ].map( ( [ bone, after ] ) => [ bone, { before: before.get( bone ), after } ] ) );
+				editor.timeline.edit( 'Correct Motion', doc => correctMotion( doc, rig, motion, editor.timeline.time, edits, { reach, id: THREE.MathUtils.generateUUID() } ) );
+				return [ ...changes.keys() ];
+
+			}
 			const commands = [];
 			for ( const [ bone, { position, quaternion } ] of changes ) commands.push( ...poseCommands( editor, bone, { position, quaternion, scale: bone.scale } ) );
 			if ( commands.length ) editor.execute( new MultiCmdsCommand( editor, commands ), 'Grab Pose' );
@@ -102,9 +156,9 @@ export function beginBodyPose( editor, handle, { limits = true } = {} ) {
 }
 
 /** Drag one joint to a world-space point in one undo step. */
-export function dragBodyJoint( editor, bone, { part = 'head', target, limits } ) {
+export function dragBodyJoint( editor, bone, { part = 'head', target, limits, reach } ) {
 
-	const drag = beginBodyPose( editor, { bone, part }, { limits } );
+	const drag = beginBodyPose( editor, { bone, part }, { limits, reach } );
 	drag.move( target );
 	const reached = drag.point();
 	return { bones: drag.commit(), reached };
