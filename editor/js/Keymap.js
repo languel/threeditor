@@ -20,9 +20,9 @@ function selectAllTargets( editor ) {
 	return strokes;
 
 }
-import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=smooth-simplify';
+import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=nla-strips';
 import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=user-data-section-2';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=nla-strips';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
 import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
@@ -127,6 +127,9 @@ const definitions = [
  ['frameJumpStart','Jump to start','Animation','','shift+arrowleft'], ['frameJumpEnd','Jump to end','Animation','','shift+arrowright'],
  ['markerAdd','Add Marker','Timeline','','m'], ['markerRename','Rename Marker','Timeline','','f2'], ['markerDelete','Delete Marker','Timeline','','x'],
  ['markerDuplicate','Duplicate Marker','Timeline','','shift+d'], ['markerBindCamera','Bind Camera to Markers','Timeline','',control+'+b'],
+ ['stripDuplicateLinked','Duplicate Strip Linked','Timeline','','alt+d'], ['stripSplit','Split Strip','Timeline','','y'], ['stripMute','Mute Strip','Timeline','','h'],
+ ['keysCopy','Copy Keyframes','Timeline','',control+'+c'], ['keysPaste','Paste Keyframes','Timeline','',control+'+v'],
+ ['timelineSelectAll','Select All in Timeline','Timeline','a','a'], ['timelineSelectNone','Deselect All in Timeline','Timeline','','alt+a'], ['timelineInvertSelection','Invert Timeline Selection','Timeline','',control+'+i'],
  ['timelineShowSeconds','Show Seconds','Timeline','',control+'+t'], ['frameSetStart','Set Start Frame','Timeline','',control+'+home'], ['frameSetEnd','Set End Frame','Timeline','',control+'+end'],
  ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','','']
 ];
@@ -181,7 +184,9 @@ class Keymap {
   const t=e.target;if(t?.isContentEditable||t?.closest?.('input, textarea, select, .CodeMirror, [contenteditable="true"], dialog[open]'))return;
   const combo = comboFromEvent( e );
   const available = a => this.actionAvailable( a.id ) && this.inArea( a );
-  let action = this.actions.find( a => combo && this.combo( a.id ) === combo && available( a ) );
+  // Over the timeline its own shortcuts come first, such as A for its keyframes.
+  const matches = this.actions.filter( a => combo && this.combo( a.id ) === combo && available( a ) );
+  let action = matches.find( a => a.category === 'Timeline' ) ?? matches[ 0 ];
   if ( ! action && this.preset === 'blender' && this.editor.config.getKey( 'settings/emulateNumpad' ) && /^Digit[0-9]$/.test( e.code ) ) {
 
    const digit = e.code.at( -1 );
@@ -221,6 +226,8 @@ class Keymap {
   if ( id === 'navigationPie' ) return inViewport && ( ! target || !! this.viewFrame );
   if ( id === 'fly' ) return inViewport;
   // Timeline shortcuts work over the timeline; frame stepping also over the 3D view, as in Blender.
+  if ( [ 'keysCopy', 'keysPaste' ].includes( id ) && this.editor.timeline?.view !== 'dope' ) return false;
+  if ( [ 'timelineSelectAll', 'timelineSelectNone', 'timelineInvertSelection' ].includes( id ) && ! [ 'dope', 'nla' ].includes( this.editor.timeline?.view ) ) return false;
   if ( category === 'Timeline' ) return !! target?.closest( '#animation' );
   if ( id === 'frameAll' && target?.closest( '#animation' ) ) return true; // Home frames the timeline
   if ( [ 'frameStepBack', 'frameStepForward', 'keyframePrevious', 'keyframeNext', 'frameJumpStart', 'frameJumpEnd' ].includes( id ) ) return inViewport || !! target?.closest( '#animation' );
@@ -504,7 +511,7 @@ class Keymap {
    case 'timelineInsertKey':e.timeline?.insertKey( hoveredTimelineProperty() );break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
-   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'markerDuplicate':case 'markerBindCamera':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
+   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
   }
  }
 }

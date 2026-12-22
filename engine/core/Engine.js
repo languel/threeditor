@@ -197,7 +197,7 @@ export class Engine {
 		if ( ! this.playing ) return;
 		const previous = this.time;
 		this.time += Math.max( 0, delta );
-		const time = this.time;
+		const time = this.lastSeek = this.time;
 		try {
 
 			this.timeline.apply( timelineData( this.scene ), time );

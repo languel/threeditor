@@ -33,6 +33,30 @@ function Player( editor ) {
 		}
 
 	} );
+	// Moving the timeline's playhead during Play hands it the clock, so add-ons,
+	// scripts and simulations can be scrubbed. Timeline edits show at once and
+	// can be undone; other scene edits show the next time Play starts.
+	let followed;
+	signals.timelinePlaybackStarted.add( () => {
+
+		if ( container.dom.style.display === 'none' || player.clock ) return;
+		followed = undefined;
+		editor.history.historyDisabled = false;
+		player.follow( () => {
+
+			const doc = editor.scene.userData.timeline, changed = doc !== followed;
+			if ( changed ) {
+
+				// The loaded scene can share userData with the editor's undo history, so replace it.
+				player.scene.userData = { ...player.scene.userData, timeline: doc };
+				followed = doc;
+
+			}
+			return { time: editor.timeline.time, playing: editor.timeline.playing, changed };
+
+		} );
+
+	} );
 	let environmentTarget = null;
 	let playRequest = 0;
 	let playPane = null;
@@ -257,6 +281,7 @@ function Player( editor ) {
 	signals.stopPlayer.add( function () {
 
 		playRequest ++;
+		player.follow( null );
 		playPane = editor.viewLayout.playbackPane = null;
 		updatePane();
 		container.setDisplay( 'none' );

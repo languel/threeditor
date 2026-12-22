@@ -42,7 +42,7 @@ import { createCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=smooth-simplify';
 import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
-import { timelineData } from '../../engine/animation/TimelineData.js';
+import { addTimelineTools } from './animation/TimelineTools.js';
 import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from '../../engine/animation/MovieTrackingData.js';
 import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=structure-solve';
@@ -282,13 +282,7 @@ function AgentAPI( editor ) {
  add( 'movie_align_reconstruction', 'Align the camera and landmarks together using an origin, a positive X landmark, and a floor landmark toward positive Z. Optionally set the distance between origin and X. Supports undo.', {
   group: str, origin: str, axis: str, floor: str, distance: float( 'Distance in scene units. Omit to keep the existing scale.' )
  }, [ 'group', 'origin', 'axis', 'floor' ], ( { group, ...settings } ) => alignMovieReconstruction( editor, object( group ), settings ) );
- add( 'timeline_get', 'Read the scene timeline, animation drivers, and editor playhead.', {}, [], () => ( {
-  ...timelineData( editor.scene ), playhead: editor.timeline.time
- } ), true );
- add( 'timeline_edit_clip', 'Duplicate, split, or trim an animation clip at a time in seconds. Supports undo.', {
-  id: str, operation: { type: 'string', enum: [ 'duplicate', 'split', 'trimStart', 'trimEnd' ] },
-  time: { type: 'number', minimum: 0 }
- }, [ 'id', 'operation', 'time' ], ( { id, operation, time } ) => editor.timeline.editClip( id, operation, time ) );
+ addTimelineTools( editor, add );
  add( 'timeline_set_driver', 'Drive a numeric timeline target with a JavaScript expression evaluated every frame, as typing #expression in a field does. In scope: time, frame, fps, value (the undriven value), me, op(name or uuid), param(name, { kind, property }) for any timeline target, world(name), dist(a, b), and Math functions without the Math. prefix plus clamp, mix, remap, smoothstep, noise. component picks one axis (0-2) of a vector property such as position. Omit the expression to remove the driver.', {
   target: { type: 'object', required: [ 'object', 'kind', 'property' ], properties: { object: str, kind: str, property: str, component: { type: 'integer', minimum: 0, maximum: 3 } } },
   expression: str

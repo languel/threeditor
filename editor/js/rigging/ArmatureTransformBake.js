@@ -135,7 +135,7 @@ export function rebasedArmatureTimeline( THREE, scene, bakes, children ) {
 	} );
 	const timeline = timelineData( scene );
 	let changed = false;
-	const clips = timeline.clips.map( clip => ( {
+	const rebase = clip => ( {
 		...clip, tracks: ( clip.tracks || [] ).map( track => {
 
 			const { target } = track;
@@ -161,7 +161,8 @@ export function rebasedArmatureTimeline( THREE, scene, bakes, children ) {
 			} ) };
 
 		} )
-	} ) );
-	return changed ? { ...timeline, clips } : null;
+	} );
+	const clips = timeline.clips.map( rebase ), actions = timeline.actions?.map( rebase );
+	return changed ? { ...timeline, clips, ...( actions ? { actions } : {} ) } : null;
 
 }

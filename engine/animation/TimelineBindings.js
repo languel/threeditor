@@ -2,6 +2,7 @@ import { hasRestriction } from '../scene/ObjectRestrictions.js';
 import { DEFAULT_POSTPROCESSING } from '../render/PostProcessing.js';
 import { scriptParams, scriptParamValue } from '../scripting/ScriptParams.js';
 import { constraintSettings } from '../rigging/ArmatureConstraints.js';
+import { boneBinding } from './BoneChannels.js';
 import { bendFields, updateBendSettings } from '../rigging/BendyBones.js';
 
 const properties = new Set( [
@@ -45,14 +46,14 @@ function fieldsOf( script ) {
 }
 
 const projection = new Set( [ 'fov', 'zoom', 'near', 'far', 'left', 'right', 'top', 'bottom' ] );
-const transforms = new Set( [ 'position', 'rotation', 'scale' ] );
+const transforms = new Set( [ 'position', 'rotation', 'quaternion', 'scale' ] );
 const reserved = new Set( [ 'id', 'uuid', 'type', 'version', 'needsUpdate', '__proto__', 'constructor', 'prototype' ] );
 
 export function readValue( value ) {
 
 	if ( value?.isColor ) return '#' + value.getHexString();
 	if ( value?.isEuler ) return [ value.x, value.y, value.z ];
-	if ( value?.isVector2 || value?.isVector3 || value?.isVector4 ) return value.toArray();
+	if ( value?.isVector2 || value?.isVector3 || value?.isVector4 || value?.isQuaternion ) return value.toArray();
 	if ( value === Infinity || value === - Infinity ) return String( value );
 	if ( Number.isFinite( value ) || typeof value === 'boolean' || typeof value === 'string' ) return value;
 
@@ -63,7 +64,7 @@ function assign( owner, name, value ) {
 	const current = owner[ name ];
 	if ( current?.isColor ) current.set( value );
 	else if ( current?.isEuler ) current.set( ...value, current.order );
-	else if ( current?.isVector2 || current?.isVector3 || current?.isVector4 ) current.fromArray( value );
+	else if ( current?.isVector2 || current?.isVector3 || current?.isVector4 || current?.isQuaternion ) current.fromArray( value );
 	else owner[ name ] = typeof current === 'number' ? Number( value ) : value;
 
 }
@@ -81,7 +82,7 @@ function addProperties( items, source, target, prefix = '', keys ) {
 
 		// Include custom scalar and vector controls without exposing identity or renderer flags.
 		const value = source[ property ];
-		if ( reserved.has( property ) || property.startsWith( '_' ) ||
+		if ( reserved.has( property ) || property === 'quaternion' || property.startsWith( '_' ) || // rotation covers it
 			( ! properties.has( property ) && ! discrete.has( property ) &&
 				( typeof value === 'string' || typeof value === 'boolean' && property.startsWith( 'is' ) ) ) ) continue;
 		if ( readValue( value ) !== undefined ) items.push( { ...target, property, label: prefix + property } );
@@ -249,6 +250,7 @@ export function timelineBinding( context, target ) {
 		};
 
 	}
+	if ( target.kind === 'bone' ) return boneBinding( context, target );
 	const object = context.object( target.object );
 	const { kind, property } = target;
 	if ( ! object || hasRestriction( object, 'disabled' ) || reserved.has( property ) ) return;

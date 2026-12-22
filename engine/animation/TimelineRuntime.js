@@ -1,7 +1,10 @@
-import { AnimationMixer, LoopOnce } from 'three';
+import { Euler, PropertyBinding, Quaternion } from 'three';
 import { hasRestriction } from '../scene/ObjectRestrictions.js';
+import { boneFromLocal, boneMirror, boneProperties, boneToLocal, findRigBone, mirrorBone, mirrorFrames, resolveBone } from './BoneChannels.js';
+import { blendStrip, solveStrip, stripOffset } from './StripBlend.js';
 import { timelineBinding } from './TimelineBindings.js';
-import { clipInfluence, clipSourceTime, mixTimelineValues, targetId, valueAt } from './TimelineData.js';
+import { clipTracks, targetId, valueAt } from './TimelineData.js';
+import { activeStrips } from './TimelineStrips.js';
 import { compileExpression } from '../nodes/MathExpression.js';
 import { expressionMath } from '../nodes/ValueNodes.js';
 import { compileDriver, driverScope, objectLookup } from './DriverExpression.js';
@@ -9,52 +12,184 @@ import { compileDriver, driverScope, objectLookup } from './DriverExpression.js'
 const equal = ( a, b ) => Array.isArray( a ) && Array.isArray( b ) ?
 	a.length === b.length && a.every( ( value, index ) => value === b[ index ] ) : a === b;
 
+const euler = new Euler(), quaternion = new Quaternion();
+const toQuaternion = ( value, order ) => quaternion.setFromEuler( euler.set( ...value, order ) ).toArray();
+const toEuler = ( value, order ) => euler.setFromQuaternion( quaternion.fromArray( value ), order ).toArray().slice( 0, 3 );
+const transform = ( object, property ) => ( { kind: 'object', object: object.uuid, property } );
+
+const ids = new WeakMap(); // target -> targetId
+
+function idOf( target ) {
+
+	let id = ids.get( target );
+	if ( id === undefined ) ids.set( target, id = targetId( target ) );
+	return id;
+
+}
+
 export class TimelineRuntime {
 
 	constructor( context ) {
 
 		this.context = context;
 		this.bound = new Map();
-		this.actions = new Map();
-		this.lastClips = new Map();
-		this.mixer = new AnimationMixer( context.scene );
+		this.imported = new Map(); // strip id -> the channels of its AnimationClip
 		this.drivers = new WeakMap();
 		this.driverErrors = new Map();
 
 	}
 
-	apply( data, time, except ) {
+	// Every channel the strips animate at this time, lowest layer first, as
+	// channel id -> { target or bind, property, samples, fixed }. Captured clips and keyed
+	// tracks share channels, so any strip can lie over or under any other.
+	// until stops below that strip, to read what it is laid over.
+	collect( data, time, except, until ) {
 
 		const values = new Map();
-		const objects = new Map();
-		const layers = data.clips.some( clip => clip.layer ) ?
-			[ ...data.clips ].sort( ( a, b ) => ( a.layer ?? 0 ) - ( b.layer ?? 0 ) ) : data.clips;
-		for ( const clip of layers ) {
+		const strips = activeStrips( data, time );
+		const objects = new Map(); // scene lookups are slow; do each once a frame
+		const context = { ...this.context, object: uuid => {
 
-			if ( time < clip.start || time > clip.start + clip.duration ) continue;
-			const sourceTime = clipSourceTime( clip, time );
-			const weight = clipInfluence( clip, time - clip.start );
-			if ( ! weight ) continue;
-			if ( clip.animation ) {
+			if ( ! objects.has( uuid ) ) objects.set( uuid, this.context.object( uuid ) );
+			return objects.get( uuid );
 
-				const stack = objects.get( clip.animation.object ) ?? [];
-				for ( const lower of stack ) lower.weight *= 1 - weight;
-				stack.push( { clip, time: sourceTime, weight } );
-				objects.set( clip.animation.object, stack );
+		} };
+		const plays = [], turned = new Set(); // objects whose rotation blends as a quaternion
+		for ( const strip of strips ) {
 
-			}
-			for ( const track of clip.tracks || [] ) {
+			const { clip } = strip;
+			const imported = clip.animation && this.importedChannels( clip );
+			const tracks = clipTracks( data, clip );
+			plays.push( { strip, imported, tracks } );
+			for ( const channel of imported || [] ) if ( channel.property === 'quaternion' ) turned.add( channel.object );
+			for ( const { target } of tracks ) {
 
-				const id = targetId( track.target );
-				if ( except?.has( id ) || ! track.keys.length ) continue;
-				const entry = values.get( id ) ?? { target: track.target, samples: [] };
-				if ( weight === 1 ) entry.samples.length = 0;
-				entry.samples.push( { value: valueAt( track.keys, sourceTime ), weight } );
-				values.set( id, entry );
+				if ( target.kind === 'object' && ( target.property === 'quaternion' ||
+					target.property === 'rotation' && ( clip.blend ?? 'replace' ) !== 'replace' ) && ! Number.isInteger( target.component ) ) turned.add( target.object );
+				else if ( target.kind === 'bone' && target.property === 'quaternion' ) {
+
+					const found = this.boneChannel( context, clip, target );
+					if ( found ) turned.add( found.bone.uuid );
+
+				}
 
 			}
 
 		}
+		const put = ( id, channel, sample ) => {
+
+			if ( except?.has( id ) ) return;
+			let entry = values.get( id );
+			if ( ! entry ) values.set( id, entry = { ...channel, samples: [], fixed: false } );
+			if ( sample.weight === 1 && sample.blend === 'replace' ) entry.samples.length = 0;
+			entry.samples.push( sample );
+			if ( channel.fixed ) entry.fixed = true;
+
+		};
+		for ( const { strip: { clip, sourceTime, weight }, imported, tracks } of plays ) {
+
+			if ( clip.id === until ) break;
+			const blend = clip.blend ?? 'replace';
+			for ( const channel of imported || [] ) {
+
+				let value = channel.sample( sourceTime );
+				if ( blend !== 'replace' ) value = stripOffset( channel.reference ??= channel.first(), value, blend, channel.property );
+				put( channel.id, channel, { value, weight, blend } );
+
+			}
+			for ( const track of tracks ) {
+
+				const { target } = track, id = idOf( target );
+				if ( except?.has( id ) || ! track.keys.length ) continue;
+				let value = valueAt( track.keys, sourceTime, target.property === 'quaternion' );
+				if ( target.kind === 'bone' ) {
+
+					const found = this.boneChannel( context, clip, target );
+					if ( ! found ) continue;
+					if ( found.mirror ) value = found.mirror( target.property, value );
+					value = boneToLocal( found.bone, target.property, value, blend !== 'replace' );
+					put( found.id, found, { value, weight, blend } );
+
+				} else if ( target.kind === 'object' && target.property === 'rotation' && ! Number.isInteger( target.component ) && turned.has( target.object ) ) {
+
+					const object = context.object( target.object );
+					if ( ! object ) continue;
+					const rotated = transform( object, 'quaternion' );
+					put( targetId( rotated ), { target: rotated, property: 'quaternion' }, { value: toQuaternion( value, object.rotation.order ), weight, blend } );
+
+				} else put( id, { target, property: target.property }, { value, weight, blend } );
+
+			}
+
+		}
+		return values;
+
+	}
+
+	// The transform channel a bone track writes. A strip's target plays the
+	// action on another rig, and mirror on the opposite side.
+	boneChannel( context, clip, target ) {
+
+		const found = resolveBone( context, target, clip.target );
+		if ( ! found ) return;
+		const bone = clip.mirror ? mirrorBone( found.rig, found.bone ) : found.bone;
+		const property = boneProperties[ target.property ];
+		const channel = transform( bone, property );
+		return { id: targetId( channel ), target: channel, property, bone, mirror: clip.mirror && ( ( name, value ) => {
+
+			const frames = context.frames ??= new Map(); // rest frames, once per rig and evaluation
+			if ( ! frames.has( found.rig ) ) frames.set( found.rig, mirrorFrames( found.rig ) );
+			return boneMirror( found.bone, bone, frames.get( found.rig ) )( name, value );
+
+		} ) };
+
+	}
+
+	importedChannels( clip ) {
+
+		const known = this.imported.get( clip.id );
+		const { object: owner, clip: uuid } = clip.animation;
+		const key = JSON.stringify( [ owner, uuid, clip.target, !! clip.mirror ] );
+		if ( known?.key === key && ( known.root.parent || known.root === this.context.scene ) ) return hasRestriction( known.root, 'disabled' ) ? undefined : known.channels;
+		this.imported.delete( clip.id );
+		const source = this.context.object( owner );
+		const root = clip.target ? this.context.object( clip.target ) : source;
+		const animation = source?.animations.find( animation => animation.uuid === uuid );
+		if ( ! root || ! animation || hasRestriction( root, 'disabled' ) ) return;
+		const frames = clip.mirror && mirrorFrames( root );
+		const channels = animation.tracks.flatMap( track => compileTrack( track, source, root, frames ) );
+		this.imported.set( clip.id, { key, root, channels } );
+		return channels;
+
+	}
+
+	// What a key must hold on this strip for the channel to show value, given
+	// the strips below. Strips that replace store the value itself.
+	keyValue( data, clip, target, value, time ) {
+
+		const blend = clip.blend ?? 'replace';
+		const strip = activeStrips( data, time ).find( strip => strip.clip.id === clip.id );
+		if ( blend === 'replace' || ! strip ) return value;
+		const bone = target.kind === 'bone' && this.boneChannel( this.context, { ...clip, mirror: false }, target );
+		const object = target.kind === 'object' && this.context.object( target.object );
+		const turned = object && target.property === 'rotation' && ! Number.isInteger( target.component );
+		const channel = bone ? bone.target : turned ? transform( object, 'quaternion' ) : target;
+		const id = targetId( channel ), state = this.bound.get( id );
+		const binding = state?.binding ?? timelineBinding( this.context, channel );
+		if ( ! binding ) return value;
+		const desired = bone ? boneToLocal( bone.bone, target.property, value ) : turned ? toQuaternion( value, object.rotation.order ) : value;
+		const entry = this.collect( data, time, undefined, clip.id ).get( id );
+		const lower = ( entry?.samples ?? [] ).reduce( ( result, sample ) => blendStrip( result, sample, channel.property ), state ? state.base : binding.read() );
+		// The edit being keyed becomes this strip's, not a new value underneath it.
+		if ( state ) state.last = binding.read();
+		const solved = solveStrip( lower, desired, { weight: strip.weight, blend }, channel.property );
+		return bone ? boneFromLocal( bone.bone, target.property, solved, true ) : turned ? toEuler( solved, object.rotation.order ) : solved;
+
+	}
+
+	apply( data, time, except ) {
+
+		const values = this.collect( data, time, except );
 		for ( const driver of data.drivers || [] ) {
 
 			const id = targetId( driver.target );
@@ -84,20 +219,13 @@ export class TimelineRuntime {
 			}
 			const run = this.drivers.get( driver ).run;
 			if ( ! run ) continue;
-			const entry = values.get( id ) ?? { target: driver.target, samples: [] };
+			const entry = values.get( id ) ?? { target: driver.target, property: driver.target.property, samples: [], fixed: false };
 			entry.driver = run;
 			entry.driverId = id;
 			values.set( id, entry );
 
 		}
-		const clips = new Map();
-		for ( const stack of objects.values() ) {
-
-			for ( const entry of stack ) if ( entry.weight > 0 ) clips.set( entry.clip.id, entry );
-
-		}
-		this.lastClips = clips;
-		let changed = this.applyClips( clips );
+		let changed = false;
 		for ( const [ id, state ] of this.bound ) {
 
 			if ( values.has( id ) ) continue;
@@ -108,12 +236,12 @@ export class TimelineRuntime {
 
 		}
 		let lookup;
-		for ( const [ id, { target, samples, driver, driverId } ] of values ) {
+		for ( const [ id, { target, bind, property, samples, fixed, driver, driverId } ] of values ) {
 
 			let state = this.bound.get( id );
 			if ( ! state ) {
 
-				const binding = timelineBinding( this.context, target );
+				const binding = bind ? bind() : timelineBinding( this.context, target );
 				const base = binding?.read();
 				if ( base === undefined ) continue;
 				state = { binding, base, last: base };
@@ -121,9 +249,12 @@ export class TimelineRuntime {
 
 			}
 			const current = state.binding.read();
-			if ( ! equal( current, state.last ) ) state.base = current;
+			// An inspector or stream edit becomes the new value underneath. Captured
+			// motion keeps the pose from before it, whatever physics writes meanwhile.
+			state.fixed = fixed;
+			if ( ! fixed && ! equal( current, state.last ) ) state.base = current;
 			let value = state.base;
-			for ( const sample of samples ) value = mixTimelineValues( value, sample.value, sample.weight );
+			for ( const sample of samples ) value = blendStrip( value, sample, property );
 			if ( driver && Number.isFinite( value ) ) {
 
 				lookup ??= objectLookup( this.context.scene );
@@ -154,54 +285,10 @@ export class TimelineRuntime {
 
 	}
 
-	applyClips( clips ) {
-
-		let changed = false;
-		for ( const [ id, state ] of this.actions ) {
-
-			const binding = clips.get( id )?.clip.animation;
-			if ( binding?.object === state.object && binding.clip === state.source ) continue;
-			state.action.stop();
-			this.mixer.uncacheAction( state.action.getClip(), state.action.getRoot() );
-			this.actions.delete( id );
-			changed = true;
-
-		}
-		for ( const [ id, { clip, time, weight } ] of clips ) {
-
-			const uuid = clip.animation.object;
-			let state = this.actions.get( id );
-			if ( ! state ) {
-
-				const object = this.context.object( uuid );
-				if ( ! object || hasRestriction( object, 'disabled' ) ) continue;
-				const imported = object.animations.find( animation => animation.uuid === clip.animation.clip );
-				if ( ! imported ) continue;
-				const action = this.mixer.clipAction( imported.clone(), object );
-				action.setLoop( LoopOnce, 1 ).play();
-				action.paused = true;
-				state = { object: uuid, source: imported.uuid, action };
-				this.actions.set( id, state );
-
-			}
-			const next = Math.min( time, state.action.getClip().duration );
-			if ( next === state.time && weight === state.weight ) continue;
-			state.action.time = next;
-			state.action.setEffectiveWeight( weight );
-			state.time = next;
-			state.weight = weight;
-			changed = true;
-
-		}
-		if ( this.actions.size ) this.mixer.update( 0 );
-		return changed;
-
-	}
-
 	restore( state ) {
 
 		// A fresh inspector or stream edit supersedes the last preview sample.
-		if ( equal( state.binding.read(), state.last ) && ! equal( state.base, state.last ) ) state.binding.write( state.base );
+		if ( ( state.fixed || equal( state.binding.read(), state.last ) ) && ! equal( state.base, state.last ) ) state.binding.write( state.base );
 
 	}
 
@@ -209,30 +296,96 @@ export class TimelineRuntime {
 
 		for ( const state of this.bound.values() ) this.restore( state );
 		this.bound.clear();
-		this.lastClips = new Map();
-		this.applyClips( this.lastClips );
+		this.imported.clear();
 
 	}
 
 	withBase( callback ) {
 
-		if ( ! this.bound.size && ! this.actions.size ) return callback();
+		if ( ! this.bound.size ) return callback();
 		const touched = [ ...this.bound.values() ].filter( state => ! state.binding.transient )
 			.map( state => [ state, state.binding.read() ] );
 		for ( const [ state ] of touched ) this.restore( state );
-		const hadClips = this.actions.size > 0;
-		if ( hadClips ) this.applyClips( new Map() );
 		try {
 
 			return callback();
 
 		} finally {
 
-			if ( hadClips ) this.applyClips( this.lastClips );
 			for ( const [ state, value ] of touched ) state.binding.write( value );
 
 		}
 
 	}
+
+}
+
+
+// The channels one AnimationClip track drives on root, which may be another
+// rig than the one that owns the clip. mirrored holds root's rest frames when
+// the strip plays mirrored.
+function compileTrack( track, source, root, mirrored ) {
+
+	const parsed = PropertyBinding.parseTrackName( track.name );
+	const from = PropertyBinding.findNode( source, parsed.nodeName );
+	let node = from;
+	if ( from && root !== source ) node = from === source ? root : from.isBone ? findRigBone( root, from.name ) : root.getObjectByName( from.name );
+	if ( ! node ) return [];
+	const interpolant = track.createInterpolant();
+	const first = track.times[ 0 ] ?? 0;
+	const { objectName, propertyName, propertyIndex } = parsed;
+	if ( objectName === undefined && propertyIndex === undefined && [ 'position', 'quaternion', 'scale' ].includes( propertyName ) ) {
+
+		let sample = time => Array.from( interpolant.evaluate( time ) );
+		if ( from.isBone && ( mirrored || root !== source ) ) {
+
+			const bone = mirrored ? mirrorBone( root, node ) : node, flip = mirrored && boneMirror( node, bone, mirrored );
+			const channel = propertyName === 'position' ? 'location' : propertyName;
+			const read = sample;
+			sample = time => {
+
+				const offset = boneFromLocal( from, channel, read( time ) );
+				return boneToLocal( bone, channel, flip ? flip( channel, offset ) : offset );
+
+			};
+			node = bone;
+
+		}
+		const target = transform( node, propertyName );
+		return [ { id: targetId( target ), target, object: node.uuid, property: propertyName, fixed: true, sample, first: () => sample( first ) } ];
+
+	}
+	if ( objectName === undefined && propertyName === 'morphTargetInfluences' && node.morphTargetInfluences ) {
+
+		const named = propertyIndex === undefined ? undefined : node.morphTargetDictionary?.[ propertyIndex ] ?? Number( propertyIndex );
+		const indices = named === undefined ? Array.from( { length: Math.min( track.getValueSize(), node.morphTargetInfluences.length ) }, ( _, i ) => i ) : [ named ];
+		return indices.map( ( index, at ) => {
+
+			const target = { kind: 'morph', object: node.uuid, property: String( index ) };
+			const sample = time => interpolant.evaluate( time )[ at ];
+			return { id: targetId( target ), target, object: node.uuid, property: target.property, fixed: true, sample, first: () => sample( first ) };
+
+		} );
+
+	}
+	// Anything else three.js can animate, such as material colors or single components.
+	const size = track.getValueSize();
+	const bind = () => {
+
+		const binding = new PropertyBinding( root, track.name, parsed );
+		const buffer = new Array( size );
+		return {
+			read: () => {
+
+				binding.getValue( buffer, 0 );
+				return buffer[ 0 ] === undefined ? undefined : buffer.slice();
+
+			},
+			write: value => binding.setValue( value, 0 )
+		};
+
+	};
+	const sample = time => Array.from( interpolant.evaluate( time ) );
+	return [ { id: JSON.stringify( [ 'track', root.uuid, track.name ] ), bind, object: node.uuid, property: propertyName, fixed: true, sample, first: () => sample( first ) } ];
 
 }
