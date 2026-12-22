@@ -28,6 +28,7 @@ import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from
 import { armaturePoses } from '../../engine/rigging/ArmaturePoseLibrary.js';
 import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
 import { applyMotion, applyMotionFile, armatureMotions, convertSkeleton, importMotion } from './rigging/MotionTools.js';
+import { dragBodyJoint, setPosePins } from './rigging/BodyPoseTools.js';
 import { MotionSampler } from '../../engine/rigging/MotionSampler.js';
 import { boneDeformSettings } from '../../engine/rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from '../../engine/rigging/BendyBones.js';
@@ -672,6 +673,20 @@ function AgentAPI( editor ) {
   return describeBone( bone );
 
  } );
+ add( 'armature_grab_joint', 'Pose a figure by moving one joint to a point, as dragging it in Pose Mode does. A hand or foot bends its limb, and the hips carry the body over planted feet. Pinned hands and feet hold. Returns where the joint ended up, which can fall short of the target. Supports undo and Auto Key.', {
+  uuid: { ...str, description: 'Bone UUID. Its head is the joint that moves, so use the hand bone for a wrist and the forearm for an elbow.' },
+  target: restVector( 'World-space point.' ), part: { type: 'string', enum: [ 'head', 'tail' ], description: 'Use tail to aim the bone itself. Defaults to head.' },
+  limits: { type: 'boolean', description: 'Keep joints within a body’s range. On by default.' }
+ }, [ 'uuid', 'target' ], ( { uuid, target, part, limits } ) => {
+
+  if ( ! target.every( Number.isFinite ) ) throw new Error( 'The target must contain three finite numbers.' );
+  const { bones, reached } = dragBodyJoint( editor, object( uuid ), { part, limits, target: new THREE.Vector3( ...target ) } );
+  return { bones: bones.map( bone => bone.uuid ), reached: reached.toArray() };
+
+ } );
+ add( 'armature_set_pins', 'Choose the hands and feet that stay in place while other joints are grabbed. Replaces the current pins. An empty list clears them. Supports undo.', {
+  armature: { ...str, description: 'Armature UUID.' }, bones: { type: 'array', items: str, maxItems: 4, description: 'Hand or foot bone UUIDs.' }
+ }, [ 'armature', 'bones' ], ( { armature, bones } ) => setPosePins( editor, object( armature ), bones.map( object ) ) );
  const envelopeLength = description => ( { type: 'number', minimum: 0, description } );
  add( 'bone_set_deform', 'Edit the bone’s Deform flag and rest-space envelope parameters with undo. Omitted settings are unchanged.', {
   uuid: { ...str, description: 'Authored bone UUID.' },

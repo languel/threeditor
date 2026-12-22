@@ -94,6 +94,16 @@ Select an armature in Object Mode and press **Ctrl+A** to apply its location, ro
 
 In Logic Nodes, **Armature Bone** finds a bone by name, UUID, or zero-based hierarchy index. It exposes world-space head and tail, parent, rest length, connection status, the rig's bone count, and the **Mirrored Bone** with the opposite name. Connect either bone socket to a transform action or **Reset Bone Pose**. The editor API and WebMCP expose rig editing through `threeditor_armature_create`, `threeditor_armature_get`, `threeditor_bone_add`, `threeditor_bone_edit_rest`, `threeditor_bone_subdivide`, `threeditor_bone_delete`, `threeditor_armature_reset_pose`, `threeditor_bone_attach`, and `threeditor_armature_bind`. [Bending signal flag tutorial](../editor/examples/lessons/README.md#rig-a-bending-signal-flag)
 
+### Grab a joint to pose
+
+In **Pose Mode**, drag a joint in the viewport and the body follows. A hand or foot bends its limb, and the shoulder and back lean in once the arm is straight. The hips carry the body over feet that are on the floor. The chest, neck, and head bend the back as a curve. An elbow or knee swings while its hand or foot is held. Hold **Alt** during the drag to move toward or away from you, and press **Escape** to cancel. Each drag is one undo step and works with Auto Key.
+
+To keep a hand or foot in place, select it and click **Pin or Unpin Hand or Foot** in the tool options. Pinned bones are orange and are saved with the project. A drag stops where a pin would have to give. **Joint Limits** stops shoulders, hips, wrists, ankles, and the head at the range of a body. Captured poses already past that range are not snapped back. Turn off **Grab Joints** to box-select over a figure.
+
+Whole-body dragging needs a humanoid with recognizable hand and foot names. Other armatures turn or move the bone you drag. Over a motion clip, key the pose to keep it. Without a key, the clip takes over again when the playhead moves.
+
+The editor API and WebMCP expose `threeditor_armature_grab_joint` and `threeditor_armature_set_pins`.
+
 ### Motion capture
 
 Import a `.bvh` file, or drop it on the viewport, to add the performer's skeleton as an armature. Its take appears on the timeline at the playhead. The scale is detected from the performer's height, so files in centimetres, inches, or metres all arrive at life size.

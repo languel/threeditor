@@ -4,7 +4,7 @@ import { humanoidParts, pairHumanoids } from './Humanoid.js';
 import { MotionSampler } from './MotionSampler.js';
 
 // Which way the figure stands in its rig: X to its left, Y up, Z forward.
-function bodyFrame( THREE, parts, frames ) {
+export function bodyFrame( THREE, parts, frames ) {
 
 	const at = bone => frames.get( bone ).head;
 	const left = at( parts.l.thigh ).clone().sub( at( parts.r.thigh ) ).normalize();

@@ -12,9 +12,9 @@ import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
 import { Config } from './Config.js?v=play-link';
-import { Loader } from './Loader.js?v=motion-import';
+import { Loader } from './Loader.js?v=pose-grab';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
-import { createBoneHelper } from './rigging/ArmatureHelper.js?v=bone-attachments';
+import { createBoneHelper } from './rigging/ArmatureHelper.js?v=pose-grab';
 import { releaseArmatureGeometry } from '../../engine/rigging/ArmatureDeformation.js';
 import { releaseSceneGeometry } from '../../engine/nodes/SceneGeometryNodes.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';

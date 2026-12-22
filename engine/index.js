@@ -26,6 +26,7 @@ export { MotionSampler } from './rigging/MotionSampler.js';
 export { armatureFromBVH, armatureFromSkeleton } from './rigging/SkeletonImport.js';
 export { humanoidParts, pairHumanoids } from './rigging/Humanoid.js';
 export { retargetMotion } from './rigging/Retarget.js';
+export { BodyPoser, pinnableBones } from './rigging/BodyPoser.js';
 
 // Camera, streams and input
 export { createCameraController } from './camera/CameraController.js';

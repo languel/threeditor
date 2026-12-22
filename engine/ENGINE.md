@@ -239,6 +239,19 @@ const x = positions[ hand * 3 ];
 | `armatureFromSkeleton( THREE, root, { clips } )` | Converts the native bones under `root` in place and returns the clips rewritten for them. Store the returned clips in place of the originals. |
 | `retargetMotion( THREE, sourceRig, clip, targetRig, { fps, travel, floor, pairs, name } )` | `{ clip, pairs, scale, unmatched }`, with a new clip for the target. Pass `pairs` to match bones yourself. |
 
+`BodyPoser` moves one joint of a humanoid and works out the rest of the body. It reads the rig's pose when you make it and never writes to the rig, so apply the result yourself.
+
+```js
+const poser = new BodyPoser( rig, { pins: [ leftHand ], limits: true } );
+const changes = poser.drag( { bone: rightHand, part: 'head' }, target ); // target in rig space
+for ( const [ bone, { position, quaternion } ] of changes ) {
+
+	bone.position.copy( position );
+	bone.quaternion.copy( quaternion );
+
+}
+```
+
 ## Rules for engine code
 
 These rules apply when you change files in `engine/`. `test/engine-boundary.test.mjs` enforces the first three.
