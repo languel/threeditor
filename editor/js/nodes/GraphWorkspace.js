@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=smooth-simplify';
+import { comboFromEvent } from '../Keymap.js?v=nla-strips';
 
 export function bindGraphHistory( editor, panel ) {
 

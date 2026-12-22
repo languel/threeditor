@@ -1,4 +1,4 @@
-import { clipSceneTime, clipSourceTime, valueAt } from '../../../engine/animation/TimelineData.js';
+import { clipSceneTimes, clipSourceTime, valueAt } from '../../../engine/animation/TimelineData.js';
 
 export function createCurveView( select ) {
 
@@ -32,12 +32,13 @@ export function createCurveView( select ) {
 
 		}
 		const left = 55, top = 14, right = w - 15, bottom = h - 23;
-		const start = clipSourceTime( clip, clip.start );
+		// Drawn in scene time, so stretched, reversed and repeating strips read as they play.
+		const start = clip.start;
 		const steps = Math.min( 640, Math.round( right - left ) );
 		const end = start + clip.duration;
-		const samples = Array.from( { length: steps + 1 }, ( _, step ) => valueAt( keys, start + ( end - start ) * step / steps ) );
-		const visible = keys.filter( key => key.time >= start - 1e-8 && key.time <= end + 1e-8 );
-		const extremes = [ ...samples, ...visible.map( key => key.value ) ];
+		const samples = Array.from( { length: steps + 1 }, ( _, step ) => valueAt( keys, clipSourceTime( clip, start + ( end - start ) * step / steps ) ) );
+		const visible = keys.flatMap( key => clipSceneTimes( clip, key.time ).map( at => ( { key, at } ) ) );
+		const extremes = [ ...samples, ...visible.map( ( { key } ) => key.value ) ];
 		const min = Math.min( ...extremes ), max = Math.max( ...extremes );
 		const margin = ( max - min ) * .12 || 1;
 		const px = time => left + ( time - start ) / clip.duration * ( right - left );
@@ -65,17 +66,17 @@ export function createCurveView( select ) {
 		ctx.beginPath();
 		samples.forEach( ( sample, i ) => ctx.lineTo( left + i / steps * ( right - left ), py( sample ) ) );
 		ctx.stroke();
-		for ( const key of visible ) {
+		for ( const { key, at } of visible ) {
 
-			const x = px( key.time ), y = py( key.value );
+			const x = px( at ), y = py( key.value );
 			ctx.fillStyle = key.time === time ? '#ffb670' : accent;
 			ctx.beginPath();
 			ctx.arc( x, y, key.time === time ? 5 : 3.5, 0, 2 * Math.PI );
 			ctx.fill();
-			dots.push( { x, y, key } );
+			dots.push( { x, y, key, at } );
 
 		}
-		const cursor = px( clipSourceTime( clip, playhead ) );
+		const cursor = px( playhead );
 		if ( cursor >= left && cursor <= right ) {
 
 			ctx.strokeStyle = text;
@@ -94,7 +95,7 @@ export function createCurveView( select ) {
 	canvas.onpointerdown = event => {
 
 		const dot = dots.find( dot => Math.hypot( event.offsetX - dot.x, event.offsetY - dot.y ) <= 10 );
-		if ( dot ) select( dot.key.time, clipSceneTime( clip, dot.key.time ) );
+		if ( dot ) select( dot.key.time, dot.at );
 
 	};
 	return {

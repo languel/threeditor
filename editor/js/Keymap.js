@@ -20,9 +20,9 @@ function selectAllTargets( editor ) {
 	return strokes;
 
 }
-import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=smooth-simplify';
+import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=nla-strips';
 import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=user-data-section-2';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=nla-strips';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
 import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
@@ -127,6 +127,7 @@ const definitions = [
  ['frameJumpStart','Jump to start','Animation','','shift+arrowleft'], ['frameJumpEnd','Jump to end','Animation','','shift+arrowright'],
  ['markerAdd','Add Marker','Timeline','','m'], ['markerRename','Rename Marker','Timeline','','f2'], ['markerDelete','Delete Marker','Timeline','','x'],
  ['markerDuplicate','Duplicate Marker','Timeline','','shift+d'], ['markerBindCamera','Bind Camera to Markers','Timeline','',control+'+b'],
+ ['stripDuplicateLinked','Duplicate Strip Linked','Timeline','','alt+d'], ['stripSplit','Split Strip','Timeline','','y'], ['stripMute','Mute Strip','Timeline','','h'],
  ['timelineShowSeconds','Show Seconds','Timeline','',control+'+t'], ['frameSetStart','Set Start Frame','Timeline','',control+'+home'], ['frameSetEnd','Set End Frame','Timeline','',control+'+end'],
  ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','','']
 ];
@@ -504,7 +505,7 @@ class Keymap {
    case 'timelineInsertKey':e.timeline?.insertKey( hoveredTimelineProperty() );break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
-   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'markerDuplicate':case 'markerBindCamera':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
+   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
   }
  }
 }

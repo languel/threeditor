@@ -10,7 +10,7 @@ import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
 import { isArmature } from '../../../engine/rigging/Armature.js';
 import { constraintSettings } from '../../../engine/rigging/ArmatureConstraints.js';
-import { armatureTransformBake, bakedArmatureLinks, bakedRestBone, rebasedArmatureTimeline } from '../rigging/ArmatureTransformBake.js?v=stretch-to';
+import { armatureTransformBake, bakedArmatureLinks, bakedRestBone, rebasedArmatureTimeline } from '../rigging/ArmatureTransformBake.js?v=nla-strips';
 
 export const applyTransformOptions = [
 	[ 'location', 'Location' ],
