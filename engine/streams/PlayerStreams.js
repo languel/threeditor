@@ -137,7 +137,15 @@ function mediaControls( panel, bus, source, config, primary ) {
 	const media = new MediaStreams( bus, source, () => primary, false );
 	const video = document.createElement( 'video' );
 	video.playsInline = true;
-	let selector, frame, epoch = 0;
+	let selector, facing, frame, epoch = 0;
+	if ( camera && globalThis.matchMedia?.( '(pointer: coarse)' ).matches ) {
+
+		// Phones and tablets have a camera on each side.
+		facing = element( element( ui.group, 'label', 'Camera' ), 'select' );
+		for ( const [ value, label ] of [ [ 'user', 'Front' ], [ 'environment', 'Back' ] ] ) facing.add( new Option( label, value ) );
+		facing.onchange = () => { if ( media.stream ) start.click(); };
+
+	}
 	if ( trackers.size ) {
 
 		selector = element( element( ui.group, 'label', 'Tracker' ), 'select' );
@@ -173,7 +181,7 @@ function mediaControls( panel, bus, source, config, primary ) {
 
 	}
 
-	ui.button( 'Start ' + title.toLowerCase(), async () => {
+	const start = ui.button( 'Start ' + title.toLowerCase(), async () => {
 
 		stop();
 		const version = epoch;
@@ -182,7 +190,7 @@ function mediaControls( panel, bus, source, config, primary ) {
 		try {
 
 			if ( ! navigator.mediaDevices?.getUserMedia ) throw new Error( 'Camera and microphone access requires HTTPS or localhost.' );
-			await media.start( video, { camera, microphone } );
+			await media.start( video, { camera, microphone, facingMode: facing?.value } );
 			if ( version !== epoch ) return;
 			const mode = selector?.value;
 			if ( mode ) {
@@ -214,7 +222,7 @@ function mountPlayerStreams( parent, scene, bus ) {
 	const needs = playerStreamNeeds( scene );
 	if ( ! needs.midi && ! needs.serial && ! needs.media.size ) return;
 
-	element( document.head, 'style', `
+	const style = element( document.head, 'style', `
 		.player-streams{position:fixed;top:12px;right:12px;z-index:2;max-width:min(22rem,calc(100% - 24px));max-height:calc(100% - 24px);box-sizing:border-box;overflow:auto;padding:8px 10px;border:1px solid #666;border-radius:5px;background:#202124;color:#fff;font:13px system-ui,sans-serif;color-scheme:dark}
 		.player-streams summary{cursor:pointer}
 		.player-streams fieldset{min-width:0;margin:8px 0 0;border:1px solid #666;border-radius:3px;overflow-wrap:anywhere}
@@ -279,12 +287,21 @@ function mountPlayerStreams( parent, scene, bus ) {
 	const primary = needs.media.has( '' ) ? '' : needs.media.keys().next().value;
 	for ( const [ source, config ] of needs.media ) stop.push( mediaControls( panel, bus, source, config, primary === source ) );
 
-	window.addEventListener( 'pagehide', () => {
+	function close() {
 
 		if ( armed ) { armed.checked = false; midi?.releaseNotes(); }
-		for ( const close of stop ) close();
+		for ( const disconnect of stop ) disconnect();
 
-	} );
+	}
+	window.addEventListener( 'pagehide', close );
+	return () => {
+
+		window.removeEventListener( 'pagehide', close );
+		close();
+		panel.remove();
+		style.remove();
+
+	};
 
 }
 

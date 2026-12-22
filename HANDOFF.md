@@ -18,6 +18,11 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 - Captured motion lives in `engine/rigging/`: `SkeletonImport.js` (BVH and native skeletons to armatures), `Humanoid.js` (body parts from names and hierarchy), `Retarget.js`, and `MotionSampler.js`. `editor/js/rigging/MotionTools.js` holds the undoable edits shared by the Armature tab and the agent tools. `Editor.batchHelpers` holds back the redraw each new helper triggers. Use it whenever many bones gain or lose helpers.
 - Whole-body posing: `engine/rigging/BodyPoser.js` solves a drag from the pose at grab time, with ranges in `JointLimits.js`. `editor/js/rigging/PoseGrab.js` handles the pointer and `BodyPoseTools.js` the undo step. `ModelViewport.pointerDown` offers it each press before box select. Pins are bone UUIDs in `rig.userData.armature.pins`.
 
+## Phone view
+
+- `phone/` is a separate page for phones: open, play, look around, tune and lightly edit a project. [docs/phone.md](docs/phone.md) describes it. The root `index.html` sends phone-size touch screens there unless the address has a query or hash (`?editor` stays).
+- `phone/` files have no cache keys. The Pages workflow lists the folders it deploys, so a new top-level folder must be added there.
+
 ## Add-ons, project folders and presentation
 
 - `engine/core/Addons.js` loads the runtime half of add-ons. `Engine.load( { addons } )` starts them, and a reload or `dispose` stops them. `Player` and `playApp` pass `json.addons` through, and `parseProject` returns them. `engine/player/Presentation.js` implements the page, app, installation, and experience modes for `playApp`.

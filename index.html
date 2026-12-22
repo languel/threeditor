@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 	<head>
+		<script>
+			// The editor needs more room than a phone has, so phones get the phone
+			// view. Links with a query or hash, and its "Full editor" link, stay here.
+			if ( ! location.search && ! location.hash && Math.min( screen.width, screen.height ) < 600 && matchMedia( '(pointer: coarse)' ).matches ) location.replace( 'phone/' );
+		</script>
 		<base href="editor/">
 		<title>three.js editor</title>
 		<meta charset="utf-8">
