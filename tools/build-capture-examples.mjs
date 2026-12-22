@@ -1,0 +1,184 @@
+// Builds the phone capture examples: node --import ./tools/node/import-map.mjs tools/build-capture-examples.mjs
+import * as THREE from 'three';
+import { readFile, writeFile } from 'node:fs/promises';
+import { reduceKeys } from '../engine/core/Recorder.js';
+import { BodyCapture, CaptureSession, Engine } from '../engine/index.js';
+import { boneRestFromPoints, createBone } from '../engine/rigging/Armature.js';
+import { body, landmarks, phrase } from './capture-sources/body-points.mjs';
+import { facePoints, pose } from './capture-sources/face-points.mjs';
+
+const read = name => readFile( new URL( './capture-sources/' + name, import.meta.url ), 'utf8' );
+const source = async name => ( await read( name ) ).replace( '// @include marks.js\n', await read( 'marks.js' ) );
+const uuid = n => 'fa5e0000-0000-4000-8000-' + String( n ).padStart( 12, '0' ); // stable, so rebuilding gives the same file
+const tidy = ( key, value ) => typeof value === 'number' ? Number( value.toFixed( 4 ) ) : value;
+
+async function save( file, { title, scene, camera, scripts } ) {
+
+	scene.name = title;
+	scene.updateMatrixWorld( true );
+	camera.updateMatrixWorld( true );
+	const json = {
+		metadata: { type: 'App' },
+		project: { title, renderer: 'WebGLRenderer', shadows: false, toneMapping: 0, cameraController: 'none', presentation: { mode: 'page' } },
+		camera: camera.toJSON(), viewportCamera: camera.uuid, viewportTarget: [ 0, 0, 0 ], scene: scene.toJSON(),
+		scripts, environmentType: 'None', backgroundType: 'Color', history: { undos: [], redos: [] }
+	};
+	await writeFile( new URL( `../editor/examples/phone/${ file }.app.json`, import.meta.url ), JSON.stringify( json, tidy ) + '\n' );
+
+}
+
+// --- Face ----------------------------------------------------------------------
+
+{
+
+	const scene = new THREE.Scene();
+	scene.uuid = uuid( 1 );
+	scene.background = new THREE.Color( 0xece2d0 );
+	const camera = new THREE.PerspectiveCamera( 30, 1, .1, 50 );
+	camera.uuid = uuid( 2 );
+	camera.name = 'Director';
+	camera.position.set( 0, - .4, 8 );
+	const head = new THREE.Group();
+	head.uuid = uuid( 3 );
+	head.name = 'Face';
+	scene.add( head );
+	facePoints.forEach( ( { name, landmark, place }, i ) => {
+
+		const point = new THREE.Object3D();
+		point.uuid = uuid( 100 + i );
+		point.name = name;
+		point.position.fromArray( place );
+		point.userData.landmark = landmark;
+		head.add( point );
+
+	} );
+
+	// A short performance, so there is something to watch before the camera starts.
+	const bump = ( t, at, reach ) => { const u = Math.max( 0, 1 - Math.abs( t - at ) / reach ); return u * u * ( 3 - 2 * u ); };
+	const length = 9, fps = 20, frames = Array.from( { length: length * fps + 1 }, ( _, i ) => i / fps );
+	const act = t => ( {
+		blink: Math.max( bump( t, .8, .14 ), bump( t, 3.1, .14 ), bump( t, 6.4, .14 ), bump( t, 8.5, .14 ) ),
+		smile: bump( t, 1.9, 1 ), jaw: Math.max( bump( t, 2.1, .5 ) * .35, bump( t, 7.3, .7 ), bump( t, 3.4, .2 ) * .4, bump( t, 3.8, .2 ) * .3 ),
+		up: Math.max( bump( t, 7.3, .8 ), bump( t, 3.5, .5 ) * .4 ), wide: bump( t, 7.3, .7 ),
+		down: bump( t, 5.1, 1.1 ), knit: bump( t, 5.1, 1.1 ), squint: bump( t, 5.1, 1.1 ), frown: bump( t, 5.1, 1.1 ) * .8, pucker: bump( t, 4.1, .4 ) * .7,
+		lookX: bump( t, 2.9, .5 ) - bump( t, 5.8, .6 ), lookY: bump( t, 7.3, .7 ) * .6
+	} );
+	const keys = values => reduceKeys( frames.map( ( time, i ) => ( { time, value: values( time, i ), interpolation: 'linear' } ) ), .004 );
+	const poses = frames.map( time => pose( act( time ) ) );
+	const target = ( object, property ) => ( { kind: 'object', object, property } );
+	scene.userData = {
+		lesson: { title: 'Face in one line', instructions: 'Open this on a phone, or on a computer with a webcam, and press Play. Your face moves the landmarks, and the script on Face draws a line through them. Record a take: it becomes keys on the landmarks, which you can edit like any others.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
+		capture: { mode: 'face', head: head.uuid, intro: 'Draw with your own face. The camera image stays on your device.' },
+		timeline: { fps: 30, clips: [ { id: uuid( 4 ), name: 'Sample', take: 'Face', start: 0, duration: length, extrapolate: 'hold', tracks: [
+			{ target: target( head.uuid, 'rotation' ), keys: keys( t => [ .12 * Math.sin( t * .9 ) - bump( t, 7.3, .9 ) * .16 + bump( t, 5.1, 1.1 ) * .12, .32 * Math.sin( t * .7 ), .1 * Math.sin( t * .5 + 1 ) ] ) },
+			...facePoints.map( ( { name }, i ) => ( { target: target( uuid( 100 + i ), 'position' ), keys: keys( ( t, frame ) => poses[ frame ][ i ].place ) } ) )
+		] } ] }
+	};
+	await save( 'face-line', { title: 'Face in one line', scene, camera, scripts: { [ head.uuid ]: [ { name: 'One line', source: await source( 'face-line.js' ), enabled: true } ] } } );
+
+}
+
+// --- Body ----------------------------------------------------------------------
+
+{
+
+	const scene = new THREE.Scene();
+	scene.uuid = uuid( 1001 );
+	scene.background = new THREE.Color( 0x15171c );
+	const camera = new THREE.PerspectiveCamera( 35, 1, .1, 60 );
+	camera.uuid = uuid( 1002 );
+	camera.name = 'Director';
+	camera.position.set( 0, 1.2, 5 );
+	const rig = new THREE.Group();
+	rig.uuid = uuid( 1003 );
+	rig.name = 'Figure';
+	rig.userData.armature = { version: 1 };
+	scene.add( rig );
+
+	// A long-limbed figure, 1.8 m tall, arms a little out from the body. Heads and tails are in the rig.
+	const bones = new Map(), inverse = new THREE.Quaternion(), local = new THREE.Vector3();
+	const bone = ( name, parent, head, tail ) => {
+
+		const frame = bones.get( parent );
+		const inside = point => local.fromArray( point ).sub( frame.head ).applyQuaternion( inverse.copy( frame.quaternion ).invert() ).toArray();
+		const rest = frame ? boneRestFromPoints( THREE, inside( head ), inside( tail ) ) : boneRestFromPoints( THREE, head, tail );
+		const made = createBone( THREE, name, rest ), quaternion = new THREE.Quaternion().fromArray( rest.quaternion );
+		made.uuid = uuid( 1100 + bones.size );
+		( frame?.bone ?? rig ).add( made );
+		bones.set( name, { bone: made, head: new THREE.Vector3( ...head ), quaternion: frame ? quaternion.premultiply( frame.quaternion ) : quaternion } );
+
+	};
+	bone( 'Hips', null, [ 0, .96, 0 ], [ 0, 1.08, 0 ] );
+	bone( 'Spine', 'Hips', [ 0, 1.08, 0 ], [ 0, 1.26, 0 ] );
+	bone( 'Chest', 'Spine', [ 0, 1.26, 0 ], [ 0, 1.48, 0 ] );
+	bone( 'Neck', 'Chest', [ 0, 1.48, 0 ], [ 0, 1.58, .01 ] );
+	bone( 'Head', 'Neck', [ 0, 1.58, .01 ], [ 0, 1.81, .02 ] );
+	for ( const [ suffix, x ] of [ [ '.L', 1 ], [ '.R', - 1 ] ] ) {
+
+		bone( 'Clavicle' + suffix, 'Chest', [ x * .02, 1.45, 0 ], [ x * .17, 1.45, 0 ] );
+		bone( 'UpperArm' + suffix, 'Clavicle' + suffix, [ x * .17, 1.45, 0 ], [ x * .33, 1.19, 0 ] );
+		bone( 'Forearm' + suffix, 'UpperArm' + suffix, [ x * .33, 1.19, 0 ], [ x * .47, .94, .03 ] );
+		bone( 'Hand' + suffix, 'Forearm' + suffix, [ x * .47, .94, .03 ], [ x * .54, .8, .05 ] );
+		bone( 'Thigh' + suffix, 'Hips', [ x * .095, .94, 0 ], [ x * .105, .5, .015 ] );
+		bone( 'Shin' + suffix, 'Thigh' + suffix, [ x * .105, .5, .015 ], [ x * .11, .08, 0 ] );
+		bone( 'Foot' + suffix, 'Shin' + suffix, [ x * .11, .08, 0 ], [ x * .13, .01, .19 ] );
+
+	}
+	scene.userData.capture = { mode: 'body', rig: rig.uuid, intro: 'Draw with your whole body. The camera image stays on your device.' };
+
+	// A short phrase, danced through the same capture as a live body.
+	const dance = phrase( [
+		[ 0, {} ],
+		[ 1.4, { armL: [ 60, 10, 95, 20 ], armR: [ 25, 10, 15, 30 ], side: - 8, look: 20, legR: [ 10, 0, 6, 0 ] } ],
+		[ 2.6, { x: .15, armL: [ 165, 0, 172, 0 ], armR: [ 70, - 10, 40, 10 ], side: - 20, lean: - 6, tilt: - 15, legL: [ 3, 0, 0, 0 ], legR: [ 28, 0, 24, - 8 ], footR: 30 } ],
+		[ 3.8, { x: 0, armL: [ 60, 60, 20, 95 ], armR: [ 50, 55, 15, 100 ], bow: 42, nod: 15, legL: [ 14, 50, 6, - 42 ], legR: [ 14, 50, 6, - 42 ] } ],
+		[ 5, { x: - .25, armL: [ 95, 10, 100, 5 ], armR: [ 100, 5, 120, 0 ], bow: - 12, nod: - 15, yaw: 25, legL: [ 6, 0, 2, 0 ], legR: [ 8, 62, 4, - 25 ], footR: 35 } ],
+		[ 6.2, { x: - .3, z: .2, yaw: - 60, twist: - 25, armL: [ 85, 50, 80, 70 ], armR: [ 95, - 20, 110, - 10 ], bow: 6, legL: [ 10, 25, 4, - 20 ], legR: [ 14, - 22, 10, - 30 ], footR: 25 } ],
+		[ 7.6, { x: .2, z: .1, yaw: 15, side: 22, lean: 5, tilt: 18, armR: [ 160, 5, 175, 0 ], armL: [ 40, - 10, 70, 0 ], legR: [ 5, 0, 2, 0 ], legL: [ 48, 5, 46, 0 ], footL: 35 } ],
+		[ 8.8, { x: .1, armL: [ 30, 40, - 40, 60 ], armR: [ 30, 40, - 45, 50 ], bow: 20, nod: 20, yaw: 0, legL: [ 10, 25, 5, - 22 ], legR: [ 10, 25, 5, - 22 ] } ],
+		[ 10, { armL: [ 75, 0, 80, 5 ], armR: [ 75, 0, 80, 5 ], bow: - 6, nod: - 10 } ],
+		[ 11, {} ]
+	] );
+	const length = 11, fps = 30;
+	const engine = new Engine( { input: false } );
+	engine.setScene( scene );
+	const driver = new BodyCapture( { streams: engine.streams, scene, settings: { rig: rig.uuid } } );
+	driver.mirror = false;
+	const session = new CaptureSession( engine, driver, { name: 'Body' } );
+	engine.use( session );
+	engine.start();
+	const see = time => {
+
+		const { world, image, video } = landmarks( body( dance( time ) ) );
+		engine.streams.publish( 'vision.pose.world', world );
+		engine.streams.publish( 'vision.pose.landmarks', image );
+		engine.streams.publish( 'vision.video', video );
+
+	};
+	see( 0 );
+	driver.calibrate();
+	session.goLive();
+	for ( let i = 0; i < 20; i ++ ) engine.update( 1 / fps );
+	session.record();
+	for ( let i = 1; i <= length * fps; i ++ ) {
+
+		see( i / fps );
+		engine.update( 1 / fps );
+
+	}
+	const clip = { ...session.stop(), id: uuid( 1004 ), name: 'Sample' };
+	engine.stop();
+	for ( const { bone } of bones.values() ) {
+
+		const rest = bone.userData.armatureBone;
+		bone.position.fromArray( rest.position );
+		bone.quaternion.fromArray( rest.quaternion );
+
+	}
+	scene.userData = {
+		lesson: { title: 'Body in one line', instructions: 'Open this on a phone, or on a computer with a webcam, and press Play. Your body poses the armature called Figure, and its script draws one line around it. A take is keys on the bones: refine it on the timeline, or play it on another armature with the same bone names.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
+		capture: scene.userData.capture, timeline: { fps: 30, clips: [ clip ] }
+	};
+	await save( 'body-line', { title: 'Body in one line', scene, camera, scripts: { [ rig.uuid ]: [ { name: 'One line', source: await source( 'body-line.js' ), enabled: true } ] } } );
+
+}

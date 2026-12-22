@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=curve-editor';
+import { comboFromEvent } from '../Keymap.js?v=phrase-tools';
 
 export function bindGraphHistory( editor, panel ) {
 

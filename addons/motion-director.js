@@ -4,12 +4,20 @@
 // floor and capture the poses it must pass through. Each Generate adds a take as
 // an ordinary captured strip, so the timeline, retargeting and pose tools refine it.
 //
-// The model runs outside the page: tools/kimodo/server.py serves NVIDIA Kimodo on
-// this computer. The add-on speaks Kimodo's own constraint format and reads BVH.
+// Two models can make a take. ARDY Mini runs in this page on WebGPU and follows words.
+// NVIDIA Kimodo also follows paths and poses, and runs outside the page: see
+// tools/kimodo/server.py. The add-on speaks Kimodo's own constraint format and reads BVH.
 
 const FPS = 30, MAX_SECONDS = 10, MIN_SECONDS = 1;
 const PATH_STEP = 8; // Frames between path guides. Gaps leave room for weight shifts.
 const KEY = 'motionDirector';
+
+const ARDY = {
+	model: 'https://huggingface.co/intsuc/Llama-3-ARDY-Mini-Core40-Browser/resolve/1c21362effeecec0454bfc0d818661525ae6b387',
+	terms: 'https://huggingface.co/intsuc/Llama-3-ARDY-Mini-Core40-Browser/blob/1c21362effeecec0454bfc0d818661525ae6b387/MODEL_TERMS.md',
+	megabytes: { fp16: 690, fp32: 725 }, // The model and the ONNX runtime, as downloaded.
+	cache: 'ardy-mini-model-files-v1-' // The runtime's prefix in Cache Storage.
+};
 
 export const defaultBrief = { prompt: '', seconds: 5, start: 0, seed: 1, path: '', facePath: true, poses: [] };
 export const briefOf = rig => ( { ...defaultBrief, ...rig.userData[ KEY ] } );
@@ -61,10 +69,9 @@ export function capturePose( THREE, engine, scene, rig ) {
 
 }
 
-// Kimodo's skeleton as an armature, and how it stands next to the figure.
-function matchSkeleton( THREE, engine, skeleton, rig ) {
+// How a model's skeleton stands next to the figure.
+function matchSkeleton( THREE, engine, model, rig ) {
 
-	const model = engine.armatureFromBVH( THREE, engine.BVHLoader, skeleton.bvh, { name: 'Kimodo', scale: .01 } ).rig;
 	const modelParts = engine.humanoidParts( model ), figureParts = engine.humanoidParts( rig );
 	const modelFrames = engine.boneRestFrames( THREE, model ), figureFrames = engine.boneRestFrames( THREE, rig );
 	const modelBody = engine.bodyFrame( THREE, modelParts, modelFrames ), figureBody = engine.bodyFrame( THREE, figureParts, figureFrames );
@@ -77,8 +84,7 @@ function matchSkeleton( THREE, engine, skeleton, rig ) {
 	}, 0 );
 	const scale = legs( modelParts, modelFrames ) / legs( figureParts, figureFrames );
 	const home = figureFrames.get( figureParts.hips ).head.clone().applyQuaternion( turn ).multiplyScalar( scale );
-	// Standing hips meet standing hips. Limb lengths differ, so matching the feet would sink one of them.
-	return { model, modelFrames, turn, scale, home, lift: skeleton.hips - home.y };
+	return { modelFrames, turn, scale, home, toModel: point => rig.worldToLocal( point.clone() ).applyQuaternion( turn ).multiplyScalar( scale ) };
 
 }
 
@@ -94,9 +100,11 @@ export function buildRequest( THREE, engine, { rig, brief, skeleton, path = null
 	if ( !( seconds >= MIN_SECONDS && seconds <= MAX_SECONDS ) ) throw new Error( `Choose a length from ${ MIN_SECONDS } to ${ MAX_SECONDS } seconds.` );
 	if ( ! brief.prompt.trim() && ! brief.poses.length && ! path ) throw new Error( 'Describe the movement, choose a floor path or add a pose.' );
 	const frames = Math.round( seconds * FPS ), last = frames - 1;
-	const fit = matchSkeleton( THREE, engine, skeleton, rig );
-	const { model, modelFrames, turn, scale, lift } = fit;
-	const walk = path && floorPath( path.map( point => rig.worldToLocal( point.clone() ).applyQuaternion( turn ).multiplyScalar( scale ) ) );
+	const model = engine.armatureFromBVH( THREE, engine.BVHLoader, skeleton.bvh, { name: 'Kimodo', scale: .01 } ).rig;
+	const { modelFrames, home, toModel } = matchSkeleton( THREE, engine, model, rig );
+	// Standing hips meet standing hips. Limb lengths differ, so matching the feet would sink one of them.
+	const lift = skeleton.hips - home.y;
+	const walk = path && floorPath( path.map( toModel ) );
 
 	const posed = new Map(); // One pose per frame. A later one at the same frame wins.
 	for ( const pose of brief.poses ) if ( pose.time >= 0 && pose.time <= seconds + 1e-6 ) posed.set( Math.min( last, Math.round( pose.time * FPS ) ), pose );
@@ -120,7 +128,7 @@ export function buildRequest( THREE, engine, { rig, brief, skeleton, path = null
 
 	const start = walk ? walk.at( 0 ) : null;
 	const first = indices[ 0 ] === 0 ? poses[ 0 ] : null;
-	const origin = start ? start.point : first ? [ first.root[ 0 ], first.root[ 2 ] ] : [ fit.home.x, fit.home.z ];
+	const origin = start ? start.point : first ? [ first.root[ 0 ], first.root[ 2 ] ] : [ home.x, home.z ];
 	const local = ( [ x, z ] ) => [ x - origin[ 0 ], z - origin[ 1 ] ];
 	const constraints = [];
 	if ( poses.length ) constraints.push( {
@@ -205,6 +213,61 @@ export function takeClip( THREE, engine, { rig, bvh, origin, lift, name } ) {
 
 }
 
+/**
+ * Fit ARDY Mini's answer to the figure.
+ *
+ * `motion` is `{ fps, frames, joints, rotations, shift }`: joint positions in metres, each joint's turn from
+ * the T-pose relative to its parent as row-major 3×3 matrices, and an optional correction for the whole body.
+ * `skeleton` is the model manifest's. The take starts where the figure stands, or at the beginning of `path`.
+ */
+export function browserTakeClip( THREE, engine, { rig, motion, skeleton, path = null, facePath = true, name } ) {
+
+	const { fps, frames, joints, rotations, shift } = motion, count = skeleton.joint_names.length, hips = skeleton.root_index;
+	const model = new THREE.Group();
+	model.name = 'ARDY Mini';
+	const bones = skeleton.joint_names.map( joint => Object.assign( new THREE.Bone(), { name: joint } ) );
+	bones.forEach( ( bone, i ) => {
+
+		const parent = skeleton.parents[ i ];
+		bone.position.fromArray( skeleton.neutral_joints[ i ] );
+		if ( parent >= 0 ) bone.position.sub( new THREE.Vector3( ...skeleton.neutral_joints[ parent ] ) );
+		( bones[ parent ] ?? model ).add( bone );
+
+	} );
+
+	const times = Array.from( { length: frames }, ( _, frame ) => frame / fps );
+	const place = Array.from( { length: frames }, ( _, frame ) => new THREE.Vector3().fromArray( joints, ( frame * count + hips ) * 3 ).add( new THREE.Vector3().fromArray( shift ?? [ 0, 0, 0 ], shift ? frame * 3 : 0 ) ) );
+	const matrix = new THREE.Matrix4();
+	const turns = bones.map( ( _, joint ) => times.map( ( _, frame ) => {
+
+		const [ a, b, c, d, e, f, g, h, i ] = rotations.subarray( ( frame * count + joint ) * 9 );
+		return new THREE.Quaternion().setFromRotationMatrix( matrix.set( a, b, c, 0, d, e, f, 0, g, h, i, 0, 0, 0, 0, 1 ) );
+
+	} ) );
+	// The fit reads only the rest pose, so it can be measured before the take is put in place.
+	const { home, toModel } = matchSkeleton( THREE, engine, engine.armatureFromSkeleton( THREE, model.clone(), { clips: [] } ).rig, rig );
+	const start = path ? floorPath( path.map( toModel ) ).at( 0 ) : null;
+	if ( start && facePath ) {
+
+		const hip = side => new THREE.Vector3().fromArray( joints, skeleton.joint_names.indexOf( side + 'UpLeg' ) * 3 );
+		const across = hip( 'Left' ).sub( hip( 'Right' ) );
+		const yaw = new THREE.Quaternion().setFromAxisAngle( new THREE.Vector3( 0, 1, 0 ), start.angle - Math.atan2( - across.z, across.x ) );
+		for ( const point of place ) point.applyQuaternion( yaw );
+		for ( const turn of turns[ hips ] ) turn.premultiply( yaw );
+
+	}
+	const [ x, z ] = start?.point ?? [ home.x, home.z ];
+	const move = new THREE.Vector3( x - place[ 0 ].x, 0, z - place[ 0 ].z );
+	for ( const point of place ) point.add( move );
+	const tracks = [
+		new THREE.VectorKeyframeTrack( bones[ hips ].uuid + '.position', times, place.flatMap( point => point.toArray() ) ),
+		...bones.map( ( bone, i ) => new THREE.QuaternionKeyframeTrack( bone.uuid + '.quaternion', times, turns[ i ].flatMap( turn => turn.toArray() ) ) )
+	];
+	const { clips: [ clip ] } = engine.armatureFromSkeleton( THREE, model, { clips: [ new THREE.AnimationClip( name, times.at( - 1 ), tracks ) ] } );
+	return engine.retargetMotion( THREE, model, clip, rig, { fps: FPS, name } ).clip;
+
+}
+
 /** Takes made for a figure, oldest first: `[ { clip, strip, seed, prompt } ]`. */
 export function takesOf( rig, timeline ) {
 
@@ -231,13 +294,157 @@ async function ask( server, path, body ) {
 
 }
 
+/**
+ * ARDY Mini in this page. `state.status` is checking, unavailable, missing, downloading or ready.
+ *
+ * Only `download()` may fetch the model, and only a person's click calls it. `generate()` refuses instead.
+ */
+export function browserModel( { load, changed = () => {}, storage = globalThis.caches } ) {
+
+	const state = { status: 'checking', progress: 0, megabytes: 0, reason: '' };
+	let runtime = null, variant = '', abort = null, opening = null, closed = false;
+	const set = change => { Object.assign( state, change ); changed(); };
+	const address = () => `${ ARDY.model }/${ variant }/`;
+
+	// A finished download leaves a marker. Reading it needs no network.
+	async function saved() {
+
+		for ( const name of await storage?.keys() ?? [] ) {
+
+			if ( ! name.startsWith( ARDY.cache ) ) continue;
+			const entries = await ( await storage.open( name ) ).keys();
+			if ( entries.some( ( { url } ) => url.startsWith( address() ) && url.includes( 'ardy-model-cache-complete' ) ) ) return true;
+
+		}
+		return false;
+
+	}
+
+	async function check() {
+
+		try {
+
+			const { getWebGpuCapabilities, preferredModelVariant } = await load();
+			variant = preferredModelVariant( ( await getWebGpuCapabilities() ).shaderF16 );
+			set( { status: await saved() ? 'ready' : 'missing', megabytes: ARDY.megabytes[ variant ] } );
+
+		} catch ( error ) {
+
+			set( { status: 'unavailable', reason: error.message } );
+
+		}
+
+	}
+
+	async function open( signal, onProgress ) {
+
+		const { BrowserArdyRuntime, loadModelAssets, markModelCacheComplete } = await load();
+		const assets = await loadModelAssets( address(), onProgress, signal );
+		const opened = await BrowserArdyRuntime.create( assets, { signal } );
+		if ( closed ) { await opened.dispose(); throw new Error( 'Motion Director was turned off.' ); }
+		runtime = opened;
+		await markModelCacheComplete( assets );
+
+	}
+
+	const ready = check();
+	return {
+		state, ready,
+
+		async download() {
+
+			await ready;
+			if ( state.status !== 'missing' ) return;
+			abort = new AbortController();
+			set( { status: 'downloading', progress: 0 } );
+			// Ask the browser not to clear a download this size on its own.
+			navigator.storage?.persist?.().catch( () => {} );
+			try {
+
+				await open( abort.signal, ( { stage, completed, total } ) => {
+
+					const progress = stage === 'downloading-model' ? Math.floor( completed / total * 100 ) : 100;
+					if ( progress !== state.progress ) set( { progress } );
+
+				} );
+				set( { status: 'ready' } );
+
+			} catch ( error ) {
+
+				const stopped = abort.signal.aborted;
+				set( { status: 'missing' } );
+				if ( ! stopped ) throw error;
+
+			} finally {
+
+				abort = null;
+
+			}
+
+		},
+
+		cancel: () => abort?.abort(),
+
+		async generate( { prompt, seconds, seed } ) {
+
+			await ready;
+			if ( state.status === 'unavailable' ) throw new Error( `ARDY Mini can’t run here. ${ state.reason }` );
+			if ( state.status === 'downloading' ) throw new Error( 'ARDY Mini is still downloading.' );
+			const missing = () => new Error( 'ARDY Mini isn’t downloaded yet. A person needs to click its Download button under N → Motion → Takes.' );
+			if ( state.status !== 'ready' ) throw missing();
+			const { fetchModelManifest, inspectModelCache, postprocessMotion } = await load();
+			if ( ! runtime ) {
+
+				// The browser may have cleared part of it since. Never fetch it again unasked.
+				if ( ! ( await inspectModelCache( await fetchModelManifest( address() ) ) ).complete ) { set( { status: 'missing' } ); throw missing(); }
+				opening ??= open().finally( () => { opening = null; } );
+				await opening;
+
+			}
+			const { skeleton, dimensions, generation } = runtime.manifest;
+			const frames = Math.round( seconds * dimensions.fps );
+			if ( frames > generation.max_frames ) throw new Error( `ARDY Mini makes takes up to ${ generation.max_frames / dimensions.fps } seconds long.` );
+			const made = await runtime.generate( { prompt, seed, durationFrames: Math.max( frames, generation.min_frames ) } );
+			if ( ! made.localRotations ) throw new Error( 'ARDY Mini sent a take without joint rotations.' );
+			const at = joint => skeleton.joint_names.indexOf( joint );
+			const { rootTranslations } = postprocessMotion( {
+				positions: made.joints, frameCount: made.frameCount, jointCount: skeleton.joint_names.length, rootJointIndex: skeleton.root_index,
+				...( made.footContacts ? { contacts: { values: made.footContacts, channels: 4, jointIndices: [ 'LeftFoot', 'LeftToeBase', 'RightFoot', 'RightToeBase' ].map( at ) } } : {} )
+			} );
+			// A take shorter than the model's shortest is cut to length.
+			return { skeleton, motion: { fps: dimensions.fps, frames, joints: made.joints, rotations: made.localRotations, shift: rootTranslations } };
+
+		},
+
+		async remove() {
+
+			await runtime?.dispose();
+			runtime = null;
+			await ( await load() ).clearModelCache();
+			set( { status: 'missing', progress: 0 } );
+
+		},
+
+		dispose() {
+
+			closed = true;
+			abort?.abort();
+			runtime?.dispose();
+			runtime = null;
+
+		}
+	};
+
+}
+
 // Engine modules sit next to the add-on. A blob-loaded copy finds them by its saved address.
+const addressOf = addon => addon.url || new URL( 'addons/motion-director.js', document.baseURI ).href;
 let loading = null;
 function loadEngine( addon ) {
 
 	loading ??= ( async () => {
 
-		const base = addon.url || new URL( 'addons/motion-director.js', document.baseURI ).href;
+		const base = addressOf( addon );
 		const load = path => import( /* @vite-ignore */ new URL( path, base ).href );
 		const [ armature, pose, humanoid, imports, retarget, sampler, timeline, loader ] = await Promise.all( [
 			...[ 'Armature', 'ArmaturePose', 'Humanoid', 'SkeletonImport', 'Retarget', 'MotionSampler' ].map( name => load( `../engine/rigging/${ name }.js` ) ),
@@ -286,10 +493,11 @@ const STYLE = `.md-panel { display: grid; gap: 8px; }
 export default {
 	id: 'threeditor.motion-director',
 	name: 'Motion Director',
-	version: '1.0.0',
-	description: 'Direct generated movement with words, a drawn floor path and poses. Needs the Kimodo server from tools/kimodo running on your computer.',
+	version: '1.1.0',
+	description: 'Direct generated movement with words, a drawn floor path and poses. ARDY Mini runs in the browser after a download you start. Kimodo runs on your computer.',
 
 	options: {
+		model: { type: 'string', default: 'ardy', options: { ardy: 'ARDY Mini, in this browser', kimodo: 'Kimodo, on this computer' }, label: 'Model' },
 		server: { type: 'string', default: 'http://127.0.0.1:5330', label: 'Kimodo address', preference: true }
 	},
 
@@ -300,6 +508,10 @@ export default {
 		const refresh = () => refreshers.forEach( update => update() );
 		let busy = null, message = '';
 		const skeletons = new Map();
+		let runtime = null;
+		const inBrowser = ctx.options.model !== 'kimodo';
+		const ardy = inBrowser ? browserModel( { changed: refresh, load: () => runtime ??= import( /* @vite-ignore */ new URL( 'vendor/ardy-mini/ardy.module.js', addressOf( addon ) ).href ).catch( error => { runtime = null; throw error; } ) } ) : null;
+		if ( ardy ) onCleanup( () => ardy.dispose() );
 
 		const isRig = object => !! object?.userData.armature;
 		const figure = () => {
@@ -354,28 +566,46 @@ export default {
 
 		}
 
+		// Both answer with a function that fits the take to the figure once it has a name.
+		async function askKimodo( engine, rig, brief, path ) {
+
+			const server = ctx.options.server;
+			if ( ! skeletons.has( server ) ) skeletons.set( server, await ( await ask( server, '/skeleton' ) ).json() );
+			const { request, origin, lift } = buildRequest( THREE, engine, { rig, brief, skeleton: skeletons.get( server ), path } );
+			const bvh = await ( await ask( server, '/generate', request ) ).text();
+			return name => takeClip( THREE, engine, { rig, bvh, origin, lift, name } );
+
+		}
+
+		async function askArdy( engine, rig, brief, path ) {
+
+			if ( ! brief.prompt ) throw new Error( 'Describe the movement. ARDY Mini works from words.' );
+			const { skeleton, motion } = await ardy.generate( brief );
+			return name => browserTakeClip( THREE, engine, { rig, motion, skeleton, path, facePath: brief.facePath, name } );
+
+		}
+
 		async function generate( uuid ) {
 
-			if ( busy ) throw new Error( 'Kimodo is already working on a take.' );
+			if ( busy ) throw new Error( 'A take is already being made.' );
 			editable();
-			const rig = requireFigure( uuid ), brief = briefOf( rig ), server = ctx.options.server;
+			const rig = requireFigure( uuid ), brief = briefOf( rig );
 			busy = rig;
-			message = 'Waiting for Kimodo…';
+			message = inBrowser ? 'Making a take in this browser…' : 'Waiting for Kimodo…';
 			refresh();
 			try {
 
 				const engine = await loadEngine( addon );
-				if ( ! skeletons.has( server ) ) skeletons.set( server, await ( await ask( server, '/skeleton' ) ).json() );
 				const line = brief.path ? editor.objectByUuid( brief.path ) : null;
 				if ( brief.path && ! line ) throw new Error( 'The floor path was deleted. Choose another one.' );
 				rig.updateWorldMatrix( true, false );
-				const { request, origin, lift } = buildRequest( THREE, engine, { rig, brief, skeleton: skeletons.get( server ), path: line && pathPoints( THREE, line ) } );
-				const bvh = await ( await ask( server, '/generate', request ) ).text();
-				if ( editor.objectByUuid( rig.uuid ) !== rig ) throw new Error( 'The figure was removed while Kimodo was working.' );
+				const path = line && pathPoints( THREE, line ), prompt = brief.prompt.trim(), seed = Math.round( brief.seed );
+				const fit = await ( inBrowser ? askArdy : askKimodo )( engine, rig, { ...brief, prompt, seed }, path );
+				if ( editor.objectByUuid( rig.uuid ) !== rig ) throw new Error( 'The figure was removed while the take was being made.' );
 				editable();
 				const name = `Take ${ takesOf( rig, engine.timelineData( editor.scene ) ).length + 1 }`;
-				const clip = takeClip( THREE, engine, { rig, bvh, origin, lift, name } );
-				clip.userData = { [ KEY ]: { seed: request.seed, prompt: request.prompt } };
+				const clip = fit( name );
+				clip.userData = { [ KEY ]: { seed, prompt, model: inBrowser ? 'ardy' : 'kimodo' } };
 				const animations = new commands.SetValueCommand( editor, rig, 'animations', [ ...rig.animations, clip ] );
 				animations.updatable = false;
 				const strip = { id: THREE.MathUtils.generateUUID(), name, start: brief.start, duration: clip.duration, tracks: [], animation: { object: rig.uuid, clip: clip.uuid } };
@@ -386,12 +616,12 @@ export default {
 
 				} );
 				// The next take differs unless the artist types this seed again.
-				const next = new commands.SetValueCommand( editor, rig, 'userData', { ...rig.userData, [ KEY ]: { ...briefOf( rig ), seed: request.seed + 1 } } );
+				const next = new commands.SetValueCommand( editor, rig, 'userData', { ...rig.userData, [ KEY ]: { ...briefOf( rig ), seed: seed + 1 } } );
 				next.updatable = false;
 				execute( new commands.MultiCmdsCommand( editor, [ animations, place, next ] ), 'Generate Take' );
 				show();
 				message = `${ name } is on the timeline.`;
-				return { take: clip.uuid, name, strip: strip.id, seed: request.seed, duration: clip.duration };
+				return { take: clip.uuid, name, strip: strip.id, seed, duration: clip.duration };
 
 			} catch ( error ) {
 
@@ -425,6 +655,47 @@ export default {
 			} ), 'Choose Take' );
 			show();
 			refresh();
+
+		}
+
+		// What ARDY Mini needs or leaves out, with the download offered and never started for someone.
+		function ardyNotes( brief ) {
+
+			const { status, megabytes, progress, reason } = ardy.state;
+			const note = ( ...content ) => {
+
+				const element = document.createElement( 'p' );
+				element.className = 'addon-status';
+				element.append( ...content );
+				return element;
+
+			};
+			const notes = [];
+			if ( status === 'unavailable' ) return [ note( `ARDY Mini can’t run here. ${ reason }` ) ];
+			if ( status === 'checking' ) return [ note( 'Checking this browser…' ) ];
+			if ( status === 'missing' ) {
+
+				const terms = document.createElement( 'a' );
+				Object.assign( terms, { href: ARDY.terms, target: '_blank', rel: 'noopener', textContent: 'Model terms' } );
+				notes.push(
+					note( `ARDY Mini is a ${ megabytes } MB download, kept in this browser. Use Wi-Fi. It hasn’t been tested on phones.` ),
+					note( 'Built with Meta Llama 3. Licensed by NVIDIA Corporation under the NVIDIA Open Model License. ', terms ),
+					button( `Download ${ megabytes } MB`, 'Download ARDY Mini to this browser', attempt( () => { message = ''; return ardy.download(); } ) )
+				);
+
+			} else if ( status === 'downloading' ) notes.push(
+				note( progress < 100 ? `Downloading ARDY Mini: ${ progress }% of ${ megabytes } MB` : 'Starting ARDY Mini…' ),
+				button( 'Stop', 'Stop the download. It carries on from here next time.', () => ardy.cancel() )
+			);
+			else {
+
+				if ( brief.path || brief.poses.length ) notes.push( note( `ARDY Mini follows the words only. ${ brief.path ? 'The take starts where the floor path begins. ' : '' }Use Kimodo to follow a path or poses.` ) );
+				const remove = button( 'Remove download', `Free the ${ megabytes } MB ARDY Mini uses in this browser`, attempt( () => ardy.remove() ) );
+				remove.disabled = !! busy;
+				notes.push( remove );
+
+			}
+			return notes;
 
 		}
 
@@ -539,13 +810,18 @@ export default {
 				list.append( line );
 
 			}
-			const run = button( busy ? 'Generating…' : 'Generate take', 'Ask Kimodo for a new take. Earlier takes stay on the timeline, muted.', () => generate().catch( () => {} ) );
-			run.disabled = !! busy;
+			const model = document.createElement( 'select' );
+			model.append( new Option( 'ARDY Mini, in this browser', 'ardy' ), new Option( 'Kimodo, on this computer', 'kimodo' ) );
+			model.value = inBrowser ? 'ardy' : 'kimodo';
+			model.disabled = !! busy || ardy?.state.status === 'downloading';
+			model.onchange = () => { model.blur(); attempt( () => ctx.setOptions( { model: model.value } ) )(); };
+			const run = button( busy ? 'Generating…' : 'Generate take', 'Make a new take. Earlier takes stay on the timeline, muted.', () => generate().catch( () => {} ) );
+			run.disabled = !! busy || !! ardy && ardy.state.status !== 'ready';
 			const status = document.createElement( 'p' );
 			status.className = 'addon-status';
 			status.setAttribute( 'role', 'status' );
 			status.textContent = message;
-			body.append( list, run, status );
+			body.append( list, row( 'Model', model ), ...( ardy ? ardyNotes( briefOf( rig ) ) : [] ), run, status );
 
 		} ) } );
 
@@ -573,7 +849,7 @@ export default {
 			inputSchema: { type: 'object', properties: { armature } }, run: ( { armature: uuid } ) => addPose( uuid )
 		} );
 		addTool( {
-			name: 'generate', description: 'Generate a take from the direction and place it on the timeline. Earlier takes are muted, not removed. Needs the Kimodo server. Can take minutes.',
+			name: 'generate', description: 'Generate a take from the direction and place it on the timeline. Earlier takes are muted, not removed. ARDY Mini follows only the prompt, and a person must have downloaded it first. Kimodo also follows the path and poses, and needs its server. Can take minutes.',
 			inputSchema: { type: 'object', properties: { armature } }, run: ( { armature: uuid } ) => generate( uuid )
 		} );
 		addTool( {

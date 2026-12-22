@@ -48,11 +48,11 @@ async function home() {
 
 	const row = ( title, load ) => h( 'button', { class: 'row', onclick: () => open( load ) }, title );
 	const folder = entries => entries.map( entry => entry.children ?
-		h( 'details', {}, h( 'summary', {}, entry.title[ 0 ].toUpperCase() + entry.title.slice( 1 ) ), ...folder( entry.children ) ) :
+		h( 'details', { open: entry.title === 'Phone capture' }, h( 'summary', {}, entry.title[ 0 ].toUpperCase() + entry.title.slice( 1 ) ), ...folder( entry.children ) ) :
 		row( entry.title, () => readProjectURL( new URL( entry.file, editorBase ), {
 			title: entry.title, assets: ( entry.assets || [] ).map( asset => [ 'assets/' + asset.path, new URL( asset.file, editorBase ).href ] )
 		} ) ) );
-	const examples = [ h( 'h2', {}, 'Examples' ), ...folder( exampleCatalog ) ];
+	const examples = [ h( 'h2', {}, 'Examples' ), ...folder( [ ...exampleCatalog ].sort( ( a, b ) => ( b.title === 'Phone capture' ) - ( a.title === 'Phone capture' ) ) ) ];
 	$( 'projects' ).replaceChildren( ...examples );
 	try {
 
@@ -289,6 +289,16 @@ async function play() {
 			! player.engine.cameraOptions && ! player.opticalSource && look,
 			tunable && h( 'button', { onclick: tune }, 'Tune' ) )
 	);
+	// A capture project records into the scene that is playing. Keep the takes in the project.
+	player.streams.on( 'capture.play', () => { if ( ! own.playing ) pause.click(); } );
+	player.streams.on( 'capture.change', ( { timeline } ) => {
+
+		if ( ! project.json.scene.object.userData ) project.json.scene.object.userData = {};
+		project.json.scene.object.userData.timeline = structuredClone( timeline );
+		unsaved = true;
+		if ( scrub ) scrub.max = player.engine.duration;
+
+	} );
 	const inputs = layer.querySelector( '.player-streams' );
 	if ( inputs ) inputs.open = true;
 	const failures = player.engine.addons?.errors || [];

@@ -170,6 +170,22 @@ engine.use( new TakePlayback( take, { offset: engine.time } ) );                
 
 While a clip drives a property, pause anything else that writes to it, such as a camera controller. When the clip ends, the timeline restores the value from before the clip.
 
+### Live capture
+
+`FaceCapture` moves a head and the landmarks on it from the `vision.face.landmarks` stream. The landmarks are children of the head with `userData.landmark`, a MediaPipe face landmark number; paired names end in `.L` and `.R`. `CaptureSession` records what a driver like this moves, keeps each take as a timeline clip, and plays the chosen one in a loop.
+
+```js
+const face = new FaceCapture( { streams: engine.streams, scene, settings: { head: head.uuid } } );
+const session = new CaptureSession( engine, face, { name: 'Face', onChange: timeline => save( timeline ) } );
+engine.use( session );
+session.goLive();
+session.record( 10 ); // seconds
+```
+
+`BodyCapture` does the same for a humanoid armature, with `settings: { rig: rig.uuid }`. It follows `vision.pose.world`, copies the directions of the limbs onto the bones, and keeps the lower foot on the floor. The armature has to face +Z at rest, with bones that `humanoidParts` recognises. Its takes are bone keys.
+
+A driver is any `{ targets(), update( delta ), ready }`. With `scene.userData.capture = { mode: 'face', head: uuid }` or `{ mode: 'body', rig: uuid }`, `playApp` adds the camera and recording controls. They emit `capture.calibrate` when the performer sets a neutral pose and `capture.change` when the takes change.
+
 ## Player
 
 `Player` plays an editor export and owns the renderer, canvas, and loop. It adds projector output, post-processing, compositor graphs, lens rendering, and splat rendering.
@@ -218,6 +234,7 @@ A strip plays one of three things: its own `tracks`, a shared action (`action: i
 | `blend` | `replace` (default), `combine`, `add`, `subtract`, or `multiply`, with Blender's formulas. `combine` multiplies rotations in the bone's own space, for corrections over captured motion. A captured strip blends relative to its first frame. |
 | `influence`, `fadeIn`, `fadeOut` | Weight, and seconds of fade. |
 | `extrapolate` | `nothing` (default), `hold`, or `holdForward` outside the strip's time. |
+| `move` | `{ x, z, turn }` places a strip that uses `replace` on the floor: it turns the rig's top bones, or an object the strip moves itself, by `turn` degrees about the vertical, then moves them. The keys stay as they are. Set it with `editStrip( doc, id, { moveX, moveZ, turn } )`. |
 | `mute` | Leaves the strip out. `timeline.tracks`, a list of `{ layer, name?, mute?, solo? }`, does the same for whole layers. |
 
 Change these with `editStrip( doc, id, { scale, repeat, … } )` on a copy of the document. `addStrip`, `duplicateLinked`, `makeAction`, `unlinkAction` and `editTrack` cover the other edits, and the editor and its agent tools use the same functions.
@@ -225,6 +242,10 @@ Change these with `editStrip( doc, id, { scale, repeat, … } )` on a copy of th
 A key is `{ time, value, interpolation }`. `interpolation` is `linear`, `ease`, `hold`, `bezier`, or an easing curve (`sine`, `quad`, `cubic`, `quart`, `quint`, `expo`, `circ`, `back`, `bounce`, `elastic`) with `easing: 'in'` or `'out'`; without `easing` it acts on both ends. Bézier keys on numbers and vectors take `handles: 'auto'`, or slopes per second in `inTangent` and `outTangent`, as a list for a vector.
 
 A track can carry `modifiers`, set with `setModifiers( doc, stripId, targetId( target ), list )`: `{ type: 'cycles', mode: 'repeat' | 'offset' | 'mirror', before, after }`, `{ type: 'noise', strength, size, seed }` and `{ type: 'stepped', step }`. They apply in the order stepped, cycles, noise, and give the same result on every playback.
+
+`chainStrips( doc, ids, runtime, { overlap, align } )` plays strips one after another. Strips of one figure cross-fade over `overlap` seconds, and each gets a `move` that carries on from the place and facing of the one before. `runtime` is a `TimelineRuntime` on the same scene.
+
+`smoothKeys( doc, keys, { amount, size } )` pulls keys toward the average within `size` seconds on each side, or pushes them away when `amount` is negative. `simplifyKeys( doc, keys, { angle, distance } )` removes keys that straight interpolation recreates.
 
 `findKeys( doc, { strips, channels?, from?, to? } )` chooses keys by scene time. Pass what it returns to `moveKeys( doc, keys, { offset, scale, pivot } )`, `setKeyStyle`, `copyKeys` or `deleteKeys`, and paste a copy with `pasteKeys( doc, copied, time )`. To edit captured motion, `bakeAnimation( object, clip, { angle, distance } )` returns keyed tracks without the samples that interpolation recreates, and `bakeStrip( doc, id, tracks )` puts them on the strip.
 

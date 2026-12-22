@@ -7,6 +7,7 @@ import { addStrip, duplicateLinked, editStrip, editTrack, INTERPOLATIONS, makeAc
 import { MODIFIERS, setModifiers } from '../../../engine/animation/TimelineCurves.js';
 import { EASING_DIRECTIONS } from '../../../engine/animation/Easing.js';
 import { deleteKeys, findKeys, HANDLE_TYPES, KEY_TYPES, keySpan, moveKeys, setKeyStyle } from '../../../engine/animation/TimelineKeys.js';
+import { simplifyKeys, smoothKeys } from '../../../engine/animation/KeyRefine.js';
 import { EXTRAPOLATION } from '../../../engine/animation/TimelineStrips.js';
 
 // Agent tools for the timeline. Each one is the same edit the Nonlinear
@@ -25,6 +26,7 @@ export function addTimelineTools( editor, add ) {
 		influence: number( 'Weight', { minimum: 0, maximum: 1 } ), fadeIn: number( 'Seconds', { minimum: 0 } ), fadeOut: number( 'Seconds', { minimum: 0 } ),
 		blend: { type: 'string', enum: BLEND_MODES, description: 'combine lays corrections over the motion below; bone rotations multiply in the bone\'s own space' },
 		extrapolate: { type: 'string', enum: EXTRAPOLATION, description: 'What shows outside the strip' }, mute: flag,
+		moveX: number( 'Places the whole phrase on the floor, on a strip that uses replace blending. In the units of the rig\'s parent' ), moveZ: number( 'As moveX' ), turn: number( 'Degrees about the vertical through the rig\'s origin, before the move' ),
 		target: { type: 'string', description: 'Rig uuid to play the motion on instead of the one it was made on, matched by bone name. Empty string clears it.' }
 	};
 	const read = target => editor.timeline.read( target );
@@ -82,6 +84,23 @@ export function addTimelineTools( editor, add ) {
 		return run ? editor.timeline.edit( 'Edit strip', run ) : editor.timeline.editClip( id, operation, time );
 
 	} );
+	add( 'timeline_chain_strips', 'Play strips one after another, in order of their start. Strips of the same figure overlap and cross-fade, and each is moved and turned on the floor (moveX, moveZ, turn) to carry on from where the one before it is. Returns the strips that changed. Supports undo.', {
+		strips: { type: 'array', items: str, minItems: 2 }, overlap: number( 'Seconds of cross-fade. Default 0.5', { minimum: 0 } ), align: { type: 'boolean', description: 'Match place and facing. Default true' }
+	}, [ 'strips' ], ( { strips, ...options } ) => editor.timeline.chain( strips, options ).map( summary ) );
+	add( 'timeline_refine_keys', 'Smooth, exaggerate or simplify keyframes: every key of the given strips, or only those on some targets or between two scene times. smooth pulls keys toward the average around them, exaggerate pushes them away from it, and simplify removes keys that straight interpolation recreates. Captured motion needs timeline_bake_strip first. Supports undo.', {
+		strips: { type: 'array', items: str, minItems: 1 }, targets: { type: 'array', items: target }, from: number( 'First scene second to include' ), to: number( 'Last scene second to include' ),
+		operation: { type: 'string', enum: [ 'smooth', 'exaggerate', 'simplify' ] }, amount: number( 'smooth: 0 to 1, default 0.5. exaggerate: 0.25 makes departures from the average a quarter larger, the default', { minimum: 0 } ),
+		size: number( 'Seconds on each side to average over. Default 0.25 to smooth and 1 to exaggerate', { exclusiveMinimum: 0 } ),
+		angle: number( 'simplify: largest rotation error in degrees. Default 1', { minimum: 0 } ), distance: number( 'simplify: largest other error, as a share of how far the channel moves. Default 0.01', { minimum: 0 } )
+	}, [ 'strips', 'operation' ], ( { strips, targets, from, to, operation, amount, size, angle, distance } ) => editor.timeline.edit( operation[ 0 ].toUpperCase() + operation.slice( 1 ) + ' keyframes', doc => {
+
+		const keys = findKeys( doc, { strips, channels: targets?.map( targetId ), from, to } ), span = keySpan( doc, keys );
+		if ( ! span ) throw new Error( 'No keyframes match. Captured motion has none until timeline_bake_strip turns it into keys.' );
+		if ( operation === 'simplify' ) return { before: span.count, after: keySpan( doc, simplifyKeys( doc, keys, { angle, distance } ) ).count };
+		smoothKeys( doc, keys, operation === 'smooth' ? { amount, size } : { amount: - ( amount ?? .25 ), size: size ?? 1 } );
+		return { changed: span.count };
+
+	} ) );
 	add( 'timeline_edit_track', 'Name, mute or solo a track (layer). While any track is solo, only solo tracks play. Supports undo.', {
 		layer: { type: 'integer' }, name: str, mute: flag, solo: flag
 	}, [ 'layer' ], ( { layer, ...patch } ) => editor.timeline.edit( 'Edit track', doc => editTrack( doc, layer, patch ) ) );

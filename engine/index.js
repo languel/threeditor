@@ -20,6 +20,8 @@ export { TimelineRuntime } from './animation/TimelineRuntime.js';
 export { timelineData, timelineEnd, valueAt, putKey, targetId, clipTracks, clipSourceTime, clipSceneTime, clipSceneTimes } from './animation/TimelineData.js';
 export { activeStrips } from './animation/TimelineStrips.js';
 export { copyKeys, deleteKeys, findKeys, moveKeys, pasteKeys, setKeyStyle } from './animation/TimelineKeys.js';
+export { smoothKeys, simplifyKeys } from './animation/KeyRefine.js';
+export { chainStrips } from './animation/StripChain.js';
 export { setModifiers, trackValue } from './animation/TimelineCurves.js';
 export { bakeAnimation, bakeStrip } from './animation/KeyBake.js';
 export { addStrip, editStrip, editTrack, makeAction, unlinkAction, duplicateLinked } from './animation/TimelineEdit.js';
@@ -38,6 +40,11 @@ export { BodyPoser, pinnableBones } from './rigging/BodyPoser.js';
 export { createCameraController } from './camera/CameraController.js';
 export { StreamRouter } from './streams/StreamRouter.js';
 export { MediaStreams } from './streams/MediaStreams.js';
+
+// Capture from a phone or webcam
+export { CaptureSession } from './capture/CaptureSession.js';
+export { BodyCapture } from './capture/BodyCapture.js';
+export { FaceCapture } from './capture/FaceCapture.js';
 
 // Scripts
 export { scriptParams } from './scripting/ScriptParams.js';

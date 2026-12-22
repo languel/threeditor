@@ -27,7 +27,7 @@ Kimodo doesn't load in PyTorch 2.16, which removed `torch.jit.script`. This setu
 PYTHONPATH=../kimodo ../kimodo-env/bin/python tools/kimodo/server.py --adapter ../kimodo-qwen-adapter
 ```
 
-The first run downloads the weights from Hugging Face. When it prints `Kimodo is ready`, open the editor and choose **N → Motion → Generate take**.
+The first run downloads the weights from Hugging Face. When it prints `Kimodo is ready`, open the editor, go to **N → Motion → Takes**, set **Model** to **Kimodo, on this computer** and click **Generate take**.
 
 | Option | |
 | --- | --- |
