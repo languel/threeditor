@@ -104,7 +104,7 @@ Follow this pattern so an add-on looks and behaves like the rest of the editor. 
 
 - Nothing, when its work is done at load.
 - A cleanup function.
-- A **system**: `{ start, update( engine, time, delta ), seek, stop, dispose }`. The engine calls it every frame, after scripts. `delta` is in seconds. Restore what you changed in `stop`, so that Play → Stop returns the scene to its authored state.
+- A **system**: `{ start, update( engine, time, delta ), seek, stop, dispose }`. The engine calls it every frame, after scripts. `delta` is in seconds. `seek( engine, time )` draws the state at any time, for video export and for scrubbing the timeline during Play, so compute from `time` where you can. A system without `seek` holds still while the playhead is dragged. Restore what you changed in `stop`, so that Play → Stop returns the scene to its authored state.
 
 If one add-on throws an error, the engine reports it and keeps the others running.
 

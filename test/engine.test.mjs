@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { Engine, Recorder, TakePlayback, addClip, parseProject, reduceKeys, takeToClip } from '../engine/index.js';
+import { Engine, Player, Recorder, TakePlayback, addClip, parseProject, reduceKeys, takeToClip } from '../engine/index.js';
 
 function stage() {
 
@@ -203,5 +203,24 @@ test( 'parseProject keeps source independent of runtime edits', () => {
 	project.scene.userData.note = 'runtime';
 	assert.equal( project.source.scene.object.userData?.timeline, undefined );
 	assert.equal( project.source.scene.object.userData?.note, undefined );
+
+} );
+
+test( 'a followed clock plays small steps and seeks jumps, steps back and edits', async () => {
+
+	const { scene, camera } = stage();
+	const engine = new Engine( { scene, camera, input: false } );
+	const calls = [];
+	engine.use( { update: ( e, time, delta ) => calls.push( [ 'update', time, delta ] ), seek: ( e, time ) => calls.push( [ 'seek', time ] ) } );
+	await engine.load( {} );
+	engine.start();
+	const advance = clock => Player.prototype.advance.call( { engine }, clock, .016 );
+	advance( { time: 4, playing: false } );
+	advance( { time: 4, playing: false } );
+	advance( { time: 4.125, playing: true } );
+	advance( { time: 1, playing: true } );
+	advance( { time: 1, playing: false, changed: true } );
+	assert.deepEqual( calls, [ [ 'seek', 4 ], [ 'update', 4.125, .125 ], [ 'seek', 1 ], [ 'seek', 1 ] ] );
+	engine.stop();
 
 } );

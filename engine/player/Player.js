@@ -93,6 +93,7 @@ export class Player {
 		this.opticalSource = null;
 		this.projectorContext = null;
 		this.loadRequest = 0;
+		this.clock = null;
 
 	}
 
@@ -219,9 +220,10 @@ export class Player {
 		let previous = performance.now();
 		this.renderer.setAnimationLoop( () => {
 
-			const now = performance.now();
-			engine.update( ( now - previous ) / 1000 );
+			const now = performance.now(), delta = ( now - previous ) / 1000;
 			previous = now;
+			if ( this.clock ) this.advance( this.clock(), delta );
+			else engine.update( delta );
 			this.renderFrame( engine.time );
 
 		} );
@@ -244,6 +246,26 @@ export class Player {
 			this.focusBeforePlay = null;
 
 		}
+
+	}
+
+	// Let another clock, such as a timeline being scrubbed, set the time while
+	// playing. clock returns { time, playing, changed? }; null gives playback its
+	// own clock back. Set changed when the timeline itself was edited.
+	follow( clock ) {
+
+		this.clock = clock;
+
+	}
+
+	// Small steps forward play as usual. A jump, a step back or an edit seeks,
+	// which calls seek( engine, time ) on add-on systems.
+	advance( { time, playing, changed }, delta ) {
+
+		const { engine } = this, step = time - engine.time;
+		if ( playing && ! changed && step > 0 && step < .25 ) return engine.update( step );
+		if ( changed || Math.abs( step ) > 1e-9 ) engine.seek( time );
+		engine.controller?.update( delta ); // orbiting still works on a still frame
 
 	}
 
