@@ -237,6 +237,8 @@ Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_g
 
 [`addons/gnm-character.js`](../addons/gnm-character.js) makes a character from [GNM](https://github.com/google/GNM), Google's parametric human (Apache-2.0). It reads the published model files in the browser. No server or Python is involved, and the files stay on your computer.
 
+> **Not yet tried on Google's real model files.** It has been tested on made-up models in the same format. Check the look, the colors, and that each left and right expression moves the correct side.
+
 1. Download `gnm_openxr_head.npz` from [google/gnm-v4](https://huggingface.co/google/gnm-v4) for a head. For a whole body, also download `gnm_head.npz` and `gnm_body.npz`.
 2. Enable **GNM Character** in **File → Add-on Manager…** and open **N → GNM**.
 3. Choose the files, pick a **Person** number and a **Variation**, and click **Make character**. The same number makes the same person. Zero variation is the average person.
