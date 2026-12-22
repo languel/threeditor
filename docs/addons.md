@@ -4,7 +4,7 @@
 
 You can extend threeditor without changing it. An **add-on** adds tools to the editor and behavior to the running scene. A **project folder** keeps a project as ordinary files that your own tools can edit. The same folder runs as a standalone app, installation, or experience.
 
-**Contents:** [Quick start](#quick-start) · [The add-on module](#the-add-on-module) · [Editor API](#editor-api) · [Runtime API](#runtime-api) · [Scopes and permission](#scopes-and-permission) · [Developing an add-on](#developing-an-add-on) · [Older projects](#older-projects) · [Project folders](#project-folders) · [Bring an existing project](#bring-an-existing-project) · [Presentation modes](#presentation-modes) · [Agents and WebMCP](#agents-and-webmcp) · [Example: Shrinkwrap](#example-shrinkwrap)
+**Contents:** [Quick start](#quick-start) · [The add-on module](#the-add-on-module) · [Editor API](#editor-api) · [Runtime API](#runtime-api) · [Scopes and permission](#scopes-and-permission) · [Developing an add-on](#developing-an-add-on) · [Older projects](#older-projects) · [Project folders](#project-folders) · [Bring an existing project](#bring-an-existing-project) · [Presentation modes](#presentation-modes) · [Agents and WebMCP](#agents-and-webmcp) · [Motion Director](#motion-director) · [Example: Shrinkwrap](#example-shrinkwrap)
 
 ## Quick start
 
@@ -218,6 +218,20 @@ Paper grain, hatching and wash patterns are anchored in world space on surfaces 
 This [single-file add-on](../addons/painterly-splat.js) implements the rendering ideas described by [Painterly Splat](https://github.com/glaseagle/painterly-splat) independently. It uses threeditor's existing loaders and `gaussian-splat-lite` shaders with no extra downloads. WebGPU keeps the native render. The engine's `SplatHost` dispatches `beforeSplatRender` on the scene with `renderer` and `splatRenderer` before each draw. The add-on uses that event to style the active WebGL material and restores it when disabled.
 
 Run `npm start` and open [the WebGL comparison](http://localhost:5300/test/painterly-splat.browser.html) to check mesh and Pencil isolation, mode switching and native pixel restoration on the [bundled room scan](../editor/examples/gallery/README.md). Drag to orbit and use the buttons to compare modes.
+
+## Motion Director
+
+[`addons/motion-director.js`](../addons/motion-director.js) directs generated movement for a humanoid armature. The model runs on your computer through the [Kimodo server](../tools/kimodo/README.md).
+
+1. Enable **Motion Director** in **File → Add-on Manager…**, select the armature and open **N → Motion**.
+2. Describe the movement and set its length, up to 10 seconds.
+3. Choose a **Floor path** to send the figure along a drawn path or pencil stroke, at an even speed. **Face along it** also turns the body.
+4. To make the take pass through a pose, move the playhead, pose the figure and click **Add pose at playhead**. With a floor path, the pose moves onto the path.
+5. Click **Generate take**. The take becomes a captured strip and the seed goes up by one, so the next click gives a variation. Earlier takes stay on the timeline, muted. Pick one under **Takes**.
+
+A take is ordinary captured motion. Trim, offset, mirror, layer or retarget it like an imported BVH. The direction saves with the armature, so it can be written where the server isn't running and generated later.
+
+Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_generate` and `_choose_take`. Another model can take Kimodo's place by answering `/skeleton` and `/generate` as [`server.py`](../tools/kimodo/server.py) does.
 
 ## Example: Shrinkwrap
 
