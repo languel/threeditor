@@ -1,0 +1,109 @@
+import { MathUtils } from 'three';
+import { availableTargets } from '../../../engine/animation/TimelineBindings.js';
+import { BLEND_MODES } from '../../../engine/animation/StripBlend.js';
+import { timelineData } from '../../../engine/animation/TimelineData.js';
+import { addStrip, duplicateLinked, editStrip, editTrack, INTERPOLATIONS, makeAction, setKeys, unlinkAction } from '../../../engine/animation/TimelineEdit.js';
+import { EXTRAPOLATION } from '../../../engine/animation/TimelineStrips.js';
+
+// Agent tools for the timeline. Each one is the same edit the Nonlinear
+// Animation view makes, in one undo step.
+export function addTimelineTools( editor, add ) {
+
+	const str = { type: 'string' }, flag = { type: 'boolean' };
+	const number = ( description, limits = {} ) => ( { type: 'number', description, ...limits } );
+	const target = { type: 'object', required: [ 'object', 'kind', 'property' ], description: 'What to animate, as timeline_targets lists it. Bones: { kind: "bone", object: rig uuid, bone: name, property: "location" | "quaternion" | "scale" }, with values relative to the rest pose.', additionalProperties: true,
+		properties: { object: str, kind: str, property: str, bone: str, component: { type: 'integer', minimum: 0, maximum: 3 } } };
+	const settings = {
+		name: str, start: number( 'Scene seconds', { minimum: 0 } ), layer: { type: 'integer', description: 'Track number. Higher tracks lie over lower ones.' },
+		scale: number( 'Stretch: 2 plays at half speed and doubles the length', { exclusiveMinimum: 0 } ), repeat: number( 'Number of cycles; changes the length', { exclusiveMinimum: 0 } ),
+		duration: number( 'Seconds on the timeline. Trims, or shows more cycles.', { exclusiveMinimum: 0 } ), reverse: flag,
+		mirror: { type: 'boolean', description: 'Swap left and right bones and reflect across the rig X axis' },
+		influence: number( 'Weight', { minimum: 0, maximum: 1 } ), fadeIn: number( 'Seconds', { minimum: 0 } ), fadeOut: number( 'Seconds', { minimum: 0 } ),
+		blend: { type: 'string', enum: BLEND_MODES, description: 'combine lays corrections over the motion below; bone rotations multiply in the bone\'s own space' },
+		extrapolate: { type: 'string', enum: EXTRAPOLATION, description: 'What shows outside the strip' }, mute: flag,
+		target: { type: 'string', description: 'Rig uuid to play the motion on instead of the one it was made on, matched by bone name. Empty string clears it.' }
+	};
+	const read = target => editor.timeline.read( target );
+	const summary = ( { tracks, ...item } ) => ( { ...item, tracks: ( tracks ?? [] ).map( ( { target, keys } ) => ( { target, keys: keys.length, from: keys[ 0 ]?.time, to: keys.at( - 1 )?.time } ) ) } );
+
+	add( 'timeline_get', 'Read the scene timeline: strips (clips), shared actions, tracks, markers, drivers, and the editor playhead. summary leaves out the key values, which can be thousands.', { summary: flag }, [], ( { summary: short } = {} ) => {
+
+		const data = timelineData( editor.scene );
+		return { ...data, ...( short ? { clips: data.clips.map( summary ), actions: ( data.actions ?? [] ).map( summary ) } : {} ), playhead: editor.timeline.time };
+
+	}, true );
+	add( 'timeline_targets', 'List the parameters of an object that can be keyed or driven, with their current values.', { object: str }, [ 'object' ], ( { object } ) =>
+		availableTargets( editor.objectByUuid( object ), editor.scripts ).map( ( { label, ...target } ) => ( { target, label, value: read( target ) } ) ), true );
+	add( 'timeline_sources', 'List the motion that can be placed on the timeline: shared actions, and captured or imported clips with the object that owns each.', {}, [], () => {
+
+		const { actions, captured } = editor.timeline.sources();
+		return { actions: actions.map( ( { id, name } ) => ( { id, name } ) ), captured: captured.map( ( { object, clip } ) => ( { object: object.uuid, objectName: object.name, clip: clip.uuid, name: clip.name, duration: clip.duration } ) ) };
+
+	}, true );
+	add( 'timeline_add_strip', 'Place an action, a captured clip, or a new empty strip on the timeline. Give action, or animation { object, clip }, or neither. One source can be placed many times, for example on several figures with different start, scale and mirror. Supports undo.', {
+		action: str, animation: { type: 'object', required: [ 'object', 'clip' ], properties: { object: str, clip: str } }, ...settings
+	}, [], ( { action, animation, duration, ...rest } ) => editor.timeline.edit( 'Add strip', doc => {
+
+		const id = MathUtils.generateUUID();
+		if ( ! action && ! animation ) {
+
+			doc.clips.push( { id, name: 'Strip', start: 0, duration: 3, tracks: [] } );
+			return editStrip( doc, id, { ...rest, ...( duration ? { duration } : {} ) } );
+
+		}
+		const clip = animation && editor.objectByUuid( animation.object )?.animations.find( clip => clip.uuid === animation.clip );
+		if ( animation && ! clip ) throw new Error( 'Captured clip was not found.' );
+		addStrip( doc, { id, action, animation, duration: clip?.duration, ...rest, name: rest.name ?? clip?.name } );
+		return duration ? editStrip( doc, id, { duration } ) : doc.clips.at( - 1 );
+
+	} ) );
+	add( 'timeline_edit_strip', 'Change a strip: move, retime, repeat, reverse, mirror, blend, hold, fade, mute, or play it on another rig. Supports undo.', { id: str, ...settings }, [ 'id' ],
+		( { id, ...patch } ) => editor.timeline.edit( 'Edit strip', doc => editStrip( doc, id, patch ) ) );
+	add( 'timeline_edit_clip', 'Duplicate, split, or trim a strip at a time in seconds; duplicateLinked shares the keys with the copy; storeAction moves its keys into a shared action; makeSingleUser gives it its own copy; delete removes it. time is needed for all but the last three. Supports undo.', {
+		id: str, operation: { type: 'string', enum: [ 'duplicate', 'duplicateLinked', 'split', 'trimStart', 'trimEnd', 'storeAction', 'makeSingleUser', 'delete' ] }, time: number( 'Scene seconds', { minimum: 0 } )
+	}, [ 'id', 'operation' ], ( { id, operation, time } ) => {
+
+		const run = {
+			duplicateLinked: doc => duplicateLinked( doc, id, { id: MathUtils.generateUUID(), actionId: MathUtils.generateUUID(), start: time } ),
+			storeAction: doc => makeAction( doc, id, MathUtils.generateUUID() ),
+			makeSingleUser: doc => unlinkAction( doc, id ),
+			delete: doc => {
+
+				if ( ! doc.clips.some( clip => clip.id === id ) ) throw new Error( 'Timeline clip was not found.' );
+				doc.clips = doc.clips.filter( clip => clip.id !== id );
+				return { deleted: id };
+
+			}
+		}[ operation ];
+		return run ? editor.timeline.edit( 'Edit strip', run ) : editor.timeline.editClip( id, operation, time );
+
+	} );
+	add( 'timeline_edit_track', 'Name, mute or solo a track (layer). While any track is solo, only solo tracks play. Supports undo.', {
+		layer: { type: 'integer' }, name: str, mute: flag, solo: flag
+	}, [ 'layer' ], ( { layer, ...patch } ) => editor.timeline.edit( 'Edit track', doc => editTrack( doc, layer, patch ) ) );
+	add( 'timeline_set_keys', 'Write keyframes for one parameter on a strip, at scene seconds inside the strip. On a strip whose blending is not replace, values are offsets. replace clears the channel first. Supports undo.', {
+		strip: str, target, replace: flag,
+		keys: { type: 'array', items: { type: 'object', required: [ 'time', 'value' ], properties: { time: number( 'Scene seconds' ), value: { description: 'Same shape as the current value' }, interpolation: { type: 'string', enum: INTERPOLATIONS } } } }
+	}, [ 'strip', 'target', 'keys' ], ( { strip, target, keys, replace } ) => {
+
+		const example = read( target );
+		if ( example === undefined ) throw new Error( 'This target cannot be animated.' );
+		return editor.timeline.edit( 'Set keyframes', doc => setKeys( doc, strip, { target, keys, replace, example } ) );
+
+	} );
+	add( 'timeline_set_markers', 'Replace the timeline markers. A marker with a camera uuid cuts to that camera. Supports undo.', {
+		markers: { type: 'array', items: { type: 'object', required: [ 'frame', 'name' ], properties: { id: str, frame: { type: 'integer', minimum: 0 }, name: str, camera: str } } }
+	}, [ 'markers' ], ( { markers } ) => editor.timeline.edit( 'Set markers', doc => {
+
+		doc.markers = markers.map( ( { id, frame, name, camera } ) => ( { id: id ?? MathUtils.generateUUID(), frame, name, ...( camera ? { camera } : {} ) } ) );
+		return doc.markers;
+
+	} ) );
+	add( 'timeline_seek', 'Move the playhead to a time in seconds and show the scene there.', { time: number( 'Scene seconds', { minimum: 0 } ) }, [ 'time' ], ( { time } ) => {
+
+		editor.timeline.seek( time );
+		return { playhead: editor.timeline.time };
+
+	} );
+
+}

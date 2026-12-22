@@ -73,6 +73,10 @@ The topology pen turns on when a mesh profile closes. Subsequent empty-space cli
 
 `WorkspaceTabs.js` opens the existing modes, docks, and editors from the application header or command palette. Layout starts with a short timeline, Animation expands it, and Projection can put the selected projector or spotlight alongside the Director. The header wraps onto separate rows as space gets tight. Compact mode uses glyphs and all appearances share the flat active-tab fill. It shares one height with viewport positioning and top-menu auto-hide.
 
+### Strips, actions and layers
+
+`TimelineRuntime.js` evaluates keyed tracks and captured `AnimationClip`s in one layer stack, without an `AnimationMixer`. `TimelineStrips.js` picks the strips that show at a time, `StripBlend.js` holds the blend formulas, `BoneChannels.js` maps rest-relative bone values, and `TimelineEdit.js` holds the document edits that the Nonlinear Animation view (`animation/StripView.js`) and the agent tools (`animation/TimelineTools.js`) share. Keying on a strip that blends stores the difference from the strips below it (`runtime.keyValue`). Read a strip's tracks with `clipTracks( doc, clip )`, never `clip.tracks`, because it may play a shared action. In the view, drag a strip's ends to trim it and Alt-drag them to stretch it.
+
 Material Preview uses authored materials and scene effects with normal editing guides. Preview keeps the same real-time scene rendering and hides the editing guides. The shading pie puts Preview, Solid, Material Preview, and Wireframe on 1–4. Rendered is available in the viewport shading dropdown. Saved shading IDs stay stable.
 
 ### Outliner and Properties

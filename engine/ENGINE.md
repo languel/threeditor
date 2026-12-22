@@ -200,7 +200,33 @@ player.play();
 - `scripts`, `addons`, `settings`, `timeline`, and `cameraTarget`
 - `source`, a private copy of the JSON for saving changes
 
-The timeline lives in `scene.userData.timeline` as `{ fps, clips }`. A clip is `{ id, name, start, duration, tracks, fadeIn?, fadeOut?, influence?, layer? }`. A track is `{ target, keys }`, and a key is `{ time, value, interpolation }`. Interpolation is `linear`, `ease`, `bezier`, or `hold`. Key times are relative to the clip.
+The timeline lives in `scene.userData.timeline` as `{ fps, clips, actions?, tracks?, markers?, drivers? }`. A clip is a strip: `{ id, name, start, duration, tracks, layer? }`. A track is `{ target, keys }`, and a key is `{ time, value, interpolation }`. Interpolation is `linear`, `ease`, `bezier`, or `hold`. Key times are in the strip's source time, which starts at 0.
+
+A strip plays one of three things: its own `tracks`, a shared action (`action: id`, with `tracks: []`), or a captured `AnimationClip` (`animation: { object, clip }`, two UUIDs). `timeline.actions` holds `{ id, name, tracks }`, and many strips can play one action.
+
+| Strip setting | Meaning |
+| --- | --- |
+| `scale` | Stretch. 2 plays at half speed. |
+| `sourceDuration`, `phase` | Length of one cycle in source seconds, and how far into it the strip starts. A longer strip repeats. |
+| `reverse`, `mirror` | Play each cycle backwards; swap left and right bones across the rig's X axis. |
+| `target` | UUID of another rig to play on, matched by bone name. |
+| `layer` | Higher layers lie over lower ones. Keyed and captured strips share one stack. |
+| `blend` | `replace` (default), `combine`, `add`, `subtract`, or `multiply`, with Blender's formulas. `combine` multiplies rotations in the bone's own space, for corrections over captured motion. A captured strip blends relative to its first frame. |
+| `influence`, `fadeIn`, `fadeOut` | Weight, and seconds of fade. |
+| `extrapolate` | `nothing` (default), `hold`, or `holdForward` outside the strip's time. |
+| `mute` | Leaves the strip out. `timeline.tracks`, a list of `{ layer, name?, mute?, solo? }`, does the same for whole layers. |
+
+Change these with `editStrip( doc, id, { scale, repeat, … } )` on a copy of the document. `addStrip`, `duplicateLinked`, `makeAction`, `unlinkAction` and `editTrack` cover the other edits, and the editor and its agent tools use the same functions.
+
+```js
+// One captured dance on three figures, as a canon.
+const doc = structuredClone( scene.userData.timeline );
+figures.forEach( ( figure, i ) => addStrip( doc, {
+	id: 'canon-' + i, animation: { object: dancer.uuid, clip: dance.uuid }, duration: dance.duration,
+	target: figure.uuid, start: i * 2, scale: 1 + i * .1, mirror: i % 2 === 1, fadeIn: .5
+} ) );
+scene.userData.timeline = doc;
+```
 
 A target names what a track animates: `{ kind, object, property }`, where `object` is a UUID. The kinds are:
 
@@ -215,6 +241,7 @@ A target names what a track animates: `{ kind, object, property }`, where `objec
 | `effect` | — | Scene post-processing |
 | `constraint` | `constraintId` | Constraint influence |
 | `boneBend` | — | Bendy bone settings |
+| `bone` | `bone`, `boneId?` | A bone's `location`, `quaternion` or `scale` relative to its rest pose. `object` is the rig, `bone` the bone's name, and `boneId` its UUID, which finds it after a rename. |
 
 `availableTargets( object, scripts )` lists the targets for an object. `timelineBinding( engine.timeline.context, target )` returns `{ read, write }` for one. A `userData` target, `{ object, kind: 'userData', property: 'cloth.pinAmount' }`, keys one number, boolean or string inside `object.userData` and replaces `userData` immutably when it writes. `registerUserDataTargets( object => [ { property, label, default } ] )` offers such targets for an object (add-on fields do this) and returns a function that removes them.
 

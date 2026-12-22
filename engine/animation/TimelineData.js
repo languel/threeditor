@@ -35,8 +35,9 @@ export function markerCamera( data, time ) {
 
 export function targetId( target ) {
 
-	const { kind, object, property, slot, scriptId, constraintId, index, map, component } = target;
-	const id = [ kind, object, property, slot, scriptId || constraintId || index, ...( map ? [ map ] : [] ) ];
+	const { kind, object, property, slot, scriptId, constraintId, index, map, bone, component } = target;
+	// A bone channel is known by its bone's name; boneId only helps to find a renamed bone.
+	const id = [ kind, object, property, slot, scriptId || constraintId || index, ...( map ? [ map ] : [] ), ...( bone ? [ bone ] : [] ) ];
 	// component addresses one axis of a vector property, such as position.x.
 	if ( Number.isInteger( component ) ) id.push( { component } );
 	return JSON.stringify( id );
@@ -59,7 +60,29 @@ export function mixTimelineValues( a, b, u ) {
 
 }
 
-export function valueAt( keys, time ) {
+// Shortest-path slerp between two [ x, y, z, w ] arrays. t may leave 0..1, so
+// slerpArrays( identity, q, t ) is q to the power t.
+export function slerpArrays( a, b, t ) {
+
+	let [ x, y, z, w ] = b;
+	let cos = a[ 0 ] * x + a[ 1 ] * y + a[ 2 ] * z + a[ 3 ] * w;
+	if ( cos < 0 ) [ x, y, z, w, cos ] = [ - x, - y, - z, - w, - cos ];
+	let from = 1 - t, to = t;
+	if ( cos < 1 - 1e-10 ) {
+
+		const angle = Math.acos( cos ), sin = Math.sin( angle );
+		from = Math.sin( ( 1 - t ) * angle ) / sin;
+		to = Math.sin( t * angle ) / sin;
+
+	}
+	const mixed = [ a[ 0 ] * from + x * to, a[ 1 ] * from + y * to, a[ 2 ] * from + z * to, a[ 3 ] * from + w * to ];
+	const length = Math.hypot( ...mixed ) || 1;
+	return mixed.map( value => value / length );
+
+}
+
+// Quaternion keys ([ x, y, z, w ]) need slerp; pass quaternion = true for them.
+export function valueAt( keys, time, quaternion = false ) {
 
 	if ( ! keys.length ) return undefined;
 	if ( time <= keys[ 0 ].time ) return keys[ 0 ].value;
@@ -87,7 +110,8 @@ export function valueAt( keys, time ) {
 
 	}
 	if ( typeof a.value !== 'number' && ! Array.isArray( a.value ) && ! /^#[\da-f]{6}$/i.test( a.value ) ) return a.value;
-	return mixTimelineValues( a.value, b.value, a.interpolation === 'ease' ? t * t * ( 3 - 2 * t ) : t );
+	const u = a.interpolation === 'ease' ? t * t * ( 3 - 2 * t ) : t;
+	return quaternion ? slerpArrays( a.value, b.value, u ) : mixTimelineValues( a.value, b.value, u );
 
 }
 
@@ -100,8 +124,59 @@ export function putKey( track, time, value, interpolation = 'linear' ) {
 
 }
 
-export const clipSourceTime = ( clip, time ) => time - clip.start + ( clip.sourceOffset ?? 0 );
-export const clipSceneTime = ( clip, time ) => time + clip.start - ( clip.sourceOffset ?? 0 );
+// The keyed tracks a strip plays: its action's when it names one (several
+// strips can share an action), otherwise its own.
+export function clipTracks( data, clip ) {
+
+	return ( clip.action ? data.actions?.find( action => action.id === clip.action )?.tracks : clip.tracks ) || [];
+
+}
+
+// Strip time, as in Blender's NLA. A strip plays from start for duration
+// seconds. scale stretches it (2 is half speed). sourceDuration is the length
+// of one cycle in source seconds: a strip longer than its cycle repeats, and
+// reverse plays each cycle backwards. phase is how far into a cycle it starts.
+export const clipScale = clip => clip.scale > 0 ? clip.scale : 1;
+export const clipCycle = clip => clip.sourceDuration > 0 ? clip.sourceDuration : clip.duration / clipScale( clip );
+export const clipRepeat = clip => clip.duration / clipScale( clip ) / clipCycle( clip );
+
+export function clipSourceTime( clip, time ) {
+
+	let local = ( time - clip.start ) / clipScale( clip ) + ( clip.phase ?? 0 );
+	const cycle = clipCycle( clip );
+	if ( clip.sourceDuration > 0 && ( local < 0 || local >= cycle - 1e-9 ) ) {
+
+		const wrapped = local - Math.floor( local / cycle + 1e-9 ) * cycle;
+		// The strip's own end shows the end of its last cycle, not the start of the next.
+		const last = time >= clip.start + clip.duration - 1e-9;
+		local = last && wrapped < 1e-6 ? cycle : Math.max( 0, wrapped );
+
+	}
+	return ( clip.reverse ? cycle - local : local ) + ( clip.sourceOffset ?? 0 );
+
+}
+
+// The scene time that shows a source time, in the strip's first cycle.
+export function clipSceneTime( clip, time ) {
+
+	const local = time - ( clip.sourceOffset ?? 0 );
+	return clip.start + ( ( clip.reverse ? clipCycle( clip ) - local : local ) - ( clip.phase ?? 0 ) ) * clipScale( clip );
+
+}
+
+// Every scene time inside the strip that shows a source time.
+export function clipSceneTimes( clip, time ) {
+
+	const first = clipSceneTime( clip, time ), end = clip.start + clip.duration;
+	const inside = at => at >= clip.start - 1e-6 && at <= end + 1e-6;
+	if ( ! ( clip.sourceDuration > 0 ) ) return inside( first ) ? [ first ] : [];
+	const local = time - ( clip.sourceOffset ?? 0 );
+	if ( local < - 1e-6 || local > clip.sourceDuration + 1e-6 ) return []; // trimmed out of the cycle
+	const step = clip.sourceDuration * clipScale( clip ), times = [];
+	for ( let at = first; at <= end + 1e-6; at += step ) if ( inside( at ) ) times.push( at );
+	return times;
+
+}
 
 export function clipInfluence( clip, localTime ) {
 
@@ -122,11 +197,13 @@ export function editTimelineClip( clip, edit, time, id, fps ) {
 		return clip;
 
 	}
-	const offset = clipSourceTime( clip, time );
+	const offset = clip.sourceDuration > 0 ? undefined : clipSourceTime( clip, time );
 	const later = edit === 'split' ? { ...structuredClone( clip ), id, name: clip.name + ' B' } : clip;
+	// A strip with a cycle keeps it and starts part of the way through.
+	if ( offset === undefined ) later.phase = ( ( clip.phase ?? 0 ) + ( time - start ) / clipScale( clip ) ) % clip.sourceDuration;
+	else later.sourceOffset = offset;
 	later.start = time;
 	later.duration = end - time;
-	later.sourceOffset = offset;
 	if ( edit === 'split' ) {
 
 		clip.duration = time - start;

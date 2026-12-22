@@ -5,7 +5,7 @@ import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js?v=user-data-section-2';
-import { timelineData } from '../../engine/animation/TimelineData.js';
+import { clipTracks, timelineData } from '../../engine/animation/TimelineData.js';
 import { remapLogicObjects } from '../../engine/nodes/LogicNodes.js';
 import { GEOMETRY_MODIFIER, remapGeometryObjects } from '../../engine/nodes/GeometryNodes.js';
 import { bendHandleKeys } from '../../engine/rigging/BendyBones.js';
@@ -40,10 +40,21 @@ function copyTimeline( editor, commands, copies, uuid, scriptIds, animationIds )
 	const additions = [];
 	for ( const entry of data.clips ) {
 
-		const tracks = ( entry.tracks || [] ).filter( track => copies.has( track.target.object ) ).map( track => {
+		// A strip of a shared action that only poses the copied figure keeps
+		// sharing it: the copy plays the same action on the new figure.
+		const source = clipTracks( data, entry ), figure = entry.target ?? source[ 0 ]?.target.object;
+		if ( copies.has( figure ) && ( entry.action && source.length && source.every( track => track.target.kind === 'bone' && track.target.object === source[ 0 ].target.object ) ||
+			entry.target && entry.animation && ! copies.has( entry.animation.object ) ) ) {
+
+			additions.push( { ...structuredClone( entry ), id: MathUtils.generateUUID(), target: uuid( figure ) } );
+			continue;
+
+		}
+		const tracks = source.filter( track => copies.has( track.target.object ) ).map( track => {
 
 			const result = structuredClone( track );
 			result.target.object = uuid( track.target.object );
+			if ( track.target.boneId ) result.target.boneId = uuid( track.target.boneId );
 			if ( track.target.kind === 'script' ) {
 
 				const ids = scriptIds.get( track.target.object );
@@ -63,6 +74,8 @@ function copyTimeline( editor, commands, copies, uuid, scriptIds, animationIds )
 		const clip = { ...structuredClone( entry ), id: MathUtils.generateUUID(), tracks };
 		if ( animation ) clip.animation = animation;
 		else delete clip.animation;
+		if ( tracks.length ) delete clip.action;
+		if ( clip.target ) clip.target = uuid( clip.target );
 		additions.push( clip );
 
 	}

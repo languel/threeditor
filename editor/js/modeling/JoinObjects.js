@@ -27,7 +27,7 @@ export function joinObjects( editor ) {
 	const active = selection.at( -1 );
 	const sources = selection.slice( 0, -1 );
 	const inputs = [ active, ...sources ];
-	const clips = timelineData( editor.scene ).clips;
+	const { clips, actions = [] } = timelineData( editor.scene );
 	for ( const object of inputs ) {
 
 		for ( let ancestor = object.parent; ancestor; ancestor = ancestor.parent ) {
@@ -36,7 +36,8 @@ export function joinObjects( editor ) {
 
 		}
 		if ( object !== active && ( editor.scripts[ object.uuid ]?.length || object.animations.length ||
-			clips.some( clip => clip.animation?.object === object.uuid || clip.tracks?.some( track => track.target.object === object.uuid ) ) ) ) {
+			clips.some( clip => clip.animation?.object === object.uuid ) ||
+			[ ...clips, ...actions ].some( ( { tracks } ) => tracks?.some( track => track.target.object === object.uuid ) ) ) ) {
 
 			throw new Error( 'Make ' + ( object.name || 'the animated or scripted mesh' ) + ' active to keep its components and animation.' );
 
