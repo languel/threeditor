@@ -220,6 +220,8 @@ A strip plays one of three things: its own `tracks`, a shared action (`action: i
 
 Change these with `editStrip( doc, id, { scale, repeat, … } )` on a copy of the document. `addStrip`, `duplicateLinked`, `makeAction`, `unlinkAction` and `editTrack` cover the other edits, and the editor and its agent tools use the same functions.
 
+`findKeys( doc, { strips, channels?, from?, to? } )` chooses keys by scene time. Pass what it returns to `moveKeys( doc, keys, { offset, scale, pivot } )`, `setKeyStyle`, `copyKeys` or `deleteKeys`, and paste a copy with `pasteKeys( doc, copied, time )`. To edit captured motion, `bakeAnimation( object, clip, { angle, distance } )` returns keyed tracks without the samples that interpolation recreates, and `bakeStrip( doc, id, tracks )` puts them on the strip.
+
 ```js
 // One captured dance on three figures, as a canon.
 const doc = structuredClone( scene.userData.timeline );

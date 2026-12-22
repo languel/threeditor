@@ -173,7 +173,9 @@ export function clipSceneTimes( clip, time ) {
 	const local = time - ( clip.sourceOffset ?? 0 );
 	if ( local < - 1e-6 || local > clip.sourceDuration + 1e-6 ) return []; // trimmed out of the cycle
 	const step = clip.sourceDuration * clipScale( clip ), times = [];
-	for ( let at = first; at <= end + 1e-6; at += step ) if ( inside( at ) ) times.push( at );
+	// A cycle that would only start as the strip ends does not show.
+	let cycle = clip.start - ( clip.phase ?? 0 ) * clipScale( clip );
+	for ( let at = first; at <= end + 1e-6 && cycle < end - 1e-6; at += step, cycle += step ) if ( inside( at ) ) times.push( at );
 	return times;
 
 }

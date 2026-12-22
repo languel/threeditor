@@ -3023,6 +3023,26 @@ body.translucent-panels:not(.workspace-split) .viewport-visibility-controls {
 	border-color: var(--clip-color);
 	background: color-mix(in srgb, var(--clip-color) 42%, var(--theme-background));
 }
+/* Dope Sheet: rows on one canvas that stays in view while they scroll past. */
+.dope-sheet { display: grid; grid-template-columns: var(--timeline-label) minmax(0, 1fr); }
+.dope-sheet-labels { position: relative; overflow: clip; }
+.dope-sheet-label { position: absolute; inset-inline: 0; height: 22px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; cursor: pointer; opacity: .85; border-bottom: 1px solid color-mix(in srgb, var(--theme-text) 8%, transparent); }
+.dope-sheet-label:hover { background: color-mix(in srgb, var(--theme-text) 8%, transparent); }
+.dope-sheet-label.summary, .dope-sheet-label.strip { font-weight: 600; }
+.dope-sheet-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dope-sheet-label.channel { padding-inline-end: 4px; }
+#animation .dope-sheet-twist { flex: none; width: 14px; height: 18px; padding: 0; border: 0; background: none; color: inherit; font-size: 9px; }
+#animation .dope-sheet-twist::before { content: '▶'; display: block; transition: transform .1s; }
+#animation .dope-sheet-twist[aria-expanded="true"]::before { transform: rotate(90deg); }
+.dope-sheet-lane {
+	position: relative;
+	margin: 0 16px 0 3px;
+	background: repeating-linear-gradient(to right, color-mix(in srgb, var(--theme-text) 15%, transparent) 0 1px, transparent 1px var(--timeline-tick, 10%));
+	background-position: var(--timeline-tick-offset, 0) 0;
+	overflow: clip;
+}
+.dope-sheet-lane > canvas { position: sticky; display: block; width: 100%; touch-action: none; }
+.scene-timeline-bar input[aria-label="Filter channels"] { width: 120px; }
 /* Nonlinear Animation: a row per track, strips that overlap stack in lanes. */
 .scene-timeline-strip-row > div { min-height: 24px; }
 .scene-timeline-strip-row > span { display: flex; align-items: center; gap: 3px; }
