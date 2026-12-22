@@ -4,7 +4,7 @@
 
 You can extend threeditor without changing it. An **add-on** adds tools to the editor and behavior to the running scene. A **project folder** keeps a project as ordinary files that your own tools can edit. The same folder runs as a standalone app, installation, or experience.
 
-**Contents:** [Quick start](#quick-start) · [The add-on module](#the-add-on-module) · [Editor API](#editor-api) · [Runtime API](#runtime-api) · [Scopes and permission](#scopes-and-permission) · [Developing an add-on](#developing-an-add-on) · [Older projects](#older-projects) · [Project folders](#project-folders) · [Bring an existing project](#bring-an-existing-project) · [Presentation modes](#presentation-modes) · [Agents and WebMCP](#agents-and-webmcp) · [Motion Director](#motion-director) · [Example: Shrinkwrap](#example-shrinkwrap)
+**Contents:** [Quick start](#quick-start) · [The add-on module](#the-add-on-module) · [Editor API](#editor-api) · [Runtime API](#runtime-api) · [Scopes and permission](#scopes-and-permission) · [Developing an add-on](#developing-an-add-on) · [Older projects](#older-projects) · [Project folders](#project-folders) · [Bring an existing project](#bring-an-existing-project) · [Presentation modes](#presentation-modes) · [Agents and WebMCP](#agents-and-webmcp) · [Motion Director](#motion-director) · [GNM Character](#gnm-character) · [Example: Shrinkwrap](#example-shrinkwrap)
 
 ## Quick start
 
@@ -232,6 +232,25 @@ Run `npm start` and open [the WebGL comparison](http://localhost:5300/test/paint
 A take is ordinary captured motion. Trim, offset, mirror, layer or retarget it like an imported BVH. The direction saves with the armature, so it can be written where the server isn't running and generated later.
 
 Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_generate` and `_choose_take`. Another model can take Kimodo's place by answering `/skeleton` and `/generate` as [`server.py`](../tools/kimodo/server.py) does.
+
+## GNM Character
+
+[`addons/gnm-character.js`](../addons/gnm-character.js) makes a character from [GNM](https://github.com/google/GNM), Google's parametric human (Apache-2.0). It reads the published model files in the browser. No server or Python is involved, and the files stay on your computer.
+
+1. Download `gnm_openxr_head.npz` from [google/gnm-v4](https://huggingface.co/google/gnm-v4) for a head. For a whole body, also download `gnm_head.npz` and `gnm_body.npz`.
+2. Enable **GNM Character** in **File → Add-on Manager…** and open **N → GNM**.
+3. Choose the files, pick a **Person** number and a **Variation**, and click **Make character**. The same number makes the same person. Zero variation is the average person.
+4. Select the character and click **Follow face tracker** to drive its face from the camera in Play mode.
+
+The result is an ordinary skinned mesh. It saves with the project and plays on published pages and in the [phone view](phone.md) without the model files or the add-on. Its 51 face shapes have the names MediaPipe's face tracker reports, so they can also be keyed, driven or routed one by one. **Convert to Armature** makes its skeleton posable and ready for retargeting.
+
+Make the character on a computer and open the saved project on a phone. The model files are far larger than the character: GNM Body holds 735 shape and expression components for 37,105 vertices, about 330 MB once unpacked, and a character keeps 51 shapes for its head only, about 15 MB on the graphics card.
+
+- **Face shapes:** GNM names 68 shapes after OpenXR. `FACE_SHAPES` in the add-on lists which of them make each tracked shape. GNM's cheek suck, lip tightener and tongue shapes have no tracker counterpart and are left out. For a body, the named shapes are rebuilt from GNM's 383 expression components with the least squares GNM uses for the same conversion.
+- **Gaze:** GNM turns the eyes with joints. The gaze shapes include that turn, so one set of values moves both lids and eyes.
+- **Limits:** the identity is fixed when the character is made. Each vertex follows its four strongest joints. GNM Body's extra twist joints are folded into the main ones, so forearms and thighs pinch in strong twists. Lighting on the skin does not follow the face shapes' folds. There is no hair, clothing or skin texture, because GNM has none.
+
+Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses. `test/gnm-character.test.mjs` compares the add-on with GNM's own evaluator on made-up models in the same file format.
 
 ## Example: Shrinkwrap
 
