@@ -170,6 +170,20 @@ engine.use( new TakePlayback( take, { offset: engine.time } ) );                
 
 While a clip drives a property, pause anything else that writes to it, such as a camera controller. When the clip ends, the timeline restores the value from before the clip.
 
+### Live capture
+
+`FaceCapture` moves a head and the landmarks on it from the `vision.face.landmarks` stream. The landmarks are children of the head with `userData.landmark`, a MediaPipe face landmark number; paired names end in `.L` and `.R`. `CaptureSession` records what a driver like this moves, keeps each take as a timeline clip, and plays the chosen one in a loop.
+
+```js
+const face = new FaceCapture( { streams: engine.streams, scene, settings: { head: head.uuid } } );
+const session = new CaptureSession( engine, face, { name: 'Face', onChange: timeline => save( timeline ) } );
+engine.use( session );
+session.goLive();
+session.record( 10 ); // seconds
+```
+
+A driver is any `{ targets(), update( delta ), ready }`. With `scene.userData.capture = { mode: 'face', head: uuid }`, `playApp` adds the camera and recording controls. They emit `capture.calibrate` when the performer sets a neutral pose and `capture.change` when the takes change.
+
 ## Player
 
 `Player` plays an editor export and owns the renderer, canvas, and loop. It adds projector output, post-processing, compositor graphs, lens rendering, and splat rendering.
@@ -280,6 +294,9 @@ const x = positions[ hand * 3 ];
 | `armatureFromBVH( THREE, BVHLoader, text, { name, scale, fps } )` | `{ rig, clip, scale, height }`. `scale` is detected from the performer's height unless you pass it. |
 | `armatureFromSkeleton( THREE, root, { clips } )` | Converts the native bones under `root` in place and returns the clips rewritten for them. Store the returned clips in place of the originals. |
 | `retargetMotion( THREE, sourceRig, clip, targetRig, { fps, travel, floor, pairs, name } )` | `{ clip, pairs, scale, unmatched }`, with a new clip for the target. Pass `pairs` to match bones yourself. |
+| `motionStripAt( doc, rig, time )` | The strip whose motion the rig is performing, or `undefined`. |
+| `correctMotion( doc, rig, strip, time, changes, { reach, id } )` | Adds a pose change to a `combine` strip above `strip`, and returns that strip. `changes` maps each bone to `{ before, after }` local poses. Set `reach` to `Infinity` to shift the whole take. |
+| `recordMotion( THREE, runtime, doc, rig, { start, duration, fps, name } )` | One `AnimationClip` of what the strips do to the rig, corrections included. Pass a `TimelineRuntime` that nothing else uses. |
 
 `BodyPoser` moves one joint of a humanoid and works out the rest of the body. It reads the rig's pose when you make it and never writes to the rig, so apply the result yourself.
 

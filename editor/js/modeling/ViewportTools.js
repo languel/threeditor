@@ -29,7 +29,7 @@ import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
 import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=user-data-section-2';
-import { PoseGrab } from '../rigging/PoseGrab.js';
+import { PoseGrab } from '../rigging/PoseGrab.js?v=motion-layers';
 import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=asset-picker-glyphs';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );

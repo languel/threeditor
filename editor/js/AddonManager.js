@@ -10,6 +10,7 @@ import { icon } from './Glyphs.js?v=asset-picker-glyphs';
 // Add-ons that ship with threeditor. They are always listed; ticking one adds it.
 export const BUNDLED_ADDONS = [
 	{ id: 'example.cloth', name: 'Cloth', url: 'addons/cloth.js' },
+	{ id: 'threeditor.motion-director', name: 'Motion Director', url: 'addons/motion-director.js' },
 	{ id: 'threeditor.painterly-splat', name: 'Painterly Splat', url: 'addons/painterly-splat.js' },
 	{ id: 'example.shrinkwrap', name: 'Shrinkwrap', url: 'addons/shrinkwrap.js' }
 ];

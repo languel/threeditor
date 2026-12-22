@@ -32,6 +32,7 @@ export { armatureBones, armatureOf, findBone, isArmature } from './rigging/Armat
 export { MotionSampler } from './rigging/MotionSampler.js';
 export { armatureFromBVH, armatureFromSkeleton } from './rigging/SkeletonImport.js';
 export { humanoidParts, pairHumanoids } from './rigging/Humanoid.js';
+export { correctMotion, motionStripAt, recordMotion } from './rigging/MotionLayers.js';
 export { retargetMotion } from './rigging/Retarget.js';
 export { BodyPoser, pinnableBones } from './rigging/BodyPoser.js';
 
@@ -39,6 +40,10 @@ export { BodyPoser, pinnableBones } from './rigging/BodyPoser.js';
 export { createCameraController } from './camera/CameraController.js';
 export { StreamRouter } from './streams/StreamRouter.js';
 export { MediaStreams } from './streams/MediaStreams.js';
+
+// Capture from a phone or webcam
+export { CaptureSession } from './capture/CaptureSession.js';
+export { FaceCapture } from './capture/FaceCapture.js';
 
 // Scripts
 export { scriptParams } from './scripting/ScriptParams.js';

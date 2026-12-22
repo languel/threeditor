@@ -168,6 +168,11 @@ body.playing { position: fixed; inset: 0; overflow: hidden; overscroll-behavior:
 
 #toast:empty { display: none; }
 
+/* A capture project's controls sit above the bar */
+
+#piece { --player-bar: 60px; }
+.idle #piece { --player-bar: 0px; }
+
 /* The engine's live input panel, below the top bar and at finger size */
 
 #stage .player-streams { top: calc( var( --top ) + 64px ); right: var( --side ); z-index: 18; max-height: calc( 100% - 150px ); font-size: 15px; }
