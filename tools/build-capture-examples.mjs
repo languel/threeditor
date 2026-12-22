@@ -20,7 +20,7 @@ async function save( file, { title, scene, camera, scripts } ) {
 	const json = {
 		metadata: { type: 'App' },
 		project: { title, renderer: 'WebGLRenderer', shadows: false, toneMapping: 0, cameraController: 'none', presentation: { mode: 'page' } },
-		camera: camera.toJSON(), viewportCamera: camera.uuid, viewportTarget: [ 0, 0, 0 ], scene: scene.toJSON(),
+		camera: camera.toJSON(), viewportCamera: camera.uuid, ...( camera.parent && { mainCamera: camera.uuid } ), viewportTarget: [ 0, 0, 0 ], scene: scene.toJSON(),
 		scripts, environmentType: 'None', backgroundType: 'Color', history: { undos: [], redos: [] }
 	};
 	await writeFile( new URL( `../editor/examples/phone/${ file }.app.json`, import.meta.url ), JSON.stringify( json, tidy ) + '\n' );
@@ -79,6 +79,8 @@ async function save( file, { title, scene, camera, scripts } ) {
 }
 
 // --- Body ----------------------------------------------------------------------
+
+let dancer; // also performs in the camera example
 
 {
 
@@ -179,6 +181,78 @@ async function save( file, { title, scene, camera, scripts } ) {
 		lesson: { title: 'Body in one line', instructions: 'Open this on a phone, or on a computer with a webcam, and press Play. Your body poses the armature called Figure, and its script draws one line around it. A take is keys on the bones: refine it on the timeline, or play it on another armature with the same bone names.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
 		capture: scene.userData.capture, timeline: { fps: 30, clips: [ clip ] }
 	};
+	dancer = { rig: rig.toJSON(), clip };
 	await save( 'body-line', { title: 'Body in one line', scene, camera, scripts: { [ rig.uuid ]: [ { name: 'One line', source: await source( 'body-line.js' ), enabled: true } ] } } );
+
+}
+
+// --- Camera --------------------------------------------------------------------
+
+{
+
+	const scene = new THREE.Scene();
+	scene.uuid = uuid( 2001 );
+	scene.background = new THREE.Color( 0x15171c );
+	const camera = new THREE.PerspectiveCamera( 52, 1, .05, 90 );
+	camera.uuid = uuid( 2002 );
+	camera.name = 'Director';
+	camera.position.set( .3, 1.5, 6.2 );
+	camera.lookAt( 0, 1.25, 0 );
+	const start = camera.quaternion.clone(), landscape = new THREE.Group();
+	landscape.uuid = uuid( 2003 );
+	landscape.name = 'Landscape';
+	const rig = new THREE.ObjectLoader().parse( dancer.rig );
+	rig.name = 'Dancer';
+	scene.add( camera, landscape, rig );
+
+	// A sample move, as if walked: in past the gate, around the dancer, and back out.
+	const places = [ // time, position, what it looks at, lens in degrees
+		[ 0, [ .3, 1.5, 6.2 ], [ 0, 1.25, 0 ], 52 ], [ 2.5, [ - 1.1, 1.35, 4.4 ], [ .1, 1.2, 0 ], 50 ], [ 4.6, [ - 2.7, .7, 2.2 ], [ 0, 1.2, 0 ], 56 ],
+		[ 6.6, [ - 1.9, .45, - 1.6 ], [ 0, 1.3, .1 ], 66 ], [ 8.6, [ .9, 1.5, - 2.9 ], [ .1, 1.2, 0 ], 54 ], [ 11, [ 3.4, 2.2, - .6 ], [ 0, .95, 0 ], 44 ]
+	];
+	const path = n => new THREE.CatmullRomCurve3( places.map( place => new THREE.Vector3( ...place[ n ] ) ) );
+	const [ where, toward ] = [ path( 1 ), path( 2 ) ], length = 11, frames = Array.from( { length: length * 15 + 1 }, ( _, i ) => i / 15 );
+	const at = time => {
+
+		let n = 0;
+		while ( n < places.length - 2 && time > places[ n + 1 ][ 0 ] ) n ++;
+		return ( n + ( time - places[ n ][ 0 ] ) / ( places[ n + 1 ][ 0 ] - places[ n ][ 0 ] ) ) / ( places.length - 1 );
+
+	};
+	const values = { position: [], quaternion: [], fov: [] }, aim = new THREE.Vector3(), before = start.clone();
+	for ( const time of frames ) {
+
+		const u = at( time );
+		where.getPoint( u, camera.position );
+		camera.position.y += Math.sin( time * 7 ) * .008; // steps
+		toward.getPoint( u, aim );
+		aim.x += Math.sin( time * 1.7 ) * .05;
+		aim.y += Math.sin( time * 2.3 + 1 ) * .04;
+		camera.lookAt( aim );
+		if ( camera.quaternion.dot( before ) < 0 ) camera.quaternion.set( ...camera.quaternion.toArray().map( value => - value ) );
+		before.copy( camera.quaternion );
+		const n = u * ( places.length - 1 ), i = Math.min( places.length - 2, Math.floor( n ) );
+		values.position.push( camera.position.toArray() );
+		values.quaternion.push( camera.quaternion.toArray() );
+		values.fov.push( THREE.MathUtils.lerp( places[ i ][ 3 ], places[ i + 1 ][ 3 ], THREE.MathUtils.smoothstep( n - i, 0, 1 ) ) );
+
+	}
+	camera.position.fromArray( places[ 0 ][ 1 ] );
+	camera.quaternion.copy( start );
+	const { take, ...performance } = dancer.clip;
+	scene.userData = {
+		lesson: { title: 'Hold the camera', instructions: 'Open this on a phone and press Play. The phone is the camera called Director: tilt to look, push a finger to walk. Record a take while the dancer performs, then watch it back or film again. Takes are camera keys, so you can refine them on the timeline or render them as a movie.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
+		capture: { mode: 'camera', camera: camera.uuid, intro: 'Film the dancer. Your phone becomes the camera: tilt it to look around.' },
+		timeline: { fps: 30, clips: [
+			{ ...performance, id: uuid( 2004 ), name: 'Dance', layer: 0 },
+			{ id: uuid( 2005 ), name: 'Sample', take: 'Camera', layer: 1, start: 0, duration: length, extrapolate: 'hold', tracks: Object.entries( values ).map( ( [ property, list ] ) => ( {
+				target: { kind: 'object', object: camera.uuid, property }, keys: reduceKeys( list.map( ( value, i ) => ( { time: frames[ i ], value, interpolation: 'linear' } ) ), .002 )
+			} ) ) }
+		] }
+	};
+	await save( 'camera-walk', { title: 'Hold the camera', scene, camera, scripts: {
+		[ landscape.uuid ]: [ { name: 'Landscape', source: await source( 'scenery.js' ), enabled: true } ],
+		[ rig.uuid ]: [ { name: 'One line', source: ( await source( 'body-line.js' ) ).replace( 'circles = true', 'circles = false' ), enabled: true } ]
+	} } );
 
 }

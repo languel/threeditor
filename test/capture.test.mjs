@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { BodyCapture, CaptureSession, Engine, FaceCapture } from '../engine/index.js';
+import { BodyCapture, CameraCapture, CaptureSession, Engine, FaceCapture } from '../engine/index.js';
+import { deviceRotation } from '../engine/streams/MotionSensors.js';
 import { body, landmarks as bodyLandmarks } from '../tools/capture-sources/body-points.mjs';
 import { facePoints, pose as expression } from '../tools/capture-sources/face-points.mjs';
 
 const load = async name => JSON.parse( await readFile( new URL( `../editor/examples/phone/${ name }.app.json`, import.meta.url ) ) );
-const example = await load( 'face-line' ), bodyExample = await load( 'body-line' );
+const example = await load( 'face-line' ), bodyExample = await load( 'body-line' ), cameraExample = await load( 'camera-walk' );
 
 // What a tracker reports for a face turned by `turn`: image fractions of a 640 × 480 frame.
 function look( streams, shapes, turn = new THREE.Euler() ) {
@@ -229,6 +230,63 @@ test( 'a body take is bone keys that repeat the performance', () => {
 	assert.ok( limb( 'Forearm.L' ).angleTo( arm ) > .5, 'playback starts from the beginning' );
 	engine.seek( 1.45 );
 	assert.ok( limb( 'Forearm.L' ).angleTo( arm ) < .02 );
+	engine.stop();
+
+} );
+
+test( 'a held phone turns into the view out of its back', () => {
+
+	const view = ( alpha, beta, gamma, screen = 0 ) => {
+
+		const rotation = deviceRotation( { alpha, beta, gamma }, screen );
+		return [ [ 0, 0, - 1 ], [ 0, 1, 0 ] ].map( axis => new THREE.Vector3( ...axis ).applyQuaternion( rotation ).toArray().map( value => Math.round( value * 100 ) / 100 + 0 ) );
+
+	};
+	assert.deepEqual( view( 0, 0, 0 ), [ [ 0, - 1, 0 ], [ 0, 0, - 1 ] ], 'flat on a table it looks down' );
+	assert.deepEqual( view( 0, 90, 0 ), [ [ 0, 0, - 1 ], [ 0, 1, 0 ] ], 'upright it looks ahead' );
+	assert.deepEqual( view( 90, 90, 0 ), [ [ - 1, 0, 0 ], [ 0, 1, 0 ] ], 'turning left turns the view left' );
+	assert.deepEqual( view( 0, 0, - 90, 90 )[ 1 ], [ 0, 1, 0 ], 'on its side the picture stays upright' );
+
+} );
+
+test( 'a held camera starts from the shot, walks, and its take repeats the move', () => {
+
+	const scene = new THREE.ObjectLoader().parse( structuredClone( cameraExample.scene ) ), engine = new Engine( { input: false } );
+	engine.setScene( scene );
+	const camera = scene.getObjectByName( 'Director' ), start = camera.clone(), driver = new CameraCapture( { streams: engine.streams, scene, engine, settings: { camera: camera.uuid } } );
+	const session = new CaptureSession( engine, driver, { name: 'Camera' } );
+	engine.use( session );
+	engine.start();
+	const run = seconds => { for ( let i = 0; i < seconds * 30; i ++ ) engine.update( 1 / 30 ); };
+	const ahead = () => new THREE.Vector3( 0, 0, - 1 ).applyQuaternion( camera.quaternion );
+	const hold = ( alpha, beta ) => { deviceRotation( { alpha, beta, gamma: 0 }, 0, driver.sensors.rotation ); driver.sensors.active = true; };
+
+	hold( 200, 90 ); // whatever the compass says
+	assert.ok( driver.calibrate() );
+	session.goLive();
+	run( 2 );
+	const flat = ahead().setY( 0 ).normalize(), home = new THREE.Vector3( 0, 0, - 1 ).applyQuaternion( start.quaternion ).setY( 0 ).normalize();
+	assert.ok( flat.angleTo( home ) < .01, 'the camera looks into the scene' );
+	assert.ok( camera.position.distanceTo( start.position ) < 1e-6 );
+
+	session.record();
+	driver.stick.y = 1;
+	hold( 230, 80 );
+	run( 1.5 );
+	driver.millimetres = 50;
+	driver.stick.y = 0;
+	run( 1.5 );
+	const end = camera.clone();
+	assert.ok( camera.position.distanceTo( start.position ) > 1.5, 'pushing walks' );
+	close( camera.position.y, start.position.y, 1e-6, 'over the ground' );
+	close( ahead().y, - Math.sin( 10 * Math.PI / 180 ), .01, 'tilt' );
+	session.stop();
+	assert.ok( camera.position.distanceTo( start.position ) < .05 );
+	engine.seek( 2.98 );
+	assert.ok( camera.position.distanceTo( end.position ) < .01 );
+	assert.ok( camera.quaternion.angleTo( end.quaternion ) < .01 );
+	close( camera.fov, end.fov, .1, 'lens' );
+	assert.equal( scene.userData.timeline.clips.find( clip => clip.name === 'Dance' ).mute, undefined, 'the performance goes on' );
 	engine.stop();
 
 } );

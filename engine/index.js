@@ -42,6 +42,8 @@ export { MediaStreams } from './streams/MediaStreams.js';
 // Capture from a phone or webcam
 export { CaptureSession } from './capture/CaptureSession.js';
 export { BodyCapture } from './capture/BodyCapture.js';
+export { MotionSensors } from './streams/MotionSensors.js';
+export { CameraCapture } from './capture/CameraCapture.js';
 export { FaceCapture } from './capture/FaceCapture.js';
 
 // Scripts

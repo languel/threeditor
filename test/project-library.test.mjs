@@ -100,7 +100,7 @@ test( 'Catalog retains threejs demos, ordered lessons and the Fox demos last; sc
 
 test( 'Editable HTML resources follow nested examples and include lesson source assets', async () => {
 	const resources = exampleResources();
-	assert.equal( resources.filter( path => path.endsWith( '.json' ) ).length, 51 );
+	assert.equal( resources.filter( path => path.endsWith( '.json' ) ).length, 52 );
 	assert.ok( resources.includes( 'examples/lessons/20-bone-constraints.app.json' ) );
 	assert.ok( resources.includes( 'examples/lessons/21-child-of-handoff.app.json' ) );
 	assert.ok( resources.includes( '../demos/fox-follow/assets/fox.glb' ) );

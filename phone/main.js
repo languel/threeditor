@@ -190,7 +190,12 @@ function wake() {
 	}, 3500 );
 
 }
-for ( const type of [ 'pointerdown', 'pointermove', 'keydown' ] ) window.addEventListener( type, () => { if ( clock ) wake(); }, true );
+// Gestures that move a virtual camera leave the bars hidden; a tap brings them back.
+for ( const type of [ 'pointerdown', 'pointermove', 'click', 'keydown' ] ) window.addEventListener( type, event => {
+
+	if ( clock && ( type === 'click' || ! event.target.closest?.( '.capture-touch' ) ) ) wake();
+
+}, true );
 
 function time( seconds ) {
 

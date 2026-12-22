@@ -8,11 +8,13 @@
 // @param volume = 0.6 (0..1)
 // @param traces = 0.65 (0..1)
 // @param floor = 0.6 (0..1)
+// @param circles = true
 // @label looseness = "Looseness"
 // @label weight = "Line weight"
 // @label volume = "Volume"
 // @label traces = "Earlier lines"
 // @label floor = "Floor marks"
+// @label circles = "Circling camera"
 const rig = this;
 const V = THREE.Vector3;
 const CHALK = new THREE.Color( 0xf1e7d6 ), WARM = new THREE.Color( 0xff6a3d ), COOL = new THREE.Color( 0x6fb7c4 ), DUST = new THREE.Color( 0xa79f92 );
@@ -227,7 +229,7 @@ let far = 0;
 // Circles slowly, and steps back only as far as the figure needs.
 function frame( time, delta ) {
 
-	if ( ! camera.isPerspectiveCamera ) return;
+	if ( ! params.circles || ! camera.isPerspectiveCamera ) return;
 	const half = Math.tan( camera.fov * Math.PI / 360 ), sway = .5 * Math.sin( time * .21 );
 	turned.setFromAxisAngle( upright, sway );
 	let wide = 0, top = - Infinity, low = Infinity;

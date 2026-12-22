@@ -12,15 +12,22 @@ const index = new Uint16Array( MAX * 6 );
 geometry.setIndex( new THREE.BufferAttribute( index, 1 ).setUsage( THREE.DynamicDrawUsage ) );
 const material = new THREE.ShaderMaterial( {
 	transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+	uniforms: { wind: { value: new THREE.Vector2() }, haze: { value: 0 } }, // sway and its time; how fast distance fades a line
 	vertexShader: `
+		uniform vec2 wind; uniform float haze;
 		attribute vec3 heading; attribute vec2 edge; attribute vec4 tint; attribute vec3 grain;
 		varying vec4 vTint; varying vec3 vGrain; varying float vSide;
 		void main() {
-			vec4 p = modelViewMatrix * vec4( position, 1. );
+			vec3 q = position;
+			q.x += wind.x * q.y * sin( wind.y + q.x * .6 + q.z * .9 );
+			vec4 p = modelViewMatrix * vec4( q, 1. );
 			vec2 d = ( modelViewMatrix * vec4( heading, 0. ) ).xy;
 			d = length( d ) > 1e-6 ? normalize( d ) : vec2( 1., 0. );
-			p.xy += vec2( - d.y, d.x ) * edge.x * edge.y;
-			vTint = tint; vGrain = grain; vSide = edge.x;
+			// A line thinner than a pixel would flicker, so it stays that wide and gets fainter.
+			float width = max( edge.y, - p.z * .0009 );
+			p.xy += vec2( - d.y, d.x ) * edge.x * width;
+			vTint = tint;
+			vTint.a *= max( .3, edge.y / width ) * exp( p.z * haze ); vGrain = grain; vSide = edge.x;
 			gl_Position = projectionMatrix * p;
 		}`,
 	fragmentShader: `
