@@ -27,6 +27,8 @@ import { boneCollectionTree, boneCollectionVisible } from '../../engine/rigging/
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 import { armaturePoses } from '../../engine/rigging/ArmaturePoseLibrary.js';
 import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
+import { applyMotion, applyMotionFile, armatureMotions, convertSkeleton, importMotion } from './rigging/MotionTools.js';
+import { MotionSampler } from '../../engine/rigging/MotionSampler.js';
 import { boneDeformSettings } from '../../engine/rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from '../../engine/rigging/BendyBones.js';
 import { boneAttachment } from '../../engine/rigging/BoneAttachments.js';
@@ -384,6 +386,50 @@ function AgentAPI( editor ) {
  const collectionId = { ...str, description: 'Bone collection ID or name.' };
  const poseId = { ...str, description: 'Saved pose ID or name.' };
  const poseBones = { type: 'array', minItems: 1, items: str, description: 'Optional bone UUIDs in the target armature. Omit for all bones.' };
+ const motionOptions = {
+  name: { ...str, description: 'Name for the new clip.' }, fps: float( 'Keys per second. Defaults to 30.' ),
+  start: float( 'Timeline time in seconds where the clip begins.' ),
+  travel: { type: 'boolean', description: 'Keep movement across the floor. Defaults to true.' }
+ };
+ const describeMotion = ( { clip, pairs, scale, unmatched } ) => ( { clip: clip.uuid, name: clip.name, duration: clip.duration, scale,
+  matched: pairs.map( ( { source, target } ) => [ source.name, target.name ] ), unmatched: unmatched.map( bone => bone.name ) } );
+ const findMotion = ( rig, id ) => {
+  const motion = armatureMotions( editor.scene ).find( entry => entry.rig.uuid === rig && ( entry.clip.uuid === id || entry.clip.name === id ) );
+  if ( ! motion ) throw new Error( 'No such motion on this armature. Use threeditor_armature_motion_list.' );
+  return motion;
+ };
+ add( 'armature_motion_list', 'List the captured or imported clips that move each armature, with their armature and clip UUIDs.', {}, [], () =>
+  armatureMotions( editor.scene ).map( ( { rig, clip } ) => ( { armature: rig.uuid, armatureName: rig.name, clip: clip.uuid, name: clip.name, duration: clip.duration } ) ), true );
+ add( 'armature_import_motion', 'Import a BVH motion take, from text or a stored asset, and place it on the timeline. Without an armature it adds the performer’s own skeleton as a new armature. With one it fits the motion to that humanoid armature. Supports undo.', {
+  path: { ...str, description: 'Stored .bvh asset path, as listed by asset_list.' }, bvh: { ...str, description: 'BVH file text, instead of a path.' },
+  armature: { ...str, description: 'Armature UUID to fit the motion to.' },
+  scale: float( 'Scene units per file unit. Detected from the performer’s height when omitted.' ), ...motionOptions
+ }, [], async ( { path, bvh, armature, start, travel, ...options } ) => {
+  if ( ( path === undefined ) === ( bvh === undefined ) ) throw new Error( 'Give either a stored asset path or BVH text.' );
+  const entry = path !== undefined && editor.sourceFiles?.get( path.replace( /^assets\//, '' ) );
+  if ( path !== undefined && ! entry ) throw new Error( 'Asset not found: ' + path );
+  const text = bvh ?? await entry.file.text();
+  options.name ??= path?.split( '/' ).pop().replace( /\.bvh$/i, '' );
+  if ( armature ) return describeMotion( applyMotionFile( editor, text, object( armature ), { start, travel, ...options } ) );
+  if ( start !== undefined || travel !== undefined ) throw new Error( 'start and travel need an armature. A new armature plays the take as recorded, from the playhead.' );
+  const { rig, clip, scale, height } = importMotion( editor, text, options );
+  return { armature: rig.uuid, clip: clip.uuid, duration: clip.duration, scale, height, bones: armatureBones( rig ).map( bone => bone.name ) };
+ } );
+ add( 'armature_apply_motion', 'Fit a clip from one humanoid armature to another with different proportions, bone names or rest pose, and place it on the timeline. IK controls follow the hands and feet. Supports undo.', {
+  source: { ...str, description: 'Armature UUID that has the motion.' }, clip: { ...str, description: 'Clip UUID or name.' },
+  armature: { ...str, description: 'Armature UUID to receive it.' }, ...motionOptions
+ }, [ 'source', 'clip', 'armature' ], ( { source, clip, armature, ...options } ) =>
+  describeMotion( applyMotion( editor, object( source ), findMotion( source, clip ).clip, object( armature ), options ) ) );
+ add( 'armature_convert_skeleton', 'Turn the native skeleton of an imported GLB, VRM or FBX model into an armature that can be posed, keyed, constrained and given motion. Keeps the mesh, its skin weights and its clips. Supports undo.', {
+  uuid: { ...str, description: 'Imported model, or the object that holds its bones.' }
+ }, [ 'uuid' ], ( { uuid } ) => convertSkeleton( editor, object( uuid ) ).map( rig => ( { armature: rig.uuid, name: rig.name, bones: armatureBones( rig ).map( bone => bone.name ) } ) ) );
+ add( 'armature_sample_motion', 'Read joint positions from a clip at one or more times, in armature space, without changing the scene. Constraints, IK and other timeline layers are not included.', {
+  armature: str, clip: { ...str, description: 'Clip UUID or name.' }, times: { type: 'array', items: { type: 'number' }, minItems: 1, maxItems: 120 }
+ }, [ 'armature', 'clip', 'times' ], ( { armature, clip, times } ) => {
+  if ( times.some( time => ! Number.isFinite( time ) ) ) throw new Error( 'Times must be finite numbers.' );
+  const sampler = new MotionSampler( object( armature ), findMotion( armature, clip ).clip );
+  return { bones: sampler.names, parents: Array.from( sampler.parents ), frames: times.map( time => ( { time, positions: Array.from( sampler.sample( time ), value => Number( value.toFixed( 5 ) ) ) } ) ) };
+ }, true );
  add( 'armature_pose_list', 'List poses saved on an authored armature. Optionally include all captured rest-relative channels.', {
   armature: collectionArmature, includeChannels: { type: 'boolean' }
  }, [ 'armature' ], a => {

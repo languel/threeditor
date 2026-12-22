@@ -4,7 +4,7 @@ The engine runs, records, and plays back interactive three.js scenes. It is the 
 
 This file is the whole contract for host projects. You don't need to read the editor's source to use the engine.
 
-**Contents:** [Set up](#set-up) · [Choose a mode](#choose-a-mode) · [Engine](#engine) · [Scripts](#scripts) · [Add-ons](#add-ons) · [Recording and playback](#recording-and-playback) · [Player](#player) · [Presentation](#presentation) · [Projects and the timeline](#projects-and-the-timeline) · [Rules for engine code](#rules-for-engine-code)
+**Contents:** [Set up](#set-up) · [Choose a mode](#choose-a-mode) · [Engine](#engine) · [Scripts](#scripts) · [Add-ons](#add-ons) · [Recording and playback](#recording-and-playback) · [Player](#player) · [Presentation](#presentation) · [Projects and the timeline](#projects-and-the-timeline) · [Captured motion](#captured-motion) · [Rules for engine code](#rules-for-engine-code)
 
 ## Set up
 
@@ -217,6 +217,27 @@ A target names what a track animates: `{ kind, object, property }`, where `objec
 | `boneBend` | — | Bendy bone settings |
 
 `availableTargets( object, scripts )` lists the targets for an object. `timelineBinding( engine.timeline.context, target )` returns `{ read, write }` for one. A `userData` target, `{ object, kind: 'userData', property: 'cloth.pinAmount' }`, keys one number, boolean or string inside `object.userData` and replaces `userData` immutably when it writes. `registerUserDataTargets( object => [ { property, label, default } ] )` offers such targets for an object (add-on fields do this) and returns a function that removes them.
+
+## Captured motion
+
+`MotionSampler` reads joint positions from a clip at any time, without a mixer and without moving the scene. Use it to draw from a performance, look ahead, or compare several moments in one frame.
+
+```js
+import { MotionSampler } from './engine/index.js';
+
+const sampler = new MotionSampler( rig, clip ); // rig is an armature, clip an AnimationClip
+const hand = sampler.indexOf( 'LeftHand' );
+const positions = sampler.sample( time ); // Float32Array, three numbers per joint, in rig space
+const x = positions[ hand * 3 ];
+```
+
+`sampler.names` and `sampler.parents` describe the joints. `sample( time, positions, rotations )` fills arrays you pass, so sampling allocates nothing. It reads the clip alone. Constraints, IK, and other timeline strips are not included.
+
+| Function | Result |
+| --- | --- |
+| `armatureFromBVH( THREE, BVHLoader, text, { name, scale, fps } )` | `{ rig, clip, scale, height }`. `scale` is detected from the performer's height unless you pass it. |
+| `armatureFromSkeleton( THREE, root, { clips } )` | Converts the native bones under `root` in place and returns the clips rewritten for them. Store the returned clips in place of the originals. |
+| `retargetMotion( THREE, sourceRig, clip, targetRig, { fps, travel, floor, pairs, name } )` | `{ clip, pairs, scale, unmatched }`, with a new clip for the target. Pass `pairs` to match bones yourself. |
 
 ## Rules for engine code
 

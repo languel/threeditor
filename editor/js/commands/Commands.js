@@ -1,6 +1,7 @@
 export { AddObjectCommand } from './AddObjectCommand.js';
 export { AddScriptCommand } from './AddScriptCommand.js';
 export { ArmatureTopologyCommand } from './ArmatureTopologyCommand.js?v=armature-symmetrize';
+export { ConvertSkeletonCommand } from './ConvertSkeletonCommand.js';
 export { MoveObjectCommand } from './MoveObjectCommand.js';
 export { MultiCmdsCommand } from './MultiCmdsCommand.js?v=user-data-section-2';
 export { RemoveObjectCommand } from './RemoveObjectCommand.js';

@@ -20,6 +20,13 @@ export { TimelineRuntime } from './animation/TimelineRuntime.js';
 export { timelineData, timelineEnd, valueAt, putKey, targetId } from './animation/TimelineData.js';
 export { timelineBinding, availableTargets, registerUserDataTargets, readUserData, writeUserData } from './animation/TimelineBindings.js';
 
+// Rigs and captured motion
+export { armatureBones, armatureOf, findBone, isArmature } from './rigging/Armature.js';
+export { MotionSampler } from './rigging/MotionSampler.js';
+export { armatureFromBVH, armatureFromSkeleton } from './rigging/SkeletonImport.js';
+export { humanoidParts, pairHumanoids } from './rigging/Humanoid.js';
+export { retargetMotion } from './rigging/Retarget.js';
+
 // Camera, streams and input
 export { createCameraController } from './camera/CameraController.js';
 export { StreamRouter } from './streams/StreamRouter.js';

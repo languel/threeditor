@@ -94,6 +94,16 @@ Select an armature in Object Mode and press **Ctrl+A** to apply its location, ro
 
 In Logic Nodes, **Armature Bone** finds a bone by name, UUID, or zero-based hierarchy index. It exposes world-space head and tail, parent, rest length, connection status, the rig's bone count, and the **Mirrored Bone** with the opposite name. Connect either bone socket to a transform action or **Reset Bone Pose**. The editor API and WebMCP expose rig editing through `threeditor_armature_create`, `threeditor_armature_get`, `threeditor_bone_add`, `threeditor_bone_edit_rest`, `threeditor_bone_subdivide`, `threeditor_bone_delete`, `threeditor_armature_reset_pose`, `threeditor_bone_attach`, and `threeditor_armature_bind`. [Bending signal flag tutorial](../editor/examples/lessons/README.md#rig-a-bending-signal-flag)
 
+### Motion capture
+
+Import a `.bvh` file, or drop it on the viewport, to add the performer's skeleton as an armature. Its take appears on the timeline at the playhead. The scale is detected from the performer's height, so files in centimetres, inches, or metres all arrive at life size.
+
+To give the motion to another figure, select that figure and open its **Armature** tab. Choose a take under **Motion** and click **Apply Motion**, or click **Apply BVH File…** to skip the performer's skeleton. The figure needs hands, feet, and a head with recognizable names, such as those from Mixamo, VRM, SOMA, or Quick Rig. Proportions and rest poses can differ. Turn off **Travel across the floor** to keep the figure in place. The status line counts the bones that had no match. Those hold their rest pose. IK controls on a Quick Rig follow the hands and feet.
+
+An imported GLB, VRM, or FBX character has a native skeleton. Select the model and click **Convert to Armature** to pose, key, and constrain its own bones, or to give it motion. The mesh, skin weights, and clips are kept. Convert before adding timeline keys to the model's bones, since those keys use the old bone axes.
+
+The editor API and WebMCP expose `threeditor_armature_import_motion`, `threeditor_armature_motion_list`, `threeditor_armature_apply_motion`, `threeditor_armature_convert_skeleton`, and `threeditor_armature_sample_motion`. Each change is one undo step.
+
 ### Bone attachments
 
 In Logic Nodes, connect a game event to **Attach to Bone**, and choose the scene object and bone. The object follows the evaluated bone, including IK or Rapier motion. **Detach from Bone** moves a directly attached object back to the scene root. Both nodes keep the object’s world transform by default. Turn off **Keep World Transform** to reuse its local coordinates under the new parent. Attach a group to carry its meshes, strokes, curves, lights, or cameras together. If a light uses a separate target object, keep that target in the same group to carry its aim. [Blender object-to-bone parenting](https://docs.blender.org/manual/en/3.0/scene_layout/object/editing/parent.html#bone-parenting)

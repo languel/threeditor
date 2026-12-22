@@ -15,6 +15,8 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 - Engine modules import only `engine/` files and host packages, without `?v=` cache keys. `test/engine-boundary.test.mjs` enforces this. Editor modules import the engine, never the reverse.
 - The [embed demo](demos/engine-embed/) runs an editor project inside a host three.js app and records camera moves.
 
+- Captured motion lives in `engine/rigging/`: `SkeletonImport.js` (BVH and native skeletons to armatures), `Humanoid.js` (body parts from names and hierarchy), `Retarget.js`, and `MotionSampler.js`. `editor/js/rigging/MotionTools.js` holds the undoable edits shared by the Armature tab and the agent tools. `Editor.batchHelpers` holds back the redraw each new helper triggers. Use it whenever many bones gain or lose helpers.
+
 ## Add-ons, project folders and presentation
 
 - `engine/core/Addons.js` loads the runtime half of add-ons. `Engine.load( { addons } )` starts them, and a reload or `dispose` stops them. `Player` and `playApp` pass `json.addons` through, and `parseProject` returns them. `engine/player/Presentation.js` implements the page, app, installation, and experience modes for `playApp`.

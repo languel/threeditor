@@ -5,6 +5,8 @@ import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js?v=user-data-section-2
 import { SidebarBoneCollections } from './Sidebar.BoneCollections.js';
 import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js?v=user-data-section-2';
 import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=param-links';
+import { SidebarMotion } from './Sidebar.Motion.js';
+import { plainSkeletons } from './rigging/MotionTools.js';
 import { SidebarConstraints } from './Sidebar.Constraints.js?v=param-links';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
@@ -24,7 +26,7 @@ function sceneArmatures( scene ) {
 export function hasArmatureTools( scene, object ) {
 
 	return !! armatureOf( object ) || !! object?.userData.armatureBinding || !! object?.userData.armatureCollider ||
-		canDeformWithArmature( object ) && ( object.isMesh || sceneArmatures( scene ).length > 0 );
+		canDeformWithArmature( object ) && ( object.isMesh || sceneArmatures( scene ).length > 0 ) || object !== scene && plainSkeletons( object ).length > 0;
 
 }
 
@@ -32,7 +34,8 @@ export function SidebarArmature( editor ) {
 
 	const panel = new UIPanel().setPaddingTop( '10px' );
 	const pose = new UIPanel();
-	panel.add( pose );
+	const motion = SidebarMotion( editor, run, message => { status.textContent = message; } );
+	panel.add( motion.panel, pose );
 	const picker = document.createElement( 'select' );
 	picker.className = 'Select';
 	picker.setAttribute( 'aria-label', 'Select armature bone' );
@@ -218,6 +221,7 @@ export function SidebarArmature( editor ) {
 		pose.setDisplay( rig ? '' : 'none' );
 		collections.update( rig );
 		library.update( rig );
+		motion.update( rig );
 		const rigs = ! rig && canDeformWithArmature( object ) ? sceneArmatures( editor.scene ) : [];
 		updateBinding( object, rigs );
 		physics.setObject( bone );

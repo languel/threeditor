@@ -1,7 +1,7 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=play-link';
+import { Editor } from './Editor.js?v=motion-import';
 import { Keymap } from './Keymap.js?v=smooth-simplify';
 import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
@@ -12,14 +12,14 @@ import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
 import { Viewport } from './Viewport.js?v=smooth-simplify';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
 import { Player } from './Player.js?v=play-link';
-import { Sidebar } from './Sidebar.js?v=element-rows';
+import { Sidebar } from './Sidebar.js?v=motion-import';
 import { Menubar } from './Menubar.js?v=smooth-simplify';
 import { StatusBar } from './StatusBar.js?v=smooth-simplify';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';
 import { ContextMenu } from './ContextMenu.js?v=smooth-simplify';
 import { ParameterLinks } from './ParameterLinks.js?v=param-links';
-import { AgentAPI } from './AgentAPI.js?v=smooth-simplify';
+import { AgentAPI } from './AgentAPI.js?v=motion-import';
 import { AddonHost } from './Addons.js?v=live-addon-sliders';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
