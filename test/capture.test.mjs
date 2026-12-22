@@ -2,16 +2,18 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { CaptureSession, Engine, FaceCapture } from '../engine/index.js';
-import { facePoints, pose } from '../tools/capture-sources/face-points.mjs';
+import { BodyCapture, CaptureSession, Engine, FaceCapture } from '../engine/index.js';
+import { body, landmarks as bodyLandmarks } from '../tools/capture-sources/body-points.mjs';
+import { facePoints, pose as expression } from '../tools/capture-sources/face-points.mjs';
 
-const example = JSON.parse( await readFile( new URL( '../editor/examples/phone/face-line.app.json', import.meta.url ) ) );
+const load = async name => JSON.parse( await readFile( new URL( `../editor/examples/phone/${ name }.app.json`, import.meta.url ) ) );
+const example = await load( 'face-line' ), bodyExample = await load( 'body-line' );
 
 // What a tracker reports for a face turned by `turn`: image fractions of a 640 × 480 frame.
 function look( streams, shapes, turn = new THREE.Euler() ) {
 
 	const landmarks = Array.from( { length: 478 }, () => ( { x: .5, y: .5, z: 0 } ) ), size = .28;
-	for ( const { landmark, place } of pose( shapes ) ) {
+	for ( const { landmark, place } of expression( shapes ) ) {
 
 		const p = new THREE.Vector3( ...place ).applyEuler( turn ).multiplyScalar( size );
 		landmarks[ landmark ] = { x: .5 + p.x * 480 / 640, y: .5 - p.y, z: - p.z * 480 / 640 };
@@ -117,6 +119,116 @@ test( 'a take is recorded over a playing one, plays back, and can be chosen or r
 	assert.deepEqual( session.takes.map( clip => Boolean( clip.mute ) ), [ false, true ] );
 	session.remove( sample.id );
 	assert.deepEqual( session.takes.map( clip => [ clip.name, Boolean( clip.mute ) ] ), [ [ 'Face take 1', false ] ] );
+	engine.stop();
+
+} );
+
+function dancer() {
+
+	const scene = new THREE.ObjectLoader().parse( structuredClone( bodyExample.scene ) ), engine = new Engine( { input: false } );
+	engine.setScene( scene );
+	const rig = scene.getObjectByName( 'Figure' ), driver = new BodyCapture( { streams: engine.streams, scene, settings: { rig: rig.uuid } } );
+	const see = ( pose, camera ) => {
+
+		const { world, image, video } = bodyLandmarks( body( pose ), camera );
+		engine.streams.publish( 'vision.pose.world', world );
+		engine.streams.publish( 'vision.pose.landmarks', image );
+		engine.streams.publish( 'vision.video', video );
+		return world;
+
+	};
+	const joint = ( name, along = 0 ) => {
+
+		const bone = scene.getObjectByName( name );
+		rig.updateWorldMatrix( true, true );
+		return new THREE.Vector3( 0, bone.userData.armatureBone.length * along, 0 ).applyMatrix4( bone.matrixWorld );
+
+	};
+	return { scene, engine, rig, driver, see, joint, limb: name => joint( name, 1 ).sub( joint( name ) ).normalize() };
+
+}
+const pose = { armL: [ 100, 20, 130, 40 ], armR: [ 30, 50, 10, 95 ], legL: [ 30, 10, 28, - 20 ], legR: [ 5, 40, 5, - 35 ], bow: 20, twist: 25, yaw: 30, x: .3 };
+const limbs = { UpperArm: [ 11, 13 ], Forearm: [ 13, 15 ], Thigh: [ 23, 25 ], Shin: [ 25, 27 ], Foot: [ 27, 31 ] };
+
+test( 'body capture gives the limbs of the figure the directions of the body', () => {
+
+	for ( const mirror of [ false, true ] ) {
+
+		const { driver, see, limb, joint } = dancer();
+		driver.mirror = mirror;
+		see( {} );
+		assert.ok( driver.neutral );
+		assert.ok( driver.calibrate() );
+		const world = see( pose );
+		assert.equal( driver.neutral, false );
+		settle( driver, 120 );
+		for ( const [ name, [ from, to ] ] of Object.entries( limbs ) ) for ( const [ side, n ] of [ [ '.L', 0 ], [ '.R', 1 ] ] ) {
+
+			const other = mirror ? 1 - n : n, p = world[ from + other ], q = world[ to + other ];
+			const expected = new THREE.Vector3( ( q.x - p.x ) * ( mirror ? - 1 : 1 ), p.y - q.y, p.z - q.z ).normalize();
+			assert.ok( limb( name + side ).angleTo( expected ) < .03, `${ name + side } is ${ limb( name + side ).angleTo( expected ) } off` );
+
+		}
+		const floor = Math.min( ...[ 'Foot.L', 'Foot.R' ].flatMap( name => [ joint( name ).y, joint( name, 1 ).y ] ) );
+		close( floor, .01, .002, 'the lower foot stands on the floor' );
+		close( joint( 'Hips' ).x, mirror ? - .3 : .3, .03, 'the figure steps aside with the performer' );
+
+	}
+
+} );
+
+test( 'a leaning phone does not lean the figure, and hidden limbs hold still', () => {
+
+	const { engine, driver, see, limb } = dancer(), lean = new THREE.Euler( .35, 0, 0 );
+	const tilted = pose => {
+
+		const { world } = bodyLandmarks( body( pose ) );
+		see( pose );
+		engine.streams.publish( 'vision.pose.world', world.map( p => {
+
+			const { x, y, z } = new THREE.Vector3( p.x, p.y, p.z ).applyEuler( lean );
+			return { x, y, z, visibility: 1 };
+
+		} ) );
+
+	};
+	tilted( {} );
+	driver.calibrate();
+	settle( driver );
+	assert.ok( limb( 'Chest' ).angleTo( new THREE.Vector3( 0, 1, 0 ) ) < .02 );
+
+	const before = limb( 'Forearm.L' );
+	const world = bodyLandmarks( body( { armL: [ 90, 0, 90, 0 ], armR: [ 90, 0, 90, 0 ] } ) ).world;
+	for ( const index of [ 13, 14, 15, 16 ] ) world[ index ].visibility = .1;
+	see( {} );
+	engine.streams.publish( 'vision.pose.world', world );
+	driver.level.identity();
+	settle( driver );
+	assert.ok( limb( 'Forearm.L' ).angleTo( before ) < .05 );
+
+} );
+
+test( 'a body take is bone keys that repeat the performance', () => {
+
+	const { engine, driver, see, limb, scene } = dancer();
+	driver.mirror = false;
+	const session = new CaptureSession( engine, driver, { name: 'Body' } );
+	engine.use( session );
+	engine.start();
+	see( {} );
+	driver.calibrate();
+	session.record();
+	const run = seconds => { for ( let i = 0; i < seconds * 30; i ++ ) engine.update( 1 / 30 ); };
+	run( .5 );
+	see( pose );
+	run( 1 );
+	const arm = limb( 'Forearm.L' );
+	session.stop();
+	const take = session.takes.at( - 1 );
+	assert.ok( take.tracks.every( ( { target } ) => target.kind === 'bone' && scene.getObjectByName( target.bone ) ) );
+	assert.ok( limb( 'Forearm.L' ).angleTo( arm ) > .5, 'playback starts from the beginning' );
+	engine.seek( 1.45 );
+	assert.ok( limb( 'Forearm.L' ).angleTo( arm ) < .02 );
 	engine.stop();
 
 } );
