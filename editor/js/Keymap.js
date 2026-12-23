@@ -323,7 +323,8 @@ class Keymap {
     // Keep existing shortcut IDs in registration order, independent of the layout.
     for ( const [ index, action ] of this.editor.sceneAddMenu.actions.entries() ) {
 
-     this.register( { ...action, id: `menu.${mi}.${index}`, category: 'Menu · ' + category, defaults: { basic: '', blender: '' } } );
+     action.keymapId = `menu.${mi}.${index}`;
+     this.register( { ...action, id: action.keymapId, category: 'Menu · ' + category, defaults: { basic: '', blender: '' } } );
 
     }
     continue;
@@ -334,7 +335,7 @@ class Keymap {
     if(el.classList.contains('submenu-title') || el.dataset.keymapAction)continue;
     const label=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).join(' ').trim();if(!label)continue;
     const parent=el.parentElement?.closest('.submenu-title');const section=parent?[...parent.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent.trim()).join(' ').trim():category;
-    const id=`menu.${mi}.${i++}`;this.register({id,label,section,category:'Menu · '+category,defaults:{basic:'',blender:''},run:()=>{
+    const id=`menu.${mi}.${i++}`;el.dataset.keymapAction=id;this.register({id,label,section,category:'Menu · '+category,defaults:{basic:'',blender:''},run:()=>{
      if ( !el.classList.contains('inactive') ) el.click();
     }});
    }

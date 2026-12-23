@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=overlays';
+import { comboFromEvent } from '../Keymap.js?v=favorites';
 
 export function bindGraphHistory( editor, panel ) {
 

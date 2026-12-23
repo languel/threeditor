@@ -1565,6 +1565,10 @@ body.translucent-panels #workspace-viewport #viewport .navigation-notice { left:
 .outliner-restriction svg { width: 15px; height: 15px; }
 .context-menu { position: fixed; z-index: 100; width: 230px; max-width: calc(100vw - 8px); padding: 6px; border: 1px solid color-mix(in srgb, var(--theme-background), var(--theme-text) 25%); border-radius: 5px; background: var(--theme-background); color: var(--theme-text); box-shadow: 0 8px 25px #0005; }
 .context-menu-title { font-weight: bold; padding: 4px 6px 6px; }
+/* Opens over the command panel. */
+.command-popup { z-index: 101; }
+.command-popup[hidden] { display: none; }
+.command-popup-note { padding: 2px 6px 8px; line-height: 1.4; }
 .context-menu form .context-menu-title { display: block; }
 .context-menu form > button { display: block; margin-left: auto; }
 /* Settings of the last operation, folded to a title in the viewport corner. */

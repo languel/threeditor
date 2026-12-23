@@ -1,7 +1,7 @@
 import { extraTransformPivots, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { originActions } from './modeling/OriginActions.js?v=user-data-section-2';
 import { outlineActions, simplifyActions } from './modeling/OutlineActions.js?v=smooth-simplify';
-import { formatCombo } from './Keymap.js?v=overlays';
+import { formatCombo } from './Keymap.js?v=favorites';
 import { changeParent } from './ObjectParenting.js?v=user-data-section-2';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
@@ -190,7 +190,10 @@ function ContextMenu( editor, viewport ) {
 
 			} else {
 
-				if ( title === 'Command palette' && editor.keymap.combo( action.id ) ) {
+				// Right-click keeps a command in Quick Favorites or gives it a shortcut.
+				const id = action.id || action.keymapId;
+				if ( id ) button.dataset.actionId = id;
+				if ( ( title === 'Command palette' || title === 'Quick Favorites' ) && editor.keymap.combo( action.id ) ) {
 
 					const key = document.createElement( 'span' );
 					key.className = 'context-menu-key';
@@ -560,7 +563,8 @@ function ContextMenu( editor, viewport ) {
 	} );
 	document.addEventListener( 'pointerdown', event => {
 
-		if ( ! menu.hidden && ! menu.contains( event.target ) && ! opener?.contains( event.target ) ) close( false );
+		if ( ! menu.hidden && ! menu.contains( event.target ) && ! opener?.contains( event.target ) &&
+			! event.target.closest?.( '.command-popup' ) ) close( false );
 
 	}, true );
 	window.addEventListener( 'resize', () => { if ( menu.classList.contains( 'context-menu-add' ) ) close(); } );

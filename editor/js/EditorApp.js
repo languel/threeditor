@@ -2,7 +2,7 @@ import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=overlays';
-import { Keymap } from './Keymap.js?v=overlays';
+import { Keymap } from './Keymap.js?v=favorites';
 import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
@@ -11,13 +11,14 @@ import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
 import { Viewport } from './Viewport.js?v=studio-light';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
+import { QuickFavorites } from './QuickFavorites.js';
 import { Player } from './Player.js?v=stars';
 import { Sidebar } from './Sidebar.js?v=overlays';
 import { Menubar } from './Menubar.js?v=overlays';
 import { StatusBar } from './StatusBar.js?v=smooth-simplify';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';
-import { ContextMenu } from './ContextMenu.js?v=smooth-simplify';
+import { ContextMenu } from './ContextMenu.js?v=fav-smooth-simplify';
 import { ParameterLinks } from './ParameterLinks.js?v=param-links';
 import { AgentAPI } from './AgentAPI.js?v=capture';
 import { AddonHost } from './Addons.js?v=live-addon-sliders';
@@ -233,6 +234,7 @@ async function startEditor( portable = null ) {
 	MenuAutoHide( editor, menubar.dom );
 	editor.keymap.registerMenu( menubar.dom );
 	editor.contextMenu = new ContextMenu( editor, viewport.dom );
+	editor.quickFavorites = new QuickFavorites( editor );
 	editor.parameterLinks = ParameterLinks( editor );
 	addToolPopover( editor );
 	window.threeditor = AgentAPI( editor );
