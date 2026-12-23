@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { parseProject } from '../engine/index.js';
+import { bringsTransport, parseProject } from '../engine/index.js';
+import { scriptControls } from '../engine/scripting/ScriptParams.js';
 
 const at = path => new URL( `../demos/balkan-band/${ path }`, import.meta.url );
 const json = JSON.parse( await readFile( at( 'scene.json' ), 'utf8' ) );
@@ -12,8 +13,24 @@ test( 'The band scene parses, with its stage, camera and Band script', async () 
 	for ( const name of [ 'Stage floor', 'Front of house', 'Band' ] ) assert.ok( project.scene.getObjectByName( name ), name );
 	const [ script ] = json.scripts[ project.scene.getObjectByName( 'Band' ).uuid ];
 	assert.equal( script.source, await readFile( at( 'band.editor.js' ), 'utf8' ), 'scene.json is built from band.editor.js' );
-	assert.equal( script.parameters.tune, 'wheel-and-bow' );
+	assert.equal( script.parameters.tune, 'The wheel and the bow' );
 	assert.equal( typeof script.parameters.spacing, 'number' );
+
+} );
+
+test( 'The Tune menu lists the library’s tunes, and the script brings the transport', async () => {
+
+	const source = await readFile( at( 'band.editor.js' ), 'utf8' );
+	const { EXAMPLES } = await import( at( 'lib/balkan-band.js' ) );
+	const { options } = scriptControls( source ).fields.find( field => field.name === 'tune' );
+	assert.deepEqual( [ ...options ].sort(), EXAMPLES.map( tune => tune.title ).sort() );
+	assert.ok( bringsTransport( json.scripts ) );
+
+} );
+
+test( 'The editor’s Play finds the orbit controls on the camera', () => {
+
+	assert.equal( parseProject( json ).scene.getObjectByName( 'Front of house' ).userData.threeditor.cameraController, 'orbit' );
 
 } );
 

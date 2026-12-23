@@ -95,6 +95,8 @@ export class Player {
 		this.projectorContext = null;
 		this.loadRequest = 0;
 		this.clock = null;
+		this.transport = null; // what a script plays, such as a piece of music
+		this.onTransport = null; // ( transport ) => {}, for a host with a play button of its own
 		this.viewCamera = null; // draws the scene instead of the piece's own camera
 		this.viewController = null;
 
@@ -107,6 +109,7 @@ export class Player {
 		const request = ++ this.loadRequest;
 		const project = json.project;
 		this.look( null );
+		this.setTransport( null );
 		this.engine?.dispose();
 		this.engine = null;
 		this.splatHost?.dispose();
@@ -247,7 +250,8 @@ export class Player {
 
 			const now = performance.now(), delta = ( now - previous ) / 1000;
 			previous = now;
-			if ( this.clock ) this.advance( this.clock(), delta );
+			const clock = this.clock ? this.clock() : this.transport;
+			if ( clock ) this.advance( clock, delta );
 			else engine.update( delta );
 			this.viewController?.update( delta );
 			this.renderFrame( engine.time );
@@ -268,6 +272,7 @@ export class Player {
 
 		} finally {
 
+			this.setTransport( null );
 			if ( this.focusBeforePlay?.isConnected ) this.focusBeforePlay.focus( { preventScroll: true } );
 			this.focusBeforePlay = null;
 
@@ -285,6 +290,23 @@ export class Player {
 
 	}
 
+	// A script that plays something with a clock of its own, such as music, gives
+	// it to the player when it starts, and the piece keeps its time:
+	//
+	//   player.setTransport?.( { name, time, duration, playing, busy, play(), pause(), seek( time ), still( delta ) } );
+	//
+	// The first five are read on every frame, so write them as getters. The
+	// timeline and the control stack play, pause and scrub it. still, if there is
+	// one, runs instead of the script's update() on the frames in which time stands.
+	setTransport( transport ) {
+
+		if ( this.transport === transport ) return;
+		this.transport = transport;
+		this.clockTime = undefined;
+		this.onTransport?.( transport );
+
+	}
+
 	// Small steps forward play as usual. A jump, a step back or an edit seeks,
 	// which calls seek( engine, time ) on add-on systems. Steps are measured on the
 	// clock, so a system that loops by seeking the engine back keeps its own time.
@@ -294,6 +316,7 @@ export class Player {
 		this.clockTime = time;
 		if ( playing && ! changed && step > 0 && step < .25 ) return engine.update( step );
 		if ( changed || ! ( Math.abs( step ) < 1e-9 ) ) engine.seek( time );
+		else this.transport?.still?.( delta );
 		engine.controller?.update( delta ); // orbiting still works on a still frame
 
 	}

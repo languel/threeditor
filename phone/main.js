@@ -1,4 +1,4 @@
-import { playApp, presentationSettings } from '../engine/index.js';
+import { bringsTransport, playApp, presentationSettings } from '../engine/index.js';
 import { exampleCatalog } from '../editor/js/ExampleCatalog.js';
 import { ProjectLibrary } from '../editor/js/ProjectLibrary.js';
 import { field, h } from './dom.js';
@@ -217,7 +217,7 @@ async function play() {
 		unsaved = true;
 
 	};
-	if ( ! await load( { onControl, presentation: { mode: 'page', startOverlay, startLabel, wakeLock: true } } ) ) return;
+	if ( ! await load( { onControl, transport: false, presentation: { mode: 'page', startOverlay, startLabel, wakeLock: true } } ) ) return;
 
 	const current = player;
 	const own = clock = { time: 0, playing: true, changed: false };
@@ -225,7 +225,14 @@ async function play() {
 	const run = () => player.follow( () => {
 
 		const now = performance.now();
-		if ( own.playing ) own.time += Math.min( ( now - last ) / 1000, .1 );
+		const { transport } = player;
+		if ( transport ) {
+
+			// Music that a script plays keeps the time.
+			own.time = transport.time;
+			if ( own.playing !== transport.playing ) setPlaying( transport.playing );
+
+		} else if ( own.playing ) own.time += Math.min( ( now - last ) / 1000, .1 );
 		last = now;
 		frames ++;
 		if ( now - counted >= 500 ) {
@@ -243,23 +250,42 @@ async function play() {
 	} );
 	run();
 
-	const duration = player.engine.duration;
+	const brings = bringsTransport( project.json.scripts );
+	const duration = () => player.transport?.duration || player.engine.duration;
 	const layer = $( 'stage' );
-	const pause = h( 'button', { onclick: () => { own.playing = ! own.playing; pause.textContent = own.playing ? 'Pause' : 'Play'; wake(); } }, 'Pause' );
-	const scrub = duration > 0 && h( 'input', { type: 'range', min: 0, max: duration, step: 'any', value: 0, 'aria-label': 'Time in the piece', oninput: () => {
+	const pause = h( 'button', { onclick: () => {
+
+		const { transport } = player;
+		if ( transport ) transport.playing ? transport.pause() : transport.play();
+		else setPlaying( ! own.playing );
+		wake();
+
+	} }, 'Pause' );
+	function setPlaying( playing ) {
+
+		own.playing = playing;
+		pause.textContent = playing ? 'Pause' : 'Play';
+
+	}
+	const scrub = ( brings || duration() > 0 ) && h( 'input', { type: 'range', min: 0, max: duration() || 1, step: 'any', value: 0, 'aria-label': 'Time in the piece', oninput: () => {
 
 		own.time = scrub.valueAsNumber;
-		own.changed = true;
+		if ( ! player.transport ) own.changed = true;
 		output.value = time( own.time );
 
-	} } );
+	}, onchange: () => player.transport?.seek( scrub.valueAsNumber ) } );
 	const output = h( 'output', {}, '0:00' );
 	const title = h( 'span', { class: 'title' }, project.title );
 	const tick = () => {
 
 		const at = current.time;
 		output.value = time( at );
-		if ( scrub && ! scrub.matches( ':active' ) ) scrub.value = Math.min( at, duration );
+		if ( scrub && ! scrub.matches( ':active' ) ) {
+
+			scrub.max = duration() || 1;
+			scrub.value = Math.min( at, duration() );
+
+		}
 		title.textContent = own.showRate ? `${ own.rate } frames a second` : project.title;
 
 	};

@@ -206,6 +206,30 @@ test( 'parseProject keeps source independent of runtime edits', () => {
 
 } );
 
+test( 'a script’s own music keeps the time, and its picture lives on while it rests', async () => {
+
+	const { scene, camera } = stage();
+	const engine = new Engine( { scene, camera, input: false } );
+	await engine.load( {} );
+	engine.start();
+	const heard = [], player = Object.assign( Object.create( Player.prototype ), { engine, transport: null, onTransport: transport => heard.push( transport ) } );
+	const rests = [], music = { time: 0, playing: false, still: delta => rests.push( delta ) };
+	player.setTransport( music );
+	player.advance( music, .016 );
+	player.advance( music, .016 );
+	Object.assign( music, { time: .1, playing: true } );
+	player.advance( music, .016 );
+	assert.equal( engine.time, .1 );
+	music.time = 20;
+	player.advance( music, .016 );
+	assert.equal( engine.time, 20 );
+	assert.deepEqual( rests, [ .016 ] );
+	player.setTransport( null );
+	assert.deepEqual( heard, [ music, null ] );
+	engine.stop();
+
+} );
+
 test( 'a followed clock plays small steps and seeks jumps, steps back and edits', async () => {
 
 	const { scene, camera } = stage();

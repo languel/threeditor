@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Player as EnginePlayer } from '../../engine/player/Player.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
 import { scriptValues } from '../../engine/scripting/ScriptParams.js';
-import { mountControls } from '../../engine/player/Controls.js';
+import { bringsTransport, mountControls } from '../../engine/player/Controls.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { mountCapture } from '../../engine/capture/CapturePanel.js';
 import { timelineData } from '../../engine/animation/TimelineData.js';
@@ -44,7 +44,7 @@ function Player( editor ) {
 	// scripts and simulations can be scrubbed. Timeline edits show at once and
 	// can be undone; other scene edits show the next time Play starts.
 	let followed;
-	signals.timelinePlaybackStarted.add( () => {
+	const follow = () => {
 
 		if ( container.dom.style.display === 'none' || player.clock ) return;
 		followed = undefined;
@@ -63,7 +63,15 @@ function Player( editor ) {
 
 		} );
 
-	} );
+	};
+	signals.timelinePlaybackStarted.add( follow );
+	// Music that a script plays moves the playhead, and the timeline moves the music.
+	player.onTransport = transport => {
+
+		editor.timeline.attach( transport );
+		if ( transport ) follow();
+
+	};
 	// The viewport's header lies over the top of a Play that fills the viewport.
 	function placeControls() {
 
@@ -131,12 +139,17 @@ function Player( editor ) {
 	const perform = document.createElement( 'button' );
 	perform.type = 'button';
 	perform.className = 'capture-play';
-	perform.textContent = 'Play to use your camera';
 	perform.hidden = true;
 	perform.addEventListener( 'click', () => signals.startPlayer.dispatch() );
 	document.body.append( perform );
-	const offerPlay = () => { perform.hidden = ! editor.scene.userData.capture || container.dom.style.display !== 'none'; };
-	for ( const name of [ 'sceneGraphChanged', 'editorCleared', 'projectLoaded', 'startPlayer', 'stopPlayer' ] ) signals[ name ].add( () => queueMicrotask( offerPlay ) );
+	const offerPlay = () => {
+
+		const camera = Boolean( editor.scene.userData.capture );
+		perform.textContent = camera ? 'Play to use your camera' : 'Play the scene';
+		perform.hidden = ! camera && ! bringsTransport( editor.scripts ) || container.dom.style.display !== 'none';
+
+	};
+	for ( const name of [ 'scriptAdded', 'scriptRemoved', 'scriptChanged', 'sceneGraphChanged', 'editorCleared', 'projectLoaded', 'startPlayer', 'stopPlayer' ] ) signals[ name ].add( () => queueMicrotask( offerPlay ) );
 	let environmentTarget = null;
 	let playRequest = 0;
 	let playPane = null;

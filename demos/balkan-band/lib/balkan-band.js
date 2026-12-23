@@ -47791,10 +47791,10 @@ function Ji(e, t, n) {
 	}, c = zi(e), l = new e.MeshBasicMaterial({
 		color: 0,
 		side: e.DoubleSide
-	}), d = new Ii(s), f = new lr(d), p = new e.Vector3(), m = /* @__PURE__ */ new Float32Array(1024), h = /* @__PURE__ */ new Set(), g = [], _ = null, v = 0, y = 0, b = null, x = !1, S = "", C = (e) => {
+	}), d = new Ii(s), f = new lr(d), p = new e.Vector3(), m = /* @__PURE__ */ new Float32Array(1024), h = /* @__PURE__ */ new Set(), g = [], _ = null, v = 0, y = 0, b = null, x = !1, S = "", C = 0, w = (e) => {
 		e.live.close(), e.lines.dispose(), e.label?.material.map.dispose(), e.label?.material.dispose(), e.label?.geometry.dispose(), e.group.removeFromParent();
 	};
-	function w(t) {
+	function T(t) {
 		let n = document.createElement("canvas");
 		n.width = 512, n.height = 64;
 		let r = n.getContext("2d");
@@ -47810,7 +47810,7 @@ function Ji(e, t, n) {
 		}));
 		return a.rotation.x = -.7, a.position.set(0, .075, .56), a;
 	}
-	function T() {
+	function E() {
 		let e = (e) => b?.folkByName(e)?.voices[0] ?? "piano";
 		return i.gm ? i.state().channels.filter((e) => e.voice && i.controls(e.channel).length).map((t) => {
 			let n = i.gm.enginesOf(t.channel).find((e) => e.voice !== "gaida-drone")?.engine.instrument ?? e(t.voice || t.name);
@@ -47825,8 +47825,8 @@ function Ji(e, t, n) {
 			name: t.name
 		}));
 	}
-	function E() {
-		let t = T(), n = i.gm?.studio?.state.strips, o = [
+	function D() {
+		let t = E(), n = i.gm?.studio?.state.strips, o = [
 			0,
 			.38,
 			-.38,
@@ -47851,7 +47851,7 @@ function Ji(e, t, n) {
 				seat: r,
 				pan: t.pan
 			});
-			let o = new e.Group(), s = new Bi(e, c, l), u = w(t.name);
+			let o = new e.Group(), s = new Bi(e, c, l), u = T(t.name);
 			o.name = t.name, o.add(s.shade, s.mesh, u), a.add(o);
 			let p = Pi(t.id);
 			return p.t = v + t.channel * 1.7, {
@@ -47868,9 +47868,9 @@ function Ji(e, t, n) {
 				turn: r.turn,
 				drawn: !1
 			};
-		}), f.filter((e) => !g.includes(e)).forEach(C), h.forEach((e) => e());
+		}), f.filter((e) => !g.includes(e)).forEach(w), h.forEach((e) => e());
 	}
-	function D(e) {
+	function O(e) {
 		let t = e.scene;
 		if (d.clear(), lr.weight = 1, lr.solid = !0, lr.words = !1, Mi(e.id)) {
 			if (e.id === "choir") for (let e of [-120, 120]) qi(f.at(e, -14, .98), t, !1);
@@ -47883,39 +47883,39 @@ function Ji(e, t, n) {
 		}
 		e.lines.set(d, Wi, Gi, e.foot, r.relief);
 	}
-	let O = s(Z.dim), k = s(Z.amber);
-	function A() {
+	let k = s(Z.dim), A = s(Z.amber);
+	function j() {
 		_ ?? (_ = (() => {
 			let t = new Bi(e, c, l);
 			return t.mesh.rotation.x = -Math.PI / 2, t.mesh.position.y = .006, t.mesh.name = "Floor lines", a.add(t.mesh), t;
 		})()), d.clear();
 		let t = (e, t, n, r, i, a) => {
 			if (!(i < .02)) {
-				d.strokeStyle = r === O ? Z.dim : Z.amber, d.globalAlpha = Math.min(1, i), d.lineWidth = a, d.beginPath();
+				d.strokeStyle = r === k ? Z.dim : Z.amber, d.globalAlpha = Math.min(1, i), d.lineWidth = a, d.beginPath();
 				for (let r = 0; r <= 48; r++) d.lineTo(e + n * Math.cos(r * Math.PI / 24), t + n * Math.sin(r * Math.PI / 24));
 				d.stroke();
 			}
 		};
 		for (let e of g) if (!e.seat.y) {
-			t(e.seat.x, e.seat.z, .42, O, .8, .005);
-			for (let n = 1; n <= 7; n++) t(e.seat.x, e.seat.z, .42 + .17 * n, k, r.rings * e.past[n * 5 % 48] * .75 * (1 - n / 8), .006);
+			t(e.seat.x, e.seat.z, .42, k, .8, .005);
+			for (let n = 1; n <= 7; n++) t(e.seat.x, e.seat.z, .42 + .17 * n, A, r.rings * e.past[n * 5 % 48] * .75 * (1 - n / 8), .006);
 		}
 		let n = g.filter((e) => e.seat.y);
-		d.strokeStyle = Z.mid, d.globalAlpha = .8, d.lineWidth = .006, _.set(d, 1, 0, 0, 0), M(n);
+		d.strokeStyle = Z.mid, d.globalAlpha = .8, d.lineWidth = .006, _.set(d, 1, 0, 0, 0), N(n);
 	}
-	let j = /* @__PURE__ */ new Map();
-	function M(t) {
-		for (let [e, n] of j) t.some((t) => t.channel === e) || (n.removeFromParent(), n.children[0].geometry.dispose(), n.geometry.dispose(), j.delete(e));
+	let M = /* @__PURE__ */ new Map();
+	function N(t) {
+		for (let [e, n] of M) t.some((t) => t.channel === e) || (n.removeFromParent(), n.children[0].geometry.dispose(), n.geometry.dispose(), M.delete(e));
 		for (let n of t) {
-			let t = j.get(n.channel);
+			let t = M.get(n.channel);
 			if (!t) {
 				let r = new e.BoxGeometry(n.id === "choir" ? 1.9 : 1.35, 1, 1.1);
-				t = new e.Mesh(r, l), t.add(new e.LineSegments(new e.EdgesGeometry(r), new e.LineBasicMaterial({ color: Z.dim }))), t.name = "Riser", a.add(t), j.set(n.channel, t);
+				t = new e.Mesh(r, l), t.add(new e.LineSegments(new e.EdgesGeometry(r), new e.LineBasicMaterial({ color: Z.dim }))), t.name = "Riser", a.add(t), M.set(n.channel, t);
 			}
 			t.scale.y = Math.max(.01, n.seat.y - .01), t.position.set(n.seat.x, n.seat.y / 2, n.seat.z), t.rotation.y = n.seat.turn, t.children[0].material.color.set(Z.dim).lerp(new e.Color(Z.amber), .8 * n.level);
 		}
 	}
-	let N = [i.on("state", () => E()), i.on("ready", () => E())], P = 0;
+	let P = [i.on("state", () => D()), i.on("ready", () => D())], F = 0;
 	return {
 		player: i,
 		group: a,
@@ -47923,6 +47923,9 @@ function Ji(e, t, n) {
 		tunes: u,
 		get opened() {
 			return S;
+		},
+		get duration() {
+			return i.duration || C;
 		},
 		places: () => g.map((e) => ({
 			channel: e.channel,
@@ -47946,20 +47949,20 @@ function Ji(e, t, n) {
 			b ?? (b = await import(
 				/* @vite-ignore */
 				n.engine
-)), x || (S = "", await i.loadAbc(e), E());
+)), x || (S = "", C = b.parseSmf((await i.loadAbc(e)).midi).duration, D());
 		},
 		play: (e) => i.play(e),
 		pause: () => i.pause(),
 		stop: () => i.stop(),
 		set(e) {
-			Object.assign(r, e), g.length && E();
+			Object.assign(r, e), g.length && D();
 		},
 		update(e, t, n, o) {
 			v += e, y ^= 1;
 			let s = c.uniforms;
-			s.screen.value.set(n, o), s.width.value = r.width, s.glow.value = r.glow, t.getWorldPosition(p), a.worldToLocal(p), P += e;
-			let l = P > 1 / 40;
-			l && (P = 0), g.forEach((t, n) => {
+			s.screen.value.set(n, o), s.width.value = r.width, s.glow.value = r.glow, t.getWorldPosition(p), a.worldToLocal(p), F += e;
+			let l = F > 1 / 40;
+			l && (F = 0), g.forEach((t, n) => {
 				let a = t.scene, o = t.live.of(t.channel);
 				a.t += e;
 				let s = 0;
@@ -47973,11 +47976,11 @@ function Ji(e, t, n) {
 				} else o && (a.frame = o.frame, a.drone = o.drone);
 				t.level += (s - t.level) * (1 - Math.exp(-e / (s > t.level ? .03 : .25))), l && (t.past.copyWithin(1, 0), t.past[0] = t.level);
 				let c = t.seat, u = Math.atan2(p.x - c.x, p.z - c.z), d = c.turn + r.turn * Q((u - c.turn + 3 * Math.PI) % (2 * Math.PI) - Math.PI, -1.25, 1.25);
-				t.turn += (d - t.turn) * (1 - Math.exp(-e / .35)), t.group.position.set(c.x, c.y, c.z), t.group.rotation.y = t.turn, t.label && (t.label.visible = r.labels, t.label.material.opacity = .7 + .3 * t.level), t.drawn && (n & 1) !== y || (a.dt = 2 * e, D(t));
-			}), A();
+				t.turn += (d - t.turn) * (1 - Math.exp(-e / .35)), t.group.position.set(c.x, c.y, c.z), t.group.rotation.y = t.turn, t.label && (t.label.visible = r.labels, t.label.material.opacity = .7 + .3 * t.level), t.drawn && (n & 1) !== y || (a.dt = 2 * e, O(t));
+			}), j();
 		},
 		dispose() {
-			x = !0, N.forEach((e) => e()), i.stop(), i.dispose(), g.forEach(C), g = [], _?.dispose(), M([]), c.dispose(), l.dispose(), a.removeFromParent();
+			x = !0, P.forEach((e) => e()), i.stop(), i.dispose(), g.forEach(w), g = [], _?.dispose(), N([]), c.dispose(), l.dispose(), a.removeFromParent();
 		}
 	};
 }

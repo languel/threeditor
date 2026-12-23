@@ -15,9 +15,13 @@ Every line of the tune is a player. Left to right is the stereo picture you hear
 
 ## Change it
 
-The project is `scene.json`: a floor, two spots, a camera and a **Band** object. Select **Band** and open its script to change the tune, the spacing, the risers, the line width, the glow, the depth of the figures and how far they turn to the camera.
+The project is `scene.json`: a floor, two spots, a camera and a **Band** object.
 
-- `band.editor.js` is the source of that script, and `tools/build-balkan-band.mjs` writes `scene.json` from it: `node --import ./tools/node/import-map.mjs tools/build-balkan-band.mjs`.
+In the editor, press the timeline's play button or **Play**. **Controls** at the top right has the **Tune** menu, a play button and a slider. **Stage** and **Lines** below it set the spacing, the risers, the line width, the glow, the depth of the figures and how far they turn to the camera. The same settings are on the **Band** object's script.
+
+The tune is on the timeline. Play, pause, scrub and loop it there, or key a camera or a light against the music. Drag to orbit in Play. While editing, middle-drag orbits, as everywhere in the editor.
+
+- `band.editor.js` is the source of that script, and `tools/build-balkan-band.mjs` writes `scene.json` from it and refreshes the Tune menu from `lib/`: `node --import ./tools/node/import-map.mjs tools/build-balkan-band.mjs`.
 - `lib/` is built, not written here. It comes from [instruments-balkans](https://github.com/languel/instruments-balkans) (`apps/balkan/src/band`). In a checkout of that repository run `THREEDITOR=/path/to/threeditor pnpm --filter @piano-model/balkan build:band`.
 - `main.js` is the page round the scene. The script puts its API on the stream bus as `band.ready`.
 

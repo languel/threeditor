@@ -176,8 +176,12 @@ try {
 	} );
 	seek.addEventListener( 'input', () => { held = true; } );
 	seek.addEventListener( 'change', () => { held = false; band.player.seek( seek.value / 1000 * band.player.duration ); } );
-	player.engine.on( 'update', event => {
+	let last = performance.now();
+	function refresh( now ) {
 
+		requestAnimationFrame( refresh );
+		const delta = now - last;
+		last = now;
 		const p = band.player;
 		button.textContent = starting ? 'Tuning…' : p.playing ? 'Pause' : 'Play';
 		button.disabled = starting;
@@ -185,7 +189,7 @@ try {
 		$( 'time' ).textContent = `${ clock( p.position ) } / ${ clock( p.duration ) }`;
 		if ( move ) {
 
-			move.t = Math.min( 1, move.t + event.delta / 900 );
+			move.t = Math.min( 1, move.t + delta / 900 );
 			const e = move.t * move.t * ( 3 - 2 * move.t );
 			camera().position.lerpVectors( move.from, move.to, e );
 			target().lerpVectors( move.at0, move.at, e );
@@ -193,7 +197,8 @@ try {
 
 		}
 
-	} );
+	}
+	refresh( last );
 	changed();
 	addEventListener( 'resize', resize );
 	resize();

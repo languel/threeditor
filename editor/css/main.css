@@ -3033,6 +3033,7 @@ body.play-covers-viewport :is(.viewport-labels, .viewport-tool-overlay) { displa
 	color: var(--theme-text);
 }
 #animation .scene-timeline-clip.imported-clip { --clip-color: #a585cf; }
+#animation .scene-timeline-clip.transport-clip { --clip-color: #d9a441; box-sizing: border-box; pointer-events: none; }
 #animation .scene-timeline-row.selected .scene-timeline-clip {
 	border-color: var(--clip-color);
 	background: color-mix(in srgb, var(--clip-color) 42%, var(--theme-background));

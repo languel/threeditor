@@ -41,13 +41,14 @@ const band = named( new THREE.Group(), 'Band' );
 const camera = named( new THREE.PerspectiveCamera( 36, 16 / 9, .05, 80 ), 'Front of house' );
 camera.position.set( 0, 1.95, 7.2 );
 camera.lookAt( ...TARGET );
+camera.userData.threeditor = { cameraController: 'orbit' }; // the editor's Play and its exports read it here
 scene.add( camera, floor, edge, sky );
 spot( 'Amber spot', 0xffb340, - 3.2, 6, 2.5, - 1.2, - .6, 60 );
 spot( 'Blue spot', 0x4fb6f2, 3.2, 6, 2.5, 1.2, - .6, 60 );
 scene.add( band );
 scene.userData = {
 	lesson: {
-		title: 'Balkan band', instructions: 'Press Play to hear the band. Select Band and open its script to change the tune, the seating and the look of the lines. Drag to orbit.',
+		title: 'Balkan band', instructions: 'Press Play to hear the band. Choose a tune and set the stage under Controls. The timeline plays, pauses and scrubs the music. Drag to orbit.',
 		source: 'https://github.com/languel/instruments-balkans', credit: 'Players and sound: instruments-balkans, physical models with no recordings. Tunes: CC0 or traditional.'
 	}
 };
@@ -58,7 +59,12 @@ director.position.set( 5, 3.4, 8 );
 director.lookAt( ...TARGET );
 director.updateMatrix();
 
-const source = await readFile( new URL( 'band.editor.js', output ), 'utf8' );
+// The Tune menu lists the library's tunes, group by group.
+const { EXAMPLES } = await import( new URL( 'lib/balkan-band.js', output ) );
+const titles = [ ...Map.groupBy( EXAMPLES, tune => tune.group ).values() ].flat().map( tune => tune.title );
+const script = new URL( 'band.editor.js', output );
+const source = ( await readFile( script, 'utf8' ) ).replace( /^\/\/ @options tune = .*$/m, () => '// @options tune = ' + JSON.stringify( titles ) );
+await writeFile( script, source );
 const app = {
 	metadata: {},
 	project: { renderer: 'WebGLRenderer', shadows: false, shadowType: 1, toneMapping: 0, toneMappingExposure: 1, cameraController: 'orbit', title: 'Balkan band' },

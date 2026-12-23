@@ -27,7 +27,7 @@ const exampleCatalog = [
 		{ title: 'Hold the camera', file: 'examples/capture/camera-walk.app.json' }
 	] },
 	{ title: 'Music', children: [
-		{ title: 'Balkan band', file: '../demos/balkan-band/scene.json' }
+		{ title: 'Balkan band', file: '../demos/balkan-band/scene.json', play: true }
 	] },
 	{ title: 'Lighting', children: [
 		{ title: 'Pool of light', file: 'examples/lighting/pool-of-light.app.json' },

@@ -241,7 +241,7 @@
 			"userData": {
 				"lesson": {
 					"title": "Balkan band",
-					"instructions": "Press Play to hear the band. Select Band and open its script to change the tune, the seating and the look of the lines. Drag to orbit.",
+					"instructions": "Press Play to hear the band. Choose a tune and set the stage under Controls. The timeline plays, pauses and scrubs the music. Drag to orbit.",
 					"source": "https://github.com/languel/instruments-balkans",
 					"credit": "Players and sound: instruments-balkans, physical models with no recordings. Tunes: CC0 or traditional."
 				}
@@ -283,6 +283,11 @@
 					"renderOrder": 0,
 					"static": false,
 					"matrixAutoUpdate": true,
+					"userData": {
+						"threeditor": {
+							"cameraController": "orbit"
+						}
+					},
 					"layers": 1,
 					"matrix": [
 						1,
@@ -485,7 +490,7 @@
 						],
 						"mapType": 1009,
 						"camera": {
-							"uuid": "524380d8-66cb-4849-98e3-473dc75a6987",
+							"uuid": "c83a6258-2acd-4a42-8045-326a390d52c2",
 							"type": "PerspectiveCamera",
 							"name": "",
 							"castShadow": false,
@@ -604,7 +609,7 @@
 						],
 						"mapType": 1009,
 						"camera": {
-							"uuid": "14dce03d-b719-49cd-add1-4c466e192541",
+							"uuid": "6c244570-30bc-42c0-bb9b-0f527028fbb8",
 							"type": "PerspectiveCamera",
 							"name": "",
 							"castShadow": false,
@@ -734,18 +739,18 @@
 		"ba1ca000-0000-4000-8000-000000000009": [
 			{
 				"name": "Band",
-				"source": "// Band: every line of a tune is a player on this stage, moved by the instrument's own physical model as it sounds.\n// Press Play to hear it. The players and the sound engine are in demos/balkan-band/lib.\n// @param tune = \"wheel-and-bow\"\n// @label tune = \"Tune\"\n// @param autoplay = true\n// @label autoplay = \"Start with Play\"\n// @param spacing = 1.45 (0.8..3)\n// @label spacing = \"Between players (m)\"\n// @param depth = 1.9 (1..4)\n// @label depth = \"Back row behind (m)\"\n// @param riser = 0.4 (0..1.2)\n// @label riser = \"Riser height (m)\"\n// @param width = 1.5 (0.5..5)\n// @label width = \"Line width\"\n// @param glow = 1 (0..4)\n// @label glow = \"Glow\"\n// @param relief = 1 (0..4)\n// @label relief = \"Depth of the figures\"\n// @param turn = 0.8 (0..1)\n// @label turn = \"Turn to the camera\"\n// @param rings = 1 (0..3)\n// @label rings = \"Sound rings on the floor\"\n// @param labels = true\n// @label labels = \"Names\"\nlet band, gone = false;\nconst size = new THREE.Vector2();\nconst looks = () => { const { tune, autoplay, ...rest } = params; return rest; };\n\n// The library sits beside the demo, on whichever site the editor or the page is on.\nasync function library() {\n const site = location.pathname.match( /^(.*?\\/)(?:editor|demos|phone)\\// )?.[ 1 ] ?? location.pathname.replace( /[^/]*$/, '' );\n const path = 'demos/balkan-band/lib/balkan-band.js';\n const at = new URL( site + path, location.origin ).href, hosted = 'https://languel.github.io/threeditor/' + path;\n try { return { at, module: await import( at ) }; } catch ( error ) {\n  if ( at === hosted ) throw error;\n  return { at: hosted, module: await import( hosted ) };\n }\n}\n\nasync function start() {\n try {\n  const { at, module } = await library();\n  if ( gone ) return;\n  band = module.createBand( THREE, this, { engine: new URL( 'engine/gm.js', at ).href, settings: looks() } );\n  await band.open( params.tune );\n  if ( gone ) return;\n  player.streams?.emit( 'band.ready', band );\n  // A browser lets a page sound only after a click: the editor's Play is one.\n  if ( params.autoplay && navigator.userActivation?.hasBeenActive ) await band.play();\n } catch ( error ) {\n  console.error( error );\n  player.streams?.emit( 'band.error', error );\n }\n}\nfunction update( event ) {\n if ( ! band ) return;\n renderer.getDrawingBufferSize( size );\n band.update( event.delta / 1000, camera, size.x, size.y );\n}\nfunction setParameters( next ) {\n const tune = next.tune !== undefined && next.tune !== params.tune ? next.tune : null;\n Object.assign( params, next );\n band?.set( looks() );\n if ( tune && band?.tunes.some( t => t.id === tune ) ) {\n  const on = band.player.playing;\n  band.stop();\n  band.open( tune ).then( () => on && band.play() );\n }\n}\nfunction stop() {\n gone = true;\n band?.dispose();\n band = null;\n}\n",
+				"source": "// Band: every line of a tune is a player on this stage, moved by the instrument's own physical model as it sounds.\n// Press Play to hear it. The players and the sound engine are in demos/balkan-band/lib.\n// @panel\n// @param tune = \"The wheel and the bow\"\n// @label tune = \"Tune\"\n// @options tune = [\"Ruchenitsa study\",\"Dancing seconds\",\"Kaval, gaida and voices\",\"Women’s horo\",\"Pravo horo\",\"Gankino horo\",\"Paydushko\",\"The wheel\",\"Island syrtos\",\"Black Sea horon\",\"Rhodope lament\",\"Village voices\",\"Oi lele, quiet night\",\"Dusk field\",\"Far kaval\",\"Night on the mountain\",\"Under the mountain\",\"Verse with gusle\",\"Harvest song\",\"Wedding procession\",\"Accordion lesnoto\",\"The wheel and the bow\",\"Five voices\",\"Ten voices\",\"Thirty voices\",\"Hum and bloom\",\"Stone and breath\",\"Mouth of the cave\",\"Scat horo\",\"Echo canon\",\"Calls across the valley\",\"Voices and drums\",\"Voice and gaida\",\"Accordion and voices\",\"Minuet in G\",\"Greensleeves\",\"The Irish Washerwoman\",\"Ode to Joy\",\"Ah! vous dirai-je, maman\"]\n// @section Stage (closed)\n// @param autoplay = true\n// @label autoplay = \"Start with Play\"\n// @param spacing = 1.45 (0.8..3)\n// @label spacing = \"Between players (m)\"\n// @param depth = 1.9 (1..4)\n// @label depth = \"Back row behind (m)\"\n// @param riser = 0.4 (0..1.2)\n// @label riser = \"Riser height (m)\"\n// @param turn = 0.8 (0..1)\n// @label turn = \"Turn to the camera\"\n// @section Lines (closed)\n// @param width = 1.5 (0.5..5)\n// @label width = \"Line width\"\n// @param glow = 1 (0..4)\n// @label glow = \"Glow\"\n// @param relief = 1 (0..4)\n// @label relief = \"Depth of the figures\"\n// @param rings = 1 (0..3)\n// @label rings = \"Sound rings on the floor\"\n// @param labels = true\n// @label labels = \"Names\"\nlet band, gone = false, busy = true, sounding = false, asked = 0, from = 0;\nconst size = new THREE.Vector2();\nconst looks = () => { const { tune, autoplay, ...rest } = params; return rest; };\n\n// The library sits beside the demo, on whichever site the editor or the page is on.\nasync function library() {\n const site = location.pathname.match( /^(.*?\\/)(?:editor|demos|phone)\\// )?.[ 1 ] ?? location.pathname.replace( /[^/]*$/, '' );\n const path = 'demos/balkan-band/lib/balkan-band.js';\n const at = new URL( site + path, location.origin ).href, hosted = 'https://languel.github.io/threeditor/' + path;\n try { return { at, module: await import( at ) }; } catch ( error ) {\n  if ( at === hosted ) throw error;\n  return { at: hosted, module: await import( hosted ) };\n }\n}\n\n// The tune is what plays here: the timeline, the controls and keyed animation follow it.\nconst transport = {\n get name() { return band?.player.tune?.title ?? params.tune; },\n get time() { return band?.player.gm ? band.player.position : from; },\n get duration() { return band?.duration ?? 0; },\n get playing() { return band?.player.playing ?? false; },\n get busy() { return busy; },\n async play() {\n  sounding = true;\n  if ( ! band || busy ) return; // it starts once the tune is open\n  busy = true;\n  try { await band.play( band.player.gm ? undefined : from ); from = 0; } catch ( error ) { failed( error ); } finally { busy = false; }\n  if ( ! sounding ) band?.pause();\n },\n pause() { sounding = false; band?.pause(); },\n seek( time ) { if ( band?.player.gm ) band.player.seek( time ); else from = time; },\n // The picture lives on while the tune rests.\n still: draw\n};\nfunction failed( error ) {\n console.error( error );\n player.streams?.emit( 'band.error', error );\n}\n\n// Opens the tune asked for last, and plays it if the band was playing.\nasync function open() {\n const mine = ++ asked;\n busy = true;\n from = 0;\n try {\n  band.player.stop();\n  await band.open( band.tunes.find( t => t.title === params.tune || t.id === params.tune )?.id ?? params.tune );\n } catch ( error ) { failed( error ); }\n if ( gone || mine !== asked ) return;\n busy = false;\n if ( sounding ) await transport.play();\n}\n\nasync function start() {\n // A browser lets a page sound only after a click: the editor's Play is one.\n sounding = params.autoplay && Boolean( navigator.userActivation?.hasBeenActive );\n player.setTransport?.( transport );\n try {\n  const { at, module } = await library();\n  if ( gone ) return;\n  band = module.createBand( THREE, this, { engine: new URL( 'engine/gm.js', at ).href, settings: looks() } );\n  await open();\n  if ( ! gone ) player.streams?.emit( 'band.ready', band );\n } catch ( error ) { failed( error ); }\n}\nfunction draw( delta ) {\n if ( ! band ) return;\n renderer.getDrawingBufferSize( size );\n band.update( delta, camera, size.x, size.y );\n}\nfunction update( event ) { draw( event.delta / 1000 ); }\nfunction setParameters( next ) {\n const changed = next.tune !== undefined && next.tune !== params.tune;\n Object.assign( params, next );\n band?.set( looks() );\n if ( ! changed || ! band ) return;\n if ( ! busy ) sounding = band.player.playing; // a tune that has ended stays ended\n open();\n}\nfunction stop() {\n gone = true;\n band?.dispose();\n band = null;\n}\n",
 				"enabled": true,
 				"parameters": {
-					"tune": "wheel-and-bow",
+					"tune": "The wheel and the bow",
 					"autoplay": true,
 					"spacing": 1.45,
 					"depth": 1.9,
 					"riser": 0.4,
+					"turn": 0.8,
 					"width": 1.5,
 					"glow": 1,
 					"relief": 1,
-					"turn": 0.8,
 					"rings": 1,
 					"labels": true
 				}

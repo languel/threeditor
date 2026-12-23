@@ -12,9 +12,10 @@ import { mountControls } from './Controls.js';
 // resolveAddon resolves relative add-on urls (default: against the page).
 // onControl( { uuid, index, name, value } ) hears what a viewer sets in the
 // control stack (see Controls.js).
+// transport: false leaves a script's own play button and slider to the host.
 // autoplay: false loads the piece and leaves it still. player.close() ends it
 // and releases everything, for pages that open one piece after another.
-async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true, presentation = json.project?.presentation, autoplay = true, onControl, resolveAddon, resolvePlugin } = {} ) {
+async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true, presentation = json.project?.presentation, autoplay = true, transport = true, onControl, resolveAddon, resolvePlugin } = {} ) {
 
 	resolveAddon ??= resolvePlugin; // the name before add-ons
 
@@ -42,7 +43,7 @@ async function playApp( json, importModule, { container = document.body, fullWin
 	const { mountCapture } = controls && scene.userData.capture ? await import( '../capture/CapturePanel.js' ) : {};
 	const closeCapture = mountCapture?.( container, player );
 	// An unattended installation keeps its screen clean until someone asks.
-	const stack = controls && mountControls( container, player, json.scripts, { onChange: onControl, hidden: presentationSettings( presentation ).mode === 'installation' } );
+	const stack = controls && mountControls( container, player, json.scripts, { onChange: onControl, transport, hidden: presentationSettings( presentation ).mode === 'installation' } );
 	player.presentation = applyPresentation( presentation, {
 		container, title: json.project?.title || '',
 		restart: () => { player.stop(); player.play(); }

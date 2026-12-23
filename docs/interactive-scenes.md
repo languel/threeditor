@@ -55,6 +55,24 @@ The lesson **Every control** has one of each.
 
 **The control stack.** Star a control (☆) in **Script** to show it in the stack, or add a `// @panel` line to a script to show all of its controls. Notes, lines, watched values and graphs need the `// @panel` line. The stack lays itself out, with a folder for each object when there are several. It appears during Play, in the phone view and on published pages, so your audience gets the same controls. `// @panel hidden` starts it closed, and `// @panel off` keeps a script out of it. **Shift+P** or the ★ at the top right of the viewport hides and shows the stack. It starts hidden in presentation mode and in pages published as an installation. While you edit, the ★ and **Shift+P** open the same controls as a list, without the buttons.
 
+**Music and other pieces with a clock of their own.** A script that plays music can hand its transport to the player. The timeline then shows the piece as a bar, plays, pauses, scrubs and loops it, and keyed animation follows the music. The control stack gets a play button and a slider, also on published pages and in the phone view.
+
+```js
+function start() {
+  player.setTransport?.( {
+    get name() { return 'My piece'; },
+    get time() { return audio.currentTime; },
+    get duration() { return audio.duration || 0; },
+    get playing() { return ! audio.paused; },
+    play() { audio.play(); },
+    pause() { audio.pause(); },
+    seek( time ) { audio.currentTime = time; }
+  } );
+}
+```
+
+`update()` runs while the music plays. Add `still( delta )` to keep drawing while it rests. In such a scene the timeline's play button also starts Play. **File → Examples → Music → Balkan band** works this way.
+
 What you set during Play stays in the project. Visitors to a published page change only what they see.
 
 Audio and video expose playback, mute, loop, volume, seek, and speed in the Script panel. Favorite the controls you want to use during playback.

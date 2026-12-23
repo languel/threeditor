@@ -14,6 +14,7 @@ import { MotionTrace } from '../../engine/animation/MotionTrace.js';
 import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
+import { bringsTransport } from '../../engine/player/Controls.js';
 import { chainStrips } from '../../engine/animation/StripChain.js';
 import { plantStrips } from '../../engine/animation/PlantFeet.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
@@ -132,6 +133,7 @@ function Animation( editor ) {
 	const refineSize = { smooth: .25, exaggerate: 1 }; // seconds
 	const setting = ( key, fallback ) => editor.config.getKey( 'settings/' + key ) ?? fallback;
 	const markers = () => data().markers || [];
+	let music = null, transportKey, resume = false; // what a playing script plays, such as music, keeps the time
 
 	function button( parent, label, action, glyph ) {
 
@@ -1435,6 +1437,7 @@ function Animation( editor ) {
 
 	function playbackEnd() {
 
+		if ( music ) return music.duration || timelineEnd( data() );
 		return Math.max( timelineEnd( data() ), movieEnd( movieSequence( editor.scene ) ) ) || ( data().drivers?.length ? 10 : 0 );
 
 	}
@@ -1618,7 +1621,8 @@ function Animation( editor ) {
 	function seek( at ) {
 
 		if ( recording ) return;
-		playing = false;
+		if ( music ) music.seek( at );
+		else playing = false;
 		time = at;
 		previewing = true;
 		signals.timelinePlaybackStarted.dispatch();
@@ -1639,6 +1643,12 @@ function Animation( editor ) {
 	function stop() {
 
 		if ( recording ) finishRecord();
+		if ( music ) {
+
+			music.pause();
+			music.seek( 0 );
+
+		}
 		playing = previewing = false;
 		time = 0;
 		direction = 1;
@@ -1654,6 +1664,21 @@ function Animation( editor ) {
 	function togglePlayback( towards = 1 ) {
 
 		if ( recording ) return finishRecord();
+		if ( music ) {
+
+			if ( music.playing ) music.pause();
+			else if ( towards > 0 ) {
+
+				const { start, end } = playBounds();
+				if ( end > start && ( time >= end - 1e-6 || time < start - 1e-6 ) ) music.seek( start );
+				music.play();
+
+			}
+			return;
+
+		}
+		// The music of such a scene sounds only in Play.
+		if ( ! editor.streams.playing && bringsTransport( editor.scripts ) ) return signals.startPlayer.dispatch();
 		const { start, end } = playBounds();
 		if ( ! ( end > 0 ) ) return;
 		if ( playing && direction === towards ) {
@@ -1693,6 +1718,7 @@ function Animation( editor ) {
 		recording = { channels, ids: new Set( channels.map( sample => targetId( sample.target ) ) ), frame: Math.round( time * draft.fps ) };
 		for ( const { target, value } of channels ) recordKey( draft, target, value, snapTime( time ), true );
 		playing = previewing = true;
+		if ( music && ! music.playing ) music.play();
 		signals.timelinePlaybackStarted.dispatch();
 		refresh();
 
@@ -1703,6 +1729,7 @@ function Animation( editor ) {
 		const title = recording.channels.length === 1 ? targetLabel( recording.channels[ 0 ].target ) : recording.channels.length + ' parameters';
 		recording = null;
 		playing = false;
+		music?.pause();
 		const doc = draft;
 		draft = null;
 		commit( doc, 'Record ' + title );
@@ -1710,12 +1737,57 @@ function Animation( editor ) {
 
 	}
 
+	// Show where a script's own music is, and keep it inside the preview range.
+	function attach( next ) {
+
+		if ( music === next ) return;
+		music = next;
+		if ( ! next ) stop(); // the script that played is gone
+		transportKey = undefined;
+		resume = playing = false;
+		direction = 1;
+		time = next?.time || 0;
+		reverse.disabled = Boolean( next );
+		refresh();
+
+	}
+
+	function followTransport() {
+
+		const key = music.name + '|' + music.duration;
+		const before = time, was = playing;
+		time = music.time;
+		playing = music.playing;
+		const { start, end } = playBounds();
+		if ( playing && end > start && time >= end ) {
+
+			const mode = setting( 'timelineLoop', 'infinite' );
+			if ( mode !== 'once' ) music.seek( start );
+			else if ( end < music.duration ) music.pause();
+
+		}
+		if ( key !== transportKey ) {
+
+			transportKey = key;
+			refresh();
+
+		} else if ( time === before && playing === was ) return evaluateDrivers();
+		refreshTransport();
+		refreshTimelineKeyControls( editor.timeline );
+		if ( ! data().clips.length ) return evaluateDrivers();
+		runtime.apply( data(), time );
+		applyMarkerCamera();
+		return true;
+
+	}
+
 	function tick( delta ) {
 
+		if ( music && ! recording ) return followTransport();
 		if ( ! playing ) return evaluateDrivers();
 		if ( recording ) {
 
-			time += delta;
+			time = music ? music.time : time + delta;
 			const f = Math.floor( time * draft.fps );
 			if ( f > recording.frame ) {
 
@@ -1932,6 +2004,15 @@ function Animation( editor ) {
 			if ( recording || event.button !== 0 ) return;
 			ruler.setPointerCapture( event.pointerId );
 			const at = clampRange( secondsAt( event, ruler ) );
+			if ( music ) {
+
+				// Hold the music while the playhead moves.
+				resume = music.playing;
+				music.pause();
+				seek( at );
+				return;
+
+			}
 			playing = false;
 			time = at;
 			previewing = true;
@@ -1941,6 +2022,13 @@ function Animation( editor ) {
 
 		};
 		ruler.onpointermove = event => { if ( ruler.hasPointerCapture( event.pointerId ) ) seek( clampRange( secondsAt( event, ruler ) ) ); };
+
+		ruler.onpointerup = ruler.onpointercancel = () => {
+
+			if ( resume ) music?.play();
+			resume = false;
+
+		};
 
 		function dragTime( node, lane, original, min, max, apply, exclude ) {
 
@@ -2010,6 +2098,14 @@ function Animation( editor ) {
 				}, marker );
 
 			}
+
+		}
+		if ( music?.duration && ( mode === 'timeline' || mode === 'nla' ) ) {
+
+			const bar = element( 'div', row( music.name || 'Music' ), music.name );
+			bar.className = 'scene-timeline-clip transport-clip';
+			bar.style.left = left( 0 );
+			bar.style.width = music.duration / span * 100 + '%';
 
 		}
 		if ( mode === 'nla' ) drawStrips( {
@@ -2381,7 +2477,7 @@ function Animation( editor ) {
 		get time() { return time; },
 		get previewing() { return previewing; },
 		get view() { return mode; },
-		seek, setView, editClip, setDriver, driverFor,
+		attach, seek, setView, editClip, setDriver, driverFor,
 		// Edit the timeline document as one undo step, for agent tools and add-ons.
 		edit: ( name, change ) => {
 
@@ -2417,7 +2513,7 @@ function Animation( editor ) {
 		addImported: ( object, clip ) => modify( 'Add imported animation clip', doc => newClip( doc,
 			{ object: object.uuid, name: clip.name || 'Imported animation', duration: clip.duration, uuid: clip.uuid } ) )
 	};
-	editor.animationCommands = { animationPlay: togglePlayback, animationPause: () => { if ( recording ) finishRecord(); playing = false; signals.timelineFrameChanged.dispatch(); refreshTransport(); }, animationStop: stop };
+	editor.animationCommands = { animationPlay: togglePlayback, animationPause: () => { if ( recording ) finishRecord(); music?.pause(); playing = false; signals.timelineFrameChanged.dispatch(); refreshTransport(); }, animationStop: stop };
 	watchTimelineFields( document );
 	refresh();
 	return container;

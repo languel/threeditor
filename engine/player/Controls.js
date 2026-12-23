@@ -21,6 +21,11 @@ const css = `
 .control-stack .watch output{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-family-mono);font-variant-numeric:tabular-nums}
 .control-stack .graph{flex-wrap:wrap}
 .control-stack .graph canvas{display:block;width:100%;height:calc(var(--widget-height)*2);border-radius:var(--widget-border-radius);background:rgb(0 0 0/.35)}
+.control-stack .transport{display:flex;align-items:center;gap:6px;margin:var(--spacing) 0;padding:0 var(--padding)}
+.control-stack .transport button{flex:none;width:32px;height:calc(var(--widget-height) + 6px);display:grid;place-content:center;border:0;border-radius:var(--widget-border-radius)}
+.control-stack .transport svg{width:12px;height:12px;fill:currentColor}
+.control-stack .transport input{flex:1;min-width:0;margin:0;accent-color:#8ab4f8}
+.control-stack .transport output{flex:none;font-variant-numeric:tabular-nums}
 .control-stack>.lil-gui>.children{overflow:hidden auto}
 @media (pointer:coarse){.control-stack .lil-gui{--widget-height:32px;--font-size:14px;--input-font-size:16px}}
 `;
@@ -49,6 +54,64 @@ export function stackControls( scripts = {} ) {
 
 	} );
 	return shown;
+
+}
+
+// Whether a script brings its own transport (see Player.setTransport), known before it runs.
+export function bringsTransport( scripts = {} ) {
+
+	return Object.values( scripts ).flat().some( script => script.enabled !== false && ! script.generated && /\.setTransport\b/.test( script.source ) );
+
+}
+
+const minutes = seconds => Math.floor( seconds / 60 ) + ':' + String( Math.floor( seconds % 60 ) ).padStart( 2, '0' );
+
+// Play, pause and scrub what a script plays. Returns what to call on every frame.
+function transportRow( parent, player ) {
+
+	const row = document.createElement( 'div' ), button = document.createElement( 'button' ), scrub = document.createElement( 'input' ), output = document.createElement( 'output' );
+	row.className = 'transport';
+	button.type = 'button';
+	Object.assign( scrub, { type: 'range', min: 0, step: 'any', value: 0 } );
+	scrub.setAttribute( 'aria-label', 'Position' );
+	row.append( button, scrub, output );
+	parent.prepend( row );
+	let held = false, shown;
+	button.addEventListener( 'click', () => {
+
+		const { transport } = player;
+		if ( transport?.playing ) transport.pause();
+		else transport?.play();
+		button.blur();
+
+	} );
+	scrub.addEventListener( 'input', () => { held = true; } );
+	scrub.addEventListener( 'change', () => {
+
+		held = false;
+		player.transport?.seek( scrub.valueAsNumber );
+		scrub.blur();
+
+	} );
+	return () => {
+
+		const { transport } = player, duration = transport?.duration || 0, playing = Boolean( transport?.playing );
+		button.disabled = ! transport || Boolean( transport.busy ) && ! playing;
+		if ( shown !== playing ) {
+
+			shown = playing;
+			button.innerHTML = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="${ playing ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M2 1l9 5-9 5z' }"/></svg>`;
+			button.title = playing ? 'Pause' : 'Play';
+			button.setAttribute( 'aria-label', button.title );
+
+		}
+		scrub.disabled = ! duration;
+		scrub.max = duration || 1;
+		if ( ! held ) scrub.value = Math.min( transport?.time || 0, duration );
+		const words = minutes( scrub.valueAsNumber ) + ' / ' + minutes( duration );
+		if ( output.textContent !== words ) output.textContent = words;
+
+	};
 
 }
 
@@ -107,12 +170,14 @@ function watchRow( parent, { kind, name, label, min, max }, read ) {
 
 // Lay the stack over a loaded player. onChange( { uuid, index, name, value,
 // done } ) runs as a viewer changes a value; done marks the end of a drag.
-// onShow( visible ) runs as the stack is shown or hidden.
+// onShow( visible ) runs as the stack is shown or hidden. transport: false leaves
+// out the play button and slider of a script's own music, for hosts that have them.
 // Returns { show, toggle, isOpen, dispose }, or null when there is nothing to show.
-export function mountControls( container, player, scripts, { onChange = () => {}, onShow = () => {}, hidden = false, shortcut = true } = {} ) {
+export function mountControls( container, player, scripts, { onChange = () => {}, onShow = () => {}, hidden = false, shortcut = true, transport = true } = {} ) {
 
 	const shown = stackControls( scripts );
-	if ( ! shown.length ) return null;
+	const plays = transport && bringsTransport( scripts );
+	if ( ! shown.length && ! plays ) return null;
 	const style = document.createElement( 'style' );
 	style.textContent = css;
 	document.head.append( style );
@@ -124,11 +189,11 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 	root.hidden = hidden;
 	container.append( root );
 	const gui = new GUI( { container: root, title: 'Controls', width: 240 } );
-	if ( container.clientWidth < 600 || shown.every( entry => entry.panel === 'hidden' ) ) gui.close();
+	if ( container.clientWidth < 600 || shown.length && shown.every( entry => entry.panel === 'hidden' ) ) gui.close();
 
 	const objects = new Set( shown.map( entry => entry.uuid ) );
 	const folders = new Map();
-	const watches = [];
+	const watches = plays ? [ transportRow( gui.$children, player ) ] : [];
 	for ( const { uuid, index, script, layout } of shown ) {
 
 		if ( objects.size > 1 && ! folders.has( uuid ) ) {
