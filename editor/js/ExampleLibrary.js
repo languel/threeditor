@@ -118,7 +118,8 @@ function createExampleLibrary( editor ) {
 				return [ asset.path, { file, batch: ( entry.assets || [] ).map( asset => asset.path ), asset: asset.meta } ];
 
 			} ) );
-			record = { project, sourceFiles, shading: 'preview' };
+			// A capture project is drawn by its script in Play. Solid shading shows what it is made of.
+			record = { project, sourceFiles, shading: project.scene?.object?.userData?.capture ? 'solid' : 'preview' };
 
 		}
 		if ( ! record.project?.scene || ! record.project?.camera ) throw new Error( 'This file is not an editor project.' );

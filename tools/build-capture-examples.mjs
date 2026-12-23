@@ -42,17 +42,14 @@ async function save( file, { title, scene, camera, scripts } ) {
 	head.uuid = uuid( 3 );
 	head.name = 'Face';
 	scene.add( head );
-	// Dots to see and pick the points by in the editor. The script hides them while it draws.
-	const dot = new THREE.SphereGeometry( .022, 8, 6 ), ink = new THREE.MeshBasicMaterial( { color: 0x1d1714 } );
-	dot.uuid = uuid( 5 );
-	ink.uuid = uuid( 6 );
 	facePoints.forEach( ( { name, landmark, place }, i ) => {
 
-		const point = new THREE.Mesh( dot, ink );
+		const point = new THREE.Object3D();
 		point.uuid = uuid( 100 + i );
 		point.name = name;
 		point.position.fromArray( place );
 		point.userData.landmark = landmark;
+		point.userData.emptyDisplay = { style: 'sphere', size: .025 }; // to see and pick it by in the editor
 		head.add( point );
 
 	} );
