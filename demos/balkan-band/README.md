@@ -25,7 +25,7 @@ The tune is on the timeline. Play, pause, scrub and loop it there, or key a came
 - `lib/` is built, not written here. It comes from [instruments-balkans](https://github.com/languel/instruments-balkans) (`apps/balkan/src/band`). In a checkout of that repository run `THREEDITOR=/path/to/threeditor pnpm --filter @piano-model/balkan build:band`.
 - `main.js` is the page round the scene. The script puts its API on the stream bus as `band.ready`.
 
-The bowed players (gadulka, lyra, kemenche, gusle, nyckelharpa, violin, viola, cello, bass) are posed in space from the string outward, and can be seen from the sides and close up. The others are still drawn flat with a little depth, and are meant to be seen from the front.
+The kaval player and the bowed players (gadulka, lyra, kemenche, gusle, nyckelharpa, violin, viola, cello, bass) are posed in space from the instrument outward, and can be seen from the sides and close up. The others are still drawn flat with a little depth, and are meant to be seen from the front.
 
 ## Credits
 
