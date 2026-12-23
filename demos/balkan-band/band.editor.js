@@ -4,6 +4,22 @@
 // @param tune = "The wheel and the bow"
 // @label tune = "Tune"
 // @options tune = ["Ruchenitsa study","Dancing seconds","Kaval, gaida and voices","Women’s horo","Pravo horo","Gankino horo","Paydushko","The wheel","Island syrtos","Black Sea horon","Rhodope lament","Village voices","Oi lele, quiet night","Dusk field","Far kaval","Night on the mountain","Under the mountain","Verse with gusle","Harvest song","Wedding procession","Accordion lesnoto","The wheel and the bow","Five voices","Ten voices","Thirty voices","Hum and bloom","Stone and breath","Mouth of the cave","Scat horo","Echo canon","Calls across the valley","Voices and drums","Voice and gaida","Accordion and voices","Minuet in G","Greensleeves","The Irish Washerwoman","Ode to Joy","Ah! vous dirai-je, maman"]
+// @section Look inside
+// @param insides = false
+// @label insides = "Singers in section"
+// @param closeups = false
+// @label closeups = "Close-ups over the players"
+// @section Sound you can see
+// @param halo = 1 (0..2)
+// @label halo = "Note patterns in sand"
+// @param light = 1 (0..2)
+// @label light = "Light beams"
+// @param dust = 1 (0..2)
+// @label dust = "Dust in the air"
+// @param sand = 1 (0..2)
+// @label sand = "Waves on the floor"
+// @param rings = 0 (0..3)
+// @label rings = "Loudness rings"
 // @section Stage (closed)
 // @param autoplay = true
 // @label autoplay = "Start with Play"
@@ -22,8 +38,6 @@
 // @label glow = "Glow"
 // @param relief = 1 (0..4)
 // @label relief = "Depth of the figures"
-// @param rings = 1 (0..3)
-// @label rings = "Sound rings on the floor"
 // @param labels = true
 // @label labels = "Names"
 let band, gone = false, busy = true, sounding = false, asked = 0, from = 0;

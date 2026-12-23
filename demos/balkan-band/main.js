@@ -58,16 +58,17 @@ try {
 		if ( one ) {
 
 			const facing = Math.atan2( - one.x, 9 - one.z );
-			const far = Math.max( 1.4 / tan, .85 / ( tan * aspect ) );
-			at.set( one.x, one.y + .74, one.z );
+			const far = Math.max( ( band.settings.closeups ? 1.95 : 1.4 ) / tan, .85 / ( tan * aspect ) );
+			at.set( one.x, one.y + ( band.settings.closeups ? 1.2 : .74 ), one.z );
 			from.set( Math.sin( facing ) * far, .25, Math.cos( facing ) * far ).add( at );
 
 		} else {
 
+			const over = band.settings.closeups;
 			const half = Math.max( ...places.map( p => Math.abs( p.x ) ) ) + ( places.some( p => p.id === 'choir' ) ? 1.15 : .8 );
 			const back = Math.min( ...places.map( p => p.z ) ), front = Math.max( ...places.map( p => p.z ) );
-			const far = Math.max( 1.65 / tan, half / ( tan * aspect ) );
-			at.set( 0, .8 + ( back < - 1 ? .2 : 0 ), ( back + front ) / 2 );
+			const far = Math.max( ( over ? ( back < - 1 ? 2.3 : 2.05 ) : 1.65 ) / tan, half / ( tan * aspect ) );
+			at.set( 0, .8 + ( back < - 1 ? .2 : 0 ) + ( over ? ( back < - 1 ? .6 : .4 ) : 0 ), ( back + front ) / 2 );
 			from.set( 0, .75, far + ( front - back ) / 2 ).add( at );
 
 		}
@@ -171,13 +172,37 @@ try {
 
 			band.stop();
 			await band.open( tune );
-			history.replaceState( null, '', '#tune=' + tune );
+			address();
 			told();
 			if ( was ) await band.play();
 
 		} catch ( error ) { fail( error ); }
 
 	} );
+
+	// ---- what is shown: kept in the address with the tune
+	const view = $( 'view' ), boxes = [ ...view.querySelectorAll( 'input' ) ], given = asked.get( 'view' )?.split( ',' );
+	if ( given ) band.set( Object.fromEntries( boxes.map( b => [ b.name, typeof band.settings[ b.name ] === 'boolean' ? given.includes( b.name ) : Number( given.includes( b.name ) ) ] ) ) );
+	const address = () => {
+
+		const usual = boxes.every( b => b.checked === b.defaultChecked );
+		history.replaceState( null, '', '#tune=' + band.opened + ( usual ? '' : '&view=' + boxes.filter( b => b.checked ).map( b => b.name ).join() ) );
+
+	};
+	for ( const box of boxes ) {
+
+		box.defaultChecked = typeof band.settings[ box.name ] !== 'boolean';
+		box.checked = Boolean( band.settings[ box.name ] );
+		box.addEventListener( 'change', () => {
+
+			band.set( { [ box.name ]: typeof band.settings[ box.name ] === 'boolean' ? box.checked : Number( box.checked ) } );
+			if ( band.opened ) address();
+			if ( box.name === 'closeups' ) frame( focus );
+
+		} );
+
+	}
+	addEventListener( 'pointerdown', e => { if ( ! view.contains( e.target ) ) view.open = false; } );
 
 	// ---- playing
 	const button = $( 'play' ), seek = $( 'seek' ), clock = s => `${ Math.floor( s / 60 ) }:${ String( Math.floor( s % 60 ) ).padStart( 2, '0' ) }`;

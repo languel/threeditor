@@ -13,22 +13,31 @@
 		h1 { font-size: clamp(20px, 3vw, 30px); font-weight: 500; letter-spacing: -.02em; margin: 0; }
 		header p { margin: 4px 0 0; color: #7fa9c2; font-size: 13px; }
 		footer { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 24px; right: 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-		button, select, footer a { height: 44px; color: inherit; background: #0b1722e6; border: 1px solid #24455b; border-radius: 6px; padding: 0 14px; font: inherit; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
-		button:hover, select:hover, footer a:hover { border-color: #4fb6f2; }
+		button, select, summary, footer a { height: 44px; color: inherit; background: #0b1722e6; border: 1px solid #24455b; border-radius: 6px; padding: 0 14px; font: inherit; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+		button:hover, select:hover, summary:hover, footer a:hover { border-color: #4fb6f2; }
 		[hidden] { display: none !important; }
 		button:disabled { opacity: .5; cursor: default; }
 		:focus-visible { outline: 2px solid #4fb6f2; outline-offset: 2px; }
 		#play { background: #ffb340; border-color: #ffb340; color: #1a1002; min-width: 88px; justify-content: center; font-weight: 600; }
-		#tune { max-width: 240px; }
-		#seek { flex: 1 1 160px; min-width: 120px; accent-color: #ffb340; height: 44px; }
+		#tune { max-width: 220px; }
+		#view { position: relative; }
+		summary { list-style: none; user-select: none; }
+		summary::-webkit-details-marker { display: none; }
+		#view > div { position: absolute; bottom: 52px; left: 0; width: max-content; padding: 10px 14px; background: #0b1722f2; border: 1px solid #24455b; border-radius: 6px; }
+		#view b { display: block; margin: 6px 0 2px; color: #7fa9c2; font-size: 12px; font-weight: 500; }
+		#view label { display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; }
+		#view input { width: 18px; height: 18px; margin: 0; accent-color: #ffb340; }
+		#seek { flex: 1 1 90px; min-width: 90px; accent-color: #ffb340; height: 44px; }
 		#time { font: 12px ui-monospace, monospace; color: #7fa9c2; min-width: 84px; }
 		#error { position: fixed; top: 40%; left: 24px; right: 24px; text-align: center; color: #ffb3a4; }
 		@media (max-width: 640px) {
 			header, footer { left: 16px; right: 16px; }
 			footer { gap: 8px; }
-			#tune { flex: 1; min-width: 0; }
-			#seek { order: 5; flex-basis: 60%; }
+			#tune { flex: 1 1 130px; min-width: 0; }
+			#seek { order: 5; flex-basis: 30%; }
 			#time { order: 6; }
+			footer a { order: 7; }
+			#view > div { left: auto; right: 0; }
 		}
 	</style>
 	<script type="importmap">{"imports":{"three":"../../build/three.module.js","three/webgpu":"../../build/three.webgpu.js","three/tsl":"../../build/three.tsl.js","three/addons/":"../../examples/jsm/"}}</script>
@@ -39,6 +48,19 @@
 		<button id="play" disabled>Play</button>
 		<select id="tune" aria-label="Tune"></select>
 		<input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position">
+		<details id="view">
+			<summary>View</summary>
+			<div>
+				<b>Look inside</b>
+				<label><input type="checkbox" name="insides"> Singers in section</label>
+				<label><input type="checkbox" name="closeups"> Close-ups over the players</label>
+				<b>Sound you can see</b>
+				<label><input type="checkbox" name="halo"> Note patterns in sand</label>
+				<label><input type="checkbox" name="light"> Light beams</label>
+				<label><input type="checkbox" name="dust"> Dust in the air</label>
+				<label><input type="checkbox" name="sand"> Waves on the floor</label>
+			</div>
+		</details>
 		<span id="time">0:00 / 0:00</span>
 		<button id="wide" hidden>Whole band</button>
 		<a href="../../editor/#file=../demos/balkan-band/scene.json">Edit scene</a>

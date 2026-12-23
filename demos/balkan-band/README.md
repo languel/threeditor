@@ -11,13 +11,24 @@ From the repository root, run `python3 -m http.server 5300` and open `http://loc
 
 ## How the stage is set
 
-Every line of the tune is a player. Left to right is the stereo picture you hear. With five or more, drums, singers and accordions stand behind on risers. Amber rings on the floor carry each player's loudness outwards.
+Every line of the tune is a player. Left to right is the stereo picture you hear. With five or more, drums, singers and accordions stand behind on risers. Each instrument has its own player, drawn in a few lines, who looks the same from tune to tune.
+
+## The sound you can see
+
+Everything is made from the partials heard of each player at that moment.
+
+- **Note patterns in sand:** grains on a plate behind each player are thrown about where the plate swings and settle where it is still. Each note has its own Chladni figure.
+- **Light beams** and **dust in the air:** each player's sound goes out through the light over them. The wavelengths are real at the stage's scale, and time is about 380 times slower. Pressed air is amber, thinned air is blue.
+- **Waves on the floor:** sand is lifted where the players' waves meet.
+- **Singers in section** shows the lungs, windpipe, folds, tongue, jaw and lips as the voice's model has them. **Close-ups over the players** puts the meeting place of hand, bow, stick or breath over each head, slowed, with its trace and what it sets vibrating.
+
+On the page these are under **View**, and the address keeps them (`&view=insides,halo,light`). In the editor they are in **Look inside** and **Sound you can see**, where each kind of sound has a strength from 0 to 2.
 
 ## Change it
 
 The project is `scene.json`: a floor, two spots, a camera and a **Band** object.
 
-In the editor, press the timeline's play button or **Play**. **Controls** at the top right has the **Tune** menu, a play button and a slider. **Stage** and **Lines** below it set the spacing, the risers, the line width, the glow, the depth of the figures and how far they turn to the camera. The same settings are on the **Band** object's script.
+In the editor, press the timeline's play button or **Play**. **Controls** at the top right has the **Tune** menu, a play button and a slider. **Look inside** and **Sound you can see** choose what is drawn. **Stage** and **Lines** below them set the spacing, the risers, the line width, the glow, the depth of the figures and how far they turn to the camera. The same settings are on the **Band** object's script.
 
 The tune is on the timeline. Play, pause, scrub and loop it there, or key a camera or a light against the music. Drag to orbit in Play. While editing, middle-drag orbits, as everywhere in the editor.
 
@@ -25,7 +36,7 @@ The tune is on the timeline. Play, pause, scrub and loop it there, or key a came
 - `lib/` is built, not written here. It comes from [instruments-balkans](https://github.com/languel/instruments-balkans) (`apps/balkan/src/band`). In a checkout of that repository run `THREEDITOR=/path/to/threeditor pnpm --filter @piano-model/balkan build:band`.
 - `main.js` is the page round the scene. The script puts its API on the stream bus as `band.ready`.
 
-The wind and brass players and the bowed players (gadulka, lyra, kemenche, gusle, nyckelharpa, violin, viola, cello, bass) are posed in space from the instrument outward, and can be seen from the sides and close up. The others are still drawn flat with a little depth, and are meant to be seen from the front.
+Every player with an instrument is posed in space from the instrument outward (bowed, wind and brass, tambura, hurdy-gurdy, accordion and drums), and can be seen from the sides and close up. The singers have no instrument to hold: they are still drawn flat with a little depth, and are meant to be seen from the front.
 
 ## Credits
 
