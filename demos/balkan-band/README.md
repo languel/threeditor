@@ -1,0 +1,28 @@
+# Balkan band
+
+A tune's players on a stage, drawn as glowing lines. Each one is moved by the physical model of the instrument it is heard on: the bow, the strings, the crank and the breath are where the sound engine has them at that moment.
+
+From the repository root, run `python3 -m http.server 5300` and open `http://localhost:5300/demos/balkan-band/`, or open **File → Examples → Music → Balkan band** in the editor and press Play.
+
+- **Play** starts the sound. Browsers allow it only after a click.
+- **Click a player** to go to them. Click them again, click the floor, press Escape or choose **Whole band** to go back.
+- **Drag** to orbit and scroll to zoom. The players turn to face the camera.
+- `#tune=the-wheel` in the address opens one tune. `#abc=…` opens a tune of your own (ABC text, UTF-8, base64url). The text after `#` is not sent to the server.
+
+## How the stage is set
+
+Every line of the tune is a player. Left to right is the stereo picture you hear. With five or more, drums, singers and accordions stand behind on risers. Amber rings on the floor carry each player's loudness outwards.
+
+## Change it
+
+The project is `scene.json`: a floor, two spots, a camera and a **Band** object. Select **Band** and open its script to change the tune, the spacing, the risers, the line width, the glow, the depth of the figures and how far they turn to the camera.
+
+- `band.editor.js` is the source of that script, and `tools/build-balkan-band.mjs` writes `scene.json` from it: `node --import ./tools/node/import-map.mjs tools/build-balkan-band.mjs`.
+- `lib/` is built, not written here. It comes from [instruments-balkans](https://github.com/languel/instruments-balkans) (`apps/balkan/src/band`). In a checkout of that repository run `THREEDITOR=/path/to/threeditor pnpm --filter @piano-model/balkan build:band`.
+- `main.js` is the page round the scene. The script puts its API on the stream bus as `band.ready`.
+
+The figures are drawn flat and given a little depth, so they are meant to be seen from the front.
+
+## Credits
+
+Sound engine: Stephen Wu's [instruments](https://github.com/wustep/instruments) and instruments-balkans (MIT). Score reading: [abcjs](https://github.com/paulrosen/abcjs) (MIT). The singers' anatomy and the look of the lines follow the Chimera vocal synth by Jameson Hodge (MIT). The licences are in `lib/`.

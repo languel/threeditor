@@ -31,5 +31,6 @@ For a smaller example, start with **A spinning cube** under **File → Examples 
 - [Design principles](docs/design.md) covers how the interface is laid out and why: Blender conventions, the N sidebar, menus, sizes and wording.
 - [Engine](engine/ENGINE.md) covers running, recording, and playing back scenes inside your own three.js app. Try the [embed demo](https://languel.github.io/threeditor/demos/engine-embed/).
 - [Draw in the air](demos/air-draw/README.md) is a step-by-step tutorial for students. It builds a page on the engine that draws in 3D from MediaPipe hand or body tracking, by pinching or with Ghostcatching-style joint trails, and tests with films from the Mediathèque. [Try it](https://languel.github.io/threeditor/demos/air-draw/).
+- [Balkan band](demos/balkan-band/README.md) puts a folk band on a stage as glowing lines, each player moved by the physical model of the instrument it is heard on. [Watch it play](https://languel.github.io/threeditor/demos/balkan-band/).
 - [Phone view](docs/phone.md) covers playing, tuning and lightly editing projects [on a phone](https://languel.github.io/threeditor/phone/).
 - [Developer setup](docs/development.md) covers running locally and maintaining the editor.

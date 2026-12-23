@@ -1,0 +1,205 @@
+import { Vector3 } from 'three';
+import { Player } from '../../engine/index.js';
+
+// The page round the scene: which tune, play and pause, and the camera's two views (the band, or one player).
+// The band itself is the scene's own script (scene.json, "Band"), which puts its API on the stream bus as "band".
+
+const $ = id => document.getElementById( id );
+const player = new Player();
+// (a phone's innerWidth widens to what lies on the page, this canvas too: the page's own box does not)
+const wide = () => document.documentElement.clientWidth, tall = () => document.documentElement.clientHeight;
+const fail = error => {
+
+	console.error( error );
+	$( 'error' ).textContent = error.message;
+	$( 'error' ).hidden = false;
+
+};
+
+try {
+
+	const response = await fetch( './scene.json' );
+	if ( ! response.ok ) throw new Error( 'Could not load the band’s scene.' );
+	const ready = new Promise( ( resolve, reject ) => {
+
+		player.streams.on( 'band.ready', event => resolve( event.detail ?? event ) );
+		player.streams.on( 'band.error', event => reject( event.detail ?? event ) );
+
+	} );
+	const json = await response.json();
+	// The page opens its own tune, and never starts by itself.
+	const asked = new URLSearchParams( location.hash.slice( 1 ) );
+	const script = Object.values( json.scripts ).flat().find( s => s.name === 'Band' );
+	script.parameters.autoplay = false;
+	if ( asked.get( 'tune' ) ) script.parameters.tune = asked.get( 'tune' );
+	await player.load( json );
+	document.body.prepend( player.dom );
+	const resize = () => {
+
+		player.setSize( wide(), tall() );
+		frame( focus, true );
+
+	};
+	let focus = null, move = null;
+
+	// ---- the camera
+	const camera = () => player.engine.camera;
+	const target = () => player.engine.controller?.target;
+	let band = null;
+	function frame( channel, now = false ) {
+
+		focus = channel;
+		$( 'wide' ).hidden = channel === null;
+		const places = band?.places() ?? [];
+		if ( ! places.length || ! target() ) return;
+		const one = places.find( p => p.channel === channel );
+		const cam = camera(), tan = Math.tan( cam.fov * Math.PI / 360 ), aspect = wide() / tall();
+		const at = new Vector3(), from = new Vector3();
+		if ( one ) {
+
+			const facing = Math.atan2( - one.x, 9 - one.z );
+			const far = Math.max( 1.4 / tan, .85 / ( tan * aspect ) );
+			at.set( one.x, one.y + .74, one.z );
+			from.set( Math.sin( facing ) * far, .25, Math.cos( facing ) * far ).add( at );
+
+		} else {
+
+			const half = Math.max( ...places.map( p => Math.abs( p.x ) ) ) + ( places.some( p => p.id === 'choir' ) ? 1.15 : .8 );
+			const back = Math.min( ...places.map( p => p.z ) ), front = Math.max( ...places.map( p => p.z ) );
+			const far = Math.max( 1.65 / tan, half / ( tan * aspect ) );
+			at.set( 0, .8 + ( back < - 1 ? .2 : 0 ), ( back + front ) / 2 );
+			from.set( 0, .75, far + ( front - back ) / 2 ).add( at );
+
+		}
+		if ( now ) {
+
+			move = null;
+			cam.position.copy( from );
+			target().copy( at );
+
+		} else move = { from: cam.position.clone(), at0: target().clone(), to: from, at, t: 0 };
+
+	}
+	player.canvas.addEventListener( 'pointerdown', () => { move = null; } );
+	// A click (not a drag) on a player goes to them; on the floor, back to everyone.
+	let down = null;
+	player.canvas.addEventListener( 'pointerdown', e => { down = [ e.clientX, e.clientY ]; } );
+	player.canvas.addEventListener( 'pointerup', e => {
+
+		if ( ! down || ! band || Math.hypot( e.clientX - down[ 0 ], e.clientY - down[ 1 ] ) > 6 ) return;
+		const v = new Vector3(), up = new Vector3();
+		let best = null, near = Infinity;
+		for ( const p of band.places() ) {
+
+			v.set( p.x, p.y + .9, p.z ).project( camera() );
+			up.set( p.x, p.y + 1.75, p.z ).project( camera() );
+			if ( v.z > 1 ) continue;
+			const x = ( v.x + 1 ) / 2 * wide(), y = ( 1 - v.y ) / 2 * tall(), high = Math.abs( up.y - v.y ) * tall() / 2;
+			const d = Math.max( Math.abs( e.clientX - x ) / ( .55 * high ), Math.abs( e.clientY - y ) / ( 1.1 * high ) );
+			const depth = camera().position.distanceTo( new Vector3( p.x, p.y + .9, p.z ) );
+			if ( d < 1 && depth < near ) ( near = depth, best = p.channel );
+
+		}
+		frame( best === focus ? null : best );
+
+	} );
+	addEventListener( 'keydown', e => { if ( e.key === 'Escape' ) frame( null ); } );
+	$( 'wide' ).addEventListener( 'click', () => frame( null ) );
+
+	// The orbit controller moves a camera of its own when the scene's is parented; free, they are one, and can be led.
+	player.engine.camera.removeFromParent();
+	player.play();
+	band = await ready;
+	window.balkanBand = band; // for the console
+
+	// ---- the tune
+	const list = $( 'tune' ), groups = new Map();
+	for ( const tune of band.tunes ) {
+
+		if ( ! groups.has( tune.group ) ) groups.set( tune.group, list.appendChild( Object.assign( document.createElement( 'optgroup' ), { label: tune.group } ) ) );
+		groups.get( tune.group ).append( new Option( tune.title, tune.id ) );
+
+	}
+	const mine = asked.get( 'abc' );
+	if ( mine ) {
+
+		// A tune handed over by the Balkan player: ABC as base64url of UTF-8. It stays in the page.
+		const bytes = Uint8Array.from( atob( mine.replace( /-/g, '+' ).replace( /_/g, '/' ) ), c => c.charCodeAt( 0 ) );
+		await band.abc( new TextDecoder().decode( bytes ) );
+		list.prepend( new Option( band.player.tune?.title || 'Your tune', '' ) );
+
+	}
+	const told = () => {
+
+		const names = band.places().map( p => p.name );
+		list.value = band.opened;
+		$( 'title' ).textContent = band.player.tune?.title || 'Balkan band';
+		$( 'who' ).textContent = names.join( ', ' );
+		document.title = `${ $( 'title' ).textContent } · Balkan band`;
+
+	};
+	let seated = '';
+	const changed = () => {
+
+		told();
+		const key = band.places().map( p => p.channel + p.id ).join();
+		if ( key !== seated ) ( seated = key, frame( null, true ) );
+
+	};
+	band.onChange( changed );
+	list.addEventListener( 'change', async () => {
+
+		// (stopping tells the page, which shows the tune still open)
+		const was = band.player.playing, tune = list.value;
+		if ( ! tune ) return;
+		try {
+
+			band.stop();
+			await band.open( tune );
+			history.replaceState( null, '', '#tune=' + tune );
+			told();
+			if ( was ) await band.play();
+
+		} catch ( error ) { fail( error ); }
+
+	} );
+
+	// ---- playing
+	const button = $( 'play' ), seek = $( 'seek' ), clock = s => `${ Math.floor( s / 60 ) }:${ String( Math.floor( s % 60 ) ).padStart( 2, '0' ) }`;
+	let starting = false, held = false;
+	button.addEventListener( 'click', async () => {
+
+		if ( band.player.playing ) return band.pause();
+		starting = true;
+		try { await band.play(); } catch ( error ) { fail( error ); } finally { starting = false; }
+
+	} );
+	seek.addEventListener( 'input', () => { held = true; } );
+	seek.addEventListener( 'change', () => { held = false; band.player.seek( seek.value / 1000 * band.player.duration ); } );
+	player.engine.on( 'update', event => {
+
+		const p = band.player;
+		button.textContent = starting ? 'Tuning…' : p.playing ? 'Pause' : 'Play';
+		button.disabled = starting;
+		if ( ! held ) seek.value = p.duration ? Math.round( 1000 * p.position / p.duration ) : 0;
+		$( 'time' ).textContent = `${ clock( p.position ) } / ${ clock( p.duration ) }`;
+		if ( move ) {
+
+			move.t = Math.min( 1, move.t + event.delta / 900 );
+			const e = move.t * move.t * ( 3 - 2 * move.t );
+			camera().position.lerpVectors( move.from, move.to, e );
+			target().lerpVectors( move.at0, move.at, e );
+			if ( move.t === 1 ) move = null;
+
+		}
+
+	} );
+	changed();
+	addEventListener( 'resize', resize );
+	resize();
+
+} catch ( error ) {
+
+	fail( error );
+
+}
