@@ -14,6 +14,7 @@
 // @label paint = "Paint"
 // @label echoes = "Earlier lines"
 const face = this;
+const lens = /** @type {import('three').PerspectiveCamera} */ ( camera );
 const V = THREE.Vector3;
 const mark = Object.fromEntries( face.children.map( child => [ child.name, child.position ] ) );
 const INK = new THREE.Color( 0x1d1714 );
@@ -271,10 +272,10 @@ function update( event ) {
 	show();
 
 	// Keep the whole head in view on any screen, a little above the controls.
-	if ( camera.isPerspectiveCamera ) {
+	if ( lens.isPerspectiveCamera ) {
 
-		const half = Math.tan( camera.fov * Math.PI / 360 );
-		camera.position.set( - .08, - .42, Math.max( 2.1 / half, 1.3 / ( half * camera.aspect ) ) );
+		const half = Math.tan( lens.fov * Math.PI / 360 );
+		camera.position.set( - .08, - .42, Math.max( 2.1 / half, 1.3 / ( half * lens.aspect ) ) );
 		camera.quaternion.identity();
 
 	}

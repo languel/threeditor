@@ -1,7 +1,8 @@
 // --- Marks on the paper --------------------------------------------------------
 
 const geometry = new THREE.BufferGeometry();
-const data = {};
+/** @type {Record<string, Float32Array>} */
+const data = {}; // the typed arrays behind the geometry, by attribute
 for ( const [ name, size ] of [ [ 'position', 3 ], [ 'heading', 3 ], [ 'edge', 2 ], [ 'tint', 4 ], [ 'grain', 3 ] ] ) {
 
 	data[ name ] = new Float32Array( MAX * 2 * size );

@@ -37,7 +37,14 @@ for ( const side of [ '.L', '.R' ] ) Object.assign( places, {
 	[ 'hip' + side ]: [ 'Thigh' + side, 0 ], [ 'thigh' + side ]: [ 'Thigh' + side, .4 ], [ 'knee' + side ]: [ 'Shin' + side, 0 ], [ 'calf' + side ]: [ 'Shin' + side, .3 ],
 	[ 'ankle' + side ]: [ 'Foot' + side, 0 ], [ 'ball' + side ]: [ 'Foot' + side, .7 ], [ 'toe' + side ]: [ 'Foot' + side, 1.1 ]
 } );
-const at = {}, before = {}, speed = {};
+// Where each place on the body is now and was last frame, and how fast it moves.
+/** @type {Record<string, any>} */
+const at = {};
+const lens = /** @type {import('three').PerspectiveCamera} */ ( camera );
+/** @type {Record<string, any>} */
+const before = {};
+/** @type {Record<string, number>} */
+const speed = {};
 for ( const name in places ) { at[ name ] = new V(); before[ name ] = new V(); speed[ name ] = 0; }
 let first = true;
 
@@ -202,7 +209,7 @@ function coil( from, to, r0, r1, turns, seed, tint, alpha ) {
 
 // --- The floor ---------------------------------------------------------------
 
-const steps = [ 'ball.L', 'ball.R' ].map( name => ( { name, trail: [] } ) );
+const steps = [ 'ball.L', 'ball.R' ].map( name => ( { name, trail: /** @type {any[]} */ ( [] ) } ) );
 let ground = Infinity;
 
 function floorMarks( time ) {
@@ -229,8 +236,8 @@ let far = 0;
 // Circles slowly, and steps back only as far as the figure needs.
 function frame( time, delta ) {
 
-	if ( ! params.circles || ! camera.isPerspectiveCamera ) return;
-	const half = Math.tan( camera.fov * Math.PI / 360 ), sway = .5 * Math.sin( time * .21 );
+	if ( ! params.circles || ! lens.isPerspectiveCamera ) return;
+	const half = Math.tan( lens.fov * Math.PI / 360 ), sway = .5 * Math.sin( time * .21 );
 	turned.setFromAxisAngle( upright, sway );
 	let wide = 0, top = - Infinity, low = Infinity;
 	corner.copy( at.pelvis ).lerp( at.chest, .5 );
@@ -244,7 +251,7 @@ function frame( time, delta ) {
 
 	}
 	// The lower part of the picture stays free for the floor and the controls.
-	const tall = Math.max( 1.7, top - low ), need = Math.max( tall * .76 / half, ( wide + .22 ) / ( half * camera.aspect ), 1.2 / half );
+	const tall = Math.max( 1.7, top - low ), need = Math.max( tall * .76 / half, ( wide + .22 ) / ( half * lens.aspect ), 1.2 / half );
 	far += ( need - far ) * ( far ? 1 - Math.exp( - delta / ( need > far ? .35 : 1.4 ) ) : 1 );
 	aim.y += ( low + tall * .5 - far * half * .27 - aim.y ) * follow;
 	camera.position.set( 0, far * .12, far ).applyQuaternion( turned ).add( aim );
