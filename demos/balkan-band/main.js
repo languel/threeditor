@@ -81,6 +81,21 @@ try {
 
 	}
 	player.canvas.addEventListener( 'pointerdown', () => { move = null; } );
+	// The wheel goes to what is under the pointer: a hand on the strings, not the player's middle.
+	player.canvas.addEventListener( 'wheel', e => {
+
+		move = null;
+		if ( ! target() ) return;
+		// (as far as the orbit's own wheel is about to go: the same share of the way sideways)
+		const steps = e.deltaY * [ 1, 16, 100 ][ e.deltaMode ] * ( e.ctrlKey ? 10 : 1 ) / 100, cam = camera();
+		const ahead = cam.getWorldDirection( new Vector3() );
+		const ray = new Vector3( 2 * e.clientX / wide() - 1, 1 - 2 * e.clientY / tall(), .5 ).unproject( cam ).sub( cam.position ).normalize();
+		const under = ray.multiplyScalar( target().clone().sub( cam.position ).dot( ahead ) / ray.dot( ahead ) ).add( cam.position );
+		const shift = under.sub( target() ).multiplyScalar( 1 - Math.pow( .95, - steps ) );
+		cam.position.add( shift );
+		target().add( shift );
+
+	}, { capture: true, passive: true } );
 	// A click (not a drag) on a player goes to them; on the floor, back to everyone.
 	let down = null;
 	player.canvas.addEventListener( 'pointerdown', e => { down = [ e.clientX, e.clientY ]; } );
