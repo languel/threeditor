@@ -2873,6 +2873,9 @@ body.translucent-panels:not(.workspace-split) .viewport-visibility-controls {
 	bottom: calc(var(--timeline-h) + var(--sidebar-bottom) + 12px);
 }
 
+/* The 3D cursor, rulers and labels lie above the Play view. */
+body.play-covers-viewport :is(.viewport-labels, .viewport-tool-overlay) { display: none !important; }
+
 .viewport-labels, .viewport-tool-overlay {
 	position: absolute;
 	inset: 0;

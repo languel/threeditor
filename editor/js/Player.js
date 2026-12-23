@@ -182,6 +182,8 @@ function Player( editor ) {
 		const frame = ! presenting && layout.frames.length > 1 && ( panes.find( item => item.key === frameKey ) || layout.navigation || panes[ 0 ] );
 		playPane = frame?.key || null;
 		layout.playbackPane = playPane;
+		// With no pane of its own, Play covers the viewport, so the viewport's marks have to go.
+		document.body.classList.toggle( 'play-covers-viewport', ! playPane );
 		updatePane();
 		container.setDisplay( '' );
 		parameters.close();
@@ -331,6 +333,7 @@ function Player( editor ) {
 		playRequest ++;
 		closeCapture();
 		player.follow( null );
+		document.body.classList.remove( 'play-covers-viewport' );
 		playPane = editor.viewLayout.playbackPane = null;
 		updatePane();
 		container.setDisplay( 'none' );
