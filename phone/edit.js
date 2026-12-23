@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
-import { scriptParams, timelineData } from '../engine/index.js';
+import { timelineData } from '../engine/index.js';
 import { colorToHex, hexToColor } from '../engine/player/Controls.js';
-import { scriptParamValue } from '../engine/scripting/ScriptParams.js';
+import { scriptControls, scriptParamValue } from '../engine/scripting/ScriptParams.js';
 import { field, h } from './dom.js';
 
 const hex = color => '#' + color.getHexString();
@@ -14,7 +14,13 @@ export function scriptFields( scripts = [], live = () => {}, changed = () => {} 
 	return scripts.flatMap( ( script, index ) => {
 
 		if ( script.enabled === false || script.generated || typeof script.source !== 'string' ) return [];
-		return scriptParams( script.source ).map( param => {
+		let section = '';
+		return scriptControls( script.source ).layout.flatMap( ( { kind, text, control: param } ) => {
+
+			if ( kind === 'section' ) section = text;
+			if ( kind !== 'field' ) return [];
+			const heading = section && h( 'h4', {}, section );
+			section = '';
 
 			const set = value => {
 
@@ -26,9 +32,10 @@ export function scriptFields( scripts = [], live = () => {}, changed = () => {} 
 			const value = script.paramValues || param.initializer ? scriptParamValue( script, param ) : script.parameters?.[ param.name ] ?? param.value;
 			const color = param.type === 'color';
 			const read = next => color ? hexToColor( next, param.value ) : next;
-			return field( { ...param, label: param.label || param.name, value: color ? colorToHex( value ) : value },
+			const row = field( { ...param, label: param.label || param.name, value: color ? colorToHex( value ) : value },
 				next => { set( read( next ) ); live( index, param.name, read( next ) ); },
 				( next, before ) => changed( set, read( next ), read( before ) ) );
+			return heading ? [ heading, row ] : [ row ];
 
 		} );
 

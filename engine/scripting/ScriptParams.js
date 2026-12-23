@@ -9,7 +9,17 @@ import { parse } from '../vendor/acorn/acorn.mjs';
 //   // @button drop = "Drop it"             calls the script's function drop()
 //   // @panel open                          shows them all in the control stack
 //
-// Returns { fields, buttons, panel }. panel is 'open', 'hidden', 'off' or ''.
+// Plain numbers and words take /* number */ and /* text */. These lay the stack out:
+//
+//   // @section Motion (closed)             a folder for what follows; no name ends it
+//   // @separator                           a line
+//   // @note Drag to look around.           words
+//   // @watch energy                        shows a variable of the script as it changes
+//   // @graph energy (0..1)                 draws it
+//
+// Returns { fields, buttons, panel, layout }. panel is 'open', 'hidden', 'off'
+// or ''. layout lists everything in the order of the source, as { kind, ... };
+// fields and buttons there are the same objects, under control.
 const number = '(-?(?:\\d+\\.?\\d*|\\.\\d+))';
 const rangeFormat = new RegExp( `^${ number }\\s*(?:\\.{2,3}|…)\\s*${ number }(?:\\s+step\\s*:?\\s*${ number })?$` );
 
@@ -27,6 +37,8 @@ function controlHint( text, value ) {
 
 	}
 	if ( /^colou?r$/i.test( text ) ) return typeof value === 'number' || typeof value === 'string' ? { type: 'color' } : undefined;
+	if ( /^number$/i.test( text ) ) return typeof value === 'number' ? {} : undefined;
+	if ( /^text$/i.test( text ) ) return typeof value === 'string' ? {} : undefined;
 	if ( /^(toggle|bool(ean)?|on\/off)$/i.test( text ) ) return typeof value === 'boolean' ? {} : undefined;
 	const options = text.split( '|' ).map( option => option.trim() );
 	if ( typeof value === 'string' && options.length > 1 && options.every( Boolean ) && options.includes( value ) ) return { options };
@@ -57,16 +69,37 @@ function scriptControls( source ) {
 
 	} catch {
 
-		return { fields: [], buttons: [], panel: '' };
+		return { fields: [], buttons: [], panel: '', layout: [] };
 
 	}
 
-	const lines = comments.flatMap( comment => comment.value.split( '\n' ).map( line => line.replace( /^\s*\*?\s*/, '' ).trimEnd() ) );
+	const lines = comments.flatMap( comment => {
+
+		let at = comment.start;
+		return comment.value.split( '\n' ).map( line => {
+
+			const start = at;
+			at += line.length + 1;
+			return { at: start, line: line.replace( /^\s*\*?\s*/, '' ).trimEnd() };
+
+		} );
+
+	} );
 	const fields = new Map();
 	const buttons = new Map();
+	const layout = [];
 	let panel = '';
+	const variables = new Set( program.body.filter( node => node.type === 'VariableDeclaration' )
+		.flatMap( node => node.declarations ).filter( node => node.id.type === 'Identifier' ).map( node => node.id.name ) );
+	const place = ( at, kind, item ) => layout.push( { at, item: { kind, ...item } } );
+	const addField = ( at, field ) => {
+
+		fields.set( field.name, field );
+		place( at, 'field', { control: field } );
+
+	};
 	const functions = new Set( program.body.filter( node => node.type === 'FunctionDeclaration' ).map( node => node.id.name ) );
-	for ( const line of lines ) {
+	for ( const { at, line } of lines ) {
 
 		const param = line.match( /^@param\s+([\w$]+)\s*=\s*(.+)$/ );
 		if ( param ) {
@@ -77,11 +110,34 @@ function scriptControls( source ) {
 			const hintedValue = hinted && ( paramValue( hinted[ 1 ] ) ?? hinted[ 1 ] );
 			const hint = hinted && controlHint( hinted[ 2 ], hintedValue );
 			const value = hint ? hintedValue : paramValue( expression );
-			if ( [ 'number', 'boolean', 'string' ].includes( typeof value ) ) fields.set( name, { name, value, ...hint } );
+			if ( [ 'number', 'boolean', 'string' ].includes( typeof value ) ) {
+
+				const again = layout.findIndex( ( { item } ) => item.control?.name === name );
+				if ( again !== - 1 ) layout.splice( again, 1 );
+				addField( at, { name, value, ...hint } );
+
+			}
 
 		}
 		const button = line.match( /^@button\s+([\w$]+)(?:\s*=\s*("(?:[^"\\]|\\.)*"))?$/ );
-		if ( button && functions.has( button[ 1 ] ) ) buttons.set( button[ 1 ], { name: button[ 1 ], label: button[ 2 ] && paramValue( button[ 2 ] ) } );
+		if ( button && functions.has( button[ 1 ] ) && ! buttons.has( button[ 1 ] ) ) {
+
+			buttons.set( button[ 1 ], { name: button[ 1 ], label: button[ 2 ] && paramValue( button[ 2 ] ) } );
+			place( at, 'button', { control: buttons.get( button[ 1 ] ) } );
+
+		}
+		const section = line.match( /^@section(?:\s+(.*?))?(?:\s*\((open|closed)\))?$/ );
+		if ( section ) place( at, 'section', { text: section[ 1 ] || '', closed: section[ 2 ] === 'closed' } );
+		if ( /^@separator$/.test( line ) ) place( at, 'separator' );
+		const note = line.match( /^@note\s+(.+)$/ );
+		if ( note ) place( at, 'note', { text: note[ 1 ] } );
+		const watch = line.match( /^@(watch|graph)\s+([\w$]+)(?:\s+\(([^()]*)\))?$/ );
+		if ( watch && variables.has( watch[ 2 ] ) ) {
+
+			const { min, max } = controlHint( watch[ 3 ] || '', 0 ) || {};
+			place( at, watch[ 1 ], { name: watch[ 2 ], ...( min < max && { min, max } ) } );
+
+		}
 		panel = line.match( /^@panel(?:\s+(open|hidden|off))?$/ ) ? line.split( /\s+/ )[ 1 ] || 'open' : panel;
 
 	}
@@ -97,10 +153,11 @@ function scriptControls( source ) {
 		const value = init.operator === '-' ? - literal.value : literal.value;
 		const hint = controlHint( after( init.end ) ?? after( statement.end ) ?? '', value );
 		if ( ! hint ) continue;
-		fields.set( id.name, { name: id.name, value, ...hint, initializer: { start: init.start, end: init.end, declaration: statement.start, kind: statement.kind } } );
+		addField( statement.start, { name: id.name, value, ...hint, initializer: { start: init.start, end: init.end, declaration: statement.start, kind: statement.kind } } );
 
 	}
-	for ( const line of lines ) {
+	layout.sort( ( a, b ) => a.at - b.at );
+	for ( const { line } of lines ) {
 
 		const options = line.match( /^@options\s+([\w$]+)\s*=\s*(.+)$/ );
 		if ( options && fields.has( options[ 1 ] ) ) {
@@ -115,9 +172,10 @@ function scriptControls( source ) {
 		const label = line.match( /^@label\s+([\w$]+)\s*=\s*("(?:[^"\\]|\\.)*")$/ );
 		const target = label && ( fields.get( label[ 1 ] ) || buttons.get( label[ 1 ] ) );
 		if ( target ) target.label = paramValue( label[ 2 ] ) ?? target.label; // else keep the name
+		if ( label ) for ( const { item } of layout ) if ( item.name === label[ 1 ] ) item.label = paramValue( label[ 2 ] );
 
 	}
-	return { fields: [ ...fields.values() ], buttons: [ ...buttons.values() ], panel };
+	return { fields: [ ...fields.values() ], buttons: [ ...buttons.values() ], panel, layout: layout.map( entry => entry.item ) };
 
 }
 
@@ -145,12 +203,13 @@ function scriptSourceForExecution( script, source = script.source ) {
 }
 
 // Source whose commented constants can change while it runs, and the code for an
-// object of their setters and one of the functions its buttons call.
+// object of their setters, one of the functions its buttons call and one that
+// reads the variables it shows.
 function liveScript( source ) {
 
-	const plain = { source, values: {}, setters: '{}', actions: '{}' };
-	if ( ! source.includes( '/*' ) && ! source.includes( '@button' ) ) return plain;
-	const { fields, buttons } = scriptControls( source );
+	const plain = { source, values: {}, setters: '{}', actions: '{}', watches: '{}' };
+	if ( ! /\/\*|@(button|watch|graph)/.test( source ) ) return plain;
+	const { fields, buttons, layout } = scriptControls( source );
 	const inline = fields.filter( field => field.initializer );
 	for ( const { initializer } of [ ...inline ].reverse() ) {
 
@@ -162,7 +221,8 @@ function liveScript( source ) {
 		source,
 		values: Object.fromEntries( inline.map( field => [ field.name, field.value ] ) ),
 		setters: '{' + inline.map( ( { name } ) => `${ name }: __value => { ${ name } = __value; }` ).join( ',' ) + '}',
-		actions: '{' + buttons.map( ( { name } ) => name ).join( ',' ) + '}'
+		actions: '{' + buttons.map( ( { name } ) => name ).join( ',' ) + '}',
+		watches: '{' + layout.filter( item => item.kind === 'watch' || item.kind === 'graph' ).map( ( { name } ) => `${ name }: () => ${ name }` ).join( ',' ) + '}'
 	};
 
 }

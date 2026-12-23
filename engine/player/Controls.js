@@ -16,6 +16,11 @@ const css = `
 .control-stack .lil-gui button:hover{background:var(--hover-color)!important}
 .control-stack .lil-gui input[type=checkbox]{width:var(--checkbox-size)!important;height:var(--checkbox-size)!important;border:0!important;background:var(--widget-color)!important}
 .control-stack>.lil-gui{min-height:0;border-radius:6px;overflow:hidden}
+.control-stack .rule{height:1px;margin:8px var(--padding);background:rgb(255 255 255/.18)}
+.control-stack .note{margin:var(--spacing) 0;padding:2px var(--padding);line-height:1.4;opacity:.75;white-space:normal;overflow-wrap:anywhere}
+.control-stack .watch output{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-family-mono);font-variant-numeric:tabular-nums}
+.control-stack .graph{flex-wrap:wrap}
+.control-stack .graph canvas{display:block;width:100%;height:calc(var(--widget-height)*2);border-radius:var(--widget-border-radius);background:rgb(0 0 0/.35)}
 .control-stack>.lil-gui>.children{overflow:hidden auto}
 @media (pointer:coarse){.control-stack .lil-gui{--widget-height:32px;--font-size:14px;--input-font-size:16px}}
 `;
@@ -24,7 +29,9 @@ export const colorToHex = value => '#' + new Color( value ).getHexString();
 // A script that writes its color as a number keeps getting numbers.
 export const hexToColor = ( hex, like ) => typeof like === 'number' ? parseInt( hex.slice( 1 ), 16 ) : hex;
 
-// The scripts with something to show: [ { uuid, index, script, fields, buttons, panel } ].
+// The scripts with something to show: [ { uuid, index, script,
+// fields, buttons, layout, panel } ]. A stack of starred controls keeps their
+// sections and leaves out lines, notes and watched variables.
 export function stackControls( scripts = {} ) {
 
 	const shown = [];
@@ -33,14 +40,68 @@ export function stackControls( scripts = {} ) {
 		if ( script.enabled === false || script.generated || typeof script.source !== 'string' ) return;
 		const starred = new Set( script.favoriteParams );
 		if ( ! starred.size && ! script.source.includes( '@panel' ) ) return;
-		const { fields, buttons, panel } = scriptControls( script.source );
+		const { fields, buttons, panel, layout } = scriptControls( script.source );
 		if ( panel === 'off' ) return;
 		const show = ( { name } ) => panel || starred.has( name );
-		const entry = { uuid, index, script, panel, fields: fields.filter( show ), buttons: buttons.filter( show ) };
-		if ( entry.fields.length || entry.buttons.length ) shown.push( entry );
+		const entry = { uuid, index, script, panel, fields: fields.filter( show ), buttons: buttons.filter( show ),
+			layout: panel ? layout : layout.filter( item => item.kind === 'section' || item.control && show( item.control ) ) };
+		if ( entry.fields.length || entry.buttons.length || panel && layout.length ) shown.push( entry );
 
 	} );
 	return shown;
+
+}
+
+const display = value => {
+
+	if ( typeof value === 'number' ) return String( Number( value.toFixed( Math.abs( value ) < 100 ? 3 : 1 ) ) );
+	if ( value?.isColor ) return '#' + value.getHexString();
+	const list = Array.isArray( value ) ? value : value?.isVector2 || value?.isVector3 || value?.isVector4 ? value.toArray() : null;
+	return list ? list.map( display ).join( '  ' ) : typeof value === 'object' && value !== null ? value.name || value.type || 'object' : String( value ?? '' );
+
+};
+
+// A row that shows a variable, as words or as a line of its last few seconds.
+// Returns what to call on every frame.
+function watchRow( parent, { kind, name, label, min, max }, read ) {
+
+	const row = document.createElement( 'div' ), caption = document.createElement( 'div' ), output = document.createElement( 'output' );
+	row.className = 'controller watch ' + kind;
+	caption.className = 'name';
+	caption.textContent = label || name;
+	row.append( caption, output );
+	parent.append( row );
+	const canvas = kind === 'graph' && document.createElement( 'canvas' );
+	if ( canvas ) row.append( canvas );
+	const seen = [];
+	return () => {
+
+		const value = read();
+		const words = display( value );
+		if ( output.textContent !== words ) output.textContent = words;
+		if ( ! canvas ) return;
+		seen.push( Number( value ) || 0 );
+		if ( seen.length > 240 ) seen.shift();
+		const ratio = Math.min( 2, devicePixelRatio ), width = Math.round( canvas.clientWidth * ratio ), height = Math.round( canvas.clientHeight * ratio );
+		if ( ! width ) return; // in a closed section
+		canvas.width = width;
+		canvas.height = height;
+		// With no range given, fit what has been seen.
+		const low = min ?? Math.min( ...seen ), high = max ?? Math.max( ...seen ), inset = 2 * ratio;
+		const draw = canvas.getContext( '2d' );
+		draw.strokeStyle = '#8ab4f8';
+		draw.lineWidth = 1.5 * ratio;
+		draw.lineJoin = 'round';
+		draw.beginPath();
+		seen.forEach( ( number, i ) => {
+
+			const part = high > low ? Math.min( 1, Math.max( 0, ( number - low ) / ( high - low ) ) ) : .5;
+			draw.lineTo( width * ( i + 240 - seen.length ) / 239, height - inset - part * ( height - 2 * inset ) );
+
+		} );
+		draw.stroke();
+
+	};
 
 }
 
@@ -67,7 +128,8 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 
 	const objects = new Set( shown.map( entry => entry.uuid ) );
 	const folders = new Map();
-	for ( const { uuid, index, script, fields, buttons } of shown ) {
+	const watches = [];
+	for ( const { uuid, index, script, layout } of shown ) {
 
 		if ( objects.size > 1 && ! folders.has( uuid ) ) {
 
@@ -75,8 +137,9 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 			folders.set( uuid, gui.addFolder( object?.name || object?.type || 'Script' ) );
 
 		}
-		const folder = folders.get( uuid ) ?? gui;
-		for ( const field of fields ) {
+		const base = folders.get( uuid ) ?? gui;
+		let folder = base;
+		const addField = field => {
 
 			const { name, type, min, max, step, options } = field;
 			const color = type === 'color';
@@ -104,8 +167,8 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 
 			} );
 
-		}
-		for ( const { name, label } of buttons ) {
+		};
+		const addButton = ( { name, label } ) => {
 
 			folder.add( { run() {
 
@@ -114,9 +177,43 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 
 			} }, 'run' ).name( label || name );
 
+		};
+		const addWords = ( className, text = '' ) => {
+
+			const element = document.createElement( 'div' );
+			element.className = className;
+			element.textContent = text;
+			folder.$children.append( element );
+
+		};
+		for ( let i = 0; i < layout.length; i ++ ) {
+
+			const item = layout[ i ];
+			if ( item.kind === 'field' ) addField( item.control );
+			else if ( item.kind === 'button' ) addButton( item.control );
+			else if ( item.kind === 'separator' ) addWords( 'rule' );
+			else if ( item.kind === 'note' ) addWords( 'note', item.text );
+			else if ( item.kind === 'section' ) {
+
+				folder = base;
+				if ( ! item.text || ( layout[ i + 1 ]?.kind ?? 'section' ) === 'section' ) continue; // nothing in it
+				folder = base.addFolder( item.text );
+				if ( item.closed ) folder.close();
+
+			} else watches.push( watchRow( folder.$children, item, () => player.engine?.readScriptWatch( uuid, index, item.name ) ) );
+
 		}
 
 	}
+
+	let frame;
+	const watch = () => {
+
+		frame = requestAnimationFrame( watch );
+		if ( player.playing && ! root.hidden ) for ( const update of watches ) update();
+
+	};
+	if ( watches.length ) watch();
 
 	function show( visible ) {
 
@@ -148,6 +245,7 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 		dispose() {
 
 			window.removeEventListener( 'keydown', key );
+			cancelAnimationFrame( frame );
 			gui.destroy();
 			root.remove();
 			style.remove();

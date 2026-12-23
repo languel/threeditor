@@ -84,3 +84,41 @@ test( 'the stack shows starred controls, or all of a script that asks for a pane
 	assert.deepEqual( names( [ { source, favoriteParams: [ 'speed' ], enabled: false } ] ), [] );
 
 } );
+
+test( 'sections, separators, notes and watched variables keep the order of the source', () => {
+
+	const laid = `// @panel
+// @section Motion
+let speed = 2; /* number */
+// @separator
+let title = 'one'; /* text */
+// @section Live (closed)
+// @note Two of them.
+let energy = 1, name = 'a';
+// @watch name
+// @graph energy (0..4)
+// @label energy = "Energy"
+// @watch missing
+// @section
+// @button go
+function go() { energy ++; name = 'b'; }`;
+	const { layout } = scriptControls( laid );
+	assert.deepEqual( layout.map( item => [ item.kind, item.control?.name ?? item.name ?? item.text ] ), [
+		[ 'section', 'Motion' ], [ 'field', 'speed' ], [ 'separator', undefined ], [ 'field', 'title' ],
+		[ 'section', 'Live' ], [ 'note', 'Two of them.' ], [ 'watch', 'name' ], [ 'graph', 'energy' ], [ 'section', '' ], [ 'button', 'go' ]
+	] );
+	assert.equal( layout[ 4 ].closed, true );
+	assert.deepEqual( layout[ 7 ], { kind: 'graph', name: 'energy', min: 0, max: 4, label: 'Energy' } );
+	assert.deepEqual( stackControls( { a: [ { source: laid.replace( '@panel', '' ), favoriteParams: [ 'title' ] } ] } )[ 0 ].layout.map( item => item.kind ), [ 'section', 'field', 'section', 'section' ] );
+
+	const scene = new Scene(), object = new Object3D();
+	scene.add( object );
+	const host = new ScriptHost();
+	host.load( { [ object.uuid ]: [ { source: laid } ] }, { scene } );
+	assert.equal( host.readWatch( object.uuid, 0, 'energy' ), 1 );
+	host.runAction( object.uuid, 0, 'go' );
+	assert.equal( host.readWatch( object.uuid, 0, 'energy' ), 2 );
+	assert.equal( host.readWatch( object.uuid, 0, 'name' ), 'b' );
+	assert.equal( host.readWatch( object.uuid, 0, 'missing' ), undefined );
+
+} );

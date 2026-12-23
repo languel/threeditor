@@ -59,7 +59,8 @@ const exampleCatalog = [
 		{ title: 'A reach-controlled arm', file: 'examples/lessons/19-inverse-kinematics.app.json' },
 		{ title: 'A tracking boom', file: 'examples/lessons/20-bone-constraints.app.json' },
 		{ title: 'A prop handoff', file: 'examples/lessons/21-child-of-handoff.app.json' },
-		{ title: 'Controls from comments', file: 'examples/lessons/22-controls-from-comments.app.json' },
+		{ title: 'Controls from comments', file: 'examples/lessons/22-controls-from-comments.app.json', play: true },
+		{ title: 'Every control', file: 'examples/lessons/23-every-control.app.json', play: true },
 		{ title: 'Serpentine particles', file: 'examples/lessons/serpentine-particles.app.json' },
 		{ title: '05 · Fox woodland loop', file: '../demos/fox-follow/scene.json', assets: [ { path: 'fox.glb', file: '../demos/fox-follow/assets/fox.glb' } ] },
 		{ title: '06 · Ghost fox · Snow grass', file: '../demos/ghostfox/scene.json', assets: [ { path: 'fox.glb', file: '../demos/fox-follow/assets/fox.glb' } ] }

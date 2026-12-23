@@ -135,6 +135,7 @@ body.playing { position: fixed; inset: 0; overflow: hidden; overscroll-behavior:
 
 .sheet header { position: sticky; top: -6px; z-index: 1; display: flex; align-items: center; gap: 8px; margin: 0 0 4px; background: inherit; }
 .sheet header h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+.sheet h4 { margin: 12px 0 0; font-size: 13px; font-weight: 600; }
 .sheet h3 { margin: 14px 0 2px; font-size: 14px; font-weight: 600; color: var( --quiet ); }
 .sheet p { margin: 6px 0; font-size: 14px; color: var( --quiet ); overflow-wrap: anywhere; }
 .sheet .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }

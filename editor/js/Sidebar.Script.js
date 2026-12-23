@@ -7,7 +7,7 @@ import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
 import { P5_TEMPLATE } from '../../engine/scripting/P5Sketch.js';
 import { scriptControls, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
-import { scriptParameterControl } from './ScriptParameterControl.js?v=controls';
+import { scriptParameterControl } from './ScriptParameterControl.js?v=sections';
 import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
@@ -260,7 +260,7 @@ function SidebarScript( editor ) {
 
 					}
 
-					const declared = script.generated ? { fields: [], buttons: [] } : scriptControls( script.source );
+					const declared = script.generated ? { layout: [] } : scriptControls( script.source );
 					const star = field => {
 
 						const favorites = new Set( script.favoriteParams || [] );
@@ -281,8 +281,11 @@ function SidebarScript( editor ) {
 						return favorite;
 
 					};
-					for ( const field of declared.fields ) {
+					for ( const { kind, text, control: field } of declared.layout ) {
 
+						if ( kind === 'button' ) addButton( field );
+						else if ( kind === 'section' || kind === 'note' ) component.add( new UIText( text ).setClass( 'script-parameter-' + kind ).setDisplay( text ? 'block' : 'none' ) );
+						if ( kind !== 'field' ) continue;
 						const favorite = star( field );
 						const control = scriptParameterControl( editor, object, script, field ).addClass( 'script-param-value' );
 						const caption = new UIText( field.label || field.name ).setClass( 'Label' );
@@ -301,7 +304,7 @@ function SidebarScript( editor ) {
 						} ), { field: control, display: value => control.setValue( value ) } );
 
 					}
-					for ( const button of declared.buttons ) {
+					function addButton( button ) {
 
 						const run = new UIButton( button.label || button.name ).setClass( 'script-param-value' );
 						run.dom.title = 'During Play, runs ' + button.name + '(). Otherwise starts Play.';

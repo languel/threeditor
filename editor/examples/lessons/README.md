@@ -29,6 +29,7 @@ The Scene's user data records each lesson's source and purpose.
 | — | A tracking boom | A bone follows a rail, stops at its ends, and aims an attached lamp at a movable target. |
 | — | A prop handoff | A Child Of stack switches a mesh, Pencil strokes, curve, light, and camera between two rigs. |
 | — | Controls from comments | A flower of petals with a slider, switch, color, menu and button, each made by a comment in its script. Built by `tools/build-controls-example.mjs`. |
+| — | Every control | One of each control and layout comment, on a twisting tower: sliders, numbers, switches, menus, colors, text, buttons, sections, separators, notes, watched values and graphs. Built by `tools/build-every-control-example.mjs`. |
 | — | Serpentine particles | Built by `tools/build-stream-examples.mjs` (`examples/lessons/serpentine-particles.app.json` & `examples/streams/serpentine-particles.app.json`): circular *Danse serpentine* (1897) video (with live webcam option) inside a spinning 24-jewel bezel disk with pattern-fading lights, 3D curl-noise particles rising from the floor to frame the video, 4 orrery rings with orb lights, floor sweep lights, bloom/focus, and viewport `★` controls. |
 | 05 | Fox woodland loop | The mediatheque fox's Run clip, a woodland trail, and an editable Third Person follow-camera script. See `demos/fox-follow/README.md` for model attribution. |
 

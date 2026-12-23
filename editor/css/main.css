@@ -1755,6 +1755,10 @@ body.translucent-panels .primitive-adjust-trigger {
 .script-param-favorite[aria-pressed="true"] { opacity: 1; }
 .script-param-favorite[aria-pressed="true"] { color: var(--theme-accent); }
 
+.script-parameter-section, .script-parameter-note { margin: 10px 0 4px; }
+.script-parameter-section { font-weight: 600; }
+.script-parameter-note { opacity: 0.7; line-height: 1.4; white-space: normal; }
+
 .viewport-parameters { position: relative; display: inline-block; margin-left: 6px; z-index: 6; }
 .viewport-parameters[hidden], .viewport-parameter-list[hidden] { display: none; }
 .viewport-parameters > .viewport-parameter-trigger {
@@ -1790,6 +1794,7 @@ body.presenting #player:has( > .presentation-exit.always-visible ) { --controls-
 .viewport-parameter-group + .viewport-parameter-group { margin-top: 6px; }
 .viewport-parameter-title, .viewport-parameter-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .viewport-parameter-title { display: block; font-size: 11px; opacity: 0.75; margin-bottom: 3px; }
+.viewport-parameter-title.section { margin-top: 6px; opacity: 1; font-weight: 600; }
 .viewport-parameter-group > .Row { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 22px; }
 .viewport-parameter-list .Select, .viewport-parameter-list .Input { max-width: 108px; box-sizing: border-box; }
 .viewport-parameter-label { flex: 0 1 38%; min-width: 0; }

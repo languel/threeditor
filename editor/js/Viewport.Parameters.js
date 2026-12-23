@@ -1,7 +1,7 @@
 import { UIButton, UIPanel, UIRow, UIText } from './libs/ui.js';
 import { scriptParamValue } from '../../engine/scripting/ScriptParams.js';
 import { stackControls } from '../../engine/player/Controls.js';
-import { scriptParameterControl } from './ScriptParameterControl.js?v=controls';
+import { scriptParameterControl } from './ScriptParameterControl.js?v=sections';
 
 function ViewportParameters( editor ) {
 
@@ -44,7 +44,7 @@ function ViewportParameters( editor ) {
 		editor.scene.traverse( object => {
 
 			let group;
-			for ( const { script, fields } of stackControls( { [ object.uuid ]: editor.scripts[ object.uuid ] || [] } ) ) {
+			for ( const { script, fields, layout } of stackControls( { [ object.uuid ]: editor.scripts[ object.uuid ] || [] } ) ) {
 
 				if ( ! fields.length ) continue; // buttons need a running script
 				if ( ! group ) {
@@ -56,8 +56,17 @@ function ViewportParameters( editor ) {
 					panel.add( group );
 
 				}
-				for ( const field of fields ) {
+				let section = '';
+				for ( const { kind, text: title, control: field } of layout ) {
 
+					if ( kind === 'section' ) section = title;
+					if ( kind !== 'field' ) continue;
+					if ( section ) {
+
+						group.add( new UIText( section ).setClass( 'viewport-parameter-title section' ).setDisplay( 'block' ) );
+						section = '';
+
+					}
 					const control = scriptParameterControl( editor, object, script, field );
 					const label = field.label || field.name;
 					const caption = script.assetBehavior === 'model' && /^mix_\d+$/.test( field.name ) ? label.replace( / mix$/, '' ) : label;

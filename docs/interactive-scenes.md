@@ -23,6 +23,8 @@ function update( { delta } ) {
 }
 ```
 
+`/* number */` gives a number without a range, and `/* text */` gives a text field.
+
 Read the values directly. They change while the script runs, without starting it again. A color may also be a number such as `0x4488ff`. A button calls a function of the script. The **Controls** starter in **Add Component** has an example of each kind, and so does the lesson **Controls from comments**.
 
 `@param` comments declare the same controls apart from the code. Read them from `params`, as in `params.speed`:
@@ -37,7 +39,21 @@ Read the values directly. They change while the script runs, without starting it
 
 In Properties, drag a number to change it, Shift-drag for finer adjustments, and Shift-double-click to restore the declared default. Click and type to enter a value outside the range. The project stores your values separately from the source. `@param` values can be keyed on the timeline. `@label` names any control.
 
-**The control stack.** Star a control (☆) in **Script** to show it in the stack, or add a `// @panel` line to a script to show all of its controls. The stack lays itself out, with a folder for each object when there are several. It appears during Play, in the phone view and on published pages, so your audience gets the same controls. `// @panel hidden` starts it closed, and `// @panel off` keeps a script out of it. **Shift+P** or the ★ at the top right of the viewport hides and shows the stack. It starts hidden in presentation mode and in pages published as an installation. While you edit, the ★ and **Shift+P** open the same controls as a list, without the buttons.
+**Laying out the controls.** Controls appear in the order of the source. These comments arrange them:
+
+```js
+// @section Motion            a folder for the controls that follow
+// @section More (closed)     a folder that starts closed
+// @section                   ends the folder
+// @separator                 a line
+// @note Drag to look around. a line of words
+// @watch energy              shows a top-level variable of the script as it changes
+// @graph energy (0..1)       draws its last few seconds; leave the range out to fit what it sees
+```
+
+The lesson **Every control** has one of each.
+
+**The control stack.** Star a control (☆) in **Script** to show it in the stack, or add a `// @panel` line to a script to show all of its controls. Notes, lines, watched values and graphs need the `// @panel` line. The stack lays itself out, with a folder for each object when there are several. It appears during Play, in the phone view and on published pages, so your audience gets the same controls. `// @panel hidden` starts it closed, and `// @panel off` keeps a script out of it. **Shift+P** or the ★ at the top right of the viewport hides and shows the stack. It starts hidden in presentation mode and in pages published as an installation. While you edit, the ★ and **Shift+P** open the same controls as a list, without the buttons.
 
 What you set during Play stays in the project. Visitors to a published page change only what they see.
 

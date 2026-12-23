@@ -68,7 +68,7 @@ export class ScriptHost {
 		this.prepareScript = prepareScript;
 		this.handlers = Object.fromEntries( SCRIPT_EVENTS.map( name => [ name, [] ] ) );
 		this.listeners = {}; // host handlers survive reloads
-		this.parameters = new Map(); // "uuid:index" -> { values, apply, inline, actions }
+		this.parameters = new Map(); // "uuid:index" -> { values, apply, inline, actions, watches }
 		this.attached = 0;
 
 	}
@@ -124,19 +124,20 @@ export class ScriptHost {
 		const live = isP5 ? null : liveScript( executable );
 		const body = isP5 ? p5ScriptBody( executable ) :
 			live.source + '\nreturn { events: ' + returned + ', setParameters: typeof setParameters === "function" ? setParameters : null, setters: ' +
-				live.setters + ', actions: ' + live.actions + ' };';
+				live.setters + ', actions: ' + live.actions + ', watches: ' + live.watches + ' };';
 		const params = script.parameters && { ...script.parameters };
 		const signature = [ ...names, ...( isP5 ? [ 'createP5Sketch' ] : [] ), ...( params ? [ 'params' ] : [] ), ...SCRIPT_EVENTS ];
 		const args = [ ...values, ...( isP5 ? [ createP5Sketch ] : [] ), ...( params ? [ params ] : [] ) ];
-		const { events, setParameters, setters = {}, actions = {} } = new Function( signature.join( ',' ), body ).call( object, ...args );
+		const { events, setParameters, setters = {}, actions = {}, watches = {} } = new Function( signature.join( ',' ), body ).call( object, ...args );
 		const added = [];
 
-		if ( params || Object.keys( setters ).length || Object.keys( actions ).length ) {
+		if ( params || Object.keys( setters ).length || Object.keys( actions ).length || Object.keys( watches ).length ) {
 
 			const inline = live?.values ?? {}; // constants with a control
 			this.parameters.set( uuid + ':' + index, {
 				inline,
 				actions,
+				watches,
 				object,
 				get values() { return { ...params, ...inline }; },
 				apply: next => {
@@ -242,6 +243,13 @@ export class ScriptHost {
 	getParam( uuid, index, name ) {
 
 		return this.parameters.get( uuid + ':' + index )?.values[ name ];
+
+	}
+
+	// What a variable that a script shows with @watch or @graph holds now.
+	readWatch( uuid, index, name ) {
+
+		return this.parameters.get( uuid + ':' + index )?.watches[ name ]?.();
 
 	}
 

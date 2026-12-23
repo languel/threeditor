@@ -354,6 +354,9 @@ export class Engine {
 
 	getScriptParameter( uuid, index, name ) { return this.scripts.getParam( uuid, index, name ); }
 
+	// Read a variable that a script shows with // @watch or // @graph.
+	readScriptWatch( uuid, index, name ) { return this.scripts.readWatch( uuid, index, name ); }
+
 	// Call the function behind a script's // @button.
 	runScriptAction( uuid, index, name ) { return this.scripts.runAction( uuid, index, name ); }
 
