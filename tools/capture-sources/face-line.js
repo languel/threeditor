@@ -240,6 +240,8 @@ let earlier = [], clock = 0, last = - 1;
 function start() {
 
 	scene.add( sheet );
+	// The points show as dots in the editor. Here the line stands for them.
+	for ( const point of face.children ) if ( point.material ) point.material.visible = false;
 	// "Face forward": expressions are measured from the performer's own resting face.
 	settle = player?.streams?.on( 'capture.calibrate', () => { rest = measure(); } );
 
