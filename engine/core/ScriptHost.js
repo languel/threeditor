@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { hasRestriction } from '../scene/ObjectRestrictions.js';
-import { scriptSourceForExecution } from '../scripting/ScriptParams.js';
+import { liveScript, scriptSourceForExecution } from '../scripting/ScriptParams.js';
 import { createP5Sketch } from '../scripting/P5Sketch.js';
 
 // Lifecycle events a script may return. Hosts add their own with on().
@@ -68,7 +68,7 @@ export class ScriptHost {
 		this.prepareScript = prepareScript;
 		this.handlers = Object.fromEntries( SCRIPT_EVENTS.map( name => [ name, [] ] ) );
 		this.listeners = {}; // host handlers survive reloads
-		this.parameters = new Map(); // "uuid:index" -> { values, apply }
+		this.parameters = new Map(); // "uuid:index" -> { values, apply, inline, actions }
 		this.attached = 0;
 
 	}
@@ -121,23 +121,41 @@ export class ScriptHost {
 		const source = this.prepareScript ? this.prepareScript( script.source ) : script.source;
 		const executable = scriptSourceForExecution( script, source );
 		const isP5 = script.type === 'p5';
+		const live = isP5 ? null : liveScript( executable );
 		const body = isP5 ? p5ScriptBody( executable ) :
-			executable + '\nreturn { events: ' + returned + ', setParameters: typeof setParameters === "function" ? setParameters : null };';
+			live.source + '\nreturn { events: ' + returned + ', setParameters: typeof setParameters === "function" ? setParameters : null, setters: ' +
+				live.setters + ', actions: ' + live.actions + ' };';
 		const params = script.parameters && { ...script.parameters };
 		const signature = [ ...names, ...( isP5 ? [ 'createP5Sketch' ] : [] ), ...( params ? [ 'params' ] : [] ), ...SCRIPT_EVENTS ];
 		const args = [ ...values, ...( isP5 ? [ createP5Sketch ] : [] ), ...( params ? [ params ] : [] ) ];
-		const { events, setParameters } = new Function( signature.join( ',' ), body ).call( object, ...args );
+		const { events, setParameters, setters = {}, actions = {} } = new Function( signature.join( ',' ), body ).call( object, ...args );
 		const added = [];
 
-		if ( params ) this.parameters.set( uuid + ':' + index, {
-			values: params,
-			apply: next => {
+		if ( params || Object.keys( setters ).length || Object.keys( actions ).length ) {
 
-				if ( setParameters ) setParameters.call( object, next );
-				Object.assign( params, next );
+			const inline = live?.values ?? {}; // constants with a control
+			this.parameters.set( uuid + ':' + index, {
+				inline,
+				actions,
+				object,
+				get values() { return { ...params, ...inline }; },
+				apply: next => {
 
-			}
-		} );
+					const rest = {};
+					for ( const [ name, value ] of Object.entries( next ) ) {
+
+						if ( Object.hasOwn( setters, name ) ) setters[ name ]( inline[ name ] = value );
+						else rest[ name ] = value;
+
+					}
+					if ( ! params || ! Object.keys( rest ).length ) return;
+					if ( setParameters ) setParameters.call( object, rest );
+					Object.assign( params, rest );
+
+				}
+			} );
+
+		}
 		for ( const name in events ) {
 
 			if ( events[ name ] === undefined ) continue;
@@ -231,7 +249,17 @@ export class ScriptHost {
 
 		const entry = this.parameters.get( uuid + ':' + index );
 		if ( ! entry ) return false;
-		entry.apply( { ...entry.values, [ name ]: value } );
+		entry.apply( Object.hasOwn( entry.inline, name ) ? { [ name ]: value } : { ...entry.values, [ name ]: value } );
+		return true;
+
+	}
+
+	// Call the function behind one of a script's buttons.
+	runAction( uuid, index, name ) {
+
+		const entry = this.parameters.get( uuid + ':' + index );
+		if ( ! entry || ! Object.hasOwn( entry.actions, name ) ) return false;
+		entry.actions[ name ].call( entry.object );
 		return true;
 
 	}

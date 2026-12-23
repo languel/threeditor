@@ -352,6 +352,11 @@ export class Engine {
 
 	}
 
+	getScriptParameter( uuid, index, name ) { return this.scripts.getParam( uuid, index, name ); }
+
+	// Call the function behind a script's // @button.
+	runScriptAction( uuid, index, name ) { return this.scripts.runAction( uuid, index, name ); }
+
 	// --- Input ---------------------------------------------------------------
 
 	bindInput( target = this.domElement?.ownerDocument ?? document ) {

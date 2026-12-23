@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { scriptParams, timelineData } from '../engine/index.js';
+import { colorToHex, hexToColor } from '../engine/player/Controls.js';
 import { scriptParamValue } from '../engine/scripting/ScriptParams.js';
 import { field, h } from './dom.js';
 
@@ -23,9 +24,11 @@ export function scriptFields( scripts = [], live = () => {}, changed = () => {} 
 			};
 			// Published pages keep only the values, in parameters.
 			const value = script.paramValues || param.initializer ? scriptParamValue( script, param ) : script.parameters?.[ param.name ] ?? param.value;
-			return field( { ...param, label: param.label || param.name, value },
-				next => { set( next ); live( index, param.name, next, Boolean( param.initializer ) ); },
-				( next, before ) => changed( set, next, before ) );
+			const color = param.type === 'color';
+			const read = next => color ? hexToColor( next, param.value ) : next;
+			return field( { ...param, label: param.label || param.name, value: color ? colorToHex( value ) : value },
+				next => { set( read( next ) ); live( index, param.name, read( next ) ); },
+				( next, before ) => changed( set, read( next ), read( before ) ) );
 
 		} );
 

@@ -225,6 +225,7 @@ class Keymap {
   const inSourcePane = this.editor.viewportSplit && this.viewFrame?.director === false;
   if ( id === 'navigationPie' ) return inViewport && ( ! target || !! this.viewFrame );
   if ( id === 'fly' ) return inViewport;
+  if ( id === 'favoriteScriptParameters' && target?.closest( '#player' ) ) return true; // Play covers the viewport
   // Timeline shortcuts work over the timeline; frame stepping also over the 3D view, as in Blender.
   if ( [ 'keysCopy', 'keysPaste' ].includes( id ) && ! [ 'dope', 'curves' ].includes( this.editor.timeline?.view ) ) return false;
   if ( [ 'timelineSelectAll', 'timelineSelectNone', 'timelineInvertSelection' ].includes( id ) && ! [ 'dope', 'curves', 'nla' ].includes( this.editor.timeline?.view ) ) return false;

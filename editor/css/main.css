@@ -1763,7 +1763,7 @@ body.translucent-panels .primitive-adjust-trigger {
 	border: 0;
 	padding: 5px 7px;
 	cursor: pointer;
-	opacity: 0.25;
+	opacity: 0.8;
 }
 .viewport-parameters > .viewport-parameter-trigger:hover, .viewport-parameters > .viewport-parameter-trigger:focus-visible,
 .viewport-parameters > .viewport-parameter-trigger[aria-expanded="true"] {
@@ -1771,11 +1771,7 @@ body.translucent-panels .primitive-adjust-trigger {
 	color: var(--theme-accent);
 	opacity: 1;
 }
-#player > .viewport-parameters { position: absolute; top: 10px; right: 10px; }
-body.presenting #player > .viewport-parameters { top: 6px; right: 6px; }
-body.presenting #player > .viewport-parameters > .viewport-parameter-trigger { display: none; }
-body.presenting #player > .viewport-parameters > .viewport-parameter-list { top: 0; }
-body.presenting #player:has( > .presentation-exit.always-visible ) > .viewport-parameters { top: 54px; }
+body.presenting #player:has( > .presentation-exit.always-visible ) { --controls-top: 44px; }
 
 .viewport-parameter-list {
 	position: absolute;

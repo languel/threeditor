@@ -3,15 +3,18 @@ import { ColorEnvironment } from 'three/addons/environments/ColorEnvironment.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Player } from './Player.js';
 import { mountPlayerStreams } from '../streams/PlayerStreams.js';
-import { applyPresentation } from './Presentation.js';
+import { applyPresentation, presentationSettings } from './Presentation.js';
+import { mountControls } from './Controls.js';
 
 // Play an editor App export full-window (or inside options.container) and
 // return the Player. Published pages call this from index.html.
 // presentation overrides json.project.presentation (see Presentation.js);
 // resolveAddon resolves relative add-on urls (default: against the page).
+// onControl( { uuid, index, name, value } ) hears what a viewer sets in the
+// control stack (see Controls.js).
 // autoplay: false loads the piece and leaves it still. player.close() ends it
 // and releases everything, for pages that open one piece after another.
-async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true, presentation = json.project?.presentation, autoplay = true, resolveAddon, resolvePlugin } = {} ) {
+async function playApp( json, importModule, { container = document.body, fullWindow = container === document.body, controls = true, presentation = json.project?.presentation, autoplay = true, onControl, resolveAddon, resolvePlugin } = {} ) {
 
 	resolveAddon ??= resolvePlugin; // the name before add-ons
 
@@ -38,6 +41,8 @@ async function playApp( json, importModule, { container = document.body, fullWin
 	const closeInputs = controls && mountPlayerStreams( container, scene, player.streams );
 	const { mountCapture } = controls && scene.userData.capture ? await import( '../capture/CapturePanel.js' ) : {};
 	const closeCapture = mountCapture?.( container, player );
+	// An unattended installation keeps its screen clean until someone asks.
+	const stack = controls && mountControls( container, player, json.scripts, { onChange: onControl, hidden: presentationSettings( presentation ).mode === 'installation' } );
 	player.presentation = applyPresentation( presentation, {
 		container, title: json.project?.title || '',
 		restart: () => { player.stop(); player.play(); }
@@ -54,6 +59,7 @@ async function playApp( json, importModule, { container = document.body, fullWin
 		observer?.disconnect();
 		if ( closeInputs ) closeInputs();
 		closeCapture?.();
+		if ( stack ) stack.dispose();
 		player.presentation.dispose();
 		player.dispose();
 		player.dom.remove();

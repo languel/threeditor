@@ -2,18 +2,18 @@ import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=motion-paths';
-import { Keymap } from './Keymap.js?v=motion-paths';
+import { Keymap } from './Keymap.js?v=controls';
 import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=asset-picker-glyphs';
 import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=motion-paths';
+import { Viewport } from './Viewport.js?v=controls';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
-import { Player } from './Player.js?v=capture2';
-import { Sidebar } from './Sidebar.js?v=pose-grab';
-import { Menubar } from './Menubar.js?v=capture2';
+import { Player } from './Player.js?v=controls';
+import { Sidebar } from './Sidebar.js?v=controls';
+import { Menubar } from './Menubar.js?v=controls';
 import { StatusBar } from './StatusBar.js?v=smooth-simplify';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=asset-picker-glyphs';

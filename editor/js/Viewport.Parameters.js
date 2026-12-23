@@ -1,6 +1,7 @@
 import { UIButton, UIPanel, UIRow, UIText } from './libs/ui.js';
-import { scriptParams, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
-import { scriptParameterControl } from './ScriptParameterControl.js?v=component-layout';
+import { scriptParamValue } from '../../engine/scripting/ScriptParams.js';
+import { stackControls } from '../../engine/player/Controls.js';
+import { scriptParameterControl } from './ScriptParameterControl.js?v=controls';
 
 function ViewportParameters( editor ) {
 
@@ -36,12 +37,9 @@ function ViewportParameters( editor ) {
 		editor.scene.traverse( object => {
 
 			let group;
-			for ( const script of editor.scripts[ object.uuid ] || [] ) {
+			for ( const { script, fields } of stackControls( { [ object.uuid ]: editor.scripts[ object.uuid ] || [] } ) ) {
 
-				if ( script.generated || script.enabled === false || ! script.favoriteParams?.length ) continue;
-				const favorites = new Set( script.favoriteParams );
-				const fields = scriptParams( script.source ).filter( field => favorites.has( field.name ) );
-				if ( ! fields.length ) continue;
+				if ( ! fields.length ) continue; // buttons need a running script
 				if ( ! group ) {
 
 					const name = object.name || object.type;
@@ -123,7 +121,7 @@ function ViewportParameters( editor ) {
 	} );
 	editor.keymap.register( {
 		id: 'favoriteScriptParameters', label: 'Toggle favorite script parameters', category: 'View',
-		defaults: { basic: 'shift+p', blender: 'shift+p' }, run: toggle
+		defaults: { basic: 'shift+p', blender: 'shift+p' }, run: () => container.playing ? container.playing.toggle() : toggle()
 	} );
 	container.close = () => {
 
@@ -131,7 +129,7 @@ function ViewportParameters( editor ) {
 		show( false );
 
 	};
-	container.isOpen = () => ! panel.dom.hidden;
+	container.playing = null; // the control stack of a running Play, which answers the shortcut then
 	show( false );
 	rebuild();
 	return container;

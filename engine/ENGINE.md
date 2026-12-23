@@ -125,6 +125,10 @@ Scripts receive these names:
 
 Handlers are `init`, `start`, `update`, `stop`, `keydown`, `keyup`, `pointerdown`, `pointerup`, and `pointermove`. `update` receives `{ time, delta }` in milliseconds. A script can also define `setParameters( next )` to respond when parameters change.
 
+Comments declare controls: `// @param speed = 1 (0..5)`, or `let speed = 1; /* 0..5 */`, `/* toggle */`, `/* color */` and `/* a|b */` beside a top-level value, and `// @button name` for a function. `scriptControls( source )` lists them. `engine.setScriptParameters( uuid, index, values )` changes them while a script runs, `engine.getScriptParameter( uuid, index, name )` reads one, and `engine.runScriptAction( uuid, index, name )` presses a button.
+
+`playApp` shows the starred ones (`favoriteParams`), and all those of a script with a `// @panel` line, in a stack over the canvas. Pass `onControl( { uuid, index, name, value } )` to hear what a viewer changes, or `controls: false` for a page without any controls. Hosts with their own `Player` call `mountControls( container, player, scripts, { onChange, hidden } )`. Set `--controls-top` on the container to move the stack down.
+
 Project JSON stores scripts as `scripts: { [objectUuid]: [ { name, source, enabled?, parameters? } ] }`. `engine.load( { scripts } )` attaches each one to the object with that UUID, or to `engine.camera` if the UUID matches it. Scripts whose objects are missing are skipped with a warning.
 
 ## Add-ons

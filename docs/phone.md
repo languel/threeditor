@@ -13,7 +13,7 @@ The phone view plays threeditor projects full screen on a phone and lets you adj
 Touch goes to the piece. The bars hide after a few seconds and return at the next touch.
 
 - **Look around** gives you your own camera. The piece keeps its camera and stops receiving touch until you turn it off.
-- **Tune** shows the piece's script parameters while it plays.
+- **Controls** opens the controls the author starred, when there are any. **Tune** shows all of the piece's script parameters while it plays.
 - **⋯** has restart, full screen, detail, frame rate, saving, sending a copy, and any errors the piece reported.
 
 Pieces that listen for a camera or microphone show **Live inputs**, where you choose the front or back camera. The camera needs HTTPS.

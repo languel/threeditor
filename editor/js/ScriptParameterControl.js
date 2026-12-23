@@ -1,5 +1,6 @@
-import { UIInput, UICheckbox, UINumber, UISelect, UIElement, UISpan } from './libs/ui.js';
+import { UIColor, UIInput, UICheckbox, UINumber, UISelect, UIElement, UISpan } from './libs/ui.js';
 import { scriptParamValue } from '../../engine/scripting/ScriptParams.js';
+import { colorToHex, hexToColor } from '../../engine/player/Controls.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 
 function scriptParameterControl( editor, object, script, field ) {
@@ -9,6 +10,14 @@ function scriptParameterControl( editor, object, script, field ) {
 	if ( field.options?.length ) {
 
 		control = new UISelect().setOptions( Object.fromEntries( field.options.map( option => [ option, option ] ) ) ).setValue( value );
+
+	} else if ( field.type === 'color' ) {
+
+		control = new UIColor();
+		const { getValue, setValue } = control;
+		control.getValue = () => hexToColor( getValue.call( control ), field.value );
+		control.setValue = next => setValue.call( control, colorToHex( next ) );
+		control.setValue( value );
 
 	} else if ( typeof value === 'boolean' ) {
 
@@ -39,6 +48,7 @@ function scriptParameterControl( editor, object, script, field ) {
 		return command;
 
 	}
+	if ( field.type === 'color' ) control.onInput( () => change( control.getValue(), true ) );
 	control.onChange( () => change( control.getValue() ) );
 	if ( ! field.slider || ! ( control instanceof UINumber ) ) return control;
 

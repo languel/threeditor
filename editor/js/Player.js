@@ -2,7 +2,9 @@ import { UIPanel } from './libs/ui.js';
 import * as THREE from 'three';
 import { Player as EnginePlayer } from '../../engine/player/Player.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
-import { serializeScript } from '../../engine/scripting/ScriptParams.js';
+import { scriptValues } from '../../engine/scripting/ScriptParams.js';
+import { mountControls } from '../../engine/player/Controls.js';
+import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { mountCapture } from '../../engine/capture/CapturePanel.js';
 import { timelineData } from '../../engine/animation/TimelineData.js';
 import { setupRenderEnvironment } from './RenderEnvironment.js';
@@ -20,16 +22,18 @@ function Player( editor ) {
 	//
 
 	const player = new EnginePlayer( { importModule: editor.portable?.importModule, prepareScript: editor.portable?.prepareScript, streams: editor.streams } );
+	editor.playback = player;
 	const parameters = editor.viewportParameters;
-	const parameterHome = parameters.dom.parentElement;
 	signals.scriptChanged.add( ( script, attribute ) => {
 
-		if ( attribute !== 'paramValues' || ! player.getScene() ) return;
+		if ( ! player.getScene() ) return;
+		if ( attribute === 'favoriteParams' && editor.streams.playing ) openControls();
+		if ( attribute !== 'paramValues' ) return;
 		for ( const [ uuid, scripts ] of Object.entries( editor.scripts ) ) {
 
 			const index = scripts.indexOf( script );
 			if ( index === -1 ) continue;
-			player.setScriptParameters( uuid, index, serializeScript( script ).parameters || {} );
+			player.setScriptParameters( uuid, index, scriptValues( script ) );
 			break;
 
 		}
@@ -59,6 +63,32 @@ function Player( editor ) {
 		} );
 
 	} );
+	// The viewport's header lies over the top of a Play that fills the viewport.
+	function placeControls() {
+
+		const header = presenting ? undefined : document.querySelector( '.viewport-header .viewport-controls' )?.getBoundingClientRect();
+		const top = header && header.bottom - container.dom.getBoundingClientRect().top;
+		if ( top > 0 ) container.dom.style.setProperty( '--controls-top', top + 'px' );
+		else container.dom.style.removeProperty( '--controls-top' );
+
+	}
+	// The project's starred controls, as its audience gets them. What they set
+	// is set in the editor too.
+	function openControls() {
+
+		parameters.playing?.dispose();
+		placeControls();
+		parameters.playing = mountControls( container.dom, player, editor.scripts, { hidden: presenting, shortcut: false, onChange( { uuid, index, name, value, done } ) {
+
+			const script = editor.scripts[ uuid ]?.[ index ];
+			if ( ! script ) return;
+			const command = new SetScriptValueCommand( editor, editor.objectByUuid( uuid ) ?? editor.camera, script, 'paramValues', { ...script.paramValues, [ name ]: value } );
+			editor.execute( command );
+			if ( done ) editor.history.undos.at( - 1 ).updatable = false;
+
+		} } );
+
+	}
 	// A capture project brings its own controls. Its takes go to the editor's
 	// timeline, one undo step each, so they stay when Play stops.
 	let closeCapture = () => {};
@@ -139,6 +169,7 @@ function Player( editor ) {
 	window.addEventListener( 'resize', function () {
 
 		updatePane();
+		placeControls();
 		player.setSize( container.dom.clientWidth, container.dom.clientHeight );
 
 	} );
@@ -146,6 +177,7 @@ function Player( editor ) {
 	signals.windowResize.add( function () {
 
 		updatePane();
+		placeControls();
 		player.setSize( container.dom.clientWidth, container.dom.clientHeight );
 
 	} );
@@ -187,7 +219,6 @@ function Player( editor ) {
 		updatePane();
 		container.setDisplay( '' );
 		parameters.close();
-		container.add( parameters );
 
 		try {
 
@@ -219,6 +250,7 @@ function Player( editor ) {
 			editor.streams.playing = true;
 			player.play();
 			openCapture();
+			openControls();
 
 		} catch ( error ) {
 
@@ -285,6 +317,8 @@ function Player( editor ) {
 
 		}
 		document.body.classList.add( 'presenting' );
+		parameters.playing?.show( false );
+		placeControls();
 		if ( fullscreen && document.fullscreenElement === null && document.documentElement.requestFullscreen ) document.documentElement.requestFullscreen().catch( function () {} );
 		if ( container.dom.style.display === 'none' ) signals.startPlayer.dispatch();
 		else signals.windowResize.dispatch();
@@ -293,11 +327,11 @@ function Player( editor ) {
 
 	document.addEventListener( 'keydown', function ( event ) {
 
-		if ( presenting && event.key === 'Escape' && parameters.isOpen() ) {
+		if ( presenting && event.key === 'Escape' && parameters.playing?.isOpen() ) {
 
 			event.preventDefault();
 			event.stopPropagation();
-			parameters.close();
+			parameters.playing.show( false );
 			return;
 
 		}
@@ -338,8 +372,8 @@ function Player( editor ) {
 		updatePane();
 		container.setDisplay( 'none' );
 		editor.streams.playing = false;
-		parameters.close();
-		parameterHome.appendChild( parameters.dom );
+		parameters.playing?.dispose();
+		parameters.playing = null;
 
 		try {
 

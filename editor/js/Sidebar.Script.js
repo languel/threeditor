@@ -6,8 +6,8 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
 import { P5_TEMPLATE } from '../../engine/scripting/P5Sketch.js';
-import { scriptParams, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
-import { scriptParameterControl } from './ScriptParameterControl.js?v=component-layout';
+import { scriptControls, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
+import { scriptParameterControl } from './ScriptParameterControl.js?v=controls';
 import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
@@ -17,6 +17,7 @@ import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
 import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../engine/nodes/NodeComponents.js';
 import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
+import { controlsSource } from './ControlsScript.js';
 
 const spinSource = `// @param speed = 45 (-360..360)
 // @label speed = "Degrees per second"
@@ -75,7 +76,8 @@ function SidebarScript( editor ) {
 		const actions = [
 			{ label: strings.getKey( 'sidebar/script/new' ), section: 'New', run: () => attach( { name: 'Script', source: 'function update( event ) {\n\n}' }, true ) },
 			{ label: 'New p5 sketch', section: 'New', run: () => attach( { name: 'sketch', type: 'p5', source: P5_TEMPLATE, preview: true } ) },
-			{ label: 'Spin', section: 'Behaviors', run: () => attach( { name: 'Spin', source: spinSource } ) }
+			{ label: 'Spin', section: 'Behaviors', run: () => attach( { name: 'Spin', source: spinSource } ) },
+			{ label: 'Controls', section: 'Behaviors', run: () => attach( { name: 'Controls', source: controlsSource }, true ) }
 		];
 		if ( supportsNodeComponents( editor.scene, object ) && ! hasRestriction( object, 'locked' ) && ! hasRestriction( object, 'disabled' ) ) {
 
@@ -258,12 +260,13 @@ function SidebarScript( editor ) {
 
 					}
 
-					if ( ! script.generated ) for ( const field of scriptParams( script.source ) ) {
+					const declared = script.generated ? { fields: [], buttons: [] } : scriptControls( script.source );
+					const star = field => {
 
 						const favorites = new Set( script.favoriteParams || [] );
 						const favorite = new UIButton( favorites.has( field.name ) ? '★' : '☆' ).setClass( 'script-param-favorite' );
 						const label = 'Favorite ' + ( field.label || field.name );
-						favorite.dom.title = label;
+						favorite.dom.title = label + ': show it in the control stack, in Play and when published';
 						favorite.dom.setAttribute( 'aria-label', label );
 						favorite.dom.setAttribute( 'aria-pressed', String( favorites.has( field.name ) ) );
 						favorite.onClick( () => {
@@ -275,6 +278,12 @@ function SidebarScript( editor ) {
 							editor.execute( command );
 
 						} );
+						return favorite;
+
+					};
+					for ( const field of declared.fields ) {
+
+						const favorite = star( field );
 						const control = scriptParameterControl( editor, object, script, field ).addClass( 'script-param-value' );
 						const caption = new UIText( field.label || field.name ).setClass( 'Label' );
 						caption.dom.title = caption.dom.textContent;
@@ -290,6 +299,20 @@ function SidebarScript( editor ) {
 							kind: 'script', object: object.uuid, index: editor.scripts[ object.uuid ]?.indexOf( script ),
 							scriptId: script.timelineId, property: field.name, label: script.name + ' · ' + ( field.label || field.name )
 						} ), { field: control, display: value => control.setValue( value ) } );
+
+					}
+					for ( const button of declared.buttons ) {
+
+						const run = new UIButton( button.label || button.name ).setClass( 'script-param-value' );
+						run.dom.title = 'During Play, runs ' + button.name + '(). Otherwise starts Play.';
+						run.onClick( () => {
+
+							const index = editor.scripts[ object.uuid ]?.indexOf( script );
+							if ( editor.streams.playing ) editor.playback.engine.runScriptAction( object.uuid, index, button.name );
+							else editor.signals.startPlayer.dispatch();
+
+						} );
+						component.add( new UIRow().addClass( 'script-parameter-row' ).add( star( button ), new UIText( 'Button' ).setClass( 'Label' ), run ) );
 
 					}
 

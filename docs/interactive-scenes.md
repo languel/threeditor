@@ -6,26 +6,40 @@
 
 Open the **Scripting** workspace or select **Script Window** from the editor picker to see the generated scene. Script Window opens beside the viewport. Use **Close editor area** to return to the previous layout. Scene changes regenerate the code. Edit the section between `// @key Scene contents` and `// @/key`, then choose **Apply**, press **Ctrl/Cmd+Enter**, or enable **auto** to apply after a pause. Auto is off by default. The Script Window also opens object scripts and material shader editors. In the outliner, an object’s `<>` glyph toggles its script editor; clicking another object’s glyph switches to that script. Use **Browse code documents** to search scene source, scripts, and material shaders by name or object path. Turn on **Pin code document** to keep it open while selecting other objects in 3D. With the pin off, opening an object document selects its owner and the Script Window follows scene selection. The Script Window remembers each script and shader draft, cursor, and undo history when you switch documents in the current project. Valid source saves as you type. **Ctrl/Cmd+Enter** saves the current script or shader immediately, or applies the generated scene when it is open. Invalid JavaScript and GLSL that fails WebGL compilation keep the working source active. Opening or clearing a project starts a new set of documents.
 
-Use `@param` comments in an object script to expose controls under that script in Properties. Numbers can include a range for sliders and dragging. Click and type to enter a value outside that range. Shift-drag makes finer adjustments, and Shift-double-click restores the declared default. Booleans and double-quoted strings are also supported. Read the values from `params` in Play or a playable export.
+A comment in an object script makes a control. It appears under that script in Properties, and in the control stack while the project plays. The quickest way is a comment beside a value at the top level of the script:
 
 ```js
-// @param speed = 1 (0..5)
+let speed = 1; /* 0..5 */
+let size = 1; /* 0.2..2 step:0.1 */
+let spin = true; /* toggle */
+let tint = '#4488ff'; /* color */
+let shape = 'box'; /* box|ball|cone */
+
+// @button hop = "Hop"
+function hop() { this.position.y = 2; }
+
+function update( { delta } ) {
+  if ( spin ) this.rotation.y += speed * delta / 1000;
+}
+```
+
+Read the values directly. They change while the script runs, without starting it again. A color may also be a number such as `0x4488ff`. A button calls a function of the script. The **Controls** starter in **Add Component** has an example of each kind, and so does the lesson **Controls from comments**.
+
+`@param` comments declare the same controls apart from the code. Read them from `params`, as in `params.speed`:
+
+```js
+// @param speed = 1 (0..5 step:0.1)
 // @param enabled = true
-function update(event) {
-  if (params.enabled) this.rotation.y += params.speed * event.delta / 1000;
-}
+// @param tint = "#4488ff" (color)
+// @param shape = "box" (box|ball|cone)
+// @label speed = "Turns each second"
 ```
 
-For a numeric control, you can also put the range after a top-level constant and read the constant directly. The Script panel stores adjustments separately from the source, so resetting the control restores the declared value.
+In Properties, drag a number to change it, Shift-drag for finer adjustments, and Shift-double-click to restore the declared default. Click and type to enter a value outside the range. The project stores your values separately from the source. `@param` values can be keyed on the timeline. `@label` names any control.
 
-```js
-const speed = 3; /* 0..3 */
-function update(event) {
-  this.rotation.y += speed * event.delta / 1000;
-}
-```
+**The control stack.** Star a control (☆) in **Script** to show it in the stack, or add a `// @panel` line to a script to show all of its controls. The stack lays itself out, with a folder for each object when there are several. It appears during Play, in the phone view and on published pages, so your audience gets the same controls. `// @panel hidden` starts it closed, and `// @panel off` keeps a script out of it. **Shift+P** hides and shows the stack. It starts hidden in presentation mode and in pages published as an installation. While you edit, the ★ at the top right of the viewport opens the same controls, without the buttons.
 
-Star a control in **Script** to add it to the viewport’s favorites. Hover over the star in the top-right corner or press **Shift+P** to open the menu. The shortcut also works in Play and presentation. In presentation, the star stays hidden and the menu opens at the top-right edge. The project saves your favorites and the current values.
+What you set during Play stays in the project. Visitors to a published page change only what they see.
 
 Audio and video expose playback, mute, loop, volume, seek, and speed in the Script panel. Favorite the controls you want to use during playback.
 

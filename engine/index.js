@@ -51,4 +51,5 @@ export { CameraCapture } from './capture/CameraCapture.js';
 export { FaceCapture } from './capture/FaceCapture.js';
 
 // Scripts
-export { scriptParams } from './scripting/ScriptParams.js';
+export { scriptControls, scriptParams } from './scripting/ScriptParams.js';
+export { mountControls } from './player/Controls.js';

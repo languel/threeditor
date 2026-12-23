@@ -209,7 +209,15 @@ async function play() {
 	// The bars take the place of the page's own chrome; a start screen stays,
 	// because sound and motion sensors need that first tap.
 	const { startOverlay, startLabel } = presentationSettings( project.json.project.presentation );
-	if ( ! await load( { presentation: { mode: 'page', startOverlay, startLabel, wakeLock: true } } ) ) return;
+	const onControl = ( { uuid, index, name, value } ) => {
+
+		const script = project.json.scripts[ uuid ][ index ];
+		script.paramValues = { ...script.paramValues, [ name ]: value };
+		if ( script.parameters && name in script.parameters ) script.parameters = { ...script.parameters, [ name ]: value };
+		unsaved = true;
+
+	};
+	if ( ! await load( { onControl, presentation: { mode: 'page', startOverlay, startLabel, wakeLock: true } } ) ) return;
 
 	const current = player;
 	const own = clock = { time: 0, playing: true, changed: false };
@@ -348,11 +356,10 @@ function tune() {
 
 	const groups = Object.entries( project.json.scripts ).flatMap( ( [ uuid, scripts ] ) => {
 
-		const fields = scriptFields( scripts, ( index, name, value, needsRestart ) => {
+		const fields = scriptFields( scripts, ( index, name, value ) => {
 
 			unsaved = true;
-			if ( needsRestart ) toast( 'This one changes when you open Edit, then Play.' );
-			else player.setScriptParameters( uuid, index, { [ name ]: value } );
+			player.setScriptParameters( uuid, index, { [ name ]: value } );
 
 		} );
 		const object = player.scene.getObjectByProperty( 'uuid', uuid );

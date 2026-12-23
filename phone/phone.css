@@ -170,8 +170,8 @@ body.playing { position: fixed; inset: 0; overflow: hidden; overscroll-behavior:
 
 /* A capture project's controls sit above the bar */
 
-#piece { --player-bar: 60px; }
-.idle #piece { --player-bar: 0px; }
+#piece { --player-bar: 60px; --controls-top: calc( var( --top ) + 60px ); }
+.idle #piece { --player-bar: 0px; --controls-top: var( --top ); }
 
 /* The engine's live input panel, below the top bar and at finger size */
 
