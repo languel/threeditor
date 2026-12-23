@@ -11,8 +11,9 @@ const RIGHT = Object.fromEntries( Object.entries( LEFT ).map( ( [ name, index ] 
 const OTHER = new Map( Object.keys( LEFT ).flatMap( name => [ [ LEFT[ name ], RIGHT[ name ] ], [ RIGHT[ name ], LEFT[ name ] ] ] ) );
 const SEEN = .5; // the visibility from which a landmark is trusted
 const NOD = .2; // the nose sits this far below the ears, in radians
-const FOCAL = .8; // of a phone's camera, in image heights
+const focal = aspect => aspect > 1 ? 1.2 : .8; // of a webcam and of an upright phone, in image heights
 
+const UP = new Vector3( 0, 1, 0 ), still = new Quaternion();
 const across = new Vector3(), up = new Vector3(), forward = new Vector3(), basis = new Matrix4(), frame = new Quaternion();
 
 // The rotation of a body part from the way its left side and its top point.
@@ -30,7 +31,8 @@ function facing( left, top, target ) {
  * `settings.rig` is an armature that stands facing +Z in its rest pose. Its bones
  * take the directions of the performer's limbs and keep their own lengths, so a
  * figure of any proportions can be used. The figure moves over the floor with the
- * performer and stands on its lower foot.
+ * performer and stands on its lower foot. At a desk, where only the upper body
+ * shows, the figure stands still and the arms, chest and head follow.
  */
 export class BodyCapture {
 
@@ -51,12 +53,13 @@ export class BodyCapture {
 		this.floor = Math.min( ...this.feet.map( ( [ bone, end ] ) => this.rest.get( bone )[ end ].y ) );
 		this.turns = new Map( this.bones.map( bone => [ bone, new Quaternion() ] ) ); // from rest, in the rig
 		this.points = Array.from( { length: 33 }, () => new Vector3() );
-		this.level = new Quaternion(); // undoes the angle the phone stands at
+		this.level = new Quaternion(); // undoes the angle the camera looks from
 		this.origin = null; // where the performer stood
 		this.travel = new Vector3();
 
 		// What each bone follows: a whole orientation, or the direction between two landmarks.
 		this.goals = new Map();
+		this.legs = new Set( [ parts.l, parts.r ].flatMap( side => [ side.thigh, side.shin, side.foot ] ) );
 		const { l, r } = parts, torso = [ parts.hips, ...parts.spine ];
 		torso.forEach( ( bone, i ) => this.goals.set( bone, { turn: () => this.hips.clone().slerp( this.chest, i / Math.max( 1, torso.length - 1 ) ) } ) );
 		parts.neck.forEach( ( bone, i ) => this.goals.set( bone, { turn: () => this.head && this.chest.clone().slerp( this.head, ( i + 1 ) / ( parts.neck.length + 1 ) ) } ) );
@@ -91,12 +94,17 @@ export class BodyCapture {
 
 	side( index ) { return this.mirror ? OTHER.get( index ) ?? index : index; }
 
-	get ready() { return this.landmarks?.length === 33 && this.seen( LEFT.shoulder, RIGHT.shoulder, LEFT.hip, RIGHT.hip ); }
+	get ready() { return this.landmarks?.length === 33 && this.seen( LEFT.shoulder, RIGHT.shoulder ); }
 
-	/** Whether the performer stands straight, feet in view: a pose to calibrate from. */
+	/** Whether more than the upper body is in view. */
+	get whole() { return this.seen( LEFT.hip, RIGHT.hip ) && ( this.seen( LEFT.knee ) || this.seen( RIGHT.knee ) ); }
+
+	/** How good a moment this is to calibrate: 2 standing straight with feet in view, 1 with only the upper body in view, 0 not. */
 	get neutral() {
 
-		if ( ! this.ready || ! this.seen( LEFT.ankle, RIGHT.ankle, LEFT.knee, RIGHT.knee ) ) return false;
+		if ( ! this.ready ) return 0;
+		if ( ! this.whole ) return 1;
+		if ( ! this.seen( LEFT.ankle, RIGHT.ankle, LEFT.knee, RIGHT.knee ) ) return 0;
 		this.read();
 		const at = this.points, torso = this.middle( LEFT.shoulder, RIGHT.shoulder ).sub( this.middle( LEFT.hip, RIGHT.hip ) );
 		return [ LEFT, RIGHT ].every( ( { hip, knee, ankle } ) => {
@@ -104,7 +112,7 @@ export class BodyCapture {
 			const thigh = at[ hip ].clone().sub( at[ knee ] ), shin = at[ knee ].clone().sub( at[ ankle ] );
 			return thigh.angleTo( shin ) < .4 && thigh.angleTo( torso ) < .4;
 
-		} );
+		} ) ? 2 : 0;
 
 	}
 
@@ -134,7 +142,7 @@ export class BodyCapture {
 		const torso = this.middle( LEFT.shoulder, RIGHT.shoulder ).sub( this.middle( LEFT.hip, RIGHT.hip ) );
 		if ( size < .02 ) return null;
 		const metres = Math.hypot( torso.x, torso.y ) / size; // that one image height covers at the performer
-		return new Vector3( ( hips.x - aspect / 2 ) * metres * ( this.mirror ? - 1 : 1 ), 0, - metres * FOCAL );
+		return new Vector3( ( hips.x - aspect / 2 ) * metres * ( this.mirror ? - 1 : 1 ), 0, - metres * focal( aspect ) );
 
 	}
 
@@ -143,6 +151,15 @@ export class BodyCapture {
 
 		if ( ! this.ready ) return false;
 		this.read();
+		if ( ! this.whole ) {
+
+			// Without hips there is no telling how far the camera leans, only which way the shoulders face.
+			facing( this.points[ LEFT.shoulder ].clone().sub( this.points[ RIGHT.shoulder ] ), UP, this.level ).invert();
+			this.origin = null;
+			this.travel.set( 0, 0, 0 );
+			return true;
+
+		}
 		const feet = this.seen( LEFT.ankle, RIGHT.ankle ) ? this.middle( LEFT.ankle, RIGHT.ankle ) : this.middle( LEFT.hip, RIGHT.hip );
 		facing( this.points[ LEFT.hip ].clone().sub( this.points[ RIGHT.hip ] ), this.middle( LEFT.shoulder, RIGHT.shoulder ).sub( feet ), this.level ).invert();
 		this.origin = this.place();
@@ -153,12 +170,13 @@ export class BodyCapture {
 	update( delta ) {
 
 		if ( ! this.ready ) return; // hold the pose while the body is out of view
-		const place = ( this.read(), this.place() );
+		this.read();
+		const { whole } = this, place = whole ? this.place() : null;
 		const { points, level } = this;
 		for ( const point of points ) point.applyQuaternion( level );
 		const between = ( a, b ) => points[ b ].clone().sub( points[ a ] );
-		const spine = this.middle( LEFT.shoulder, RIGHT.shoulder ).sub( this.middle( LEFT.hip, RIGHT.hip ) );
-		this.hips = facing( between( RIGHT.hip, LEFT.hip ), spine, new Quaternion() );
+		const spine = whole ? this.middle( LEFT.shoulder, RIGHT.shoulder ).sub( this.middle( LEFT.hip, RIGHT.hip ) ) : UP;
+		this.hips = whole ? facing( between( RIGHT.hip, LEFT.hip ), spine, new Quaternion() ) : new Quaternion();
 		this.chest = facing( between( RIGHT.shoulder, LEFT.shoulder ), spine, new Quaternion() );
 		this.head = null;
 		if ( this.seen( NOSE, LEFT.ear, RIGHT.ear ) ) {
@@ -174,7 +192,8 @@ export class BodyCapture {
 			const parent = this.turns.get( bone.parent ), own = this.turns.get( bone ), rest = this.rest.get( bone ), follow = this.goals.get( bone );
 			const restParent = this.rest.get( bone.parent )?.quaternion;
 			let target = follow?.turn?.();
-			if ( follow?.from && this.seen( ...follow.from, ...follow.to ) ) {
+			if ( ! whole && this.legs.has( bone ) ) target = still; // stand on them
+			else if ( follow?.from && this.seen( ...follow.from, ...follow.to ) ) {
 
 				goal.copy( points[ follow.to[ 0 ] ] );
 				if ( follow.to[ 1 ] ) goal.add( points[ follow.to[ 1 ] ] ).multiplyScalar( .5 );

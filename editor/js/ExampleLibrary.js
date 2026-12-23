@@ -1,4 +1,4 @@
-import { exampleCatalog } from './ExampleCatalog.js?v=lighting-examples';
+import { exampleCatalog } from './ExampleCatalog.js?v=capture';
 import { ProjectLibrary, projectPath, projectRecord, projectTree } from './ProjectLibrary.js';
 
 function createExampleLibrary( editor ) {
@@ -130,6 +130,8 @@ function createExampleLibrary( editor ) {
 		if ( record.shading ) editor.setViewportShading( record.shading );
 		editor.signals.assetsChanged.dispatch();
 		status.textContent = 'Opened ' + entry.title;
+		// A capture project draws only while it plays, and its camera waits for a click.
+		if ( editor.scene.userData.capture ) editor.signals.startPlayer.dispatch();
 
 	}
 

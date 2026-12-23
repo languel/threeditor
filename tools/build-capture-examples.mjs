@@ -1,4 +1,4 @@
-// Builds the phone capture examples: node --import ./tools/node/import-map.mjs tools/build-capture-examples.mjs
+// Builds the capture examples: node --import ./tools/node/import-map.mjs tools/build-capture-examples.mjs
 import * as THREE from 'three';
 import { readFile, writeFile } from 'node:fs/promises';
 import { reduceKeys } from '../engine/core/Recorder.js';
@@ -23,7 +23,7 @@ async function save( file, { title, scene, camera, scripts } ) {
 		camera: camera.toJSON(), viewportCamera: camera.uuid, ...( camera.parent && { mainCamera: camera.uuid } ), viewportTarget: [ 0, 0, 0 ], scene: scene.toJSON(),
 		scripts, environmentType: 'None', backgroundType: 'Color', history: { undos: [], redos: [] }
 	};
-	await writeFile( new URL( `../editor/examples/phone/${ file }.app.json`, import.meta.url ), JSON.stringify( json, tidy ) + '\n' );
+	await writeFile( new URL( `../editor/examples/capture/${ file }.app.json`, import.meta.url ), JSON.stringify( json, tidy ) + '\n' );
 
 }
 
@@ -67,7 +67,7 @@ async function save( file, { title, scene, camera, scripts } ) {
 	const poses = frames.map( time => pose( act( time ) ) );
 	const target = ( object, property ) => ( { kind: 'object', object, property } );
 	scene.userData = {
-		lesson: { title: 'Face in one line', instructions: 'Open this on a phone, or on a computer with a webcam, and press Play. Your face moves the landmarks, and the script on Face draws a line through them. Record a take: it becomes keys on the landmarks, which you can edit like any others.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
+		lesson: { title: 'Face in one line', instructions: 'Press Play, on a computer with a webcam or on a phone. Your face moves the landmarks, and the script on Face draws a line through them. Record a take: it becomes keys on the landmarks, which you can edit like any others.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
 		capture: { mode: 'face', head: head.uuid, intro: 'Draw with your own face. The camera image stays on your device.' },
 		timeline: { fps: 30, clips: [ { id: uuid( 4 ), name: 'Sample', take: 'Face', start: 0, duration: length, extrapolate: 'hold', tracks: [
 			{ target: target( head.uuid, 'rotation' ), keys: keys( t => [ .12 * Math.sin( t * .9 ) - bump( t, 7.3, .9 ) * .16 + bump( t, 5.1, 1.1 ) * .12, .32 * Math.sin( t * .7 ), .1 * Math.sin( t * .5 + 1 ) ] ) },
@@ -126,7 +126,7 @@ let dancer; // also performs in the camera example
 		bone( 'Foot' + suffix, 'Shin' + suffix, [ x * .11, .08, 0 ], [ x * .13, .01, .19 ] );
 
 	}
-	scene.userData.capture = { mode: 'body', rig: rig.uuid, intro: 'Draw with your whole body. The camera image stays on your device.' };
+	scene.userData.capture = { mode: 'body', rig: rig.uuid, intro: 'Draw with your body. The camera image stays on your device.' };
 
 	// A short phrase, danced through the same capture as a live body.
 	const dance = phrase( [
@@ -178,7 +178,7 @@ let dancer; // also performs in the camera example
 
 	}
 	scene.userData = {
-		lesson: { title: 'Body in one line', instructions: 'Open this on a phone, or on a computer with a webcam, and press Play. Your body poses the armature called Figure, and its script draws one line around it. A take is keys on the bones: refine it on the timeline, or play it on another armature with the same bone names.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
+		lesson: { title: 'Body in one line', instructions: 'Press Play, on a computer with a webcam or on a phone. Your body poses the armature called Figure, and its script draws one line around it. A take is keys on the bones: refine it on the timeline, or play it on another armature with the same bone names.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
 		capture: scene.userData.capture, timeline: { fps: 30, clips: [ clip ] }
 	};
 	dancer = { rig: rig.toJSON(), clip };
@@ -241,8 +241,8 @@ let dancer; // also performs in the camera example
 	camera.quaternion.copy( start );
 	const { take, ...performance } = dancer.clip;
 	scene.userData = {
-		lesson: { title: 'Hold the camera', instructions: 'Open this on a phone and press Play. The phone is the camera called Director: tilt to look, push a finger to walk. Record a take while the dancer performs, then watch it back or film again. Takes are camera keys, so you can refine them on the timeline or render them as a movie.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
-		capture: { mode: 'camera', camera: camera.uuid, intro: 'Film the dancer. Your phone becomes the camera: tilt it to look around.' },
+		lesson: { title: 'Hold the camera', instructions: 'Press Play and hold the camera called Director. On a computer, turn and lean your head in front of the webcam, or drag and walk with W A S D. On a phone, tilt to look and push a finger to walk. Record a take while the dancer performs, then watch it back or film again. Takes are camera keys, so you can refine them on the timeline or render them as a movie.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
+		capture: { mode: 'camera', camera: camera.uuid, intro: 'Film the dancer. Steer with your head, with the mouse and keys, or by tilting a phone.' },
 		timeline: { fps: 30, clips: [
 			{ ...performance, id: uuid( 2004 ), name: 'Dance', layer: 0 },
 			{ id: uuid( 2005 ), name: 'Sample', take: 'Camera', layer: 1, start: 0, duration: length, extrapolate: 'hold', tracks: Object.entries( values ).map( ( [ property, list ] ) => ( {

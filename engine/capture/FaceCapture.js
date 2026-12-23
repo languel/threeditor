@@ -4,11 +4,11 @@ const axisX = new Vector3(), axisY = new Vector3(), axisZ = new Vector3(), basis
 
 // MediaPipe landmarks the skull carries: the cheeks by the ears (the person's
 // right, then left), the top of the forehead and the base of the nose.
-const RIGID = [ 234, 454, 10, 2 ];
+export const RIGID = [ 234, 454, 10, 2 ];
 export const FACE_WIDTH = 1.5; // between the two cheek landmarks, in scene units
 
 // Where a head is and how it is turned, from its rigid landmarks.
-function headFrame( get, frame ) {
+export function headFrame( get, frame ) {
 
 	const [ right, left, top, base ] = RIGID.map( get );
 	axisX.subVectors( left, right );
@@ -21,7 +21,7 @@ function headFrame( get, frame ) {
 	return frame;
 
 }
-const newFrame = () => ( { rotation: new Quaternion(), origin: new Vector3(), scale: 1 } );
+export const newFrame = () => ( { rotation: new Quaternion(), origin: new Vector3(), scale: 1 } );
 
 const partner = name => name.replace( /\.([LR])$/, ( text, side ) => side === 'L' ? '.R' : '.L' );
 
@@ -52,7 +52,7 @@ export class FaceCapture {
 		this.rest = headFrame( index => byIndex.get( index ).position, newFrame() );
 		this.restTurn = this.head.quaternion.clone();
 		this.frame = newFrame();
-		this.center = new Quaternion(); // undoes the angle the phone is held at
+		this.center = new Quaternion(); // undoes the angle the camera looks from
 		this.live = new Map( [ ...new Set( [ ...RIGID, ...this.points.map( point => point.index ) ] ) ].map( index => [ index, new Vector3() ] ) );
 		this.turn = new Quaternion();
 		this.place = new Vector3();

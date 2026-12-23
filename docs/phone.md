@@ -20,32 +20,36 @@ Pieces that listen for a camera or microphone show **Live inputs**, where you ch
 
 ## Capture
 
-The examples under **Phone capture** use the phone's camera and motion sensors. The first two also work on a computer with a webcam.
+The examples under **Capture** use whatever your device has: a webcam or phone camera, and a phone's motion sensors. They work in the phone view and in the full editor, where you open one from **Examples → Capture** and press **Play**. With several webcams, a list appears once you are live.
 
 **Face in one line** draws your face as one loose line. Expression changes the line itself: a tense face makes it sharp and broken, an open one makes it swell and wander.
 
 1. Press **Start with my face** and allow the camera. The first time, the tracker takes a moment to load.
-2. Look at the phone with a resting face. That becomes straight ahead and neutral; **Face forward** sets it again.
+2. Look at the camera with a resting face. That becomes straight ahead and neutral; **Face forward** sets it again.
 3. Press **Record**. After a countdown the take runs until you stop it or its length is reached, then plays in a loop.
-4. Choose or delete takes from the list. **Tune** changes the drawing, also while a take plays.
+4. Choose or delete takes from the list. The drawing's script parameters also work while a take plays.
 
-**Body in one line** poses a figure with your whole body and draws one line around it in space. Fast limbs throw the line off and leave earlier lines behind.
+**Body in one line** poses a figure with your body and draws one line around it in space. Fast limbs throw the line off and leave earlier lines behind.
 
-1. Stand the phone up, press **Start with my body** and step back until your whole body shows.
-2. Stand straight for a moment. That sets upright, ahead and the middle of the floor; **Stand here** sets it again.
+1. Press **Start with my body**. At a desk your chest, arms and head move the figure, which stands still. Step back until your knees show to move all of it.
+2. Hold still for a moment. That sets upright, ahead and the middle of the floor; **Set my pose** sets it again.
 3. **Record** counts down from five. The take stops at its length, 10 seconds unless you choose another.
 
 The figure keeps its own proportions and always has a foot on the floor, so jumps stay on the ground. A take is keys on the bones of its armature.
 
-**Hold the camera** makes the phone a virtual camera in a drawn landscape where a figure dances.
+**Hold the camera** gives you a virtual camera in a drawn landscape where a figure dances. Press **Hold the camera**, then steer in one of these ways:
 
-1. Press **Hold the camera** and allow motion. Tilt the phone to look.
-2. Push a finger to walk, like a stick. Drag two fingers up or down to raise or lower the camera, and pinch to change the lens. Choose **Handheld**, **Steady** or **Floating**.
-3. **Record** restarts the dance and films it. The take then plays back; film again to add another. **Back to start** returns to the first shot.
+| | Look | Move | Lens |
+| --- | --- | --- | --- |
+| **With your head** (webcam) | Turn or nod; drag to turn further | Lean, or W A S D and Q E | Scroll |
+| **Mouse and keys** | Drag | W A S D or arrows, Q E down and up | Scroll |
+| **By tilting** (phone) | Tilt | Push a finger like a stick, two fingers up or down | Pinch |
 
-The sensors give direction, not position, so walking with the phone does not move the camera. A tap on the picture brings the bars back. On a computer without sensors, drag to look and scroll to move. A take is keys on the camera's position, rotation and lens.
+**Handheld**, **Steady** and **Floating** set how much the camera trails you. **Record** restarts the dance and films it. The take then plays back; film again to add another. **Back to start** returns to the first shot.
 
-The face and body tracker is MediaPipe, which runs in the browser. It is downloaded from its public hosts; the camera image is not sent anywhere or recorded. A take holds only movement. Save the project to keep takes: they are timeline clips that you can edit in the full editor.
+Motion sensors give direction, not position, so walking with a phone does not move the camera. A tap on the picture brings the phone view's bars back. A take is keys on the camera's position, rotation and lens.
+
+The face and body tracker is MediaPipe, which runs in the browser. It is downloaded from its public hosts; the camera image is not sent anywhere or recorded. A take holds only movement. Takes are timeline clips. In the full editor they appear on the timeline as you record, and undo removes them. Save the project to keep them.
 
 ## Edit
 

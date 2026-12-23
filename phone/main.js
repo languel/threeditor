@@ -48,11 +48,11 @@ async function home() {
 
 	const row = ( title, load ) => h( 'button', { class: 'row', onclick: () => open( load ) }, title );
 	const folder = entries => entries.map( entry => entry.children ?
-		h( 'details', { open: entry.title === 'Phone capture' }, h( 'summary', {}, entry.title[ 0 ].toUpperCase() + entry.title.slice( 1 ) ), ...folder( entry.children ) ) :
+		h( 'details', { open: entry.title === 'Capture' }, h( 'summary', {}, entry.title[ 0 ].toUpperCase() + entry.title.slice( 1 ) ), ...folder( entry.children ) ) :
 		row( entry.title, () => readProjectURL( new URL( entry.file, editorBase ), {
 			title: entry.title, assets: ( entry.assets || [] ).map( asset => [ 'assets/' + asset.path, new URL( asset.file, editorBase ).href ] )
 		} ) ) );
-	const examples = [ h( 'h2', {}, 'Examples' ), ...folder( [ ...exampleCatalog ].sort( ( a, b ) => ( b.title === 'Phone capture' ) - ( a.title === 'Phone capture' ) ) ) ];
+	const examples = [ h( 'h2', {}, 'Examples' ), ...folder( [ ...exampleCatalog ].sort( ( a, b ) => ( b.title === 'Capture' ) - ( a.title === 'Capture' ) ) ) ];
 	$( 'projects' ).replaceChildren( ...examples );
 	try {
 

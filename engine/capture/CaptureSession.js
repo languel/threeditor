@@ -36,7 +36,13 @@ export class CaptureSession {
 
 	update( engine, time, delta ) {
 
-		if ( this.live ) this.driver.update( delta );
+		if ( this.live ) {
+
+			// A host may put its own copy of the timeline back while a performer is live.
+			if ( this.takes.some( clip => ! clip.mute ) ) this.goLive();
+			this.driver.update( delta );
+
+		}
 		if ( this.recorder && this.recorder.now() >= this.limit ) this.stop();
 		// Play in a loop. Only seeking back restarts what the timeline cannot.
 		else if ( ! this.recorder && this.length > 0 && time > this.length + .25 ) engine.seek( 0 );

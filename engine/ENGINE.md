@@ -182,11 +182,11 @@ session.goLive();
 session.record( 10 ); // seconds
 ```
 
-`BodyCapture` does the same for a humanoid armature, with `settings: { rig: rig.uuid }`. It follows `vision.pose.world`, copies the directions of the limbs onto the bones, and keeps the lower foot on the floor. The armature has to face +Z at rest, with bones that `humanoidParts` recognises. Its takes are bone keys.
+`BodyCapture` does the same for a humanoid armature, with `settings: { rig: rig.uuid }`. It follows `vision.pose.world`, copies the directions of the limbs onto the bones, and keeps the lower foot on the floor. When only the upper body is in view, the figure stands still and its chest, arms and head follow. The armature has to face +Z at rest, with bones that `humanoidParts` recognises. Its takes are bone keys.
 
-`CameraCapture` moves a perspective camera, `settings: { camera: camera.uuid, speed }`, with the phone's tilt and touch. Call its `open( container )` from a tap, because iPhones ask for permission then. `MotionSensors` (`engine/streams/MotionSensors.js`) also publishes `device.alpha`, `device.beta`, `device.gamma` and `device.rotation` as stream topics.
+`CameraCapture` moves a perspective camera, `settings: { camera: camera.uuid, speed }`, with the tilt of a phone, the performer's head in a webcam, or a pointer and keys: set `steer` to `'tilt'`, `'head'` or `'hand'`. For `'head'` it reads `vision.face.landmarks`. Call its `open( container )` from a tap, because iPhones ask for permission then. `MotionSensors` (`engine/streams/MotionSensors.js`) also publishes `device.alpha`, `device.beta`, `device.gamma` and `device.rotation` as stream topics.
 
-A driver is any `{ targets(), update( delta ), ready }`. With `scene.userData.capture = { mode: 'face', head: uuid }`, `{ mode: 'body', rig: uuid }` or `{ mode: 'camera', camera: uuid }`, `playApp` adds the camera and recording controls. They emit `capture.calibrate` when the performer sets a neutral pose and `capture.change` when the takes change.
+A driver is any `{ targets(), update( delta ), ready }`. With `scene.userData.capture = { mode: 'face', head: uuid }`, `{ mode: 'body', rig: uuid }` or `{ mode: 'camera', camera: uuid }`, `playApp` and the editor's Play add the camera and recording controls. They emit `capture.calibrate` when the performer sets a neutral pose and `capture.change` when the takes change.
 
 ## Player
 

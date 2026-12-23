@@ -496,6 +496,23 @@ body.translucent-panels:not(.workspace-split) #workspace-viewport #info { left: 
 	z-index: 2;
 }
 
+button.capture-play {
+	position: absolute;
+	left: calc(var(--left-dock) + 60px);
+	bottom: calc(var(--timeline-h) + var(--sidebar-bottom) + 16px);
+	z-index: 2;
+	min-height: 44px;
+	padding: 0 18px;
+	border: 1px solid #111;
+	border-radius: 8px;
+	background: #111 !important; /* over any scene, in every theme */
+	color: #fff !important;
+	font: 600 16px system-ui, sans-serif;
+	cursor: pointer;
+}
+
+button.capture-play[hidden] { display: none; }
+
 #player[data-play-pane] {
 	top: var(--play-y);
 	left: var(--play-x);

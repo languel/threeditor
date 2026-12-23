@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { Player as EnginePlayer } from '../../engine/player/Player.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
 import { serializeScript } from '../../engine/scripting/ScriptParams.js';
+import { mountCapture } from '../../engine/capture/CapturePanel.js';
+import { timelineData } from '../../engine/animation/TimelineData.js';
 import { setupRenderEnvironment } from './RenderEnvironment.js';
 import { appAlert } from './AppDialog.js?v=app-dialogs-2';
 
@@ -57,6 +59,51 @@ function Player( editor ) {
 		} );
 
 	} );
+	// A capture project brings its own controls. Its takes go to the editor's
+	// timeline, one undo step each, so they stay when Play stops.
+	let closeCapture = () => {};
+	function openCapture() {
+
+		closeCapture();
+		if ( ! player.scene.userData.capture ) return;
+		const close = mountCapture( container.dom, player );
+		const offs = [
+			editor.streams.on( 'capture.play', () => player.follow( null ) ), // perform in real time, not under the playhead
+			editor.streams.on( 'capture.change', ( { timeline } ) => {
+
+				const takes = timeline.clips.filter( clip => clip.take ), old = timelineData( editor.scene ).clips.filter( clip => clip.take );
+				// While someone performs live the takes only rest.
+				if ( takes.length && takes.length === old.length && takes.every( clip => clip.mute ) ) return;
+				if ( JSON.stringify( takes ) === JSON.stringify( old ) ) return;
+				const name = takes.length > old.length ? 'Record ' + takes.at( - 1 ).name : takes.length < old.length ? 'Delete take' : 'Choose take';
+				editor.timeline.edit( name, doc => {
+
+					doc.clips = [ ...doc.clips.filter( clip => ! clip.take ), ...structuredClone( takes ) ];
+					doc.duration = Math.max( doc.duration || 0, ...takes.map( clip => clip.start + clip.duration ) );
+
+				} );
+
+			} )
+		];
+		closeCapture = () => {
+
+			closeCapture = () => {};
+			for ( const off of offs ) off();
+			close();
+
+		};
+
+	}
+	// Until Play starts, such a scene can look empty. Say what brings it to life.
+	const perform = document.createElement( 'button' );
+	perform.type = 'button';
+	perform.className = 'capture-play';
+	perform.textContent = 'Play to use your camera';
+	perform.hidden = true;
+	perform.addEventListener( 'click', () => signals.startPlayer.dispatch() );
+	document.body.append( perform );
+	const offerPlay = () => { perform.hidden = ! editor.scene.userData.capture || container.dom.style.display !== 'none'; };
+	for ( const name of [ 'sceneGraphChanged', 'editorCleared', 'projectLoaded', 'startPlayer', 'stopPlayer' ] ) signals[ name ].add( () => queueMicrotask( offerPlay ) );
 	let environmentTarget = null;
 	let playRequest = 0;
 	let playPane = null;
@@ -169,6 +216,7 @@ function Player( editor ) {
 			player.setSize( container.dom.clientWidth, container.dom.clientHeight );
 			editor.streams.playing = true;
 			player.play();
+			openCapture();
 
 		} catch ( error ) {
 
@@ -281,6 +329,7 @@ function Player( editor ) {
 	signals.stopPlayer.add( function () {
 
 		playRequest ++;
+		closeCapture();
 		player.follow( null );
 		playPane = editor.viewLayout.playbackPane = null;
 		updatePane();

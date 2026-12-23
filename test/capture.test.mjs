@@ -7,7 +7,7 @@ import { deviceRotation } from '../engine/streams/MotionSensors.js';
 import { body, landmarks as bodyLandmarks } from '../tools/capture-sources/body-points.mjs';
 import { facePoints, pose as expression } from '../tools/capture-sources/face-points.mjs';
 
-const load = async name => JSON.parse( await readFile( new URL( `../editor/examples/phone/${ name }.app.json`, import.meta.url ) ) );
+const load = async name => JSON.parse( await readFile( new URL( `../editor/examples/capture/${ name }.app.json`, import.meta.url ) ) );
 const example = await load( 'face-line' ), bodyExample = await load( 'body-line' ), cameraExample = await load( 'camera-walk' );
 
 // What a tracker reports for a face turned by `turn`: image fractions of a 640 × 480 frame.
@@ -161,7 +161,7 @@ test( 'body capture gives the limbs of the figure the directions of the body', (
 		assert.ok( driver.neutral );
 		assert.ok( driver.calibrate() );
 		const world = see( pose );
-		assert.equal( driver.neutral, false );
+		assert.equal( driver.neutral, 0 );
 		settle( driver, 120 );
 		for ( const [ name, [ from, to ] ] of Object.entries( limbs ) ) for ( const [ side, n ] of [ [ '.L', 0 ], [ '.R', 1 ] ] ) {
 
@@ -254,6 +254,7 @@ test( 'a held camera starts from the shot, walks, and its take repeats the move'
 	const scene = new THREE.ObjectLoader().parse( structuredClone( cameraExample.scene ) ), engine = new Engine( { input: false } );
 	engine.setScene( scene );
 	const camera = scene.getObjectByName( 'Director' ), start = camera.clone(), driver = new CameraCapture( { streams: engine.streams, scene, engine, settings: { camera: camera.uuid } } );
+	driver.steer = 'tilt';
 	const session = new CaptureSession( engine, driver, { name: 'Camera' } );
 	engine.use( session );
 	engine.start();
@@ -288,5 +289,108 @@ test( 'a held camera starts from the shot, walks, and its take repeats the move'
 	close( camera.fov, end.fov, .1, 'lens' );
 	assert.equal( scene.userData.timeline.clips.find( clip => clip.name === 'Dance' ).mute, undefined, 'the performance goes on' );
 	engine.stop();
+
+} );
+
+function cameraman( steer ) {
+
+	const scene = new THREE.ObjectLoader().parse( structuredClone( cameraExample.scene ) ), engine = new Engine( { input: false } );
+	engine.setScene( scene );
+	const camera = scene.getObjectByName( 'Director' ), start = camera.clone(), driver = new CameraCapture( { streams: engine.streams, scene, engine, settings: { camera: camera.uuid } } );
+	driver.steer = steer;
+	const settle = seconds => { for ( let i = 0; i < seconds * 30; i ++ ) driver.update( 1 / 30 ); };
+	// Where something `offset` from the first shot's place lies in the first picture.
+	const inShot = vector => vector.clone().applyQuaternion( start.quaternion.clone().invert() );
+	const ahead = () => inShot( new THREE.Vector3( 0, 0, - 1 ).applyQuaternion( camera.quaternion ) );
+	return { engine, camera, start, driver, settle, ahead, moved: () => inShot( camera.position.clone().sub( start.position ) ) };
+
+}
+
+test( 'a head in front of a webcam looks and leans with the camera', () => {
+
+	const { engine, camera, start, driver, settle, ahead, moved } = cameraman( 'head' ), { streams } = engine;
+	assert.equal( driver.tracker, 'face' );
+	assert.equal( driver.ready, false );
+	assert.equal( driver.calibrate(), false, 'not without a face' );
+	const tilted = new THREE.Euler( .2, .1, 0 ); // the webcam sits above the screen
+	look( streams, {}, tilted );
+	assert.ok( driver.calibrate() );
+	settle( 2 );
+	assert.ok( camera.quaternion.angleTo( start.quaternion ) < .01 );
+
+	// Toward the person's own left is the right of the image, +x.
+	look( streams, {}, new THREE.Euler( .2, .4, 0 ) );
+	settle( 2 );
+	assert.ok( ahead().x < - .4, 'turning left looks left' );
+	look( streams, {}, new THREE.Euler( - .1, .1, 0 ) );
+	settle( 2 );
+	assert.ok( ahead().y > .3, 'looking up looks up' );
+
+	look( streams, {}, tilted );
+	for ( const point of streams.get( 'vision.face.landmarks' ) ) point.x += .1;
+	settle( 2 );
+	assert.ok( moved().x < - .1, 'leaning left moves left' );
+	look( streams, {}, tilted );
+	for ( const point of streams.get( 'vision.face.landmarks' ) ) for ( const axis of [ 'x', 'y', 'z' ] ) point[ axis ] = ( axis === 'z' ? 0 : .5 ) + ( point[ axis ] - ( axis === 'z' ? 0 : .5 ) ) * 1.3;
+	settle( 2 );
+	assert.ok( moved().z < - .1, 'leaning in moves closer' );
+
+	const held = camera.quaternion.clone();
+	streams.clear( 'vision.face.' );
+	settle( 1 );
+	assert.ok( camera.quaternion.angleTo( held ) < .02, 'without a face the shot holds' );
+	assert.ok( driver.ready, 'and a take goes on' );
+
+} );
+
+test( 'keys walk the camera, and the first calibration leaves it where it went', () => {
+
+	const { camera, start, driver, settle, moved } = cameraman( 'hand' );
+	assert.equal( driver.tracker, null );
+	assert.ok( driver.ready );
+	driver.pressed.add( 'ahead' ).add( 'right' );
+	settle( 1 );
+	driver.pressed.clear();
+	settle( 1 );
+	assert.ok( moved().z < - .5 && moved().x > .5 );
+	assert.ok( camera.position.distanceTo( start.position ) < driver.speed * 1.1, 'diagonals are no faster' );
+	driver.pressed.add( 'up' );
+	settle( 1 );
+	driver.pressed.clear();
+	assert.ok( camera.position.y > start.position.y + .3 );
+	driver.calibrate( true );
+	settle( 1 );
+	assert.ok( moved().length() > .5 );
+	driver.calibrate();
+	settle( 1 );
+	assert.ok( moved().length() < .01, 'back to start' );
+
+} );
+
+test( 'at a desk the upper body moves and the rest of the figure stands', () => {
+
+	const { engine, driver, see, limb, joint } = dancer();
+	driver.mirror = false;
+	const desk = pose => {
+
+		const world = see( pose ).map( ( point, index ) => ( { ...point, visibility: index < 23 ? 1 : .05 } ) );
+		engine.streams.publish( 'vision.pose.world', world );
+
+	};
+	desk( {} );
+	assert.equal( driver.neutral, 1 );
+	assert.ok( driver.calibrate() );
+	settle( driver );
+	const hips = joint( 'Hips' ), foot = joint( 'Foot.L' );
+	desk( { armL: [ 90, 0, 90, 0 ] } );
+	settle( driver );
+	const arm = limb( 'Forearm.L' );
+	see( { armL: [ 90, 0, 90, 0 ] } );
+	const world = engine.streams.get( 'vision.pose.world' );
+	assert.ok( arm.angleTo( new THREE.Vector3( world[ 15 ].x - world[ 13 ].x, world[ 13 ].y - world[ 15 ].y, world[ 13 ].z - world[ 15 ].z ) ) < .2, 'the arm follows' );
+	assert.ok( joint( 'Hips' ).distanceTo( hips ) < .02 );
+	assert.ok( joint( 'Foot.L' ).distanceTo( foot ) < .02 );
+	see( {} );
+	assert.equal( driver.neutral, 2, 'stepping back is a better moment to calibrate' );
 
 } );
