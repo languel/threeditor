@@ -1,10 +1,10 @@
-import { shadingModes } from './ViewportShading.js?v=preview-menu';
+import { shadingModes } from './ViewportShading.js?v=overlays';
 import { icon } from './Glyphs.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { hasLightView } from '../../engine/modeling/LightView.js';
-import { formatCombo } from './Keymap.js?v=sections';
+import { formatCombo } from './Keymap.js?v=overlays';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
-import { ViewportParameters } from './Viewport.Parameters.js?v=sections';
+import { ViewportParameters } from './Viewport.Parameters.js?v=overlays';
 
 // Blender-style overlay settings: which guides, text and object decorations
 // the viewport draws while overlays are on.
@@ -268,7 +268,7 @@ function ViewportControls( editor ) {
 	container.add( overlayMenu.button );
 	const syncOverlays = () => {
 
-		overlays.dom.setAttribute( 'aria-pressed', String( editor.viewportOverlays ) );
+		overlays.dom.setAttribute( 'aria-pressed', String( editor.playOverlays?.active ? editor.playOverlays.shown : editor.viewportOverlays ) );
 		overlayMenu.refresh();
 
 	};

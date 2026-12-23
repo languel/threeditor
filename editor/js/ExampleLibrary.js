@@ -1,4 +1,4 @@
-import { exampleCatalog } from './ExampleCatalog.js?v=transport';
+import { exampleCatalog } from './ExampleCatalog.js?v=overlays';
 import { ProjectLibrary, projectPath, projectRecord, projectTree } from './ProjectLibrary.js';
 
 function createExampleLibrary( editor ) {

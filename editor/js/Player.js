@@ -4,6 +4,7 @@ import { Player as EnginePlayer } from '../../engine/player/Player.js';
 import { resolvePlaybackAssets } from './assets/AssetRuntime.js?v=scene-timeline';
 import { scriptValues } from '../../engine/scripting/ScriptParams.js';
 import { bringsTransport, mountControls } from '../../engine/player/Controls.js';
+import { PlayGuides } from './PlayGuides.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { mountCapture } from '../../engine/capture/CapturePanel.js';
 import { timelineData } from '../../engine/animation/TimelineData.js';
@@ -24,6 +25,25 @@ function Player( editor ) {
 	const player = new EnginePlayer( { importModule: editor.portable?.importModule, prepareScript: editor.portable?.prepareScript, streams: editor.streams } );
 	editor.playback = player;
 	const parameters = editor.viewportParameters;
+	// Play starts clean, as its audience sees it. The overlays shortcut and button show
+	// the grid and guides over it. In a split, the shortcut goes by where the pointer is.
+	const guides = new PlayGuides( editor );
+	const showGuides = shown => {
+
+		player.drawOver = shown ? ( ...frame ) => guides.draw( ...frame ) : null;
+		if ( ! shown ) guides.clear();
+		signals.viewportOverlaysChanged.dispatch();
+
+	};
+	editor.playOverlays = {
+		get active() {
+
+			return container.dom.style.display !== 'none' && ( ! playPane || Boolean( editor.keymap.pointerTarget?.closest?.( '#player' ) ) );
+
+		},
+		get shown() { return Boolean( player.drawOver ); },
+		toggle() { showGuides( ! player.drawOver ); }
+	};
 	let controls = null; // the control stack while a project plays
 	signals.scriptChanged.add( ( script, attribute ) => {
 
@@ -234,6 +254,7 @@ function Player( editor ) {
 		document.body.classList.toggle( 'play-covers-viewport', ! playPane );
 		updatePane();
 		container.setDisplay( '' );
+		showGuides( false );
 		parameters.close();
 
 		try {
@@ -334,6 +355,7 @@ function Player( editor ) {
 		}
 		document.body.classList.add( 'presenting' );
 		controls?.show( false );
+		if ( player.drawOver ) showGuides( false );
 		placeControls();
 		if ( fullscreen && document.fullscreenElement === null && document.documentElement.requestFullscreen ) document.documentElement.requestFullscreen().catch( function () {} );
 		if ( container.dom.style.display === 'none' ) signals.startPlayer.dispatch();
@@ -391,6 +413,7 @@ function Player( editor ) {
 		controls?.dispose();
 		controls = null;
 		parameters.setPlaying( null );
+		showGuides( false );
 
 		try {
 

@@ -1,4 +1,4 @@
-import { shadingModes } from './ViewportShading.js?v=live-preview';
+import { shadingModes } from './ViewportShading.js?v=overlays';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
 import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=param-links';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
@@ -194,7 +194,7 @@ class Keymap {
    action = this.actions.find( a => this.combo( a.id ) === emulated && available( a ) );
 
   }
-  if(!action||(document.body.classList.contains('presenting') && !['presentation','favoriteScriptParameters'].includes(action.id)))return;
+  if(!action||(document.body.classList.contains('presenting') && !['presentation','favoriteScriptParameters','viewportOverlays'].includes(action.id)))return;
   if(t?.closest?.('button') && [' ', 'Enter'].includes(e.key))return;
   e.preventDefault();action.run();
  }
@@ -225,7 +225,7 @@ class Keymap {
   const inSourcePane = this.editor.viewportSplit && this.viewFrame?.director === false;
   if ( id === 'navigationPie' ) return inViewport && ( ! target || !! this.viewFrame );
   if ( id === 'fly' ) return inViewport;
-  if ( id === 'favoriteScriptParameters' && target?.closest( '#player' ) ) return true; // Play covers the viewport
+  if ( [ 'favoriteScriptParameters', 'viewportOverlays' ].includes( id ) && target?.closest( '#player' ) ) return true; // Play covers the viewport
   // Timeline shortcuts work over the timeline; frame stepping also over the 3D view, as in Blender.
   if ( [ 'keysCopy', 'keysPaste' ].includes( id ) && ! [ 'dope', 'curves' ].includes( this.editor.timeline?.view ) ) return false;
   if ( [ 'timelineSelectAll', 'timelineSelectNone', 'timelineInvertSelection' ].includes( id ) && ! [ 'dope', 'curves', 'nla' ].includes( this.editor.timeline?.view ) ) return false;

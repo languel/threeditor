@@ -1,7 +1,7 @@
 import { collectPlayableProject, inlineScriptDependencies } from './Publish.js?v=addons-r1';
 import { embedResources, loadEsbuild } from './SingleHtml.js';
 import { stateId, serializeState, snapshotEditor } from './PortableSession.js';
-import { exampleResources } from './ExampleCatalog.js?v=transport';
+import { exampleResources } from './ExampleCatalog.js?v=overlays';
 import buildThreeDefs from './libs/tern-threejs/build-defs.js';
 
 const base = new URL( '../', import.meta.url );
@@ -92,7 +92,7 @@ async function exportEditorHtml( editor ) {
 
 	const loaders = [ ...modulePaths ].map( path => `[${ JSON.stringify( path ) }, () => import(${ JSON.stringify( editorSpecifier( path ) ) })]` );
 	const entry = `
-import { startEditor } from './js/EditorApp.js?v=transport';
+import { startEditor } from './js/EditorApp.js?v=overlays';
 import { openPortableSession } from './js/PortableSession.js';
 await startEditor(await openPortableSession(new Map([${ loaders.join( ', ' ) }])));
 `;

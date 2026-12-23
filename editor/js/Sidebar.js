@@ -3,7 +3,7 @@ import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
 import { icon, KEY_ICONS } from './Glyphs.js?v=asset-picker-glyphs';
 
 import { SidebarScene } from './Sidebar.Scene.js?v=param-links';
-import { SidebarProperties } from './Sidebar.Properties.js?v=sections';
+import { SidebarProperties } from './Sidebar.Properties.js?v=overlays';
 import { SidebarProject } from './Sidebar.Project.js?v=param-links';
 import { SidebarSettings } from './Sidebar.Settings.js?v=smooth-simplify';
 import { SidebarStreams } from './Sidebar.Streams.js?v=picker-stay';

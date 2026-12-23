@@ -1,4 +1,5 @@
 import { UIPanel, UIBreak, UIText } from './libs/ui.js';
+import { isProjector } from '../../engine/assets/Projector.js';
 import { readModelGeometry } from './modeling/ModelGeometry.js?v=smooth-simplify';
 
 // Scene statistics, Blender style: with a selection each count reads
@@ -116,6 +117,9 @@ function ViewportInfo( editor ) {
 
 	};
 
+	// What the viewport looks through: the Director, a scene camera, or a light.
+	const viewRow = row( '' );
+	viewRow.label.setTextTransform( 'none' );
 	const objectsRow = row( text( 'viewport/info/objects', 'objects' ) );
 	const verticesRow = row( text( 'viewport/info/vertices', 'vertices' ) );
 	const edgesRow = row( 'edges' );
@@ -229,6 +233,14 @@ function ViewportInfo( editor ) {
 	signals.sceneRendered.add( frametime => {
 
 		frametimeRow.value.setValue( Number( frametime ).toFixed( 2 ) );
+		const layout = editor.viewLayout, frame = layout?.navigation ?? layout?.frames[ 0 ];
+		if ( frame ) {
+
+			const { source, camera, director } = frame;
+			viewRow.value.setValue( ! source || source.isCamera ? 'camera' : isProjector( source ) ? 'projector' : 'light' );
+			viewRow.label.setValue( ( source || camera ).name || ( director ? 'Director' : 'Unnamed' ) );
+
+		}
 		const model = editor.modeling;
 		const key = model?.editMode ? model.object?.uuid + ':' + model.selectionMode : '';
 		if ( key !== editKey ) {

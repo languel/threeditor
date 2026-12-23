@@ -5,7 +5,7 @@ import { canEditLightMask } from './modeling/LightMask.js?v=user-data-section-2'
 import { openMaskEditor } from './modeling/MaskEditor.js?v=smooth-simplify';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=smooth-simplify';
-import { editableMesh } from './modeling/ModelViewport.js?v=pose-grab';
+import { editableMesh } from './modeling/ModelViewport.js?v=overlays';
 import { modelButton, modelField } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 import { addElementProperties, addPointProperties } from './modeling/ElementProperties.js?v=element-rows';
 

@@ -366,8 +366,14 @@ export class Player {
 			const render = ( { width, height } ) => this.postHost.render( renderer, scene, camera, width, height,
 				pass => this.cameraLens.render( renderer, camera, width, height, pass || ( actual => renderer.render( scene, actual ) ), scene, Boolean( pass ) ),
 				undefined, { time, fps: timelineData( scene ).fps, playing: engine.playing } );
-			if ( solvedCameraAspect( camera ) ) renderFittedView( THREE, renderer, scene, camera, this.width, this.height, render );
-			else render( this );
+			const picture = rect => {
+
+				render( rect );
+				this.drawOver?.( renderer, scene, camera ); // a host's own marks, such as an editor's guides
+
+			};
+			if ( solvedCameraAspect( camera ) ) renderFittedView( THREE, renderer, scene, camera, this.width, this.height, picture );
+			else picture( this );
 
 		} ) );
 

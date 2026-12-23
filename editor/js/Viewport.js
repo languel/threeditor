@@ -3,7 +3,8 @@ import { createEditWorkspace } from './modeling/EditWorkspace.js?v=smooth-simpli
 import { transformSnapStep } from './TransformSettings.js?v=live-simplify';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import { snapOptions } from './modeling/TransformGesture.js?v=asset-picker-glyphs';
-import { cleanShading, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=pencil-ribbon';
+import { writeSceneDepth } from './SceneHelpers.js';
+import { cleanView, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=overlays';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
 import { hasSceneGeometryStack } from '../../engine/nodes/SceneGeometryNodes.js';
@@ -20,10 +21,10 @@ import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=motion-paths';
 import { MotionPaths } from './animation/MotionPaths.js?v=motion-paths';
-import { ViewportControls } from './Viewport.Controls.js?v=sections';
+import { ViewportControls } from './Viewport.Controls.js?v=overlays';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
-import { ViewportInfo } from './Viewport.Info.js?v=smooth-simplify';
+import { ViewportInfo } from './Viewport.Info.js?v=overlays';
 import { ViewportSidebar } from './Viewport.Sidebar.js?v=param-links';
 
 import { ViewHelper } from './Viewport.ViewHelper.js?v=viewport-tools';
@@ -39,7 +40,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=motion-layers';
+import { ViewportTools } from './modeling/ViewportTools.js?v=overlays';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=asset-picker-glyphs';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
@@ -47,7 +48,7 @@ import { solvedCameraAspect } from '../../engine/modeling/LightView.js';
 import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
 import { resolveUVWarp } from '../../engine/modeling/UVWarp.js';
 import { activeCameraLens } from '../../engine/modeling/CameraLens.js';
-import { ModelViewport } from './modeling/ModelViewport.js?v=pose-grab';
+import { ModelViewport } from './modeling/ModelViewport.js?v=overlays';
 import { PostProcessingHost } from '../../engine/render/PostProcessing.js';
 import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
@@ -248,7 +249,7 @@ function Viewport( editor ) {
 	const proportional = new ProportionalObjects( editor );
 	let proportionalCircle;
 	const gizmoAllowed = () => editor.config.getKey( 'settings/showTransformGizmo' ) !== false &&
-		editor.viewportShading !== 'preview' && ! editor.viewTools.mode && ! editor.modalTransform.active &&
+		! cleanView( editor ) && ! editor.viewTools.mode && ! editor.modalTransform.active &&
 		! editor.flyControls?.active && ! editor.editWorkspace.exclusive && ! model.gesture?.modal && ! model.pen && ! model.knife;
 
 	function syncTransformTarget() {
@@ -1451,7 +1452,7 @@ function Viewport( editor ) {
 
 	function drawSelection( view, show = view === camera, host = splatHost ) {
 
-		if ( ! show || editor.config.getKey( 'settings/overlayOutline' ) === false || armature.mode || model.editMode && model.object && ! model.isSculpting || cleanShading( editor.viewportShading ) || ! sceneHelpers.visible ||
+		if ( ! show || editor.config.getKey( 'settings/overlayOutline' ) === false || armature.mode || model.editMode && model.object && ! model.isSculpting || ! editor.viewportOverlays || ! sceneHelpers.visible ||
 			editor.config.getKey( 'settings/selectionHighlight' ) === 'bounds' ) return;
 		const roots = selector.selection.filter( object => object !== scene && object !== camera && isVisible( object ) && hasSelectionSurface( object ) );
 		const active = editor.selected;
@@ -1469,6 +1470,7 @@ function Viewport( editor ) {
 	}
 
 	let renderedFallback, renderedStatus;
+	let drawSampleGuides = null; // draws the guides again over each sample of the Rendered view
 	function updatePT( liveScene ) {
 
 		if ( editor.viewportShading !== 'realistic' || armature.editing || renderer.xr.isPresenting || ! container.dom.offsetWidth ) { renderedStatus = undefined; return; }
@@ -1503,6 +1505,7 @@ function Viewport( editor ) {
 			else {
 
 				const view = layout.frames[ 0 ].camera;
+				if ( drawSampleGuides ) renderer.clear();
 				const samples = renderedFallback ? null : pathtracer.update( scene, view );
 				if ( samples === null ) {
 
@@ -1512,6 +1515,7 @@ function Viewport( editor ) {
 					status = 'Raster · ' + count + ( count === 1 ? ' sample' : ' samples' );
 
 				} else status = samples;
+				if ( drawSampleGuides ) armature.withRest( () => withArmaturePose( THREE, scene, drawSampleGuides ) );
 
 			}
 
@@ -1528,29 +1532,6 @@ function Viewport( editor ) {
 	let endTime = 0;
 	let viewToolMode;
 	const authoredGizmo = { object: new THREE.Matrix4(), parent: new THREE.Matrix4() };
-
-	const depthOnly = new THREE.MeshBasicMaterial( { colorWrite: false } );
-	function writeSceneDepth( view ) {
-
-		const { background, overrideMaterial } = scene;
-		const autoClear = renderer.autoClear;
-		scene.background = null;
-		scene.overrideMaterial = depthOnly;
-		try {
-
-			renderer.autoClear = false;
-			renderer.clearDepth();
-			renderer.render( scene, view );
-
-		} finally {
-
-			scene.background = background;
-			scene.overrideMaterial = overrideMaterial;
-			renderer.autoClear = autoClear;
-
-		}
-
-	}
 
 	function drawScene( view, host, width, height, post, editorView = true, pane ) {
 
@@ -1582,9 +1563,9 @@ function Viewport( editor ) {
 			// Post-processing draws the scene off screen, so the canvas depth no
 			// longer matches it; write the scene's depth so guides drawn next
 			// (grid, gizmos) are hidden behind objects as in Solid.
-			if ( post && editorView && editor.viewportOverlays && ! cleanShading( editor.viewportShading ) ) writeSceneDepth( view );
+			if ( post && editor.viewportOverlays ) writeSceneDepth( renderer, scene, view );
 
-		} ), queueSplatRender ), editorView && editor.viewportOverlays && ! cleanShading( editor.viewportShading ) );
+		} ), queueSplatRender ), editor.viewportOverlays );
 
 	}
 
@@ -1634,9 +1615,9 @@ function Viewport( editor ) {
 		const frames = layout.update( width, height );
 		const tiled = frames.length > 1 || !! layout.optical ||
 			frames[ 0 ].rect.width !== frames[ 0 ].area.width || frames[ 0 ].rect.height !== frames[ 0 ].area.height;
-		const clean = cleanShading( editor.viewportShading );
+		const clean = cleanView( editor );
 		const overlays = editor.viewportOverlays;
-		coverage.update( layout.optical, overlays && ! clean );
+		coverage.update( layout.optical, overlays );
 		container.dom.dataset.cleanView = String( clean );
 		container.dom.dataset.overlays = String( overlays );
 		container.dom.dataset.shading = editor.viewportShading;
@@ -1684,12 +1665,12 @@ function Viewport( editor ) {
 		activeSelectionBox.visible = boundGuides && ! activeSelectionBox.box.isEmpty();
 		const drawGuides = frame => {
 
-			if ( mode === 'preview' ) return;
+			if ( clean ) return;
 			const view = frame.camera;
 			const gizmo = transformControls.getHelper();
 			const showGizmo = frame === nav && gizmo.visible && gizmoAllowed();
 			const showModelGizmo = showGizmo && [ model.proxy, armature.proxy ].includes( transformControls.object );
-			if ( ! overlays && ! clean ) {
+			if ( ! overlays ) {
 
 				if ( showGizmo ) {
 
@@ -1700,17 +1681,18 @@ function Viewport( editor ) {
 				return;
 
 			}
-			drawSelection( view, frame.director || frames.length > 1, frame.key === 'source' && secondarySplats ? secondarySplats : splatHost );
-			if ( ! frame.director || clean ) {
+			drawSelection( view, ! frame.source || frames.length > 1, frame.key === 'source' && secondarySplats ? secondarySplats : splatHost );
+			// Seen through a light or a projector, only the selection is marked.
+			if ( frame.source ) {
 
-				if ( frames.length > 1 && ! clean && sceneHelpers.visible && ( selectionBox.visible || activeSelectionBox.visible ) ) {
+				if ( frames.length > 1 && sceneHelpers.visible && ( selectionBox.visible || activeSelectionBox.visible ) ) {
 
 					renderer.autoClear = false;
 					if ( selectionBox.visible ) renderer.render( selectionBox, view );
 					if ( activeSelectionBox.visible ) renderer.render( activeSelectionBox, view );
 
 				}
-				if ( showModelGizmo && mode !== 'realistic' ) {
+				if ( showModelGizmo ) {
 
 					renderer.autoClear = false;
 					renderer.render( gizmo, view );
@@ -1727,8 +1709,9 @@ function Viewport( editor ) {
 				const visible = gizmo.visible;
 				gizmo.visible = showGizmo;
 				// The Extras overlay hides light, camera and other object helpers.
-				const extras = editor.config.getKey( 'settings/overlayExtras' ) === false ?
-					Object.values( editor.helpers ).filter( helper => helper.visible ) : [];
+				// A camera's own guide would frame its view.
+				const extras = ( editor.config.getKey( 'settings/overlayExtras' ) === false ?
+					Object.values( editor.helpers ) : [ editor.helpers[ view.id ] ] ).filter( helper => helper?.visible );
 				for ( const helper of extras ) helper.visible = false;
 				renderer.render( sceneHelpers, view );
 				for ( const helper of extras ) helper.visible = true;
@@ -1738,6 +1721,7 @@ function Viewport( editor ) {
 
 		};
 
+		drawSampleGuides = null;
 		renderer.setViewport( 0, 0, width, height );
 		if ( ! tiled ) {
 
@@ -1751,6 +1735,15 @@ function Viewport( editor ) {
 			renderer.autoClear = false;
 			if ( showViewHelper ) viewHelper.render( renderer );
 			renderer.autoClear = true;
+			if ( mode === 'realistic' && ! clean ) drawSampleGuides = () => {
+
+				writeSceneDepth( renderer, scene, view );
+				drawGuides( frames[ 0 ] );
+				renderer.autoClear = false;
+				if ( showViewHelper ) viewHelper.render( renderer );
+				renderer.autoClear = true;
+
+			};
 
 		} else {
 

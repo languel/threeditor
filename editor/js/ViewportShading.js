@@ -10,6 +10,8 @@ export const shadingModes = [
 ];
 
 export const cleanShading = mode => mode === 'preview' || mode === 'realistic';
+// Overlays off in Preview and Rendered leaves nothing but the picture.
+export const cleanView = editor => cleanShading( editor.viewportShading ) && ! editor.viewportOverlays;
 export const usesSceneEffects = mode => mode === 'materials' || cleanShading( mode );
 
 const factories = {

@@ -1,7 +1,7 @@
 import { UIButton, UIPanel, UIRow, UIText } from './libs/ui.js';
 import { scriptParamValue } from '../../engine/scripting/ScriptParams.js';
 import { stackControls } from '../../engine/player/Controls.js';
-import { scriptParameterControl } from './ScriptParameterControl.js?v=sections';
+import { scriptParameterControl } from './ScriptParameterControl.js?v=overlays';
 
 function ViewportParameters( editor ) {
 

@@ -1,3 +1,4 @@
+import { cleanView } from '../ViewportShading.js?v=overlays';
 import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js?v=smooth-simplify';
 import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js?v=smooth-simplify';
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
@@ -841,7 +842,7 @@ export class ModelViewport {
 	altClick( event ) {
 
 		if ( ! this.canEdit() || this.editor.viewTools.mode || this.drag || this.gesture || this.adding || this.brush || this.knife ||
-			this.editor.viewportShading === 'preview' || this.editor.viewLayout.at( event.clientX, event.clientY ) !== this.frame ) return;
+			cleanView( this.editor ) || this.editor.viewLayout.at( event.clientX, event.clientY ) !== this.frame ) return;
 		this.lastPointer = event;
 		if ( this.pen ) {
 
@@ -2535,7 +2536,7 @@ export class ModelViewport {
 
 	closeOnFirstPoint( event ) {
 
-		if ( this.editor.viewportShading === 'preview' || ! this.canEdit() || this.editor.viewTools?.mode || this.drag || this.gesture ||
+		if ( cleanView( this.editor ) || ! this.canEdit() || this.editor.viewTools?.mode || this.drag || this.gesture ||
 			event.target !== this.editor.renderer?.domElement || this.editor.viewLayout.at( event.clientX, event.clientY ) !== this.editor.viewLayout.navigation ) return;
 		if ( ! this.canCloseProfile() ) return;
 		const { left, top } = this.rect();
@@ -2549,7 +2550,7 @@ export class ModelViewport {
 	pointerDown( event ) {
 
 		const controls = this.editor.controls;
-		if ( this.editor.viewportShading === 'preview' || controls?.navigationGesture( event ) ) return;
+		if ( cleanView( this.editor ) || controls?.navigationGesture( event ) ) return;
 		if ( this.editor.viewTools?.poseGrab.pointerDown( event ) ) return;
 		const regionSelect = this.selectionTool !== 'select' || controls?.emptySpaceDrag() === 'select' && event.pointerType !== 'touch';
 		if ( ! this.editMode && regionSelect && ! this.editor.viewTools?.mode && ! this.editor.editWorkspace?.exclusive &&

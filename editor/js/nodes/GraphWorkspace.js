@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=sections';
+import { comboFromEvent } from '../Keymap.js?v=overlays';
 
 export function bindGraphHistory( editor, panel ) {
 

@@ -1,7 +1,7 @@
 import { hasLightView, lightViewCamera } from '../../engine/modeling/LightView.js';
 import { StreamRouter } from '../../engine/streams/StreamRouter.js';
 import { isProjector, upgradeProjectorScript } from '../../engine/assets/Projector.js';
-import { createCameraHelper, createProjectorHelper } from './modeling/OpticsHelpers.js';
+import { createSceneHelper } from './SceneHelpers.js';
 import { upgradeMediaScript } from './assets/MediaObjects.js';
 import { hasRestriction, withoutRuntimeChildren } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportVisibility } from './ViewportVisibility.js?v=local-lighting';
@@ -13,7 +13,6 @@ import { cameraControllerSettings } from './CameraControllerScript.js';
 
 import { Config } from './Config.js?v=motion-paths';
 import { Loader } from './Loader.js?v=pose-grab';
-import { createEmptyHelper } from './modeling/ReferenceObjects.js';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=pose-grab';
 import { releaseArmatureGeometry } from '../../engine/rigging/ArmatureDeformation.js';
 import { releaseSceneGeometry } from '../../engine/nodes/SceneGeometryNodes.js';
@@ -465,63 +464,13 @@ Editor.prototype = {
 
 			if ( helper === undefined ) {
 
-				if ( object.userData.emptyDisplay ) {
-
-					helper = createEmptyHelper( object );
-
-				} else if ( object.isBone && object.userData.armatureBone ) {
+				if ( object.isBone && object.userData.armatureBone && ! object.userData.emptyDisplay ) {
 
 					helper = createBoneHelper( this, object );
 
-				} else if ( object.isCamera ) {
+				} else if ( helper = createSceneHelper( object, () => this.viewportCamera ) ) {
 
-					helper = createCameraHelper( THREE, object );
-
-				} else if ( isProjector( object ) ) {
-
-					helper = createProjectorHelper( THREE, object );
-
-				} else if ( object.isPointLight ) {
-
-					helper = new THREE.PointLightHelper( object, 1 );
-
-					helper.matrix = new THREE.Matrix4();
-					helper.matrixAutoUpdate = true;
-
-					const light = object;
-					const editor = this;
-
-					helper.updateMatrixWorld = function () {
-
-						light.getWorldPosition( this.position );
-
-						const distance = editor.viewportCamera.position.distanceTo( this.position );
-						this.scale.setScalar( distance / 30 );
-
-						this.updateMatrix();
-						this.matrixWorld.copy( this.matrix );
-
-						const children = this.children;
-
-						for ( let i = 0, l = children.length; i < l; i ++ ) {
-
-							children[ i ].updateMatrixWorld();
-
-						}
-
-					};
-
-				} else if ( object.isDirectionalLight ) {
-
-					helper = new THREE.DirectionalLightHelper( object, 1 );
-
-				} else if ( object.isSpotLight ) {
-
-					helper = new THREE.SpotLightHelper( object );
-
-				} else if ( object.isHemisphereLight ) {
-
-					helper = new THREE.HemisphereLightHelper( object, 1 );
+					// a light, a camera, a projector or an empty
 
 				} else if ( object.isSkinnedMesh && object.skeleton?.bones[ 0 ] && ! object.skeleton.bones[ 0 ].userData.armatureBone ) {
 
@@ -876,6 +825,12 @@ Editor.prototype = {
 
 	toggleViewportOverlays: function () {
 
+		if ( this.playOverlays?.active ) {
+
+			this.playOverlays.toggle();
+			return;
+
+		}
 		this.config.setKey( 'settings/viewportOverlays', ! this.viewportOverlays );
 		this.signals.viewportOverlaysChanged.dispatch();
 

@@ -7,7 +7,7 @@ import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
 import { P5_TEMPLATE } from '../../engine/scripting/P5Sketch.js';
 import { scriptControls, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
-import { scriptParameterControl } from './ScriptParameterControl.js?v=sections';
+import { scriptParameterControl } from './ScriptParameterControl.js?v=overlays';
 import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
