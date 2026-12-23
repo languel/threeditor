@@ -9,7 +9,7 @@ import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=asset-picker-glyphs';
 import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=overlays';
+import { Viewport } from './Viewport.js?v=studio-light';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
 import { Player } from './Player.js?v=overlays';
 import { Sidebar } from './Sidebar.js?v=overlays';

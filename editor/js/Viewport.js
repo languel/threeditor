@@ -4,6 +4,7 @@ import { transformSnapStep } from './TransformSettings.js?v=live-simplify';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import { snapOptions } from './modeling/TransformGesture.js?v=asset-picker-glyphs';
 import { writeSceneDepth } from './SceneHelpers.js';
+import { StudioLight } from './StudioLight.js';
 import { cleanView, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=overlays';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
@@ -24,7 +25,7 @@ import { MotionPaths } from './animation/MotionPaths.js?v=motion-paths';
 import { ViewportControls } from './Viewport.Controls.js?v=overlays';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
-import { ViewportInfo } from './Viewport.Info.js?v=overlays';
+import { ViewportInfo } from './Viewport.Info.js?v=studio-light';
 import { ViewportSidebar } from './Viewport.Sidebar.js?v=param-links';
 
 import { ViewHelper } from './Viewport.ViewHelper.js?v=viewport-tools';
@@ -156,6 +157,7 @@ function Viewport( editor ) {
 	let contextRetries = 0;
 	let pmremGenerator = null;
 	let environmentTarget = null;
+	const studioLight = new StudioLight();
 	let pathtracer = null;
 	let accumulation = null;
 	let helperAppearance = { cameraHelpers: true, lightHelpers: true, skeletonHelpers: true };
@@ -846,6 +848,7 @@ function Viewport( editor ) {
 			sourceCompositor = null;
 			environmentTarget?.dispose();
 			environmentTarget = null;
+			studioLight.dispose();
 
 			try {
 
@@ -1512,7 +1515,7 @@ function Viewport( editor ) {
 					accumulation ||= new ViewportAccumulation( renderer );
 					const width = container.dom.offsetWidth, height = container.dom.offsetHeight;
 					const count = accumulation.update( view, () => drawScene( view, splatHost, width, height, true ) );
-					status = 'Raster · ' + count + ( count === 1 ? ' sample' : ' samples' );
+					status = 'Raster · ' + count;
 
 				} else status = samples;
 				if ( drawSampleGuides ) armature.withRest( () => withArmaturePose( THREE, scene, drawSampleGuides ) );
@@ -1537,7 +1540,8 @@ function Viewport( editor ) {
 
 		const visibility = editorView ? withViewportObjects : withEnabledObjects;
 		const shading = editorView && editor.viewportXRay ? 'xray' : editor.viewportShading;
-		visibility( scene, () => host.render( renderer, scene, () => withViewportShading( scene, shading, () => {
+		const lit = draw => shading === 'materials' ? studioLight.draw( scene, draw ) : draw();
+		visibility( scene, () => host.render( renderer, scene, () => lit( () => withViewportShading( scene, shading, () => {
 
 			const painting = editorView ? editor.viewTools.weightPaint : null;
 			const raster = pass => {
@@ -1565,7 +1569,7 @@ function Viewport( editor ) {
 			// (grid, gizmos) are hidden behind objects as in Solid.
 			if ( post && editor.viewportOverlays ) writeSceneDepth( renderer, scene, view );
 
-		} ), queueSplatRender ), editor.viewportOverlays );
+		} ) ), queueSplatRender ), editor.viewportOverlays );
 
 	}
 
@@ -1600,6 +1604,7 @@ function Viewport( editor ) {
 
 	function renderPosed() {
 
+		if ( editor.viewportShading === 'materials' ) studioLight.prepare( pmremGenerator );
 		beginShaderGraphFrame( renderer );
 		if ( viewToolMode !== editor.viewTools.mode ) {
 

@@ -3,7 +3,7 @@ import { isProjector } from '../../engine/assets/Projector.js';
 import { readModelGeometry } from './modeling/ModelGeometry.js?v=smooth-simplify';
 
 // Scene statistics, Blender style: with a selection each count reads
-// "selected / total". In edit mode the rows count the edited mesh's elements.
+// "selected/total". In edit mode the rows count the edited mesh's elements.
 
 const topologyCache = new WeakMap();
 
@@ -108,18 +108,18 @@ function ViewportInfo( editor ) {
 		return value && value !== key ? value : fallback;
 
 	};
-	const row = ( unit, hidden = false ) => {
+	const row = ( name, hidden = false ) => {
 
-		const value = new UIText( '0' ).setTextAlign( 'right' ).setWidth( '84px' ).setMarginRight( '6px' ).setHidden( hidden );
-		const label = new UIText( unit ).setHidden( hidden );
-		container.add( value, label, new UIBreak() );
+		const label = new UIText( name ).setTextAlign( 'right' ).setWidth( '84px' ).setMarginRight( '6px' ).setHidden( hidden );
+		const value = new UIText( '0' ).setHidden( hidden );
+		container.add( label, value, new UIBreak() );
 		return { value, label };
 
 	};
 
 	// What the viewport looks through: the Director, a scene camera, or a light.
 	const viewRow = row( '' );
-	viewRow.label.setTextTransform( 'none' );
+	viewRow.value.setTextTransform( 'none' );
 	const objectsRow = row( text( 'viewport/info/objects', 'objects' ) );
 	const verticesRow = row( text( 'viewport/info/vertices', 'vertices' ) );
 	const edgesRow = row( 'edges' );
@@ -128,12 +128,9 @@ function ViewportInfo( editor ) {
 	const frametimeRow = row( text( 'viewport/info/rendertime', 'render time' ) );
 	const samplesRow = row( text( 'viewport/info/samples', 'samples' ), true );
 
-	const pluralRules = new Intl.PluralRules( editor.config.getKey( 'language' ) );
+	function show( target, selected, total ) {
 
-	function show( target, selected, total, one, many ) {
-
-		target.value.setValue( selected === null ? number( total ) : number( selected ) + ' / ' + number( total ) );
-		target.label.setValue( pluralRules.select( total ) === 'one' ? one : many );
+		target.value.setValue( selected === null ? number( total ) : number( selected ) + '/' + number( total ) );
 
 	}
 
@@ -202,20 +199,17 @@ function ViewportInfo( editor ) {
 	function refresh() {
 
 		const scene = sceneCounts();
-		show( objectsRow, scene.hasSelection ? scene.selected.objects : null, scene.totals.objects,
-			text( 'viewport/info/object', 'object' ), text( 'viewport/info/objects', 'objects' ) );
+		show( objectsRow, scene.hasSelection ? scene.selected.objects : null, scene.totals.objects );
 
 		const model = editor.modeling;
 		const editing = Boolean( model?.editMode && model.object && model.data?.points );
 		const counts = editing ? editCounts( model ) : scene;
 		const partial = editing || scene.hasSelection;
 		const part = key => partial ? counts.selected[ key ] : null;
-		show( verticesRow, part( 'vertices' ), counts.totals.vertices,
-			text( 'viewport/info/vertex', 'vertex' ), text( 'viewport/info/vertices', 'vertices' ) );
-		show( edgesRow, part( 'edges' ), counts.totals.edges, 'edge', 'edges' );
-		show( facesRow, part( 'faces' ), counts.totals.faces, 'face', 'faces' );
-		show( trianglesRow, part( 'triangles' ), counts.totals.triangles,
-			text( 'viewport/info/triangle', 'triangle' ), text( 'viewport/info/triangles', 'triangles' ) );
+		show( verticesRow, part( 'vertices' ), counts.totals.vertices );
+		show( edgesRow, part( 'edges' ), counts.totals.edges );
+		show( facesRow, part( 'faces' ), counts.totals.faces );
+		show( trianglesRow, part( 'triangles' ), counts.totals.triangles );
 
 	}
 
@@ -237,8 +231,8 @@ function ViewportInfo( editor ) {
 		if ( frame ) {
 
 			const { source, camera, director } = frame;
-			viewRow.value.setValue( ! source || source.isCamera ? 'camera' : isProjector( source ) ? 'projector' : 'light' );
-			viewRow.label.setValue( ( source || camera ).name || ( director ? 'Director' : 'Unnamed' ) );
+			viewRow.label.setValue( ! source || source.isCamera ? 'camera' : isProjector( source ) ? 'projector' : 'light' );
+			viewRow.value.setValue( ( source || camera ).name || ( director ? 'Director' : 'Unnamed' ) );
 
 		}
 		const model = editor.modeling;
@@ -254,16 +248,7 @@ function ViewportInfo( editor ) {
 
 	signals.pathTracerUpdated.add( function ( samples ) {
 
-		if ( typeof samples === 'string' ) {
-
-			samplesRow.value.setValue( '' );
-			samplesRow.label.setValue( samples );
-			return;
-
-		}
-		samples = Math.floor( samples );
-		samplesRow.value.setValue( samples );
-		samplesRow.label.setValue( pluralRules.select( samples ) === 'one' ? text( 'viewport/info/sample', 'sample' ) : text( 'viewport/info/samples', 'samples' ) );
+		samplesRow.value.setValue( typeof samples === 'string' ? samples : Math.floor( samples ) );
 
 	} );
 

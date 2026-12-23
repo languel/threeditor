@@ -1567,7 +1567,9 @@ body.translucent-panels #workspace-viewport #viewport .navigation-notice { left:
 .context-menu-title { font-weight: bold; padding: 4px 6px 6px; }
 .context-menu form .context-menu-title { display: block; }
 .context-menu form > button { display: block; margin-left: auto; }
-.primitive-adjust-trigger {
+#viewport .primitive-adjust-trigger {
+	padding: 4px 10px;
+	border-radius: 4px;
 	position: absolute;
 	z-index: 4;
 	inset-inline-start: 8px;
@@ -1575,8 +1577,8 @@ body.translucent-panels #workspace-viewport #viewport .navigation-notice { left:
 	background: var(--theme-background);
 	color: var(--theme-text);
 }
-.primitive-adjust-trigger[hidden],
-#viewport:is([data-shading="preview"], [data-shading="realistic"]) .primitive-adjust-trigger { display: none; }
+#viewport .primitive-adjust-trigger[hidden],
+#viewport[data-clean-view="true"] .primitive-adjust-trigger { display: none; }
 body.translucent-panels .primitive-adjust-trigger {
 	inset-inline-start: calc(var(--left-dock) + 8px);
 	inset-block-end: calc(var(--timeline-h) + var(--sidebar-bottom) + 8px);
@@ -2565,6 +2567,8 @@ body #viewport button.viewport-overlays-menu-button svg { flex: none; }
 .viewport-overlays-grid input[type="number"] { width: 48px; margin-inline-start: auto; }
 .viewport-overlays-menu.overlays-off :is(.viewport-overlays-grid, .viewport-overlays-heading) { opacity: .45; }
 .viewport-overlays-menu.overlays-off label { cursor: default; }
+/* White text needs a dark edge to stay readable on a light scene. */
+#viewport #info .Text { text-shadow: 0 0 2px rgba(0,0,0,.8), 0 1px 3px rgba(0,0,0,.5); }
 #viewport[data-statistics="false"]:not([data-shading="realistic"]) #info { display: none; }
 .viewport-xray-button:disabled { opacity: .45; }
 .viewport-item-toggle[aria-expanded="true"] { color: var(--theme-accent); }
