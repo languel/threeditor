@@ -20,7 +20,7 @@ import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=motion-paths';
 import { MotionPaths } from './animation/MotionPaths.js?v=motion-paths';
-import { ViewportControls } from './Viewport.Controls.js?v=controls';
+import { ViewportControls } from './Viewport.Controls.js?v=onestack';
 import { FlyControls } from './FlyControls.js?v=user-data-section-2';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=smooth-simplify';

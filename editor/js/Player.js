@@ -24,6 +24,7 @@ function Player( editor ) {
 	const player = new EnginePlayer( { importModule: editor.portable?.importModule, prepareScript: editor.portable?.prepareScript, streams: editor.streams } );
 	editor.playback = player;
 	const parameters = editor.viewportParameters;
+	let controls = null; // the control stack while a project plays
 	signals.scriptChanged.add( ( script, attribute ) => {
 
 		if ( ! player.getScene() ) return;
@@ -76,9 +77,10 @@ function Player( editor ) {
 	// is set in the editor too.
 	function openControls() {
 
-		parameters.playing?.dispose();
+		const hidden = controls ? ! controls.isOpen() : presenting;
+		controls?.dispose();
 		placeControls();
-		parameters.playing = mountControls( container.dom, player, editor.scripts, { hidden: presenting, shortcut: false, onChange( { uuid, index, name, value, done } ) {
+		controls = mountControls( container.dom, player, editor.scripts, { hidden, shortcut: false, onShow: parameters.refresh, onChange( { uuid, index, name, value, done } ) {
 
 			const script = editor.scripts[ uuid ]?.[ index ];
 			if ( ! script ) return;
@@ -87,6 +89,7 @@ function Player( editor ) {
 			if ( done ) editor.history.undos.at( - 1 ).updatable = false;
 
 		} } );
+		parameters.setPlaying( controls );
 
 	}
 	// A capture project brings its own controls. Its takes go to the editor's
@@ -317,7 +320,7 @@ function Player( editor ) {
 
 		}
 		document.body.classList.add( 'presenting' );
-		parameters.playing?.show( false );
+		controls?.show( false );
 		placeControls();
 		if ( fullscreen && document.fullscreenElement === null && document.documentElement.requestFullscreen ) document.documentElement.requestFullscreen().catch( function () {} );
 		if ( container.dom.style.display === 'none' ) signals.startPlayer.dispatch();
@@ -327,11 +330,11 @@ function Player( editor ) {
 
 	document.addEventListener( 'keydown', function ( event ) {
 
-		if ( presenting && event.key === 'Escape' && parameters.playing?.isOpen() ) {
+		if ( presenting && event.key === 'Escape' && controls?.isOpen() ) {
 
 			event.preventDefault();
 			event.stopPropagation();
-			parameters.playing.show( false );
+			controls.show( false );
 			return;
 
 		}
@@ -372,8 +375,9 @@ function Player( editor ) {
 		updatePane();
 		container.setDisplay( 'none' );
 		editor.streams.playing = false;
-		parameters.playing?.dispose();
-		parameters.playing = null;
+		controls?.dispose();
+		controls = null;
+		parameters.setPlaying( null );
 
 		try {
 

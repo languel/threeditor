@@ -4,7 +4,7 @@ import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { formatCombo } from './Keymap.js?v=controls';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
-import { ViewportParameters } from './Viewport.Parameters.js?v=controls';
+import { ViewportParameters } from './Viewport.Parameters.js?v=onestack';
 
 // Blender-style overlay settings: which guides, text and object decorations
 // the viewport draws while overlays are on.

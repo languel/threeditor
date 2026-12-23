@@ -14,16 +14,23 @@ function ViewportParameters( editor ) {
 	container.add( button, panel );
 	let pinned = false;
 	let controls = [];
+	let playing = null; // the control stack of a running Play, which stands in for the list
 
 	function show( visible ) {
 
-		panel.dom.hidden = ! visible;
-		button.dom.setAttribute( 'aria-expanded', String( visible ) );
+		panel.dom.hidden = ! visible || playing !== null;
+		button.dom.setAttribute( 'aria-expanded', String( playing ? playing.isOpen() : visible ) );
 
 	}
 
 	function toggle() {
 
+		if ( playing ) {
+
+			playing.toggle();
+			return;
+
+		}
 		if ( container.dom.hidden ) return;
 		pinned = ! pinned;
 		show( pinned );
@@ -64,7 +71,7 @@ function ViewportParameters( editor ) {
 			}
 
 		} );
-		container.dom.hidden = controls.length === 0;
+		container.dom.hidden = controls.length === 0 && playing === null;
 		if ( container.dom.hidden ) {
 
 			pinned = false;
@@ -74,7 +81,13 @@ function ViewportParameters( editor ) {
 
 	}
 
-	button.onClick( toggle );
+	button.onClick( event => {
+
+		toggle();
+		// A focused star would keep Shift+P from the keymap. Keyboard users keep their place.
+		if ( event.detail > 0 ) button.dom.blur();
+
+	} );
 	container.dom.addEventListener( 'pointerenter', event => { if ( event.pointerType !== 'touch' ) show( true ); } );
 	container.dom.addEventListener( 'pointerleave', () => {
 
@@ -91,7 +104,8 @@ function ViewportParameters( editor ) {
 		if ( event.key !== 'Escape' ) return;
 		event.stopPropagation();
 		pinned = false;
-		show( false );
+		if ( playing ) playing.show( false );
+		else show( false );
 		button.dom.focus();
 
 	}, true );
@@ -121,7 +135,7 @@ function ViewportParameters( editor ) {
 	} );
 	editor.keymap.register( {
 		id: 'favoriteScriptParameters', label: 'Toggle favorite script parameters', category: 'View',
-		defaults: { basic: 'shift+p', blender: 'shift+p' }, run: () => container.playing ? container.playing.toggle() : toggle()
+		defaults: { basic: 'shift+p', blender: 'shift+p' }, run: toggle
 	} );
 	container.close = () => {
 
@@ -129,7 +143,16 @@ function ViewportParameters( editor ) {
 		show( false );
 
 	};
-	container.playing = null; // the control stack of a running Play, which answers the shortcut then
+	// While a project plays, the star and its shortcut belong to the control stack.
+	container.setPlaying = stack => {
+
+		playing = stack;
+		pinned = false;
+		container.dom.hidden = controls.length === 0 && playing === null;
+		show( false );
+
+	};
+	container.refresh = () => show( pinned );
 	show( false );
 	rebuild();
 	return container;

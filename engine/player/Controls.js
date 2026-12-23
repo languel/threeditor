@@ -14,6 +14,7 @@ const css = `
 .control-stack .lil-gui{--background-color:rgb(24 25 28/.9);--title-background-color:rgb(24 25 28/.9);--widget-color:#44474d;--hover-color:#53575e;--focus-color:#62676f;--number-color:#fff;--string-color:#fff}
 .control-stack .lil-gui button{margin:0;padding:0!important;background:var(--widget-color)!important;color:var(--text-color)!important}
 .control-stack .lil-gui button:hover{background:var(--hover-color)!important}
+.control-stack .lil-gui input[type=checkbox]{width:var(--checkbox-size)!important;height:var(--checkbox-size)!important;border:0!important;background:var(--widget-color)!important}
 .control-stack>.lil-gui{min-height:0;border-radius:6px;overflow:hidden}
 .control-stack>.lil-gui>.children{overflow:hidden auto}
 @media (pointer:coarse){.control-stack .lil-gui{--widget-height:32px;--font-size:14px;--input-font-size:16px}}
@@ -45,8 +46,9 @@ export function stackControls( scripts = {} ) {
 
 // Lay the stack over a loaded player. onChange( { uuid, index, name, value,
 // done } ) runs as a viewer changes a value; done marks the end of a drag.
+// onShow( visible ) runs as the stack is shown or hidden.
 // Returns { show, toggle, isOpen, dispose }, or null when there is nothing to show.
-export function mountControls( container, player, scripts, { onChange = () => {}, hidden = false, shortcut = true } = {} ) {
+export function mountControls( container, player, scripts, { onChange = () => {}, onShow = () => {}, hidden = false, shortcut = true } = {} ) {
 
 	const shown = stackControls( scripts );
 	if ( ! shown.length ) return null;
@@ -116,7 +118,12 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 
 	}
 
-	function show( visible ) { root.hidden = ! visible; }
+	function show( visible ) {
+
+		root.hidden = ! visible;
+		onShow( visible );
+
+	}
 
 	// Asking for a stack that starts closed means wanting to see it.
 	function toggle() {
