@@ -7,6 +7,7 @@ import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
 import { P5_TEMPLATE } from '../../engine/scripting/P5Sketch.js';
 import { scriptControls, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
+import { starredControls } from '../../engine/player/Controls.js';
 import { scriptParameterControl } from './ScriptParameterControl.js?v=overlays';
 import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
@@ -263,17 +264,22 @@ function SidebarScript( editor ) {
 					const declared = script.generated ? { layout: [] } : scriptControls( script.source );
 					const star = field => {
 
-						const favorites = new Set( script.favoriteParams || [] );
+						// A @panel script stars everything, so what is kept is what was taken out.
+						const favorites = starredControls( script, declared );
 						const favorite = new UIButton( favorites.has( field.name ) ? '★' : '☆' ).setClass( 'script-param-favorite' );
 						const label = 'Favorite ' + ( field.label || field.name );
-						favorite.dom.title = label + ': show it in the control stack, in Play and when published';
+						favorite.dom.title = declared.panel === 'off' ? 'This script’s @panel off line keeps it out of the control stack' :
+							label + ': show it in the control stack, in Play and when published';
+						favorite.dom.disabled = declared.panel === 'off';
 						favorite.dom.setAttribute( 'aria-label', label );
 						favorite.dom.setAttribute( 'aria-pressed', String( favorites.has( field.name ) ) );
 						favorite.onClick( () => {
 
-							if ( favorites.has( field.name ) ) favorites.delete( field.name );
-							else favorites.add( field.name );
-							const command = new SetScriptValueCommand( editor, object, script, 'favoriteParams', [ ...favorites ] );
+							const key = declared.panel ? 'hiddenParams' : 'favoriteParams';
+							const list = new Set( script[ key ] );
+							if ( list.has( field.name ) ) list.delete( field.name );
+							else list.add( field.name );
+							const command = new SetScriptValueCommand( editor, object, script, key, [ ...list ] );
 							command.updatable = false;
 							editor.execute( command );
 

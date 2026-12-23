@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Object3D, Scene } from 'three';
 import { ScriptHost } from '../engine/core/ScriptHost.js';
-import { stackControls } from '../engine/player/Controls.js';
+import { starredControls, stackControls } from '../engine/player/Controls.js';
 import { liveScript, scriptControls, scriptSourceForExecution, scriptValues } from '../engine/scripting/ScriptParams.js';
 
 const source = `
@@ -120,5 +120,21 @@ function go() { energy ++; name = 'b'; }`;
 	assert.equal( host.readWatch( object.uuid, 0, 'energy' ), 2 );
 	assert.equal( host.readWatch( object.uuid, 0, 'name' ), 'b' );
 	assert.equal( host.readWatch( object.uuid, 0, 'missing' ), undefined );
+
+} );
+
+test( 'stars show what is in the stack, whether code or a person put it there', () => {
+
+	const source = '// @param a = 1\n// @param b = 2\n// @button go\nfunction go() {}';
+	const panel = '// @panel\n' + source;
+	const names = script => [ ...starredControls( script ) ];
+	assert.deepEqual( names( { source } ), [] );
+	assert.deepEqual( names( { source, favoriteParams: [ 'b' ] } ), [ 'b' ] );
+	assert.deepEqual( names( { source: panel, favoriteParams: [ 'b' ] } ), [ 'a', 'b', 'go' ] );
+	assert.deepEqual( names( { source: panel, hiddenParams: [ 'a' ] } ), [ 'b', 'go' ] );
+	assert.deepEqual( names( { source: '// @panel off\n' + source, favoriteParams: [ 'b' ] } ), [] );
+	const [ entry ] = stackControls( { x: [ { source: panel, hiddenParams: [ 'a' ] } ] } );
+	assert.deepEqual( entry.layout.map( item => item.control.name ), [ 'b', 'go' ] );
+	assert.deepEqual( stackControls( { x: [ { source: panel, hiddenParams: [ 'a', 'b', 'go' ] } ] } ), [] );
 
 } );

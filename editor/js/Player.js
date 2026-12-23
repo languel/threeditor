@@ -48,7 +48,7 @@ function Player( editor ) {
 	signals.scriptChanged.add( ( script, attribute ) => {
 
 		if ( ! player.getScene() ) return;
-		if ( attribute === 'favoriteParams' && editor.streams.playing ) openControls();
+		if ( ( attribute === 'favoriteParams' || attribute === 'hiddenParams' ) && editor.streams.playing ) openControls();
 		if ( attribute !== 'paramValues' ) return;
 		for ( const [ uuid, scripts ] of Object.entries( editor.scripts ) ) {
 
@@ -106,9 +106,10 @@ function Player( editor ) {
 	function openControls() {
 
 		const hidden = controls ? ! controls.isOpen() : presenting;
+		const folds = controls?.folds();
 		controls?.dispose();
 		placeControls();
-		controls = mountControls( container.dom, player, editor.scripts, { hidden, shortcut: false, onShow: parameters.refresh, onChange( { uuid, index, name, value, done } ) {
+		controls = mountControls( container.dom, player, editor.scripts, { hidden, folds, shortcut: false, onShow: parameters.refresh, onChange( { uuid, index, name, value, done } ) {
 
 			const script = editor.scripts[ uuid ]?.[ index ];
 			if ( ! script ) return;

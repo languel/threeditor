@@ -10,7 +10,7 @@ import { SidebarModeling } from './Sidebar.Modeling.js?v=element-rows';
 import { editableMesh } from './modeling/ModelViewport.js?v=overlays';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=overlays';
+import { SidebarScript } from './Sidebar.Script.js?v=stars';
 import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=pose-grab';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';

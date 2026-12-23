@@ -2390,7 +2390,7 @@ function Animation( editor ) {
 		signals.sceneBackgroundChanged, signals.sceneFogChanged, signals.geometryChanged ] ) signal.add( refresh );
 	signals.scriptChanged.add( ( script, attribute ) => {
 
-		if ( attribute !== 'paramValues' && attribute !== 'favoriteParams' ) refresh();
+		if ( attribute !== 'paramValues' && attribute !== 'favoriteParams' && attribute !== 'hiddenParams' ) refresh();
 
 	} );
 	signals.objectChanged.add( ( object, attribute ) => {

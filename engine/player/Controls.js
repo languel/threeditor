@@ -4,7 +4,8 @@ import { scriptControls, scriptParamValue } from '../scripting/ScriptParams.js';
 
 // The control stack: the starred parameters and buttons of a project's scripts,
 // laid out by themselves in Play, in the phone view and on published pages.
-// A script with a // @panel line shows all of its controls.
+// A // @panel line stars all of a script's controls. The ones a person has
+// unstarred since are kept in script.hiddenParams.
 
 // A host page may style all its buttons, hence the !important.
 const css = `
@@ -34,6 +35,16 @@ export const colorToHex = value => '#' + new Color( value ).getHexString();
 // A script that writes its color as a number keeps getting numbers.
 export const hexToColor = ( hex, like ) => typeof like === 'number' ? parseInt( hex.slice( 1 ), 16 ) : hex;
 
+// The names of a script's controls that are in the stack, as its stars show them.
+export function starredControls( script, { fields, buttons, panel } = scriptControls( script.source ) ) {
+
+	if ( panel === 'off' ) return new Set();
+	if ( ! panel ) return new Set( script.favoriteParams );
+	const hidden = new Set( script.hiddenParams );
+	return new Set( [ ...fields, ...buttons ].map( ( { name } ) => name ).filter( name => ! hidden.has( name ) ) );
+
+}
+
 // The scripts with something to show: [ { uuid, index, script,
 // fields, buttons, layout, panel } ]. A stack of starred controls keeps their
 // sections and leaves out lines, notes and watched variables.
@@ -43,14 +54,15 @@ export function stackControls( scripts = {} ) {
 	for ( const [ uuid, list ] of Object.entries( scripts ) ) list.forEach( ( script, index ) => {
 
 		if ( script.enabled === false || script.generated || typeof script.source !== 'string' ) return;
-		const starred = new Set( script.favoriteParams );
-		if ( ! starred.size && ! script.source.includes( '@panel' ) ) return;
-		const { fields, buttons, panel, layout } = scriptControls( script.source );
+		if ( ! script.favoriteParams?.length && ! script.source.includes( '@panel' ) ) return;
+		const declared = scriptControls( script.source );
+		const { fields, buttons, panel, layout } = declared;
 		if ( panel === 'off' ) return;
-		const show = ( { name } ) => panel || starred.has( name );
+		const starred = starredControls( script, declared );
+		const show = ( { name } ) => starred.has( name );
 		const entry = { uuid, index, script, panel, fields: fields.filter( show ), buttons: buttons.filter( show ),
-			layout: panel ? layout : layout.filter( item => item.kind === 'section' || item.control && show( item.control ) ) };
-		if ( entry.fields.length || entry.buttons.length || panel && layout.length ) shown.push( entry );
+			layout: layout.filter( item => item.control ? show( item.control ) : panel || item.kind === 'section' ) };
+		if ( entry.fields.length || entry.buttons.length || panel && entry.layout.some( item => item.kind !== 'section' && item.kind !== 'separator' ) ) shown.push( entry );
 
 	} );
 	return shown;
@@ -172,8 +184,9 @@ function watchRow( parent, { kind, name, label, min, max }, read ) {
 // done } ) runs as a viewer changes a value; done marks the end of a drag.
 // onShow( visible ) runs as the stack is shown or hidden. transport: false leaves
 // out the play button and slider of a script's own music, for hosts that have them.
-// Returns { show, toggle, isOpen, dispose }, or null when there is nothing to show.
-export function mountControls( container, player, scripts, { onChange = () => {}, onShow = () => {}, hidden = false, shortcut = true, transport = true } = {} ) {
+// folds: what an earlier stack's folds() returned, to keep its open folders.
+// Returns { show, toggle, isOpen, folds, dispose }, or null when there is nothing to show.
+export function mountControls( container, player, scripts, { onChange = () => {}, onShow = () => {}, hidden = false, shortcut = true, transport = true, folds } = {} ) {
 
 	const shown = stackControls( scripts );
 	const plays = transport && bringsTransport( scripts );
@@ -271,6 +284,10 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 
 	}
 
+	const foldable = () => [ gui, ...gui.foldersRecursive() ];
+	const fold = folder => ( folder.parent?._title ?? '' ) + '/' + folder._title;
+	for ( const folder of foldable() ) if ( folds?.has( fold( folder ) ) ) folder.open( ! folds.get( fold( folder ) ) );
+
 	let frame;
 	const watch = () => {
 
@@ -307,6 +324,7 @@ export function mountControls( container, player, scripts, { onChange = () => {}
 		show,
 		toggle,
 		isOpen: () => ! root.hidden,
+		folds: () => new Map( foldable().map( folder => [ fold( folder ), folder._closed ] ) ),
 		dispose() {
 
 			window.removeEventListener( 'keydown', key );

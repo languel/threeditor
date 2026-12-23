@@ -50,7 +50,7 @@ export class AssetRuntime {
 
 		} );
 		editor.signals.scriptChanged.add( ( script, attribute ) => {
-			if ( this.changingHUD || attribute === 'favoriteParams' ) return;
+			if ( this.changingHUD || attribute === 'favoriteParams' || attribute === 'hiddenParams' ) return;
 			if ( attribute === 'paramValues' ) {
 				for ( const runtime of this.active.values() ) {
 					if ( runtime.script !== script || ! runtime.setParameters ) continue;
