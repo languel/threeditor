@@ -1,3 +1,4 @@
+import { createChannelChooser } from './animation/ChannelChooser.js';
 import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
 import { icon } from './Glyphs.js?v=asset-picker-glyphs';
@@ -100,6 +101,11 @@ function Animation( editor ) {
 	viewSelect.setAttribute( 'aria-label', 'Animation editor view' );
 	viewSelect.replaceChildren( new Option( 'Timeline', 'timeline' ), new Option( 'Dope Sheet', 'dope' ),
 		new Option( 'Curve Editor', 'curves' ), new Option( 'Nonlinear Animation', 'nla' ), new Option( 'Drivers', 'drivers' ) );
+	// The head of the channel column lies over the ruler's left cell, as in Blender.
+	const headAnchor = element( 'div', panel );
+	headAnchor.className = 'scene-timeline-head-anchor';
+	const head = element( 'div', headAnchor );
+	head.className = 'scene-timeline-channels-head';
 	const lanes = element( 'div', panel );
 	lanes.className = 'scene-timeline-lanes';
 
@@ -215,8 +221,31 @@ function Animation( editor ) {
 
 	const targetSelect = element( 'select', params );
 	targetSelect.setAttribute( 'aria-label', 'Timeline parameter' );
-	const armButton = button( params, 'Arm parameter', () => toggleArmed( chosenTarget() ), 'add' );
-	const keyButton = button( params, 'Insert keyframe', () => insertKey(), 'keyframe' );
+	targetSelect.hidden = true; // holds the choice that the chooser shows
+	const chooser = createChannelChooser( targetSelect );
+	head.append( chooser.button );
+	const armButton = button( head, 'Arm parameter', () => toggleArmed( chosenTarget() ), 'add' );
+	const keyButton = button( head, 'Insert keyframe', () => insertKey(), 'keyframe' );
+	const foldButton = button( head, 'Hide channels', () => {
+
+		editor.config.setKey( 'settings/timelineChannelsHidden', ! channelsHidden() );
+		syncChannels();
+		drawLanes();
+
+	} );
+	foldButton.classList.add( 'scene-timeline-fold' );
+	const channelsHidden = () => !! editor.config.getKey( 'settings/timelineChannelsHidden' );
+	function syncChannels() {
+
+		const hidden = channelsHidden();
+		panel.classList.toggle( 'channels-hidden', hidden );
+		foldButton.textContent = hidden ? '›' : '‹';
+		foldButton.title = hidden ? 'Show channels' : 'Hide channels';
+		foldButton.setAttribute( 'aria-label', foldButton.title );
+		foldButton.setAttribute( 'aria-expanded', String( ! hidden ) );
+
+	}
+	syncChannels();
 	const armedList = element( 'div', params );
 	armedList.className = 'scene-timeline-armed';
 	const inspector = element( 'div', params );
@@ -1430,7 +1459,11 @@ function Animation( editor ) {
 		stripMenu.hidden = addStripMenu.hidden = mode !== 'nla';
 		keyMenu.hidden = keyFilter.hidden = ! showsKeys();
 		modifierMenu.hidden = mode !== 'curves';
-		lanes.hidden = mode === 'drivers';
+		lanes.hidden = headAnchor.hidden = mode === 'drivers';
+		// Drivers has no channel column, so the chooser moves to the bar.
+		if ( mode === 'drivers' ) params.prepend( chooser.button );
+		else head.prepend( chooser.button );
+		params.hidden = mode !== 'drivers' && ! armed.size && ! inspector.childElementCount;
 		if ( mode === 'drivers' ) refreshDrivers();
 
 	}
@@ -2378,6 +2411,9 @@ function Animation( editor ) {
 			item.disabled = !! recording;
 
 		}
+		chooser.sync();
+		// The second row is only there for armed parameters and the clip in hand.
+		params.hidden = mode !== 'drivers' && ! armed.size && ! inspector.childElementCount;
 
 	}
 	targetSelect.onchange = () => {

@@ -2998,6 +2998,29 @@ body.play-covers-viewport :is(.viewport-labels, .viewport-tool-overlay) { displa
 }
 .transform-pie:not(.transform-dropdown) .transform-pie-choice kbd { margin-left: auto; padding-left: 5px; }
 
+/* The channel column: its head lies over the ruler, and it folds to a tab. */
+.scene-timeline-head-anchor { position: relative; flex: none; height: 0; z-index: 3; }
+.scene-timeline-channels-head { position: absolute; top: 0; left: 0; box-sizing: border-box; width: var(--timeline-label); height: 23px; display: flex; align-items: center; gap: 1px; padding: 0 2px; overflow: hidden; background: var(--theme-surface); }
+.scene-timeline-channels-head > .Button { flex: none; height: 20px; padding: 0 3px; line-height: 1; }
+.scene-timeline-channels-head > .channel-chooser-button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; padding: 0 5px; text-align: left; }
+.channel-chooser-button > svg { flex: none; opacity: .7; }
+.channel-chooser-button > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scene-timeline-channels-head .scene-timeline-label { display: none; }
+.scene-timeline-lanes, .scene-timeline-head-anchor { --timeline-label: clamp(120px, 19vw, 220px); }
+#animation.channels-hidden :is(.scene-timeline-lanes, .scene-timeline-head-anchor) { --timeline-label: 16px; }
+#animation.channels-hidden .scene-timeline-channels-head > :not(.scene-timeline-fold) { display: none; }
+#animation.channels-hidden .scene-timeline-fold { padding: 0; width: 100%; }
+#animation.channels-hidden .scene-timeline-row > span { visibility: hidden; padding-inline: 0; }
+#animation.channels-hidden .dope-sheet > :first-child { visibility: hidden; overflow: hidden; }
+dialog.channel-chooser { margin: 0; width: 260px; z-index: 101; }
+dialog.channel-chooser::backdrop { background: transparent; }
+.channel-group::before { content: '›'; display: inline-block; width: 12px; transition: transform .1s; }
+.channel-group[aria-expanded="true"]::before { transform: rotate(90deg); }
+.context-menu.channel-chooser .channel-item { padding-inline-start: 24px; }
+.scene-timeline-bar > .channel-chooser-button { display: flex; align-items: center; gap: 4px; width: clamp(130px, 20vw, 240px); }
+.channel-item[aria-pressed="true"] { color: var(--theme-accent); }
+.channel-item.best { background: color-mix(in srgb, var(--theme-accent), var(--theme-surface) 75%); }
+
 #animation.scene-timeline { flex-direction: column; color: var(--theme-text); padding: 4px 7px 0; box-sizing: border-box; }
 .scene-timeline-bar, .scene-timeline-inspector { display: flex; flex: none; align-items: center; gap: 5px; min-width: 0; }
 .scene-timeline-bar { min-height: 28px; overflow: auto hidden; }
@@ -3007,7 +3030,7 @@ body.play-covers-viewport :is(.viewport-labels, .viewport-tool-overlay) { displa
 .scene-timeline-bar :is(input[aria-label="Clip name"], input[aria-label="Key value"][type="text"]) { width: 100px; }
 .scene-timeline-bar select[aria-label="Timeline parameter"] { width: clamp(110px, 20vw, 240px); }
 .scene-timeline-bar button[aria-pressed="true"] { color: var(--theme-accent); }
-.scene-timeline-lanes { flex: 1; min-height: 0; overflow: auto; --timeline-label: clamp(90px, 17vw, 200px); }
+.scene-timeline-lanes { flex: 1; min-height: 0; overflow: auto; }
 .scene-timeline [hidden] { display: none !important; }
 .animation-driver-list { flex: 1; overflow: auto; padding: 8px; }
 .animation-driver-list output { display: block; margin-bottom: 7px; }
@@ -4082,10 +4105,12 @@ body[data-maximized-area="timeline"] #workspace-timeline {
 .workspace-editor-slot #animation.scene-timeline { padding-inline-start: 36px; }
 /* The lanes sit below the editor-type button, so let them reach the left edge
    rather than leave an empty column; the labels keep their alignment. */
-.workspace-editor-slot #animation.scene-timeline > .scene-timeline-lanes {
+.workspace-editor-slot #animation.scene-timeline > :is(.scene-timeline-lanes, .scene-timeline-head-anchor) {
 	margin-inline-start: -36px;
-	--timeline-label: calc(clamp(90px, 17vw, 200px) + 36px);
+	--timeline-label: calc(clamp(120px, 19vw, 220px) + 36px);
 }
+.workspace-editor-slot #animation.scene-timeline.channels-hidden > :is(.scene-timeline-lanes, .scene-timeline-head-anchor) { --timeline-label: 52px; }
+.workspace-editor-slot #animation .scene-timeline-channels-head { padding-inline-start: 38px; }
 .workspace-editor-slot #animation.scene-timeline > .scene-timeline-lanes .scene-timeline-row > span { padding-inline-start: 41px; }
 .workspace-editor-slot #viewport .viewport-tool-panel { padding-inline-start: 30px; }
 .workspace-editor-trigger {
