@@ -7,7 +7,7 @@ import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
 import { boneCollectionTree } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection } from './rigging/BoneCollectionTools.js';
-import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=user-data-section-2';
+import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=adjust-panel';
 
 function ContextMenu( editor, viewport ) {
 

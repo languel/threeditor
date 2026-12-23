@@ -27,7 +27,7 @@ import { armatureOf } from '../../engine/rigging/Armature.js';
 import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
 import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
 import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
-import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=user-data-section-2';
+import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=adjust-panel';
 
 const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };
 

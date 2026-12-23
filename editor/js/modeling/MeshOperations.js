@@ -113,6 +113,7 @@ export function runMeshOperation( editor, id, overrides = {}, object = editor.se
 	editor.execute( command, operation.label );
 	editor.primitiveAdjustment?.record( operation.label, fields, next => next, {
 		command,
+		live: false,
 		available: () => editor.selected === object && !! object.parent,
 		replace: next => {
 

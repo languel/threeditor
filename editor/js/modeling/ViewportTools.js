@@ -10,7 +10,7 @@ import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanView } from '../ViewportShading.js?v=overlays';
 import { formatCombo } from '../Keymap.js?v=overlays';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
-import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=user-data-section-2';
+import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=adjust-panel';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';

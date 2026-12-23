@@ -112,6 +112,7 @@ function MenubarAdd( editor ) {
 			editor.execute( command );
 			editor.primitiveAdjustment.record( 'Add ' + label, fields( blender ), rebuild, {
 				command,
+				placement: mesh,
 				available: () => !model.editMode && editor.selected === mesh && !! mesh.parent,
 				replace: next => new SetGeometryCommand( editor, mesh, next ).execute()
 			} );
