@@ -7,6 +7,7 @@ From the repository root, run `python3 -m http.server 5300` and open `http://loc
 - **Play** starts the sound. Browsers allow it only after a click.
 - **Click a player** to go to them. Click them again, click the floor, press Escape or choose **Whole band** to go back.
 - **Drag** to orbit and scroll to zoom. The players turn to face the camera.
+- **By touch:** one finger orbits, two fingers pan, and a pinch zooms. Double-tap a player to go to them, and again to go back.
 - `#tune=the-wheel` in the address opens one tune. `#abc=…` opens a tune of your own (ABC text, UTF-8, base64url). The text after `#` is not sent to the server.
 
 ## How the stage is set

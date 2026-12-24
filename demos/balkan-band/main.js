@@ -38,10 +38,11 @@ try {
 	const resize = () => {
 
 		player.setSize( wide(), tall() );
-		frame( focus, true );
+		if ( ! theirs ) frame( focus, true );
 
 	};
-	let focus = null, move = null;
+	// (theirs: the view has been moved by hand, and is not to be framed again until something is asked for)
+	let focus = null, move = null, theirs = false;
 
 	// ---- the camera
 	const camera = () => player.engine.camera;
@@ -50,6 +51,7 @@ try {
 	function frame( channel, now = false ) {
 
 		focus = channel;
+		theirs = false;
 		$( 'wide' ).hidden = channel === null;
 		const places = band?.places() ?? [];
 		if ( ! places.length || ! target() ) return;
@@ -89,11 +91,11 @@ try {
 		} else move = { from: cam.position.clone(), at0: target().clone(), to: from, at, t: 0 };
 
 	}
-	player.canvas.addEventListener( 'pointerdown', () => { move = null; } );
 	// The wheel goes to what is under the pointer: a hand on the strings, not the player's middle.
 	player.canvas.addEventListener( 'wheel', e => {
 
 		move = null;
+		theirs = true;
 		if ( ! target() ) return;
 		// (as far as the orbit's own wheel is about to go: the same share of the way sideways)
 		const steps = e.deltaY * [ 1, 16, 100 ][ e.deltaMode ] * ( e.ctrlKey ? 10 : 1 ) / 100, cam = camera();
@@ -105,12 +107,47 @@ try {
 		target().add( shift );
 
 	}, { capture: true, passive: true } );
-	// A click (not a drag) on a player goes to them; on the floor, back to everyone.
-	let down = null;
-	player.canvas.addEventListener( 'pointerdown', e => { down = [ e.clientX, e.clientY ]; } );
-	player.canvas.addEventListener( 'pointerup', e => {
+	// One finger orbits, two pan, and a pinch zooms: the orbit controller's own gestures. A click on a player goes to them,
+	// and on the floor back to everyone. A finger asks for that with two taps, so no touch meant for the view is taken for it.
+	const fingers = new Map();
+	let press = null, tap = null;
+	// (a phone can lose the end of a touch while the page is busy. The orbit controller would hold that finger down for ever,
+	// and take the next one for the second of a pinch: a new first finger ends whatever is left over)
+	const release = player.canvas.releasePointerCapture;
+	player.canvas.releasePointerCapture = id => { if ( player.canvas.hasPointerCapture( id ) ) release.call( player.canvas, id ); };
+	addEventListener( 'pointerdown', e => {
 
-		if ( ! down || ! band || Math.hypot( e.clientX - down[ 0 ], e.clientY - down[ 1 ] ) > 6 ) return;
+		if ( e.isPrimary ) for ( const pointerId of [ ...fingers.keys() ] ) player.canvas.dispatchEvent( new PointerEvent( 'pointercancel', { pointerId, pointerType: fingers.get( pointerId ), bubbles: true } ) );
+
+	}, true );
+	player.canvas.addEventListener( 'pointerdown', e => {
+
+		if ( ! fingers.size ) press = { x: e.clientX, y: e.clientY, at: e.timeStamp, still: true };
+		else press.still = false;
+		fingers.set( e.pointerId, e.pointerType );
+
+	} );
+	addEventListener( 'pointermove', e => {
+
+		if ( ! fingers.has( e.pointerId ) ) return;
+		if ( press.still && Math.hypot( e.clientX - press.x, e.clientY - press.y ) <= ( e.pointerType === 'touch' ? 12 : 6 ) ) return;
+		press.still = false;
+		move = null;
+		theirs = true;
+
+	}, true );
+	addEventListener( 'pointercancel', e => { if ( fingers.delete( e.pointerId ) ) press.still = false; }, true );
+	addEventListener( 'pointerup', e => {
+
+		if ( ! fingers.delete( e.pointerId ) || fingers.size || ! press.still || ! band ) return;
+		if ( e.pointerType === 'touch' ) {
+
+			const first = tap;
+			tap = e.timeStamp - press.at < 300 ? { x: e.clientX, y: e.clientY, at: e.timeStamp } : null;
+			if ( ! tap || ! first || tap.at - first.at > 400 || Math.hypot( tap.x - first.x, tap.y - first.y ) > 40 ) return;
+			tap = null;
+
+		}
 		const v = new Vector3(), up = new Vector3();
 		let best = null, near = Infinity;
 		for ( const p of band.places() ) {
@@ -126,7 +163,7 @@ try {
 		}
 		frame( best === focus ? null : best );
 
-	} );
+	}, true );
 	addEventListener( 'keydown', e => { if ( e.key === 'Escape' ) frame( null ); } );
 	$( 'wide' ).addEventListener( 'click', () => frame( null ) );
 
