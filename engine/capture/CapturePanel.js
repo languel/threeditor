@@ -3,11 +3,13 @@ import { CameraCapture, steering } from './CameraCapture.js';
 import { CaptureSession } from './CaptureSession.js';
 import { BodyCapture } from './BodyCapture.js';
 import { FaceCapture } from './FaceCapture.js';
+import { FigureCapture } from './FigureCapture.js';
 
 // The controls of a capture project. A scene asks for them with
 //
 //   scene.userData.capture = { mode: 'face', head: uuid }
 //   scene.userData.capture = { mode: 'body', rig: uuid }
+//   scene.userData.capture = { mode: 'figure', rig: uuid, face: uuid }
 //   scene.userData.capture = { mode: 'camera', camera: uuid }
 //
 // so the tool and the scene are one project: in the editor, in the phone view and when published.
@@ -15,6 +17,7 @@ import { FaceCapture } from './FaceCapture.js';
 const modes = {
 	face: { Driver: FaceCapture, name: 'Face', start: 'Start with my face', waiting: 'Show your whole face to the camera.', calibrate: 'Face forward', countdown: 3, limits: [ 0, 10, 20 ] },
 	body: { Driver: BodyCapture, name: 'Body', start: 'Start with my body', waiting: 'Show your shoulders and arms, or step back until your whole body shows.', calibrate: 'Set my pose', countdown: 5, limits: [ 10, 20, 40, 0 ] },
+	figure: { Driver: FigureCapture, name: 'Figure', start: 'Start with my body and face', waiting: 'Show your face, shoulders and arms, or step back until your whole body shows.', calibrate: 'Set my pose', countdown: 5, limits: [ 10, 20, 40, 0 ] },
 	camera: { Driver: CameraCapture, name: 'Camera', start: 'Hold the camera', waiting: 'Waiting for the motion sensors…', calibrate: 'Back to start', countdown: 3, limits: [ 0, 10, 20 ],
 		steadiness: [ [ 'Handheld', .04 ], [ 'Steady', .14 ], [ 'Floating', .45 ] ] }
 };

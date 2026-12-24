@@ -50,6 +50,7 @@ export { BodyCapture } from './capture/BodyCapture.js';
 export { MotionSensors } from './streams/MotionSensors.js';
 export { CameraCapture } from './capture/CameraCapture.js';
 export { FaceCapture } from './capture/FaceCapture.js';
+export { FigureCapture } from './capture/FigureCapture.js';
 
 // Scripts
 export { scriptControls, scriptParams } from './scripting/ScriptParams.js';

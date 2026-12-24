@@ -11,6 +11,8 @@
 //   …with gnm_head.npz and gnm_body.npz        a whole body; the head files supply the face shapes
 
 const SOURCE = 'https://huggingface.co/google/gnm-v4';
+const FILES = [ 'gnm_openxr_head.npz', 'gnm_head.npz', 'gnm_body.npz' ];
+const fileURL = name => `${ SOURCE }/resolve/main/${ name }`;
 
 // ---- .npz: a zip of .npy arrays. Each array is read only when asked for, since a file can hold
 // hundreds of megabytes of bases that a character doesn't need.
@@ -509,14 +511,71 @@ export function faceRoutes( THREE, mesh ) {
 
 }
 
+/** What a scene needs for the capture controls to drive a character's body, hands and face in Play. */
+export function performance( rig, mesh ) {
+
+	return { mode: 'figure', rig: rig.uuid, face: mesh.uuid, intro: 'Perform with your body and face. The camera image stays on your device.' };
+
+}
+
+// ---- Google's files, kept by the browser after the first download
+
+const openCache = () => globalThis.caches?.open( 'threeditor-gnm-v4' ).catch( () => null );
+
+/** Which model files this browser still has to download, and their size in bytes when the server tells. */
+async function pendingFiles() {
+
+	const cache = await openCache(), pending = [];
+	for ( const name of FILES ) if ( ! await cache?.match( fileURL( name ) ) ) pending.push( name );
+	const sizes = await Promise.all( pending.map( async name => {
+
+		const response = await fetch( fileURL( name ), { method: 'HEAD' } );
+		if ( ! response.ok ) throw new Error( `${ name } answered ${ response.status }.` );
+		return Number( response.headers.get( 'content-length' ) );
+
+	} ) );
+	return { pending, size: sizes.every( Boolean ) ? sizes.reduce( ( a, b ) => a + b, 0 ) : 0 };
+
+}
+
+async function modelFiles( progress ) {
+
+	const cache = await openCache(), blobs = [];
+	for ( const name of FILES ) {
+
+		const kept = await cache?.match( fileURL( name ) );
+		if ( kept ) { blobs.push( await kept.blob() ); continue; }
+		const response = await fetch( fileURL( name ) );
+		if ( ! response.ok ) throw new Error( `${ name } answered ${ response.status }.` );
+		const chunks = [], reader = response.body.getReader();
+		let size = 0;
+		for ( let part = await reader.read(); ! part.done; part = await reader.read() ) {
+
+			chunks.push( part.value );
+			size += part.value.length;
+			progress( `Downloading ${ name }: ${ Math.round( size / 1e6 ) } MB` );
+
+		}
+		const blob = new Blob( chunks );
+		await cache?.put( fileURL( name ), new Response( blob ) ).catch( () => {} ); // a full disk only costs the next visit a download
+		blobs.push( blob );
+
+	}
+	return blobs;
+
+}
+
+// Engine modules sit next to the add-on. A blob-loaded copy finds them by its saved address.
+const engineModule = ( addon, path ) => import( /* @vite-ignore */ new URL( `../engine/${ path }`, addon.url || new URL( 'addons/gnm-character.js', document.baseURI ) ).href );
+
 export default {
 
 	id: 'threeditor.gnm-character',
 	name: 'GNM Character',
-	version: '1.0.0',
+	version: '1.1.0',
 	description: 'Makes a character with 51 tracked face shapes and a skeleton from Google’s GNM model files.',
 
-	editor( { editor, THREE, commands, execute, selection, addPanel, addTool, on } ) {
+	editor( { addon, editor, THREE, commands, execute, selection, addPanel, addTool, on } ) {
 
 		const routesOf = () => editor.scene.userData.streamRoutes ?? [];
 		const faceMesh = () => {
@@ -532,6 +591,8 @@ export default {
 
 			const files = await Promise.all( [ ...blobs ].map( openNpz ) );
 			const result = await buildCharacter( THREE, files, options );
+			// A body becomes an armature, so it can be posed, keyed, retargeted and performed. A head alone has nothing to pose.
+			if ( result.root.userData.gnm.variant === 'body' ) ( await engineModule( addon, 'rigging/SkeletonImport.js' ) ).armatureFromSkeleton( THREE, result.root );
 			execute( new commands.AddObjectCommand( editor, result.root ), 'Add GNM character' );
 			return { uuid: result.root.uuid, face: result.face.uuid, ...result.report };
 
@@ -545,43 +606,112 @@ export default {
 
 		}
 
+		const rigOf = mesh => {
+
+			let rig = mesh;
+			while ( rig && ! rig.userData.armature ) rig = rig.parent;
+			return rig;
+
+		};
+		const performing = mesh => editor.scene.userData.capture?.face === mesh.uuid;
+
+		// Play then offers the camera and recording controls. They write the shapes themselves, so routes would only compete.
+		function perform( mesh, live ) {
+
+			const rig = rigOf( mesh );
+			if ( ! rig ) throw new Error( 'Only a character with a body can perform. Make one from all three files.' );
+			const { capture, ...rest } = editor.scene.userData;
+			const streamRoutes = routesOf().filter( route => route.target?.uuid !== mesh.uuid );
+			const steps = [ new commands.SetValueCommand( editor, editor.scene, 'userData', live ? { ...rest, streamRoutes, capture: performance( rig, mesh ) } : rest ) ];
+			let lit = Boolean( editor.scene.environment );
+			editor.scene.traverse( object => { lit ||= object.isLight; } );
+			if ( live && ! lit ) {
+
+				// The editor lights an unlit scene for you. Play does not.
+				const sky = new THREE.HemisphereLight( 0xffffff, 0x6b6460, 1.6 ), key = new THREE.DirectionalLight( 0xfff1e0, 2.2 );
+				sky.name = 'Sky';
+				sky.position.set( 0, 3, 0 );
+				key.name = 'Key light';
+				key.position.set( 1.5, 3, 3 );
+				steps.push( ...[ sky, key ].map( light => new commands.AddObjectCommand( editor, light, null, false ) ) );
+
+			}
+			execute( new commands.MultiCmdsCommand( editor, steps ), live ? 'Perform with body and face' : 'Stop performing' );
+
+		}
+
 		addPanel( {
 			title: 'GNM Character',
 			tab: 'GNM',
 			render( element ) {
 
 				element.innerHTML = `
-					<p>Choose <b>gnm_openxr_head.npz</b> for a head. Add <b>gnm_head.npz</b> and <b>gnm_body.npz</b> for a whole body. <a href="${ SOURCE }" target="_blank" rel="noopener">Get the files</a></p>
+					<p>A person from <a href="${ SOURCE }" target="_blank" rel="noopener">Google’s GNM model</a>. Leave the files empty to download the model, or choose <b>gnm_openxr_head.npz</b> for a head only. With <b>gnm_head.npz</b> and <b>gnm_body.npz</b> it makes a whole body.</p>
 					<label style="display:grid;gap:2px;margin-bottom:6px">Model files <input class="gnm-files" type="file" accept=".npz" multiple></label>
 					<label style="display:grid;gap:2px;margin-bottom:6px" title="The same number makes the same person">Person <input class="gnm-seed" type="number" min="0" step="1" value="1"></label>
 					<label style="display:grid;gap:2px;margin-bottom:10px" title="Zero is the average person">Variation <input class="gnm-amount" type="range" min="0" max="1" step="0.05" value="0.6"></label>
 					<div style="display:flex;gap:6px;flex-wrap:wrap">
 						<button type="button" class="Button gnm-make">Make character</button>
+						<button type="button" class="Button gnm-perform" title="Drive the selected character’s body, hands and face from the camera in Play mode"></button>
 						<button type="button" class="Button gnm-follow" title="Drive the selected character’s face from the camera in Play mode"></button>
 					</div>
 					<p class="gnm-status" role="status" style="margin-top:8px"></p>`;
 				const $ = selector => element.querySelector( selector );
 				const status = text => { $( '.gnm-status' ).textContent = text; };
+				const makeButton = $( '.gnm-make' );
+				let agreed = false; // to the size of the download
 				const refresh = () => {
 
 					const mesh = faceMesh();
+					$( '.gnm-perform' ).disabled = ! mesh || ! rigOf( mesh );
+					$( '.gnm-perform' ).textContent = mesh && performing( mesh ) ? 'Stop performing' : 'Perform with body and face';
 					$( '.gnm-follow' ).disabled = ! mesh;
 					$( '.gnm-follow' ).textContent = mesh && following( mesh ) ? 'Stop following' : 'Follow face tracker';
 
 				};
-				$( '.gnm-make' ).onclick = async event => {
+				const reset = () => { agreed = false; makeButton.textContent = 'Make character'; };
+				$( '.gnm-files' ).onchange = reset;
+				makeButton.onclick = async () => {
 
-					const button = event.currentTarget;
-					button.disabled = true;
+					makeButton.disabled = true;
 					try {
 
-						const { files } = $( '.gnm-files' );
-						if ( ! files.length ) throw new Error( 'Choose the model files first.' );
-						const made = await make( files, { identity: { seed: Number( $( '.gnm-seed' ).value ) || 0, amount: Number( $( '.gnm-amount' ).value ) }, progress: status } );
+						let blobs = $( '.gnm-files' ).files;
+						if ( ! blobs.length ) {
+
+							if ( ! agreed ) {
+
+								status( 'Looking for the model' );
+								const { pending, size } = await pendingFiles();
+								if ( pending.length ) {
+
+									agreed = true;
+									makeButton.textContent = size ? `Download ${ Math.round( size / 1e6 ) } MB and make` : 'Download and make';
+									status( 'The model comes from Hugging Face. This browser keeps it for next time.' );
+									makeButton.disabled = false;
+									return;
+
+								}
+
+							}
+							blobs = await modelFiles( status );
+
+						}
+						reset();
+						const made = await make( blobs, { identity: { seed: Number( $( '.gnm-seed' ).value ) || 0, amount: Number( $( '.gnm-amount' ).value ) }, progress: status } );
+						editor.focus( editor.scene.getObjectByProperty( 'uuid', made.uuid ) );
 						status( `${ made.vertices.toLocaleString() } vertices, ${ made.joints } joints, ${ made.shapes } face shapes.` );
 
-					} catch ( error ) { status( error.message ); }
-					button.disabled = false;
+					} catch ( error ) { reset(); status( error.message ); }
+					makeButton.disabled = false;
+					refresh();
+
+				};
+				$( '.gnm-perform' ).onclick = () => {
+
+					const mesh = faceMesh(), live = ! performing( mesh );
+					perform( mesh, live );
+					status( live ? 'Press Play, then Start with my body and face.' : '' );
 					refresh();
 
 				};
@@ -603,11 +733,12 @@ export default {
 					name: { type: 'string' },
 					seed: { type: 'integer', minimum: 0, description: 'The same seed makes the same person' },
 					amount: { type: 'number', minimum: 0, maximum: 1, description: 'Variation from the average person' },
-					followFace: { type: 'boolean', description: 'Drive the face from the face tracker in Play mode' }
+					followFace: { type: 'boolean', description: 'Drive the face from the face tracker in Play mode' },
+					perform: { type: 'boolean', description: 'Offer controls in Play mode that drive body, hands and face from the camera and record takes. Needs a whole body.' }
 				},
 				required: [ 'urls' ]
 			},
-			async run( { urls, name, seed = 1, amount = .6, followFace = false } ) {
+			async run( { urls, name, seed = 1, amount = .6, followFace = false, perform: performs = false } ) {
 
 				const blobs = await Promise.all( urls.map( async url => {
 
@@ -617,7 +748,9 @@ export default {
 
 				} ) );
 				const made = await make( blobs, { identity: { seed, amount }, ...( name ? { name } : {} ) } );
-				if ( followFace ) follow( editor.scene.getObjectByProperty( 'uuid', made.face ), true );
+				const mesh = editor.scene.getObjectByProperty( 'uuid', made.face );
+				if ( followFace ) follow( mesh, true );
+				if ( performs ) perform( mesh, true );
 				return made;
 
 			}

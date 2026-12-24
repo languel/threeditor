@@ -263,16 +263,18 @@ Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_g
 
 ## GNM Character
 
-[`addons/gnm-character.js`](../addons/gnm-character.js) makes a character from [GNM](https://github.com/google/GNM), Google's parametric human (Apache-2.0). It reads the published model files in the browser. No server or Python is involved, and the files stay on your computer.
+[`addons/gnm-character.js`](../addons/gnm-character.js) makes a character from [GNM](https://github.com/google/GNM), Google's parametric human (Apache-2.0). It reads the published model files in the browser. No server or Python is involved. In Play, your webcam can drive the character's body, hands, fingers and face together.
 
 > **Not yet tried on Google's real model files.** It has been tested on made-up models in the same format. Check the look, the colors, and that each left and right expression moves the correct side.
 
-1. Download `gnm_openxr_head.npz` from [google/gnm-v4](https://huggingface.co/google/gnm-v4) for a head. For a whole body, also download `gnm_head.npz` and `gnm_body.npz`.
-2. Enable **GNM Character** in **File → Add-on Manager…** and open **N → GNM**.
-3. Choose the files, pick a **Person** number and a **Variation**, and click **Make character**. The same number makes the same person. Zero variation is the average person.
-4. Select the character and click **Follow face tracker** to drive its face from the camera in Play mode.
+1. Enable **GNM Character** in **File → Add-on Manager…** and open **N → GNM**.
+2. Pick a **Person** number and a **Variation**, and click **Make character**. The same number makes the same person. Zero variation is the average person.
+3. The first time, the button tells you the size of the model and downloads it from [google/gnm-v4](https://huggingface.co/google/gnm-v4) when you click again. The browser keeps it. You can also choose files you already have: `gnm_openxr_head.npz` alone makes a head, and with `gnm_head.npz` and `gnm_body.npz` it makes a whole body.
+4. Select the character, click **Perform with body and face**, and press **Play**. The controls are those of the [capture examples](phone.md#capture): start the camera, hold still for a moment with a resting face, and record takes.
 
-The result is an ordinary skinned mesh. It saves with the project and plays on published pages and in the [phone view](phone.md) without the model files or the add-on. Its 51 face shapes have the names MediaPipe's face tracker reports, so they can also be keyed, driven or routed one by one. **Convert to Armature** makes its skeleton posable and ready for retargeting.
+**Perform with body and face** moves the armature and the face shapes from one tracker, which looks closer at the face and hands once it has found the body. The face therefore still works when you stand far enough back to show your legs. A take is keys on the bones and face shapes. **Follow face tracker** only connects the face shapes to the camera streams, for a head without a body or for your own capture setup.
+
+The result is an ordinary skinned mesh. It saves with the project and plays on published pages and in the [phone view](phone.md) without the model files or the add-on. Its 51 face shapes have the names MediaPipe's face tracker reports, so they can also be keyed, driven or routed one by one. A whole body is an armature, ready for Pose Mode and retargeting.
 
 Make the character on a computer and open the saved project on a phone. The model files are far larger than the character: GNM Body holds 735 shape and expression components for 37,105 vertices, about 330 MB once unpacked, and a character keeps 51 shapes for its head only, about 15 MB on the graphics card.
 
@@ -280,7 +282,7 @@ Make the character on a computer and open the saved project on a phone. The mode
 - **Gaze:** GNM turns the eyes with joints. The gaze shapes include that turn, so one set of values moves both lids and eyes.
 - **Limits:** the identity is fixed when the character is made. Each vertex follows its four strongest joints. GNM Body's extra twist joints are folded into the main ones, so forearms and thighs pinch in strong twists. Lighting on the skin does not follow the face shapes' folds. There is no hair, clothing or skin texture, because GNM has none.
 
-Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses. `test/gnm-character.test.mjs` compares the add-on with GNM's own evaluator on made-up models in the same file format.
+Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses, and `perform: true` to set up the capture controls. `test/gnm-character.test.mjs` compares the add-on with GNM's own evaluator on made-up models in the same file format.
 
 ## Walzer
 

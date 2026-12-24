@@ -6,8 +6,8 @@ const { Matrix4, Quaternion, Vector3 } = THREE;
 
 // MediaPipe pose landmarks, named for the side of the body they are on.
 const NOSE = 0;
-const LEFT = { ear: 7, shoulder: 11, elbow: 13, wrist: 15, pinky: 17, index: 19, hip: 23, knee: 25, ankle: 27, toe: 31 };
-const RIGHT = Object.fromEntries( Object.entries( LEFT ).map( ( [ name, index ] ) => [ name, index + 1 ] ) );
+export const LEFT = { ear: 7, shoulder: 11, elbow: 13, wrist: 15, pinky: 17, index: 19, hip: 23, knee: 25, ankle: 27, toe: 31 };
+export const RIGHT = Object.fromEntries( Object.entries( LEFT ).map( ( [ name, index ] ) => [ name, index + 1 ] ) );
 const OTHER = new Map( Object.keys( LEFT ).flatMap( name => [ [ LEFT[ name ], RIGHT[ name ] ], [ RIGHT[ name ], LEFT[ name ] ] ] ) );
 const SEEN = .5; // the visibility from which a landmark is trusted
 const NOD = .2; // the nose sits this far below the ears, in radians
@@ -17,7 +17,7 @@ const UP = new Vector3( 0, 1, 0 ), still = new Quaternion();
 const across = new Vector3(), up = new Vector3(), forward = new Vector3(), basis = new Matrix4(), frame = new Quaternion();
 
 // The rotation of a body part from the way its left side and its top point.
-function facing( left, top, target ) {
+export function facing( left, top, target ) {
 
 	across.copy( left ).normalize();
 	up.copy( top ).addScaledVector( across, - top.dot( across ) ).normalize();
@@ -85,10 +85,17 @@ export class BodyCapture {
 
 	get landmarks() { return this.streams.get( 'vision.pose.world' ); }
 
+	/** Landmark `index` of the figure as the tracker reports it, or nothing. */
+	landmark( index ) { return this.landmarks?.[ this.side( index ) ]; }
+
 	seen( ...indices ) {
 
-		const landmarks = this.landmarks;
-		return Boolean( landmarks ) && indices.every( index => ( landmarks[ this.side( index ) ]?.visibility ?? 1 ) >= SEEN );
+		return indices.every( index => {
+
+			const landmark = this.landmark( index );
+			return Boolean( landmark ) && ( landmark.visibility ?? 1 ) >= SEEN;
+
+		} );
 
 	}
 
@@ -120,12 +127,11 @@ export class BodyCapture {
 
 	read() {
 
-		const { landmarks, points } = this;
 		// Metres from the hips, y down and z away from the camera.
-		points.forEach( ( point, index ) => {
+		this.points.forEach( ( point, index ) => {
 
-			const { x, y, z } = landmarks[ this.side( index ) ];
-			point.set( this.mirror ? - x : x, - y, - z );
+			const landmark = this.landmark( index );
+			if ( landmark ) point.set( this.mirror ? - landmark.x : landmark.x, - landmark.y, - landmark.z );
 
 		} );
 
@@ -143,6 +149,16 @@ export class BodyCapture {
 		if ( size < .02 ) return null;
 		const metres = Math.hypot( torso.x, torso.y ) / size; // that one image height covers at the performer
 		return new Vector3( ( hips.x - aspect / 2 ) * metres * ( this.mirror ? - 1 : 1 ), 0, - metres * focal( aspect ) );
+
+	}
+
+	/** Which way the head faces, from upright and ahead, or null while it is out of view. */
+	headTurn() {
+
+		if ( ! this.seen( NOSE, LEFT.ear, RIGHT.ear ) ) return null;
+		const { points } = this, middle = this.middle( LEFT.ear, RIGHT.ear );
+		const left = points[ LEFT.ear ].clone().sub( points[ RIGHT.ear ] ), face = points[ NOSE ].clone().sub( middle );
+		return facing( left, face.cross( left ), new Quaternion() ).multiply( new Quaternion().setFromAxisAngle( new Vector3( 1, 0, 0 ), - NOD ) );
 
 	}
 
@@ -178,13 +194,7 @@ export class BodyCapture {
 		const spine = whole ? this.middle( LEFT.shoulder, RIGHT.shoulder ).sub( this.middle( LEFT.hip, RIGHT.hip ) ) : UP;
 		this.hips = whole ? facing( between( RIGHT.hip, LEFT.hip ), spine, new Quaternion() ) : new Quaternion();
 		this.chest = facing( between( RIGHT.shoulder, LEFT.shoulder ), spine, new Quaternion() );
-		this.head = null;
-		if ( this.seen( NOSE, LEFT.ear, RIGHT.ear ) ) {
-
-			const left = between( RIGHT.ear, LEFT.ear ), face = points[ NOSE ].clone().sub( this.middle( LEFT.ear, RIGHT.ear ) );
-			this.head = facing( left, face.cross( left ), new Quaternion() ).multiply( new Quaternion().setFromAxisAngle( new Vector3( 1, 0, 0 ), - NOD ) );
-
-		}
+		this.head = this.headTurn();
 
 		const near = 1 - Math.exp( - delta / .05 ), turn = new Quaternion(), goal = new Vector3(), aim = new Vector3(), local = new Quaternion();
 		for ( const bone of this.bones ) {
@@ -193,7 +203,7 @@ export class BodyCapture {
 			const restParent = this.rest.get( bone.parent )?.quaternion;
 			let target = follow?.turn?.();
 			if ( ! whole && this.legs.has( bone ) ) target = still; // stand on them
-			else if ( follow?.from && this.seen( ...follow.from, ...follow.to ) ) {
+			else if ( ! target && follow?.from && this.seen( ...follow.from, ...follow.to ) ) {
 
 				goal.copy( points[ follow.to[ 0 ] ] );
 				if ( follow.to[ 1 ] ) goal.add( points[ follow.to[ 1 ] ] ).multiplyScalar( .5 );
@@ -203,6 +213,7 @@ export class BodyCapture {
 					// The shortest turn from where the parent carries this limb.
 					aim.subVectors( rest.tail, rest.head ).normalize().applyQuaternion( parent );
 					target = turn.setFromUnitVectors( aim, goal.normalize() ).multiply( parent );
+					follow.roll?.( target, goal );
 
 				}
 
