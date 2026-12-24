@@ -1420,6 +1420,7 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 	--theme-surface: #ffffff;
 	--theme-text: #555555;
 	--theme-accent: #0088ff;
+	--theme-selection: #ff9d45; /* what is selected, in the scene and the timeline */
 	--theme-viewport: #aaaaaa;
 	--theme-keyword: #a626a4;
 	--theme-string: #50a14f;
@@ -3049,7 +3050,7 @@ dialog.channel-chooser::backdrop { background: transparent; }
 }
 .scene-timeline-lanes.panning { cursor: grabbing; }
 .scene-timeline-lanes.boxing, .scene-timeline-lanes.boxing * { cursor: crosshair !important; }
-.timeline-box-select { position: fixed; z-index: 10; box-sizing: border-box; border: 1px dashed var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 12%, transparent); pointer-events: none; }
+.timeline-box-select { position: fixed; z-index: 10; box-sizing: border-box; border: 1px dashed var(--theme-selection); background: color-mix(in srgb, var(--theme-selection) 12%, transparent); pointer-events: none; }
 .scene-timeline-ruler { background: var(--theme-surface); position: sticky; top: 0; z-index: 2; }
 .scene-timeline-ruler > div { cursor: ew-resize; touch-action: none; }
 .scene-timeline-ruler > div > span:not(.scene-timeline-playhead) { position: absolute; top: 3px; pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -3064,7 +3065,7 @@ dialog.channel-chooser::backdrop { background: transparent; }
 #animation .scene-timeline-clip.imported-clip { --clip-color: #a585cf; }
 #animation .scene-timeline-clip.transport-clip { --clip-color: #d9a441; box-sizing: border-box; pointer-events: none; }
 #animation .scene-timeline-row.selected .scene-timeline-clip {
-	border-color: var(--theme-text);
+	border-color: var(--theme-selection);
 	background: color-mix(in srgb, var(--clip-color) 42%, var(--theme-background));
 }
 .curve-editor-brush, .curve-editor-brush > span { position: absolute; box-sizing: border-box; border: 1px solid #ffba62; border-radius: 50%; translate: -50% -50%; pointer-events: none; }
@@ -3092,7 +3093,7 @@ dialog.channel-chooser::backdrop { background: transparent; }
 /* Curve Editor: a channel list beside the curves. */
 .curve-editor-channels { overflow: hidden auto; }
 .curve-editor-channels .dope-sheet-label { position: static; }
-.curve-editor-channel[aria-current="true"] { background: color-mix(in srgb, var(--theme-accent) 24%, transparent); opacity: 1; }
+.curve-editor-channel[aria-current="true"] { background: color-mix(in srgb, var(--theme-selection) 24%, transparent); opacity: 1; }
 .curve-editor-channel.flat { opacity: .4; }
 #animation .curve-editor-part { flex: none; width: 16px; height: 16px; padding: 0; border: 0; background: none; font-size: 10px; font-weight: 700; }
 #animation .curve-editor-part:first-of-type { margin-inline-start: auto; }
@@ -3117,7 +3118,7 @@ dialog.channel-chooser::backdrop { background: transparent; }
 .scene-timeline-strip.imported-clip { --clip-color: #a585cf; }
 .scene-timeline-strip.layered { --clip-color: #6fae6a; }
 .scene-timeline-strip.stretching { --clip-color: #e6a25a; }
-.scene-timeline-strip[aria-pressed="true"] { border-color: var(--theme-text); background: color-mix(in srgb, var(--clip-color) 48%, var(--theme-background)); }
+.scene-timeline-strip[aria-pressed="true"] { border-color: var(--theme-selection); background: color-mix(in srgb, var(--clip-color) 48%, var(--theme-background)); }
 .scene-timeline-strip-name { position: absolute; inset: 0 8px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
 .scene-timeline-strip-edge { position: absolute; top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
 .scene-timeline-strip-edge.start { left: 0; }
@@ -3143,7 +3144,7 @@ dialog.channel-chooser::backdrop { background: transparent; }
 	font-size: 0;
 	touch-action: none;
 }
-#animation .scene-timeline-key[aria-pressed="true"] { background: var(--theme-accent); }
+#animation .scene-timeline-key[aria-pressed="true"] { border-color: var(--theme-selection); background: var(--theme-selection); }
 .imported-clips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px; }
 .imported-clips input[type="range"] { flex-basis: 100%; width: 100%; }
 
@@ -3180,7 +3181,7 @@ body[data-ui-style="compact"] .scene-timeline-label { display: none; }
 }
 #animation .scene-timeline-marker svg { width: 12px; height: 12px; }
 #animation .scene-timeline-marker[aria-pressed="true"] { color: var(--theme-text); }
-#animation .scene-timeline-marker[aria-pressed="true"] svg { color: var(--theme-accent); }
+#animation .scene-timeline-marker[aria-pressed="true"] svg { color: var(--theme-selection); }
 #animation .scene-timeline-key.key-breakdown { width: 7px; height: 7px; border-color: #5fc4dc; }
 #animation .scene-timeline-key.key-movingHold { width: 8px; height: 8px; border-color: #8a8a8a; }
 #animation .scene-timeline-key.key-extreme { width: 10px; height: 10px; border-color: #e5778b; }

@@ -19,14 +19,15 @@ import { bringsTransport } from '../../engine/player/Controls.js';
 import { chainStrips } from '../../engine/animation/StripChain.js';
 import { plantStrips } from '../../engine/animation/PlantFeet.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
-import { simplifyKeys, smoothKeys } from '../../engine/animation/KeyRefine.js';
+import { loopStrips } from '../../engine/animation/KeyLoop.js';
+import { relaxKeys, simplifyKeys, smoothKeys } from '../../engine/animation/KeyRefine.js';
 import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engine/animation/GestureKeys.js';
-import { chosenKeys, copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
+import { chosenKeys, copyKeys, deleteKeys, findKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
 import { pencilBrush } from './modeling/PencilBrush.js?v=live-color';
-import { createCurveEditor } from './animation/CurveEditor.js?v=motion-curves';
-import { animationBrushes } from './animation/CurveSculpt.js?v=motion-curves';
+import { createCurveEditor } from './animation/CurveEditor.js?v=key-menu';
+import { animationBrushes } from './animation/CurveSculpt.js?v=key-menu';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
@@ -123,6 +124,7 @@ function Animation( editor ) {
 	let curves; // the Curve Editor
 	let copiedStrips, trackRows = []; // the Timeline view's channel rows as drawn: { entry, track, lane }
 	let mode = 'timeline';
+	let drawnKeys, drawnStrip;
 	let keySelection = new Map(), copiedKeys, dopeRoot, dopeKey; // the selected keys, and the Dope Sheet's rows
 	const drivers = element( 'div', panel );
 	drivers.className = 'animation-driver-list';
@@ -143,7 +145,8 @@ function Animation( editor ) {
 	const runtime = new TimelineRuntime( context );
 	const trace = new MotionTrace( runtime );
 	let chainOverlap = .5, chainPlants = true;
-	const refineSize = { smooth: .25, exaggerate: 1 }; // seconds
+	const refineSize = { smooth: .25, exaggerate: 1, loop: 1 }; // seconds
+	let simplifyWithin = 1; // percent of how far a channel moves
 	const setting = ( key, fallback ) => editor.config.getKey( 'settings/' + key ) ?? fallback;
 	const markers = () => data().markers || [];
 	let music = null, transportKey, resume = false; // what a playing script plays, such as music, keeps the time
@@ -415,6 +418,19 @@ function Animation( editor ) {
 			[ 'delete', 'Delete', 'delete', shortcut( 'markerDelete' ), none ],
 			[ 'bake', 'Bake Strip to Keys', 'keyframe', '', ! capturedStrips().length ]
 		], null, value => ( { copy: copySelectedKeys, paste: pasteCopiedKeys, duplicate: duplicateKeys, delete: deleteSelectedKeys, bake: bakeStrips } )[ value ](), { menu: true } );
+		if ( targetKeys().length ) {
+
+			ui.heading( none ? 'Refine All Keys' : 'Refine Selected Keys' );
+			ui.segmented( refinements.slice( 0, 2 ), () => false, refineKeys, 'Refine' );
+			ui.segmented( refinements.slice( 2 ), () => false, refineKeys, 'Refine' );
+			ui.number( 'Smooth Over', refineSize.smooth, size => { refineSize.smooth = Math.max( .01, size ); }, { min: .01, step: .05, unit: 's' } );
+			ui.number( 'Exaggerate Over', refineSize.exaggerate, size => { refineSize.exaggerate = Math.max( .01, size ); }, { min: .01, step: .1, unit: 's' } );
+			ui.number( 'Simplify Within', simplifyWithin, size => { simplifyWithin = Math.max( .01, size ); }, { min: .01, step: .5, unit: '%' } );
+			ui.heading( 'Loop Seamlessly' );
+			ui.rows( loops.map( ( [ id, label ] ) => [ id, label, 'loop' ] ), null, loopClips, { menu: true } );
+			ui.number( 'Blend Over', refineSize.loop, size => { refineSize.loop = Math.max( .01, size ); }, { min: .01, step: .1, unit: 's' } );
+
+		}
 		if ( none ) return;
 		ui.heading( 'Interpolation' );
 		const style = ( name, setting ) => value => editKeys( name, ( doc, keys ) => setKeyStyle( doc, keys, { [ setting ]: value } ) );
@@ -425,12 +441,6 @@ function Animation( editor ) {
 		ui.segmented( [ [ 'in', 'Ease In' ], [ 'out', 'Ease Out' ], [ 'inOut', 'In & Out' ] ], () => false, style( 'Set keyframe easing', 'easing' ), 'Easing direction' );
 		ui.heading( 'Bézier Handles' );
 		ui.segmented( HANDLE_TYPES.map( name => [ name, titled( name ) ] ), () => false, style( 'Set keyframe handles', 'handles' ), 'Bézier handles' );
-		ui.heading( 'Refine' );
-		ui.segmented( [ [ 'smooth', 'Smooth' ], [ 'exaggerate', 'Exaggerate' ], [ 'simplify', 'Simplify' ] ], () => false, how => editKeys( { smooth: 'Smooth keyframes', exaggerate: 'Exaggerate keyframes', simplify: 'Simplify keyframes' }[ how ], ( doc, keys ) =>
-			how === 'simplify' ? void simplifyKeys( doc, keys ) : // the selection stays whole, so that undo gives it back
-				smoothKeys( doc, keys, how === 'smooth' ? { amount: .5, size: refineSize.smooth } : { amount: - .25, size: refineSize.exaggerate } ) ), 'Refine' );
-		ui.number( 'Smooth Over', refineSize.smooth, size => { refineSize.smooth = Math.max( .01, size ); }, { min: .01, step: .05, unit: 's' } );
-		ui.number( 'Exaggerate Over', refineSize.exaggerate, size => { refineSize.exaggerate = Math.max( .01, size ); }, { min: .01, step: .1, unit: 's' } );
 		ui.heading( 'Type' );
 		ui.rows( keyTypes, () => false, type => editKeys( 'Set keyframe type', ( doc, keys ) => setKeyStyle( doc, keys, { type } ) ) );
 		ui.divider();
@@ -1183,6 +1193,95 @@ function Animation( editor ) {
 		refresh();
 
 	}
+
+	// Operations work on the selected keys, or with none selected on every key of the selected clips.
+	const refinements = [ [ 'smooth', 'Smooth' ], [ 'relax', 'Relax' ], [ 'simplify', 'Simplify' ], [ 'exaggerate', 'Exaggerate' ] ];
+	const loops = [ [ 'end', 'End Meets Start' ], [ 'start', 'Start Meets End' ], [ 'middle', 'Meet in the Middle' ], [ 'mirror', 'Back and Forth' ] ];
+	const keyedClips = () => data().clips.filter( entry => ( strips.has( entry.id ) || ! strips.size && entry.id === selection ) && clipTracks( data(), entry ).length );
+	const targetKeys = () => keySelection.size ? [ ...keySelection.values() ] : findKeys( data(), { strips: keyedClips().map( entry => entry.id ) } );
+	const countKeys = groups => groups.reduce( ( sum, { times } ) => sum + times.size, 0 );
+	const keyCount = count => count + ( count === 1 ? ' key' : ' keys' );
+
+	function refineKeys( how, groups = targetKeys() ) {
+
+		if ( ! groups.length || recording ) return;
+		const label = refinements.find( ( [ id ] ) => id === how )[ 1 ], count = countKeys( groups );
+		let left;
+		modify( label + ' keyframes', doc => {
+
+			if ( how === 'simplify' ) left = countKeys( simplifyKeys( doc, groups, { round: true, distance: simplifyWithin / 100, angle: simplifyWithin } ) ); // the selection stays whole, so that undo gives it back
+			else if ( how === 'relax' ) relaxKeys( doc, groups );
+			else smoothKeys( doc, groups, how === 'smooth' ? { amount: .5, size: refineSize.smooth } : { amount: - .25, size: refineSize.exaggerate } );
+
+		} );
+		notice( label + ': ' + keyCount( count ) + ( left === undefined ? '' : ' to ' + left ) );
+
+	}
+
+	// Loops close whole clips: with one channel left out, the clip would still jump.
+	function loopClips( how, ids = keySelection.size ? [ ...new Set( [ ...keySelection.values() ].map( group => group.strip ) ) ] : keyedClips().map( entry => entry.id ) ) {
+
+		if ( ! ids.length || recording ) return;
+		const doc = structuredClone( data() );
+		try {
+
+			const count = loopStrips( doc, ids, { mode: how, blend: refineSize.loop } );
+			if ( ! count ) return notice( 'A loop needs two keys on a channel' );
+			// Where every key of a channel was selected, the ones a loop adds are too.
+			const keysOf = ( doc, { strip, channel } ) => clipTracks( doc, findStrip( doc, strip ) ).find( track => targetId( track.target ) === channel )?.keys ?? [];
+			const kept = [ ...keySelection.values() ].map( group => group.times.size === keysOf( data(), group ).length ? { ...group, times: new Set( keysOf( doc, group ).map( key => key.time ) ) } : group );
+			commit( doc, 'Loop seamlessly' );
+			keySelection = selectionOf( kept );
+			refresh();
+			notice( 'Loop: ' + count + ( count === 1 ? ' channel' : ' channels' ) );
+
+		} catch ( error ) {
+
+			notice( error.message );
+
+		}
+
+	}
+
+	// The right-click menu of keys and clips, here and on a motion curve in the
+	// scene. curve names the channel under the pointer: its keys are what the
+	// operations use unless some of them are selected.
+	function openKeyMenu( position, curve, more = [] ) {
+
+		if ( recording ) return;
+		const own = curve && ! keySelection.has( groupId( curve.strip, curve.channel ) );
+		const groups = own ? findKeys( data(), { strips: [ curve.strip ], channels: [ curve.channel ] } ) : targetKeys(), some = ! own && keySelection.size > 0;
+		const ids = own ? [ curve.strip ] : undefined, count = countKeys( groups ), none = ! count;
+		const names = keyedClips().map( entry => entry.name ), title = some ? keyCount( count ) + ' selected' : none ? 'Timeline' : 'All ' + keyCount( count ) + ( own ? '' : ' of ' + ( names.length === 1 ? names[ 0 ] : names.length + ' clips' ) );
+		const style = ( label, setting, value ) => ( { label, run: () => modify( 'Set keyframe ' + setting, doc => { setKeyStyle( doc, groups, { [ setting ]: value } ); } ) } );
+		const actions = none ? [] : [
+			...refinements.map( ( [ id, label ] ) => ( { label, run: () => refineKeys( id, groups ) } ) ),
+			{ label: 'Loop Seamlessly', children: loops.map( ( [ id, label ] ) => ( { label, run: () => loopClips( id, ids ) } ) ) },
+			{ label: 'Interpolation', children: [ [ 'linear', 'Linear' ], [ 'ease', 'Ease' ], [ 'bezier', 'Bézier' ], [ 'hold', 'Hold' ] ].map( ( [ value, label ] ) => style( label, 'interpolation', value ) ) },
+			{ label: 'Bézier Handles', children: HANDLE_TYPES.map( value => style( value[ 0 ].toUpperCase() + value.slice( 1 ), 'handles', value ) ) }
+		];
+		if ( some ) actions.push( ...[ [ 'Copy Keys', copySelectedKeys ], [ 'Duplicate Keys', duplicateKeys ], [ 'Delete Keys', deleteSelectedKeys ] ].map( ( [ label, run ] ) => ( { label, run, section: 'Edit' } ) ) );
+		else if ( ! curve && ! showsKeys() && strips.size ) actions.push( ...[ [ 'Copy Clip', copySelectedStrips ], [ 'Duplicate Clip', () => duplicateStrips( false ) ], [ 'Split at Playhead', splitStrips ], [ 'Delete Clip', deleteStrips ] ].map( ( [ label, run ] ) => ( { label, run, section: 'Clip' } ) ) );
+		if ( capturedStrips().length && ! curve ) actions.push( { label: 'Bake Strip to Keys', section: 'Clip', run: bakeStrips } );
+		if ( copiedStrips && ! showsKeys() ) actions.push( { label: 'Paste Clip at Playhead', section: 'Edit', run: pasteCopiedStrips } );
+		else if ( copiedKeys ) actions.push( { label: 'Paste Keys at Playhead', section: 'Edit', run: pasteCopiedKeys } );
+		if ( own ) actions.push( { label: 'Select All Keys', section: 'Select', run: () => selectKeys( selectionOf( groups ), 'set' ) } );
+		else if ( ! curve ) actions.push( { label: 'Select All', section: 'Select', run: () => selectAllIn( 'all' ) }, { label: 'Select None', section: 'Select', run: () => selectAllIn( 'none' ) } );
+		editor.contextMenu.show( title, [ ...actions, ...more ], position );
+
+	}
+
+	lanes.addEventListener( 'contextmenu', event => {
+
+		if ( event.target.closest( 'input, select, textarea' ) || mode === 'drivers' ) return;
+		event.preventDefault();
+		event.stopPropagation();
+		// As in the outliner, a clip that isn't selected becomes the selection first.
+		const id = event.target.closest( '[data-strip]' )?.dataset.strip;
+		if ( id && ! recording && ! strips.has( id ) ) chooseStrips( [ id ] );
+		openKeyMenu( { x: event.clientX, y: event.clientY } );
+
+	} );
 
 	function deleteSelectedKeys() {
 
@@ -2709,6 +2808,13 @@ function Animation( editor ) {
 	function refresh() {
 
 		syncKeys();
+		// The scene's motion curves show the same selection.
+		if ( drawnKeys !== keySelection || drawnStrip !== selection ) {
+
+			[ drawnKeys, drawnStrip ] = [ keySelection, selection ];
+			editor.motionCurves?.draw();
+
+		}
 		syncHeader();
 		const previous = targetSelect.value;
 		const selectedObjects = editor.selected ? [ editor.selected ] : editor.selector.selection;
@@ -2969,7 +3075,7 @@ function Animation( editor ) {
 		// The keys and curves that the scene's motion curves share with the timeline's views.
 		get keySelection() { return keySelection; },
 		get activeStrip() { return clip()?.id; },
-		selectKeys, activateKey,
+		selectKeys, activateKey, openKeyMenu,
 		setKeys: ( name, edits ) => modify( name, doc => {
 
 			for ( const { strip, channel, keys } of edits ) clipTracks( doc, findStrip( doc, strip ) ).find( track => targetId( track.target ) === channel ).keys = keys;

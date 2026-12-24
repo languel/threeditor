@@ -7,7 +7,7 @@ import { dot, points, setPoints } from '../Viewport.Origins.js?v=motion-paths';
 // object travels around the playhead, with a dot per frame so that spacing shows
 // speed, and ghosts, the poses of the selected figures before and after it.
 
-const BEFORE = new THREE.Color( 0xffa84d ), AFTER = new THREE.Color( 0x65b5ff ), NOW = new THREE.Color( 0xffffff );
+const BEFORE = new THREE.Color( 0xa9b1ba ), AFTER = new THREE.Color( 0x65b5ff ), NOW = new THREE.Color( 0xffffff );
 
 function lines() {
 

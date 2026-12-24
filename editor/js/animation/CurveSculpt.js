@@ -1,3 +1,4 @@
+import { fitSlopes } from '../../../engine/animation/KeyRefine.js';
 import { clipCycle, clipScale, clipSourceTime, handleSlope, putKey } from '../../../engine/animation/TimelineData.js';
 import { curveParts, fromCurve, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
 import { meetEnds } from '../modeling/CurveRedraw.js?v=motion-curves';
@@ -102,30 +103,6 @@ export function simplifyKeys( track, pixelsOf, cursor, radius, strength, near ) 
 		return { ...key, interpolation: after ? 'bezier' : key.interpolation, handles: 'free', inTangent: single ? incoming[ 0 ] : incoming, outTangent: single ? outgoing[ 0 ] : outgoing };
 
 	} );
-
-}
-
-// The slopes at two times that make a cubic best follow valueOf( time ) between them.
-export function fitSlopes( valueOf, from, to ) {
-
-	const length = to - from, read = time => [ valueOf( time ) ].flat(), first = read( from ), last = read( to );
-	let aa = 0, ab = 0, bb = 0;
-	const a = first.map( () => 0 ), b = first.map( () => 0 ), count = 24;
-	for ( let n = 1; n < count; n ++ ) {
-
-		const u = n / count, out = u * ( 1 - u ) ** 2 * length, into = u * u * ( u - 1 ) * length, ease = u * u * ( 3 - 2 * u );
-		aa += out * out; ab += out * into; bb += into * into;
-		read( from + u * length ).forEach( ( value, part ) => {
-
-			const rest = value - first[ part ] - ( last[ part ] - first[ part ] ) * ease;
-			a[ part ] += out * rest;
-			b[ part ] += into * rest;
-
-		} );
-
-	}
-	const size = aa * bb - ab * ab;
-	return [ a.map( ( value, part ) => ( value * bb - b[ part ] * ab ) / size ), b.map( ( value, part ) => ( value * aa - a[ part ] * ab ) / size ) ];
 
 }
 

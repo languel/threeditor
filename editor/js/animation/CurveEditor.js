@@ -3,7 +3,7 @@ import { curveParts, curveUnit, keyCurves, toCurve, trackValue } from '../../../
 import { sculptModifiers } from '../modeling/SculptBrush.js?v=round-simplify';
 import { nearestPlace } from '../modeling/CurveRedraw.js?v=motion-curves';
 import { stabilizePointer } from '../modeling/PencilStroke.js?v=pencil-placement';
-import { redrawTrack, sculptTrack } from './CurveSculpt.js?v=motion-curves';
+import { redrawTrack, sculptTrack } from './CurveSculpt.js?v=key-menu';
 import { firstAt, sceneTimes } from './DopeRows.js';
 
 const COLORS = [ '#f0605d', '#7fcb5c', '#5a9cf5', '#e0c050' ];
@@ -154,7 +154,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		collect();
 		if ( ! range && ! preview ) fit();
 		const ctx = canvas.getContext( '2d' ), theme = getComputedStyle( canvas );
-		const text = theme.color, ground = theme.getPropertyValue( '--theme-background' ).trim() || '#222', accent = theme.getPropertyValue( '--theme-accent' ).trim() || '#56b6ff';
+		const text = theme.color, picked = theme.getPropertyValue( '--theme-selection' ).trim() || '#ff9d45', ground = theme.getPropertyValue( '--theme-background' ).trim() || '#222', accent = theme.getPropertyValue( '--theme-accent' ).trim() || '#56b6ff';
 		ctx.setTransform( ratio, 0, 0, ratio, 0, 0 );
 		ctx.clearRect( 0, 0, w, room );
 		ctx.font = '11px system-ui';
@@ -227,7 +227,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		for ( const { part, at, value, chosen } of points ) {
 
 			if ( crowded && ! chosen ) continue;
-			ctx.fillStyle = chosen ? '#fff' : ground;
+			ctx.fillStyle = chosen ? picked : ground;
 			ctx.strokeStyle = color( part );
 			ctx.beginPath();
 			ctx.arc( toX( at ), toY( value ), chosen ? 4.5 : 3.5, 0, 2 * Math.PI );
@@ -248,7 +248,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		if ( box ) {
 
 			const area = [ Math.min( box.x, box.toX ), Math.min( box.y, box.toY ), Math.abs( box.toX - box.x ), Math.abs( box.toY - box.y ) ];
-			ctx.strokeStyle = ctx.fillStyle = accent;
+			ctx.strokeStyle = ctx.fillStyle = picked;
 			ctx.globalAlpha = .15;
 			ctx.fillRect( ...area );
 			ctx.globalAlpha = 1;

@@ -94,7 +94,7 @@ export function createBoneHelper( editor, bone ) {
 		this.matrix.copy( bone.matrixWorld ).scale( scale.setScalar( rest.length ) );
 		this.matrixWorldNeedsUpdate = true;
 		const pinned = armatureOf( bone )?.userData.armature.pins?.includes( bone.uuid );
-		this.material.color.setHex( editor.selected === bone ? 0x65b5ff : editor.selector.selection.includes( bone ) ? 0x4089c1 : pinned ? 0xffa84d : 0xaeb8c8 );
+		this.material.color.setHex( editor.selected === bone ? 0xffbd66 : editor.selector.selection.includes( bone ) ? 0xff8a24 : pinned ? 0x5fd0b0 : 0xaeb8c8 );
 		const visible = helper.visible && editor.selector.selection.includes( bone ) && rest.deform !== false &&
 			armatureOf( bone )?.userData.armature.showBoneEnvelopes;
 		if ( visible && guideRest !== rest ) {
@@ -151,7 +151,7 @@ export function createBoneHelper( editor, bone ) {
 
 			marker.visible = !! editing && ( part === 'tail' || ! rest.connected || ! boneVisibleInCollections( bone.parent ) );
 			const active = editing && editor.selector.selection.includes( bone ) && ( workspace.part === 'body' || workspace.part === part );
-			marker.material.color.setHex( active ? 0x65b5ff : 0xaeb8c8 );
+			marker.material.color.setHex( active ? 0xffbd66 : 0xaeb8c8 );
 
 		}
 		update.call( this, force );

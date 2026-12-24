@@ -7,7 +7,8 @@ import { addStrip, duplicateLinked, editStrip, editTrack, INTERPOLATIONS, makeAc
 import { MODIFIERS, setModifiers } from '../../../engine/animation/TimelineCurves.js';
 import { EASING_DIRECTIONS } from '../../../engine/animation/Easing.js';
 import { deleteKeys, findKeys, HANDLE_TYPES, KEY_TYPES, keySpan, moveKeys, setKeyStyle } from '../../../engine/animation/TimelineKeys.js';
-import { simplifyKeys, smoothKeys } from '../../../engine/animation/KeyRefine.js';
+import { LOOP_MODES, loopStrips } from '../../../engine/animation/KeyLoop.js';
+import { relaxKeys, simplifyKeys, smoothKeys } from '../../../engine/animation/KeyRefine.js';
 import { EXTRAPOLATION } from '../../../engine/animation/TimelineStrips.js';
 
 // Agent tools for the timeline. Each one is the same edit the Nonlinear
@@ -96,20 +97,24 @@ export function addTimelineTools( editor, add ) {
 		return planted.map( ( { object, strip, steps, slide } ) => ( { object, strip: strip?.id, steps, slide } ) );
 
 	} );
-	add( 'timeline_refine_keys', 'Smooth, exaggerate or simplify keyframes: every key of the given strips, or only those on some targets or between two scene times. smooth pulls keys toward the average around them, exaggerate pushes them away from it, and simplify removes keys that straight interpolation recreates. Captured motion needs timeline_bake_strip first. Supports undo.', {
+	add( 'timeline_refine_keys', 'Smooth, exaggerate, relax or simplify keyframes: every key of the given strips, or only those on some targets or between two scene times. smooth pulls keys toward the average around them, exaggerate pushes them away from it, relax evens the speed along the path between them, and simplify removes keys that straight interpolation recreates, or with round, that smooth curves do. Captured motion needs timeline_bake_strip first. Supports undo.', {
 		strips: { type: 'array', items: str, minItems: 1 }, targets: { type: 'array', items: target }, from: number( 'First scene second to include' ), to: number( 'Last scene second to include' ),
-		operation: { type: 'string', enum: [ 'smooth', 'exaggerate', 'simplify' ] }, amount: number( 'smooth: 0 to 1, default 0.5. exaggerate: 0.25 makes departures from the average a quarter larger, the default', { minimum: 0 } ),
+		operation: { type: 'string', enum: [ 'smooth', 'exaggerate', 'relax', 'simplify' ] }, round: flag, amount: number( 'smooth and relax: 0 to 1, default 0.5. exaggerate: 0.25 makes departures from the average a quarter larger, the default', { minimum: 0 } ),
 		size: number( 'Seconds on each side to average over. Default 0.25 to smooth and 1 to exaggerate', { exclusiveMinimum: 0 } ),
 		angle: number( 'simplify: largest rotation error in degrees. Default 1', { minimum: 0 } ), distance: number( 'simplify: largest other error, as a share of how far the channel moves. Default 0.01', { minimum: 0 } )
-	}, [ 'strips', 'operation' ], ( { strips, targets, from, to, operation, amount, size, angle, distance } ) => editor.timeline.edit( operation[ 0 ].toUpperCase() + operation.slice( 1 ) + ' keyframes', doc => {
+	}, [ 'strips', 'operation' ], ( { strips, targets, from, to, operation, amount, size, angle, distance, round } ) => editor.timeline.edit( operation[ 0 ].toUpperCase() + operation.slice( 1 ) + ' keyframes', doc => {
 
 		const keys = findKeys( doc, { strips, channels: targets?.map( targetId ), from, to } ), span = keySpan( doc, keys );
 		if ( ! span ) throw new Error( 'No keyframes match. Captured motion has none until timeline_bake_strip turns it into keys.' );
-		if ( operation === 'simplify' ) return { before: span.count, after: keySpan( doc, simplifyKeys( doc, keys, { angle, distance } ) ).count };
-		smoothKeys( doc, keys, operation === 'smooth' ? { amount, size } : { amount: - ( amount ?? .25 ), size: size ?? 1 } );
+		if ( operation === 'simplify' ) return { before: span.count, after: keySpan( doc, simplifyKeys( doc, keys, { angle, distance, round } ) ).count };
+		if ( operation === 'relax' ) relaxKeys( doc, keys, { amount } );
+		else smoothKeys( doc, keys, operation === 'smooth' ? { amount, size } : { amount: - ( amount ?? .25 ), size: size ?? 1 } );
 		return { changed: span.count };
 
 	} ) );
+	add( 'timeline_loop_strips', 'Make strips repeat without a jump: every keyed channel, rotations included, ends as it begins, in value and speed. end moves the end to the start, start the start to the end, middle both halfway, and mirror adds the motion again backwards. Captured motion needs timeline_bake_strip first. Supports undo.', {
+		strips: { type: 'array', items: str, minItems: 1 }, mode: { type: 'string', enum: LOOP_MODES }, blend: number( 'Seconds of recorded motion that bend to meet the other end. Default 1', { exclusiveMinimum: 0 } )
+	}, [ 'strips' ], ( { strips, mode, blend } ) => editor.timeline.edit( 'Loop seamlessly', doc => ( { channels: loopStrips( doc, strips, { mode, blend } ) } ) ) );
 	add( 'timeline_edit_track', 'Name, mute or solo a track (layer). While any track is solo, only solo tracks play. Supports undo.', {
 		layer: { type: 'integer' }, name: str, mute: flag, solo: flag
 	}, [ 'layer' ], ( { layer, ...patch } ) => editor.timeline.edit( 'Edit track', doc => editTrack( doc, layer, patch ) ) );

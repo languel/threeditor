@@ -3,7 +3,8 @@ import { clipCycle, clipScale, clipSourceTime, handleSlope, valueAt } from '../.
 import { redrawStretch, strokeFractions } from '../modeling/CurveRedraw.js?v=motion-curves';
 import { smoothPencilStroke } from '../modeling/PencilStroke.js?v=pencil-placement';
 import { brushOffset, brushWeight } from '../modeling/SculptBrush.js?v=round-simplify';
-import { brushedKeys, fitSlopes, keyTimes, redrawTrack, resampleKeys, simplifyKeys } from './CurveSculpt.js?v=motion-curves';
+import { fitSlopes } from '../../../engine/animation/KeyRefine.js';
+import { brushedKeys, keyTimes, redrawTrack, resampleKeys, simplifyKeys } from './CurveSculpt.js?v=key-menu';
 
 // Editing a position track as a curve in space. There is no second curve: its
 // points are the track's keys, placed in the world, and every edit returns a

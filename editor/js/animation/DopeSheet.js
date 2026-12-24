@@ -130,7 +130,7 @@ export function createDopeSheet( scroller, { select, activate, move, snap, notic
 		if ( canvas.width !== pixels[ 0 ] ) canvas.width = pixels[ 0 ];
 		if ( canvas.height !== pixels[ 1 ] ) canvas.height = pixels[ 1 ];
 		const ctx = canvas.getContext( '2d' ), theme = getComputedStyle( canvas );
-		const text = theme.color, accent = theme.getPropertyValue( '--theme-accent' ).trim() || '#56b6ff', ground = theme.getPropertyValue( '--theme-background' ).trim() || '#222';
+		const text = theme.color, picked = theme.getPropertyValue( '--theme-selection' ).trim() || '#ff9d45', accent = theme.getPropertyValue( '--theme-accent' ).trim() || '#56b6ff', ground = theme.getPropertyValue( '--theme-background' ).trim() || '#222';
 		ctx.setTransform( ratio, 0, 0, ratio, 0, 0 );
 		ctx.clearRect( 0, 0, w, height );
 		const first = Math.floor( top / ROW ), last = Math.min( rows.length, Math.ceil( bottom / ROW ) );
@@ -162,17 +162,17 @@ export function createDopeSheet( scroller, { select, activate, move, snap, notic
 			const chosen = selectedTimes( row );
 			if ( ! chosen.length ) continue;
 			ctx.globalAlpha = 1;
-			drawKeys( ctx, chosen, y + ROW / 2, { fill: accent, stroke: ground, map: change?.map } );
+			drawKeys( ctx, chosen, y + ROW / 2, { fill: picked, stroke: ground, map: change?.map } );
 
 		}
 		if ( box ) {
 
 			const x = Math.min( box.x, box.toX ), y = Math.min( box.y, box.toY ) - top;
 			ctx.globalAlpha = .15;
-			ctx.fillStyle = accent;
+			ctx.fillStyle = picked;
 			ctx.fillRect( x, y, Math.abs( box.toX - box.x ), Math.abs( box.toY - box.y ) );
 			ctx.globalAlpha = 1;
-			ctx.strokeStyle = accent;
+			ctx.strokeStyle = picked;
 			ctx.strokeRect( x + .5, y + .5, Math.abs( box.toX - box.x ), Math.abs( box.toY - box.y ) );
 
 		}

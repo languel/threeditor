@@ -60,7 +60,10 @@ function ContextMenu( editor, viewport ) {
 		if ( ! directClick || editor.flyControls?.active || editor.modalTransform?.active || editor.modeling?.gesture ||
 			performance.now() < ( editor.suppressContextMenuUntil || 0 ) ) return;
 		pointer = { x: event.clientX, y: event.clientY };
-		openObject( pointer );
+		// A motion curve goes first; the object's own menu is in its last entry.
+		const curve = editor.motionCurves?.under( event ), at = pointer;
+		if ( curve ) editor.timeline.openKeyMenu( at, curve, [ { label: 'Object Menu…', section: 'Object', run: () => openObject( at ) } ] );
+		else openObject( at );
 
 	}, true );
 	window.addEventListener( 'pointercancel', event => {

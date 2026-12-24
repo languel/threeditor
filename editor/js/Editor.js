@@ -13,7 +13,7 @@ import { cameraControllerSettings } from './CameraControllerScript.js';
 
 import { Config } from './Config.js?v=motion-curves';
 import { Loader } from './Loader.js?v=pose-grab';
-import { createBoneHelper } from './rigging/ArmatureHelper.js?v=pose-grab';
+import { createBoneHelper } from './rigging/ArmatureHelper.js?v=key-menu';
 import { releaseArmatureGeometry } from '../../engine/rigging/ArmatureDeformation.js';
 import { releaseSceneGeometry } from '../../engine/nodes/SceneGeometryNodes.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';

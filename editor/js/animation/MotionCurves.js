@@ -8,9 +8,9 @@ import { stabilizePointer } from '../modeling/PencilStroke.js?v=pencil-placement
 import { sculptModifiers } from '../modeling/SculptBrush.js?v=round-simplify';
 import { rayToView } from '../modeling/SurfacePicking.js?v=pivots-1';
 import { cleanView } from '../ViewportShading.js?v=overlays';
-import { animationBrushes } from './CurveSculpt.js?v=motion-curves';
+import { animationBrushes } from './CurveSculpt.js?v=key-menu';
 import { groupId } from './DopeRows.js';
-import { motionKeys, motionLine, motionSpan, moveMotion, redrawMotion, sculptMotion, slideMotion } from './MotionCurveEdit.js?v=motion-curves';
+import { motionKeys, motionLine, motionSpan, moveMotion, redrawMotion, sculptMotion, slideMotion } from './MotionCurveEdit.js?v=key-menu';
 
 // The motion of the selected objects, drawn in the scene as curves and edited
 // there with the scene's own tools. Each curve is a position track on the
@@ -22,7 +22,8 @@ import { motionKeys, motionLine, motionSpan, moveMotion, redrawMotion, sculptMot
 // moves the playhead. The Sculpt brush in Object Mode and the Pencil's Redraw
 // tool take the nearest curve, and B holds it, as with other curves.
 
-const BEFORE = '#ffa84d', AFTER = '#65b5ff', HELD = '#ffae66', AIMED = '#ffe098';
+// Orange means selected, so the past is gray.
+const BEFORE = '#a9b1ba', AFTER = '#65b5ff', CHOSEN = '#ff9d45', HELD = '#ffae66', AIMED = '#ffe098';
 const REACH = 9, DRAW_REACH = 24, LIMIT = 60;
 const brushes = new Set( [ ...animationBrushes.map( ( [ id ] ) => id ), 'relax' ] );
 
@@ -254,6 +255,14 @@ export class MotionCurves {
 
 		}
 		return best;
+
+	}
+
+	// The curve that a right-click opens the menu of.
+	under( event ) {
+
+		const { editor } = this, frame = ! this.drag && ! editor.timeline?.recording && event.target === editor.renderer?.domElement && editor.viewLayout.at( event.clientX, event.clientY );
+		return frame?.director ? this.pick( event, frame, REACH )?.curve : undefined;
 
 	}
 
@@ -623,11 +632,11 @@ export class MotionCurves {
 
 			const pixel = screen.points[ i ], picked = !! chosen?.has( keys[ i ].time ), ringed = hovered === keys[ i ].time;
 			if ( ! pixel || ! curve.selected && ! ringed || crowded && ! picked && ! ringed ) return;
-			ctx.fillStyle = picked ? '#fff' : '#222';
-			ctx.strokeStyle = point.at <= now + 1e-6 ? BEFORE : AFTER;
+			ctx.fillStyle = picked ? CHOSEN : '#222';
+			ctx.strokeStyle = picked ? crowded ? CHOSEN : '#fff' : point.at <= now + 1e-6 ? BEFORE : AFTER;
 			ctx.lineWidth = 2;
 			ctx.beginPath();
-			ctx.arc( ...pixel, picked ? 5 : 4, 0, 2 * Math.PI );
+			ctx.arc( ...pixel, picked ? crowded ? 2.5 : 5 : 4, 0, 2 * Math.PI );
 			ctx.fill();
 			ctx.stroke();
 			if ( ! ringed ) return;

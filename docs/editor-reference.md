@@ -98,7 +98,7 @@ In Logic Nodes, **Armature Bone** finds a bone by name, UUID, or zero-based hier
 
 In **Pose Mode**, drag a joint in the viewport and the body follows. A hand or foot bends its limb, and the shoulder and back lean in once the arm is straight. The hips carry the body over feet that are on the floor. The chest, neck, and head bend the back as a curve. An elbow or knee swings while its hand or foot is held. Hold **Alt** during the drag to move toward or away from you, and press **Escape** to cancel. Each drag is one undo step and works with Auto Key.
 
-To keep a hand or foot in place, select it and click **Pin or Unpin Hand or Foot** in the tool options. Pinned bones are orange and are saved with the project. A drag stops where a pin would have to give. **Joint Limits** stops shoulders, hips, wrists, ankles, and the head at the range of a body. Captured poses already past that range are not snapped back. Turn off **Grab Joints** to box-select over a figure.
+To keep a hand or foot in place, select it and click **Pin or Unpin Hand or Foot** in the tool options. Pinned bones are green and are saved with the project. A drag stops where a pin would have to give. **Joint Limits** stops shoulders, hips, wrists, ankles, and the head at the range of a body. Captured poses already past that range are not snapped back. Turn off **Grab Joints** to box-select over a figure.
 
 Whole-body dragging needs a humanoid with recognizable hand and foot names. Other armatures turn or move the bone you drag.
 
