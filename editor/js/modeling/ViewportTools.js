@@ -1,5 +1,6 @@
 import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=live-simplify';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
+import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
@@ -8,7 +9,7 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=live-simplify';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanView } from '../ViewportShading.js?v=overlays';
-import { formatCombo } from '../Keymap.js?v=curve-sculpt';
+import { formatCombo } from '../Keymap.js?v=curve-redraw';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=adjust-panel';
 import * as THREE from 'three';
@@ -880,6 +881,7 @@ export class ViewportTools {
 
 			const tools = [
 				[ 'vector', 'Draw editable stroke', 'freehandDraw' ],
+				[ 'redraw', 'Redraw curves', 'toolPath' ],
 				[ 'splats', 'Draw Pencil splats', 'pencilSplats' ],
 				[ 'texture', 'Paint mesh texture', 'brush' ],
 				[ 'erase', 'Erase mesh texture', 'erase' ],
@@ -911,7 +913,8 @@ export class ViewportTools {
 			}
 			this.quickPencilPalette = brushPalette( this.editor, parent, () => { this.detailPencilPalette?.refresh(); this.draw(); }, {
 				singleRow: true, quick: true,
-				addPlacementControls: this.pencilUsesPlacement() ? controls => this.buildPencilAttachmentControls( controls, true ) : undefined
+				addPlacementControls: this.pencilUsesPlacement() ? controls => this.buildPencilAttachmentControls( controls, true ) :
+					this.pencilTool === 'redraw' ? controls => this.buildPencilLock( controls ) : undefined
 			} );
 
 		} else {
@@ -969,15 +972,35 @@ export class ViewportTools {
 
 	}
 
+	buildPencilLock( controls ) {
+
+		this.pencilChoiceControls = controls;
+		this.pencilReferenceButton = modelButton( controls, 'Lock or release Pencil reference', 'lock', () => this.togglePencilReference() );
+		this.refreshPencilReferenceButton();
+
+	}
+
+	// After Pencil settings change elsewhere, such as in the Curve Editor.
+	refreshPencil() {
+
+		for ( const palette of [ 'quickPencilPalette', 'detailPencilPalette' ] ) this[ palette ]?.refresh();
+		this.draw();
+
+	}
+
+	togglePencilRedraw() {
+
+		const redrawing = this.mode === 'pencil' && this.pencilTool === 'redraw';
+		this.pencilTool = redrawing ? 'vector' : 'redraw';
+		if ( this.mode !== 'pencil' ) return this.setMode( 'pencil' );
+		this.buildOptions();
+		this.draw();
+
+	}
+
 	buildPencilAttachmentControls( controls, quick = false ) {
 
-		if ( quick ) {
-
-			this.pencilChoiceControls = controls;
-			this.pencilReferenceButton = modelButton( controls, 'Lock or release Pencil reference', 'lock', () => this.togglePencilReference() );
-			this.refreshPencilReferenceButton();
-
-		}
+		if ( quick ) this.buildPencilLock( controls );
 		this.pencilChoice( controls, 'Pencil attachment target', 'settings/pencilStrokeDepth', [
 			[ 'off', 'No attachment', 'unlink' ], [ 'segment', 'Any segment', 'link' ],
 			[ 'first', 'Stroke starts', 'pivotOrigin' ], [ 'ends', 'Stroke ends', 'splitTool' ]
@@ -1146,9 +1169,10 @@ export class ViewportTools {
 		if ( mode === 'pencil' ) {
 
 			this.detailPencilPalette = brushPalette( this.editor, host, () => { this.quickPencilPalette?.refresh(); this.draw(); }, {
-				strokeOptions: this.pencilUsesPlacement(), curveCleanup: this.pencilTool === 'vector', dabSpacing: this.pencilTool !== 'vector',
+				strokeOptions: this.pencilUsesPlacement() || this.pencilTool === 'redraw', curveCleanup: [ 'vector', 'redraw' ].includes( this.pencilTool ),
+				dabSpacing: ! [ 'vector', 'redraw' ].includes( this.pencilTool ),
 				taper: this.pencilUsesPlacement(),
-				addStrokeControls: controls => { this.buildPencilAttachmentControls( controls ); this.buildPencilStrokeControls( controls ); }
+				addStrokeControls: this.pencilTool === 'redraw' ? undefined : controls => { this.buildPencilAttachmentControls( controls ); this.buildPencilStrokeControls( controls ); }
 			} );
 
 		} else if ( mode === 'measure' ) {
@@ -1236,7 +1260,7 @@ export class ViewportTools {
 
 	get canLockPencilReference() {
 
-		return this.mode === 'pencil' && this.pencilUsesPlacement() && ! this.pointer &&
+		return this.mode === 'pencil' && ( this.pencilUsesPlacement() || this.pencilTool === 'redraw' ) && ! this.pointer &&
 			! this.editor.modalTransform?.active && ! this.editor.flyControls?.active && ! this.editor.editWorkspace?.exclusive;
 
 	}
@@ -1269,6 +1293,16 @@ export class ViewportTools {
 		const { x, y } = pointer;
 		const { scene } = this.editor;
 		scene.updateMatrixWorld( true );
+		if ( this.pencilTool === 'redraw' ) {
+
+			const curve = this.pickRedraw( frame, x, y );
+			if ( curve ) this.pencilReference = { object: curve.object, ground: false, path: true, normal: null, point: curve.object.worldToLocal( curve.point.clone() ) };
+			this.status.textContent = curve ? '' : 'Point at a curve to hold it.';
+			this.refreshPencilReferenceButton();
+			this.draw();
+			return;
+
+		}
 		const surface = this.brushSurface( { surfaces: paintSurfaces( scene ), diameter: pencilBrush( this.editor ).size }, frame, x, y, true, true );
 		const path = this.pickPencilStroke( frame, x, y, 16, 'segment' );
 		const depth = point => -point.clone().applyMatrix4( frame.camera.matrixWorldInverse ).z;
@@ -1588,8 +1622,8 @@ export class ViewportTools {
 				const pencil = this.mode === 'pencil';
 				const style = pencilBrush( this.editor );
 				const brush = pencil ? {
-					output: { vector: 'vector', splats: 'splat', eraseStroke: 'eraseStroke' }[ this.pencilTool ] || 'texture',
-					erase: this.pencilTool === 'erase', color: style.color, diameter: this.pencilTool === 'vector' ? 6 : style.size,
+					output: { vector: 'vector', splats: 'splat', eraseStroke: 'eraseStroke', redraw: 'redraw' }[ this.pencilTool ] || 'texture',
+					erase: this.pencilTool === 'erase', color: style.color, diameter: [ 'vector', 'redraw' ].includes( this.pencilTool ) ? 6 : style.size,
 					opacity: style.strength, hardness: style.hardness, aspect: style.aspect, angle: style.angle,
 					grain: style.grain, grainScale: style.grainScale, grainPattern: style.grainPattern,
 					pressureSize: style.pressureSize, pressureOpacity: style.pressureOpacity,
@@ -1597,13 +1631,21 @@ export class ViewportTools {
 				} : this.brush;
 				const { output, diameter } = brush;
 				const pressure = pencil ? brushPressure( event ) : Math.max( .12, brushPressure( event ) );
-				const spacing = output === 'vector' ? diameter : Math.max( 1, diameter * ( pencil ? style.spacing ?? .12 : brush.spacing ?? .25 ) );
+				const spacing = [ 'vector', 'redraw' ].includes( output ) ? diameter : Math.max( 1, diameter * ( pencil ? style.spacing ?? .12 : brush.spacing ?? .25 ) );
+				const target = output === 'redraw' && this.pickRedraw( frame, x, y );
+				if ( output === 'redraw' && ! target ) {
+
+					this.status.textContent = 'Start on a path or Pencil stroke, or point at one and press B to hold it.';
+					return;
+
+				}
 				const placement = pencil ? this.editor.modeling.placement : brush.placement;
 				this.stroke = { ...brush, pencil, placement, frameKey: frame.key, object: this.editor.selected, startPixel: [ x, y ], marks: new Set(), receivers: new Map(),
 					surfaces: paintSurfaces( this.editor.scene ), sampler: new StrokeSampler( x, y, pressure, spacing ) };
 				if ( output === 'texture' ) this.stroke.texture = new TexturePaintStroke( this.editor );
 				if ( output === 'eraseStroke' ) this.stroke.erased = new Set();
-				if ( pencil && this.pencilUsesPlacement() ) {
+				if ( target ) Object.assign( this.stroke, { target: { ...target, data: this.editor.modeling.read( target.object ) }, pixels: [] } );
+				if ( pencil && ( this.pencilUsesPlacement() || target ) ) {
 
 					Object.assign( this.stroke, this.pencilPlacementSettings() );
 					this.stroke.ignoreStartAnchor = event.ctrlKey || event.metaKey;
@@ -1726,7 +1768,8 @@ export class ViewportTools {
 
 		} else stroke.stabilizer = null;
 		const sampled = stroke.sampler.move( x, y, pressure, paint );
-		if ( event.type === 'pointerup' && ( stroke.output === 'vector' || stroke.pencil && stroke.output === 'splat' ) ) {
+		if ( event.type === 'pointerup' && stroke.pixels ) stroke.pixels.push( [ x, y ] );
+		else if ( event.type === 'pointerup' && ( stroke.output === 'vector' || stroke.pencil && stroke.output === 'splat' ) ) {
 
 			const attach = stroke.depthTarget && stroke.depthTarget !== 'off' && stroke.attachPoints !== 'first';
 			const ignore = event.ctrlKey || event.metaKey;
@@ -1927,7 +1970,40 @@ export class ViewportTools {
 
 	}
 
-	pickPencilStroke( frame, x, y, radius, target, { excluded, only, near } = {} ) {
+	// The path that Redraw changes: the held one, else the one nearest the pointer.
+	pickRedraw( frame, x, y ) {
+
+		const { modeling } = this.editor, held = this.pencilReference?.path && this.pencilReference.object;
+		if ( held && modeling.canEditTarget( held ) ) return { object: held, held: true };
+		return this.pickPencilStroke( frame, x, y, 24, 'segment', { allows: object => modeling.canEditTarget( object ) } );
+
+	}
+
+	// What the stroke so far does to its path.
+	redrawResult( stroke ) {
+
+		const frame = this.layout.frames.find( frame => frame.key === stroke.frameKey );
+		if ( ! frame ) return;
+		const bounds = this.layout.clientRect( frame ), { rect, camera } = frame;
+		stroke.target.object.updateWorldMatrix( true, false );
+		return redrawPath( stroke.target.object, stroke.target.data, stroke.pixels.map( ( [ x, y ] ) => [ rect.x + x - bounds.left, rect.y + y - bounds.top ] ), stroke.style, {
+			project: point => this.project( point, frame ), normal: camera.getWorldDirection( new THREE.Vector3() ),
+			ray: ( [ x, y ] ) => rayToView( this.ray, this.layout, frame, x - rect.x + bounds.left, y - rect.y + bounds.top ).ray
+		} );
+
+	}
+
+	drawRedraw( ctx, frame ) {
+
+		const cursor = this.brushCursor, stroke = this.stroke?.target && this.stroke;
+		if ( stroke ? stroke.frameKey !== frame.key : ! this.pencilReference?.path && cursor?.frame.key !== frame.key ) return;
+		const target = stroke ? stroke.target : this.pickRedraw( frame, cursor?.x, cursor?.y );
+		if ( target ) drawRedraw( ctx, target.object, stroke ? target.data : this.editor.modeling.read( target.object ), point => this.project( point, frame ),
+			target.held, stroke && this.redrawResult( stroke ) );
+
+	}
+
+	pickPencilStroke( frame, x, y, radius, target, { excluded, only, near, allows } = {} ) {
 
 		const bounds = this.layout.clientRect( frame );
 		const pixel = [ frame.rect.x + x - bounds.left, frame.rect.y + y - bounds.top ];
@@ -1935,7 +2011,7 @@ export class ViewportTools {
 		const visit = object => {
 
 			const data = object.geometry?.userData.modeling;
-			if ( data?.kind !== 'path' || ! data.points.length || object.userData.runtimeOnly || excluded?.has( object ) || ! isVisible( object ) ) return;
+			if ( data?.kind !== 'path' || ! data.points.length || object.userData.runtimeOnly || excluded?.has( object ) || ! isVisible( object ) || allows && ! allows( object ) ) return;
 			if ( excluded && ( ! ( object.userData.pencilStroke || object.name === 'Pencil stroke' ) || hasRestriction( object, 'locked' ) ) ) return;
 			const test = ( a, b, from, to ) => {
 
@@ -2014,6 +2090,7 @@ export class ViewportTools {
 	paintDab( frame, x, y, pressure, phase, ignoreAnchor, anchor ) {
 
 		const stroke = this.stroke;
+		if ( stroke.pixels ) { stroke.pixels.push( [ x, y ] ); return; }
 		const { triangles, scans } = stroke.surfaces;
 		const sample = ( px, py, includeScans ) => this.brushSurface( stroke, frame, px, py, includeScans );
 		this.editor.scene.updateMatrixWorld( true );
@@ -2351,6 +2428,13 @@ export class ViewportTools {
 
 			}
 			if ( stroke.erased ) this.status.textContent = '';
+			if ( stroke.target ) {
+
+				const { object, data } = stroke.target;
+				const [ [ left, top ] ] = stroke.pixels, result = object.parent && stroke.pixels.some( ( [ x, y ] ) => Math.hypot( x - left, y - top ) > 3 ) && this.redrawResult( stroke );
+				if ( result ) commands.push( ...redrawCommands( this.editor, object, data, result ) );
+
+			}
 			for ( const mark of stroke.marks ) {
 
 				const receiver = mark.receiver;
@@ -2376,7 +2460,7 @@ export class ViewportTools {
 				commands.push( new AddObjectCommand( this.editor, object, receiver, false ) );
 
 			}
-			if ( commands.length ) this.editor.execute( commands.length === 1 ? commands[ 0 ] : new MultiCmdsCommand( this.editor, commands ), stroke.pencil && stroke.output === 'splat' ? 'Draw Pencil splats' : stroke.erased ? 'Erase pencil strokes' : stroke.erase ? 'Erase texture stroke' : stroke.texture ? 'Paint texture stroke' : stroke.pencil ? 'Draw pencil stroke' : 'Paint surface stroke' );
+			if ( commands.length ) this.editor.execute( commands.length === 1 ? commands[ 0 ] : new MultiCmdsCommand( this.editor, commands ), stroke.target ? 'Redraw curve' : stroke.pencil && stroke.output === 'splat' ? 'Draw Pencil splats' : stroke.erased ? 'Erase pencil strokes' : stroke.erase ? 'Erase texture stroke' : stroke.texture ? 'Paint texture stroke' : stroke.pencil ? 'Draw pencil stroke' : 'Paint surface stroke' );
 
 		}
 		if ( stroke ) this.render();
@@ -2569,6 +2653,7 @@ export class ViewportTools {
 				this.strokePixels( ctx, this.points.map( point => this.visiblePoint( frame, point ) ), true, true );
 
 			}
+			if ( showCursor && this.mode === 'pencil' && this.pencilTool === 'redraw' && frame.director ) this.drawRedraw( ctx, frame );
 			if ( showCursor && this.mode === 'pencil' && this.pencilUsesPlacement() && frame.director ) {
 
 				if ( this.editor.config.getKey( 'settings/pencilPlaneGuide' ) !== false ||

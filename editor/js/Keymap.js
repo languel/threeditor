@@ -52,6 +52,7 @@ const definitions = [
  ['delete','Delete selection','Edit','delete','x'], ['deleteBack','Delete selection (Backspace)','Edit','backspace','delete'],
  ['clearSelection','Clear selection','Selection','escape','escape'],
  ['pencilTool','Toggle Pencil','Modeling','d','d'],
+ ['pencilRedraw','Redraw Curves with the Pencil','Modeling','',''],
  ['pencilReference','Lock or release Pencil reference','Modeling','b','b'],
  ['selectionCycle','Cycle selection tools','Modeling','','w'], ['selectionBox','Box select tool','Modeling','b','b'],
  ['selectionCircle','Circle select tool','Modeling','c','c'], ['selectionLasso','Lasso select tool','Modeling','shift+b','shift+b'],
@@ -228,8 +229,8 @@ class Keymap {
   if ( id === 'navigationPie' ) return inViewport && ( ! target || !! this.viewFrame );
   if ( id === 'fly' ) return inViewport;
   if ( [ 'favoriteScriptParameters', 'viewportOverlays' ].includes( id ) && target?.closest( '#player' ) ) return true; // Play covers the viewport
-  // The scene's brush keys and tool menu also work over animation curves.
-  if ( id === 'toolPie' && this.editor.timeline?.overCurves || id.startsWith( 'brush' ) && this.editor.timeline?.sculptsCurves ) return true;
+  // The scene's Pencil and brush keys and tool menu also work over animation curves.
+  if ( [ 'toolPie', 'pencilTool' ].includes( id ) && this.editor.timeline?.overCurves || id === 'pencilReference' && this.editor.timeline?.redrawsCurves || id.startsWith( 'brush' ) && this.editor.timeline?.sculptsCurves ) return true;
   // Timeline shortcuts work over the timeline; frame stepping also over the 3D view, as in Blender.
   if ( [ 'keysCopy', 'keysPaste' ].includes( id ) && this.editor.timeline?.view === 'drivers' ) return false;
   if ( [ 'timelineSelectAll', 'timelineSelectNone', 'timelineInvertSelection' ].includes( id ) && this.editor.timeline?.view === 'drivers' ) return false;
@@ -304,6 +305,7 @@ class Keymap {
 
   }
   if(id==='setActiveCamera')return e.selected?.isCamera && e.selected!==e.camera && isVisible(e.selected);
+  if ( id === 'pencilTool' && e.timeline?.overCurves || id === 'pencilReference' && e.timeline?.redrawsCurves ) return true;
   if ( id === 'pencilReference' ) return !!e.viewTools?.canLockPencilReference;
   if ( id === 'selectionBox' && e.viewTools?.canLockPencilReference ) return false;
   if ( [ 'pencilTool', 'selectionCycle', 'selectionBox', 'selectionCircle', 'selectionLasso' ].includes( id ) )
@@ -401,8 +403,9 @@ class Keymap {
    case 'separateMesh':if(this.actionAvailable(id))e.contextMenu?.openSeparate(this.pointer);break;
    case 'invertMeshSelection':if(this.actionAvailable(id))e.modeling.invertElementSelection();break;
    case 'selectVertex':case 'selectEdge':case 'selectFace':e.modeling.setSelectionMode(id.slice(6).toLowerCase());break;
-   case 'pencilTool':e.viewTools.togglePencil();break;
-   case 'pencilReference':e.viewTools.togglePencilReference(this.pointer);break;
+   case 'pencilTool':if(e.timeline?.overCurves)e.timeline.togglePencil();else e.viewTools.togglePencil();break;
+   case 'pencilRedraw':e.viewTools.togglePencilRedraw();break;
+   case 'pencilReference':if(e.timeline?.redrawsCurves)e.timeline.curves.toggleReference();else e.viewTools.togglePencilReference(this.pointer);break;
    case 'selectionCycle':case 'selectionBox':case 'selectionCircle':case 'selectionLasso':
     e.viewTools.chooseSelectionTool(id.slice(9).toLowerCase());break;
    case 'clearSelection':if(e.viewTools.armature.mode)e.viewTools.armature.selectAll(false);else if(e.modeling?.object)e.modeling.selectPoints(false);else e.select(null);break;

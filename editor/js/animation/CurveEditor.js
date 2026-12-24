@@ -1,11 +1,15 @@
 import { clipScale, clipSourceTime, clipTracks, handleSlope, targetId } from '../../../engine/animation/TimelineData.js';
 import { curveParts, curveUnit, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
 import { sculptModifiers } from '../modeling/SculptBrush.js?v=curve-sculpt';
-import { sculptTrack } from './CurveSculpt.js?v=curve-sculpt';
+import { nearestPlace } from '../modeling/CurveRedraw.js';
+import { stabilizePointer } from '../modeling/PencilStroke.js?v=pencil-placement';
+import { redrawTrack, sculptTrack } from './CurveSculpt.js?v=curve-redraw';
 import { firstAt, sceneTimes } from './DopeRows.js';
 
 const COLORS = [ '#f0605d', '#7fcb5c', '#5a9cf5', '#e0c050' ];
 const REACH = 9; // how near a point a press must be, in pixels
+
+const DRAW_REACH = 24; // how near a curve the Pencil must be to redraw it
 
 const pointId = ( row, time ) => row.id + '\n' + time;
 const partIndex = part => part ?? 0;
@@ -29,8 +33,10 @@ function excerpt( doc, rows ) {
 // while dragging keeps to one axis), and a drag from empty space selects with
 // a box. Bézier points show handles. Ctrl+click on a curve adds a key.
 // While brush() gives { tool, radius, strength }, a drag sculpts the curves shown
-// instead, with the scene's brushes and modifier keys.
-export function createCurveEditor( scroller, { select, activate, edit, move, turn, insert, snap, busy, brush, sculpt } ) {
+// instead, with the scene's brushes and modifier keys. While pencil() gives the
+// Pencil's settings, a drag redraws the curve nearest the pointer, or the one
+// that toggleReference() holds.
+export function createCurveEditor( scroller, { select, activate, edit, move, turn, insert, snap, busy, notice, brush, pencil, sculpt } ) {
 
 	const dom = document.createElement( 'div' );
 	dom.className = 'dope-sheet curve-editor';
@@ -45,7 +51,8 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 	const ring = lane.appendChild( document.createElement( 'span' ) ); // radius outside, strength inside, as in the scene
 	ring.className = 'curve-editor-brush';
 	ring.appendChild( document.createElement( 'span' ) );
-	const open = new Map(), hidden = new Set();
+	const open = new Map(), hidden = new Set(), locked = new Set(); // hidden and locked hold curve ids
+	let reference = '', aimed = ''; // the curves that the Pencil holds and points at
 	let hover = null; // the pointer over the curves, in client coordinates
 	let state, shown = new Set(), range = null, fitted = { low: - 1, high: 1 }, preview = null, box = null;
 	let points = [], handles = [], curves = [], chosenParts = new Map(), partsOwner;
@@ -59,6 +66,8 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 	const leaves = () => state.root.leaves.filter( row => ! row.captured && curveParts( row.track ).length );
 	const shownRows = () => leaves().filter( row => shown.has( row.id ) );
+	const curveId = ( row, part ) => row.id + '\n' + partIndex( part );
+	const freeParts = row => curveParts( row.track ).filter( part => ! hidden.has( curveId( row, part ) ) && ! locked.has( curveId( row, part ) ) );
 	const isChosen = ( row, time, part ) => state.selection.get( row.id )?.times.has( time ) && ( chosenParts.get( pointId( row, time ) )?.has( partIndex( part ) ) ?? true );
 
 	function collect() {
@@ -72,7 +81,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 			const { clip, track } = preview?.get( row.id ) ?? row;
 			if ( ! track.keys.length ) continue;
 			const chain = keyCurves( track ), unit = curveUnit( track.target ), turned = track.target.property === 'quaternion';
-			const parts = curveParts( track ).filter( part => ! hidden.has( row.id + '\n' + partIndex( part ) ) );
+			const parts = curveParts( track ).filter( part => ! hidden.has( curveId( row, part ) ) );
 			const from = Math.max( clip.start, state.start ), to = Math.min( clip.start + clip.duration, state.start + state.span );
 			const lines = parts.map( part => ( { row, part, line: [] } ) );
 			const times = track.keys.map( key => key.time );
@@ -94,6 +103,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 				if ( ! key ) continue;
 				for ( const part of parts ) {
 
+					if ( locked.has( curveId( row, part ) ) ) continue;
 					const point = { row, part, key, at: places.at[ i ], value: chain[ index ][ partIndex( part ) ], chosen: preview?.has( row.id ) ? preview.get( row.id ).chosen( key, part ) : isChosen( row, key.time, part ) };
 					points.push( point );
 					if ( ! point.chosen || turned ) continue;
@@ -175,14 +185,26 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		ctx.globalAlpha = 1;
 		const color = part => part === undefined ? accent : COLORS[ part % COLORS.length ];
 		ctx.lineWidth = 1.5;
-		for ( const { part, line } of curves ) {
+		const target = penCurve();
+		for ( const curve of curves ) {
 
+			const { row, part, line } = curve;
 			ctx.strokeStyle = color( part );
 			ctx.beginPath();
 			for ( const [ at, value ] of line ) ctx.lineTo( toX( at ), toY( value ) );
+			if ( curve === target ) {
+
+				ctx.globalAlpha = reference ? .5 : .3;
+				ctx.lineWidth = 8;
+				ctx.stroke();
+
+			}
+			ctx.globalAlpha = locked.has( curveId( row, part ) ) ? .3 : 1;
+			ctx.lineWidth = curve === target ? 2.5 : 1.5;
 			ctx.stroke();
 
 		}
+		ctx.globalAlpha = 1;
 		// Dense curves show only the points that are selected.
 		const crowded = points.length / curves.length > w / 6;
 		ctx.lineWidth = 1;
@@ -263,18 +285,22 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 			item.onclick = event => pickRows( [ row ], event.shiftKey );
 			if ( shown.has( row.id ) && parts.length > 1 ) for ( const part of parts ) {
 
-				const id = row.id + '\n' + part, chip = item.appendChild( document.createElement( 'button' ) );
+				const id = curveId( row, part ), chip = item.appendChild( document.createElement( 'button' ) );
 				chip.type = 'button';
 				chip.dataset.uiRaw = 'keep';
 				chip.className = 'curve-editor-part';
 				chip.textContent = 'XYZW'[ part ] ?? part;
 				chip.style.color = COLORS[ part % COLORS.length ];
-				chip.setAttribute( 'aria-pressed', String( ! hidden.has( id ) ) );
-				chip.setAttribute( 'aria-label', 'Show ' + chip.textContent + ' of ' + row.label );
+				chip.classList.toggle( 'hidden-part', hidden.has( id ) );
+				chip.setAttribute( 'aria-pressed', String( locked.has( id ) ) );
+				chip.setAttribute( 'aria-label', 'Lock ' + chip.textContent + ' of ' + row.label );
+				chip.title = ( hidden.has( id ) ? 'Click or Alt+click to show ' : ( locked.has( id ) ? 'Click to unlock ' : 'Click to lock ' ) ) + chip.textContent + ( hidden.has( id ) ? '' : ' · Alt+click to hide' );
 				chip.onclick = event => {
 
 					event.stopPropagation();
-					if ( ! hidden.delete( id ) ) hidden.add( id );
+					// A click on a hidden curve brings it back, since a lock wouldn't show.
+					const set = hidden.has( id ) || event.altKey ? hidden : locked;
+					if ( ! set.delete( id ) ) set.add( id );
 					drawList();
 					draw();
 
@@ -305,7 +331,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 		const groups = new Map(), parts = new Map( how === 'set' ? [] : chosenParts );
 		// A key chosen from elsewhere has all its parts; write them out before changing some.
-		const full = row => new Set( curveParts( row.track ).map( partIndex ) );
+		const full = row => new Set( freeParts( row ).map( partIndex ) );
 		for ( const { row, key, part } of list ) {
 
 			const id = pointId( row, key.time ), had = state.selection.get( row.id )?.times.has( key.time );
@@ -324,7 +350,19 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 	}
 
-	const partsOf = ( strip, channel, time ) => chosenParts.get( strip + '\n' + channel + '\n' + time );
+	// Locked curves never count as chosen.
+	const lockedParts = id => new Set( [ ...locked ].filter( curve => curve.startsWith( id + '\n' ) ).map( curve => Number( curve.slice( id.length + 1 ) ) ) );
+	const partsOf = ( strip, channel, time ) => {
+
+		const id = strip + '\n' + channel, held = lockedParts( id ), parts = chosenParts.get( id + '\n' + time );
+		if ( ! held.size ) return parts;
+		const row = leaves().find( row => row.id === id );
+		return new Set( [ ...parts ?? curveParts( row.track ).map( partIndex ) ].filter( part => ! held.has( part ) ) );
+
+	};
+
+	// The parts of a key share its time, so a locked curve holds the time of its keys.
+	const timesHeld = () => leaves().some( row => state.selection.has( row.id ) && lockedParts( row.id ).size );
 
 	// Show what a change would do, on a copy of the chosen channels.
 	function tryOut( change ) {
@@ -394,36 +432,45 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 	}
 
-	function sculptStroke( event ) {
+	// The curve that the Pencil redraws: the one it holds, else the one it points
+	// at, else the only one there is.
+	function penCurve() {
+
+		if ( ! pencil() ) return;
+		const free = curves.filter( ( { row, part } ) => ! locked.has( curveId( row, part ) ) ), find = id => free.find( ( { row, part } ) => curveId( row, part ) === id );
+		return find( reference ) ?? find( aimed ) ?? ( free.length === 1 ? free[ 0 ] : undefined );
+
+	}
+
+	function aim( x, y ) {
+
+		let best = '', distance = DRAW_REACH;
+		for ( const { row, part, line } of curves ) {
+
+			if ( line.length < 2 || locked.has( curveId( row, part ) ) ) continue;
+			const near = nearestPlace( line.map( ( [ at, value ] ) => [ toX( at ), toY( value ) ] ), false, [ x, y ] );
+			if ( near.distance < distance ) ( { distance } = near ), best = curveId( row, part );
+
+		}
+		if ( best === aimed ) return;
+		aimed = best;
+		draw();
+
+	}
+
+	// A drag that changes keys as it goes. step( tracks, drag, place ) puts new
+	// tracks in the map, by the track they replace. Escape drops them.
+	function dragTracks( event, name, rows, step, ended = () => {} ) {
 
 		if ( ! range || range.auto ) range = { ...fitted }; // the view holds still from stroke to stroke
 		const rect = canvas.getBoundingClientRect(), place = event => [ event.clientX - rect.left, event.clientY - rect.top ];
-		// Strips that share an action share its tracks, so each is sculpted once.
-		const rows = shownRows().filter( row => row.track.keys.length ), tracks = new Map( rows.map( row => [ row.track, row.track ] ) );
-		const partsIn = row => curveParts( row.track ).filter( part => ! hidden.has( row.id + '\n' + partIndex( part ) ) );
-		const view = { x: toX, y: toY, time: toTime, value: toValue, fps: state.doc.fps };
-		let last = place( event ), grabbed = null;
+		// Strips that share an action share its tracks, so each is changed once.
+		const tracks = new Map( rows.map( row => [ row.track, row.track ] ) );
 		canvas.setPointerCapture( event.pointerId );
-
-		const step = drag => {
+		const move = drag => {
 
 			hover = [ drag.clientX, drag.clientY ];
-			const { tool: chosen, radius, strength } = brush() ?? {}, cursor = place( drag );
-			if ( ! chosen ) return;
-			const { tool, invert } = sculptModifiers( chosen, drag );
-			// Grab carries the points it started on. Other brushes pick up new ones on the way.
-			if ( tool !== 'grab' ) grabbed = null;
-			else grabbed ??= { tracks: new Map( tracks ), cursor: last };
-			const from = grabbed ? grabbed.cursor : last, by = cursor.map( ( value, axis ) => value - from[ axis ] );
-			if ( grabbed ) for ( const [ key, track ] of grabbed.tracks ) tracks.set( key, track );
-			for ( const row of rows ) {
-
-				const track = tracks.get( row.track );
-				const keys = sculptTrack( track, row.clip, partsIn( row ), view, { tool, invert, cursor: grabbed ? from : cursor, step: by, radius, strength: strength * ( drag.pointerType === 'pen' ? drag.pressure || .5 : 1 ) } );
-				if ( keys ) tracks.set( row.track, { ...track, keys } );
-
-			}
-			last = cursor;
+			step( tracks, drag, place );
 			preview = new Map( rows.filter( row => tracks.get( row.track ) !== row.track ).map( row => {
 
 				const track = tracks.get( row.track );
@@ -439,6 +486,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 			canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
 			window.removeEventListener( 'keydown', cancel, true );
 			preview = null;
+			ended();
 
 		};
 		const cancel = event => {
@@ -450,18 +498,75 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 			draw();
 
 		};
-		canvas.onpointermove = step;
+		canvas.onpointermove = move;
 		canvas.onpointercancel = cancel;
 		canvas.onpointerup = () => {
 
 			finish();
 			const changed = rows.filter( ( row, i ) => tracks.get( row.track ) !== row.track && rows.findIndex( other => other.track === row.track ) === i );
-			if ( changed.length ) sculpt( changed.map( row => ( { strip: row.clip.id, channel: row.channel, keys: tracks.get( row.track ).keys } ) ) );
+			if ( changed.length ) sculpt( name, changed.map( row => ( { strip: row.clip.id, channel: row.channel, keys: tracks.get( row.track ).keys } ) ) );
 			draw();
 
 		};
 		window.addEventListener( 'keydown', cancel, true );
-		step( event );
+		move( event );
+
+	}
+
+	const view = () => ( { x: toX, y: toY, time: toTime, value: toValue, fps: state.doc.fps } );
+
+	function sculptStroke( event ) {
+
+		const rows = shownRows().filter( row => row.track.keys.length );
+		let last, grabbed = null;
+		dragTracks( event, 'Sculpt animation curves', rows, ( tracks, drag, place ) => {
+
+			const { tool: chosen, radius, strength } = brush() || {}, cursor = place( drag );
+			last ??= cursor;
+			if ( ! chosen ) return;
+			const { tool, invert } = sculptModifiers( chosen, drag );
+			// Grab carries the points it started on. Other brushes pick up new ones on the way.
+			if ( tool !== 'grab' ) grabbed = null;
+			else grabbed ??= { tracks: new Map( tracks ), cursor: last };
+			const from = grabbed ? grabbed.cursor : last, by = cursor.map( ( value, axis ) => value - from[ axis ] );
+			if ( grabbed ) for ( const [ key, track ] of grabbed.tracks ) tracks.set( key, track );
+			for ( const row of rows ) {
+
+				const track = tracks.get( row.track );
+				const keys = sculptTrack( track, row.clip, freeParts( row ), view(), { tool, invert, cursor: grabbed ? from : cursor, step: by, radius, strength: strength * ( drag.pointerType === 'pen' ? drag.pressure || .5 : 1 ) } );
+				if ( keys ) tracks.set( row.track, { ...track, keys } );
+
+			}
+			last = cursor;
+
+		} );
+
+	}
+
+	function redrawStroke( event ) {
+
+		const rect = canvas.getBoundingClientRect(), start = [ event.clientX - rect.left, event.clientY - rect.top ];
+		aim( ...start );
+		const target = penCurve();
+		if ( ! target ) return notice( 'Start on a curve, or point at one and press B to hold it.' );
+		const { row, part } = target, held = reference, near = toTime( start[ 0 ] ), settings = pencil();
+		reference = curveId( row, part ); // the line stays with its curve wherever it goes
+		// One height for each pixel across: going back over the line draws it again.
+		const heights = new Map(), pen = start.slice();
+		let last = null;
+		dragTracks( event, 'Redraw animation curve', shownRows().filter( other => other.track === row.track ), ( tracks, drag, place ) => {
+
+			const cursor = place( drag );
+			const [ x, y ] = settings.stabilize || drag.shiftKey ? stabilizePointer( pen, ...cursor, settings.stabilizeRadius ) : cursor;
+			[ pen[ 0 ], pen[ 1 ] ] = [ x, y ];
+			const column = Math.round( x ), from = last?.[ 0 ] ?? column, count = Math.abs( column - from );
+			for ( let i = 0; i <= count; i ++ ) if ( i || ! last || ! count ) heights.set( from + Math.sign( column - from ) * i, last && count ? last[ 1 ] + ( y - last[ 1 ] ) * i / count : y );
+			last = [ column, y ];
+			if ( heights.size < 3 ) return;
+			const keys = redrawTrack( row.track, row.clip, part, view(), [ ...heights ].sort( ( a, b ) => a[ 0 ] - b[ 0 ] ), near, settings );
+			tracks.set( row.track, keys ? { ...row.track, keys } : row.track );
+
+		}, () => { reference = held; } );
 
 	}
 
@@ -471,6 +576,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		event.preventDefault();
 		document.activeElement?.blur(); // so that Space and other keys reach the curves
 		if ( brush() ) return sculptStroke( event );
+		if ( pencil() ) return redrawStroke( event );
 		const rect = canvas.getBoundingClientRect(), place = event => [ event.clientX - rect.left, event.clientY - rect.top ];
 		const [ x, y ] = place( event ), extend = event.shiftKey, remove = event.ctrlKey || event.metaKey;
 		const handle = nearest( handles, x, y ), found = ! handle && nearest( points, x, y );
@@ -496,6 +602,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 				let dx = toPointX - x, dy = toPointY - y;
 				if ( drag.shiftKey ) Math.abs( dx ) > Math.abs( dy ) ? dy = 0 : dx = 0;
+				if ( timesHeld() ) dx = 0;
 				const offset = dx ? Math.max( 0, snap( found.at + dx / width() * state.span, state.span, width() ) ) - found.at : 0;
 				const by = toValue( dy ) - toValue( 0 );
 				change = ( doc, groups, partsOf ) => move( doc, groups, { offset, by }, partsOf );
@@ -539,7 +646,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 				if ( ! remove ) return extend ? draw() : choose( [], 'set' );
 				// Ctrl+click adds a key to the nearest curve at that time.
-				const at = toTime( x ), close = curves.map( ( { row, line } ) => ( { row, away: Math.min( ...line.map( ( [ time, value ] ) => Math.hypot( toX( time ) - x, toY( value ) - y ) ) ) } ) )
+				const at = toTime( x ), close = curves.filter( ( { row, part } ) => ! locked.has( curveId( row, part ) ) ).map( ( { row, line } ) => ( { row, away: Math.min( ...line.map( ( [ time, value ] ) => Math.hypot( toX( time ) - x, toY( value ) - y ) ) ) } ) )
 					.sort( ( a, b ) => a.away - b.away )[ 0 ];
 				if ( close?.away <= REACH * 2 ) insert( close.row, at );
 				return;
@@ -557,8 +664,9 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		hover = [ event.clientX, event.clientY ];
 		drawBrush();
 		if ( canvas.onpointermove || ! state ) return;
-		if ( brush() ) return canvas.style.cursor = 'crosshair';
 		const rect = canvas.getBoundingClientRect(), at = [ event.clientX - rect.left, event.clientY - rect.top ];
+		if ( pencil() ) aim( ...at );
+		if ( brush() || pencil() ) return canvas.style.cursor = 'crosshair';
 		canvas.style.cursor = nearest( handles, ...at ) || nearest( points, ...at ) ? 'move' : 'crosshair';
 
 	} );
@@ -566,6 +674,9 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 		hover = null;
 		drawBrush();
+		if ( ! aimed || canvas.onpointermove ) return;
+		aimed = '';
+		draw();
 
 	} );
 	drawBrush();
@@ -575,6 +686,16 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		dom, draw, drawBrush,
 		get hovered() { return !! hover && dom.isConnected; },
 		list,
+		// Hold the curve under the pointer for the Pencil, or let it go.
+		toggleReference() {
+
+			const target = ! reference && penCurve();
+			reference = target ? curveId( target.row, target.part ) : '';
+			draw();
+
+		},
+		get reference() { return reference; },
+		get target() { const target = penCurve(); return target && curveId( target.row, target.part ); },
 		fit() {
 
 			range = null;
@@ -618,7 +739,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 		},
 		get shown() { return state ? shownRows() : []; },
-		all: () => new Map( shownRows().map( row => [ row.id, { strip: row.clip.id, channel: row.channel, times: new Set( row.track.keys.map( key => key.time ) ) } ] ) ),
+		all: () => new Map( shownRows().filter( row => freeParts( row ).length ).map( row => [ row.id, { strip: row.clip.id, channel: row.channel, times: new Set( row.track.keys.map( key => key.time ) ) } ] ) ),
 		// Client coordinates of the points and handles in view, for tests and tools.
 		get marks() {
 

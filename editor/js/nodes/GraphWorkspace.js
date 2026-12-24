@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=curve-sculpt';
+import { comboFromEvent } from '../Keymap.js?v=curve-redraw';
 
 export function bindGraphHistory( editor, panel ) {
 

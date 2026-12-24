@@ -1,5 +1,7 @@
-import { clipCycle, clipScale, clipSourceTime, putKey } from '../../../engine/animation/TimelineData.js';
-import { curveParts, fromCurve, keyCurves, trackValue } from '../../../engine/animation/TimelineCurves.js';
+import { clipCycle, clipScale, clipSourceTime, handleSlope, putKey } from '../../../engine/animation/TimelineData.js';
+import { curveParts, fromCurve, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
+import { meetEnds } from '../modeling/CurveRedraw.js';
+import { simplifyPencilStroke, smoothPencilStroke } from '../modeling/PencilStroke.js?v=pencil-placement';
 import { brushOffset, brushWeight, curveBrushes, resampleStations, sculptPoints, simplifyStations } from '../modeling/SculptBrush.js?v=curve-sculpt';
 
 // The scene's curve brushes on animation curves. A curve here is a value over
@@ -114,5 +116,117 @@ function resample( track, clip, parts, pixelsOf, at, fps, cursor, radius, streng
 
 	}
 	return next.keys.length > keys.length ? next.keys : undefined;
+
+}
+
+// Redraw one curve of a track. drawn is the line in pixels, left to right, and
+// near is a scene time in the cycle being drawn on. Smoothing and simplify are
+// the Pencil's. X, Y and Z share their keys, so new keys also carry the other
+// curves, which keep their shape.
+export function redrawTrack( track, clip, part, view, drawn, near, { smoothing = 0, simplify = 0 } = {} ) {
+
+	const plain = { ...track, modifiers: undefined }, { keys, target } = track, index = part ?? 0;
+	const end = clip.start + clip.duration, middle = Math.min( end - 1e-6, Math.max( clip.start, near ) );
+	const direction = clipScale( clip ) * ( clip.reverse ? - 1 : 1 ), source = clipSourceTime( clip, middle );
+	const first = clip.sourceOffset ?? 0, last = clip.sourceDuration > 0 ? first + clipCycle( clip ) : Infinity;
+	const toSource = at => source + ( at - middle ) / direction, inside = time => time >= first - 1e-6 && time <= last + 1e-6;
+	const chain = keyCurves( track );
+	const valuesAt = time => toCurve( target, trackValue( plain, time ), chain[ Math.max( 0, keys.findLastIndex( key => key.time <= time + 1e-9 ) ) ] );
+
+	// The line, on the frames it covers.
+	let frames = [];
+	const { fps } = view, left = drawn[ 0 ][ 0 ], right = drawn.at( - 1 )[ 0 ];
+	for ( let frame = Math.ceil( view.time( left ) * fps - 1e-4 ), next = 0; frame <= view.time( right ) * fps + 1e-4; frame ++ ) {
+
+		const at = frame / fps, x = view.x( at );
+		if ( at < clip.start - 1e-6 || at > end + 1e-6 || ! inside( toSource( at ) ) ) continue;
+		while ( next < drawn.length - 2 && drawn[ next + 1 ][ 0 ] < x ) next ++;
+		const [ a, b ] = [ drawn[ next ], drawn[ next + 1 ] ?? drawn[ next ] ], t = b[ 0 ] > a[ 0 ] ? Math.min( 1, Math.max( 0, ( x - a[ 0 ] ) / ( b[ 0 ] - a[ 0 ] ) ) ) : 0;
+		frames.push( { time: toSource( at ), pixel: [ x, a[ 1 ] + ( b[ 1 ] - a[ 1 ] ) * t ] } );
+
+	}
+	if ( ! frames.length ) return;
+	const meet = ( { time, pixel } ) => [ pixel[ 0 ], view.y( valuesAt( time )[ index ] ) ];
+	let line = frames.map( ( { pixel } ) => pixel );
+	line = line.length > 2 ? meetEnds( smoothPencilStroke( line, smoothing ), meet( frames[ 0 ] ), meet( frames.at( - 1 ) ) ) : line;
+	const joined = [ 0, frames.length - 1 ].map( i => line.length > 2 && Math.abs( line[ i ][ 1 ] - meet( frames[ i ] )[ 1 ] ) < .01 );
+	if ( direction < 0 ) [ line, frames ] = [ line.slice().reverse(), frames.slice().reverse() ], joined.reverse();
+
+	// Which keys to keep and add. A curve alone on its track loses the keys the
+	// line replaces. Otherwise they stay for the other curves.
+	const from = frames[ 0 ].time, to = frames.at( - 1 ).time, gap = .5 / fps / clipScale( clip );
+	const within = time => time > from - 1e-6 && time < to + 1e-6, alone = chain[ 0 ].length === 1;
+	const kept = keys.filter( key => ! within( key.time ) || ! alone );
+	const covered = keys.filter( key => within( key.time ) ), before = keys.findLast( key => key.time <= from + 1e-6 ) ?? keys[ 0 ];
+	const styles = new Set( [ before, ...covered ].map( key => key.interpolation ) );
+	// Curves that bend in ways a Bézier can't follow get a key on every frame.
+	const curved = target.property !== 'quaternion' && [ ...styles ].every( style => [ 'linear', 'bezier' ].includes( style ) );
+	const fixed = alone ? [] : frames.flatMap( ( { time }, i ) => covered.some( key => Math.abs( key.time - time ) < gap ) ? [ i ] : [] );
+	const stations = new Set( curved ? simplifyPencilStroke( line, point => point, Math.max( simplify, .5 ), false, fixed ) : line );
+	const lineAt = time => {
+
+		const i = Math.max( 0, Math.min( frames.length - 2, frames.findLastIndex( frame => frame.time <= time + 1e-9 ) ) ), next = Math.min( i + 1, frames.length - 1 );
+		const t = next > i ? Math.min( 1, Math.max( 0, ( time - frames[ i ].time ) / ( frames[ next ].time - frames[ i ].time ) ) ) : 0;
+		return view.value( line[ i ][ 1 ] + ( line[ next ][ 1 ] - line[ i ][ 1 ] ) * t );
+
+	};
+	const put = ( key, time ) => {
+
+		const values = valuesAt( time );
+		values[ index ] = lineAt( time );
+		return { ...key, time, value: fromCurve( target, values, keys[ 0 ].value ) };
+
+	};
+	const next = kept.map( key => within( key.time ) ? put( key, key.time ) : key );
+	const drawnKeys = new Set( next.filter( ( key, i ) => key !== kept[ i ] ) );
+	frames.forEach( ( { time }, i ) => {
+
+		if ( ! stations.has( line[ i ] ) || kept.some( key => Math.abs( key.time - time ) < gap ) ) return;
+		const style = keys.findLast( key => key.time <= time + 1e-6 )?.interpolation;
+		const key = put( { interpolation: curved ? 'linear' : style === 'hold' ? 'hold' : 'linear' }, time );
+		next.push( key );
+		drawnKeys.add( key );
+
+	} );
+	next.sort( ( a, b ) => a.time - b.time );
+	if ( ! curved ) return next;
+
+	// Handles: smooth along the drawn line, and exactly as before on everything
+	// else, up to the first key on either side.
+	const step = 1e-4, raw = time => [ trackValue( plain, time ) ].flat();
+	const slopes = ( time, side ) => {
+
+		const sign = side === 'in' ? - 1 : 1;
+		if ( side === 'in' ? time <= keys[ 0 ].time + 1e-9 : time >= keys.at( - 1 ).time - 1e-9 ) return raw( time ).map( () => 0 );
+		const [ a, b, c ] = [ 0, 1, 2 ].map( n => raw( time + sign * step * n ) );
+		return a.map( ( value, i ) => sign * ( - 3 * value + 4 * b[ i ] - c[ i ] ) / ( 2 * step ) );
+
+	};
+	const single = Number.isFinite( keys[ 0 ].value ), ends = [ next.findIndex( key => drawnKeys.has( key ) ), next.findLastIndex( key => drawnKeys.has( key ) ) ];
+	const auto = next.map( key => ( { ...key, handles: 'auto' } ) );
+	const dense = i => next[ i + 1 ] && next[ i + 1 ].time - next[ i ].time < 1.5 / fps / clipScale( clip );
+	const wasLinear = i => ( keys.findLast( key => key.time <= next[ i ].time + 1e-6 ) ?? keys[ 0 ] ).interpolation === 'linear';
+	const straight = i => i < 0 || ! next[ i + 1 ] || ( alone || wasLinear( i ) ) && ( ! ( drawnKeys.has( next[ i ] ) && drawnKeys.has( next[ i + 1 ] ) ) ? wasLinear( i ) : dense( i ) );
+	return next.map( ( key, i ) => {
+
+		if ( i < ends[ 0 ] - 1 || i > ends[ 1 ] + 1 ) return key;
+		const own = drawnKeys.has( key ), flat = [ straight( i - 1 ), straight( i ) ];
+		if ( ! own && flat[ 0 ] && flat[ 1 ] ) return key;
+		const { handles, inTangent, outTangent, ...rest } = key;
+		if ( flat[ 0 ] && flat[ 1 ] ) return { ...rest, interpolation: 'linear' };
+		const interpolation = own ? flat[ 1 ] ? 'linear' : 'bezier' : key.interpolation;
+		if ( own && alone && i > ends[ 0 ] && i < ends[ 1 ] ) return { ...rest, interpolation, handles: 'auto' };
+		const [ incoming, outgoing ] = [ 'in', 'out' ].map( side => {
+
+			const list = slopes( key.time, side );
+			// The line's own slope, except where it meets the curve it left.
+			const keeps = ! own || side === 'in' && i === ends[ 0 ] && joined[ 0 ] || side === 'out' && i === ends[ 1 ] && joined[ 1 ];
+			if ( ! keeps ) list[ index ] = handleSlope( auto, i, side, single ? undefined : index );
+			return single ? list[ 0 ] : list;
+
+		} );
+		return { ...rest, interpolation, handles: 'free', inTangent: incoming, outTangent: outgoing };
+
+	} );
 
 }

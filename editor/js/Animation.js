@@ -24,8 +24,9 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { createCurveEditor } from './animation/CurveEditor.js?v=curve-sculpt';
-import { animationBrushes } from './animation/CurveSculpt.js?v=curve-sculpt';
+import { pencilBrush } from './modeling/PencilBrush.js?v=live-simplify';
+import { createCurveEditor } from './animation/CurveEditor.js?v=curve-redraw';
+import { animationBrushes } from './animation/CurveSculpt.js?v=curve-redraw';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
@@ -475,9 +476,9 @@ function Animation( editor ) {
 		}
 
 	}, { chevron: false } );
-	// The scene's sculpt brush, on animation curves. Turning it on or off in the scene, or picking another
-	// brush there, does the same here. This view can also use it alone. Radius and strength are the scene's.
-	let brushOn = false, curveBrush = 'grab', sceneBrush = '';
+	// The scene's sculpt brush and Pencil, on animation curves. Turning one on or off in the scene, or picking
+	// another brush there, does the same here. This view can also use it alone. Their settings are the scene's.
+	let brushOn = false, penOn = false, curveBrush = 'grab', sceneBrush = '';
 	const brushSettings = () => editor.modeling;
 	const sculpting = group( 'scene-timeline-pair' );
 	const sculptToggle = button( sculpting, 'Sculpt brush', () => {
@@ -495,6 +496,26 @@ function Animation( editor ) {
 		ui.number( 'Strength', model.brushStrength, strength => setBrush( 'brushStrength', strength ), { min: .01, max: 1, step: .05 } );
 
 	}, { glyph: 'down', chevron: false } );
+	const penToggle = button( sculpting, 'Pencil', () => {
+
+		useBrush( penOn ? '' : 'pencil' );
+		penToggle.blur();
+
+	}, 'freehandDraw' );
+	penToggle.classList.add( 'scene-timeline-brush' );
+	menuButton( sculpting, 'Pencil settings', ui => {
+
+		const pen = pencilBrush( editor ), set = ( key, value ) => {
+
+			pen[ key ] = value;
+			editor.viewTools.refreshPencil();
+
+		};
+		ui.check( 'Stabilize', pen.stabilize, on => set( 'stabilize', on ) );
+		ui.number( 'Smoothing', pen.smoothing, value => set( 'smoothing', value ), { min: 0, max: 1, step: .05 } );
+		ui.number( 'Simplify', pen.simplify, value => set( 'simplify', value ), { min: 0, max: 40, unit: 'px' } );
+
+	}, { glyph: 'down', chevron: false } );
 
 	function setBrush( key, value ) {
 
@@ -509,8 +530,9 @@ function Animation( editor ) {
 	function useBrush( id ) {
 
 		const model = brushSettings();
-		brushOn = !! id;
-		if ( id ) {
+		penOn = id === 'pencil';
+		brushOn = !! id && ! penOn;
+		if ( brushOn ) {
 
 			curveBrush = id;
 			if ( model.isSculpting && model.sculptBrushes.some( ( [ brush ] ) => brush === id ) ) {
@@ -527,11 +549,12 @@ function Animation( editor ) {
 
 	function syncBrush() {
 
-		const model = brushSettings(), scene = model?.isSculpting ? model.brush : '';
+		const model = brushSettings(), scene = editor.viewTools?.mode === 'pencil' ? 'pencil' : model?.isSculpting ? model.brush : '';
 		if ( scene !== sceneBrush ) {
 
 			sceneBrush = scene;
-			brushOn = !! scene;
+			penOn = scene === 'pencil';
+			brushOn = !! scene && ! penOn;
 			if ( animationBrushes.some( ( [ id ] ) => id === scene ) ) curveBrush = scene;
 			else if ( scene === 'relax' ) curveBrush = 'smooth';
 
@@ -539,7 +562,10 @@ function Animation( editor ) {
 		sculptToggle.setAttribute( 'aria-pressed', String( brushOn ) );
 		const [ , label ] = animationBrushes.find( ( [ id ] ) => id === curveBrush );
 		sculptToggle.title = `Sculpt brush · ${ label } · Shift smooths, ${ /Mac/.test( navigator.platform ) ? '⌘' : 'Ctrl' } does the opposite`;
+		penToggle.setAttribute( 'aria-pressed', String( penOn ) );
+		penToggle.title = 'Pencil · Draw over a curve to replace that stretch · B holds the curve';
 		curves?.drawBrush();
+		if ( mode === 'curves' ) curves?.draw();
 
 	}
 
@@ -1301,7 +1327,8 @@ function Animation( editor ) {
 
 	curves = createCurveEditor( lanes, {
 		brush: () => brushOn && { tool: curveBrush, radius: brushSettings().brushRadius, strength: brushSettings().brushStrength },
-		sculpt: edits => modify( 'Sculpt animation curves', doc => {
+		pencil: () => penOn && pencilBrush( editor ),
+		sculpt: ( name, edits ) => modify( name, doc => {
 
 			for ( const { strip, channel, keys } of edits ) clipTracks( doc, findStrip( doc, strip ) ).find( track => targetId( track.target ) === channel ).keys = keys;
 
@@ -1312,7 +1339,7 @@ function Animation( editor ) {
 			return keySelection;
 
 		},
-		snap: snapDrag, busy: () => !! recording,
+		snap: snapDrag, notice, busy: () => !! recording,
 		activate: ( group, at ) => activateKey( group, at ),
 		edit: ( name, change ) => {
 
@@ -2928,11 +2955,14 @@ function Animation( editor ) {
 		// For the scene's tools: is the pointer over animation curves, and does the brush work there?
 		get overCurves() { return mode === 'curves' && curves.hovered; },
 		get sculptsCurves() { return brushOn && this.overCurves; },
+		get redrawsCurves() { return penOn && this.overCurves; },
 		syncBrush, useBrush,
+		togglePencil: () => useBrush( penOn ? '' : 'pencil' ),
 		toolPie() {
 
 			if ( ! this.overCurves ) return;
-			return { label: 'Curve tool', choices: [ [ 'Select', 'toolSelect', () => useBrush( '' ), ! brushOn ],
+			return { label: 'Curve tool', choices: [ [ 'Select', 'toolSelect', () => useBrush( '' ), ! brushOn && ! penOn ],
+				[ 'Pencil', 'freehandDraw', () => useBrush( 'pencil' ), penOn ],
 				...animationBrushes.map( ( [ id, label, glyph ] ) => [ label, glyph, () => useBrush( id ), brushOn && curveBrush === id ] ) ] };
 
 		},
