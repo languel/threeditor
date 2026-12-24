@@ -39,3 +39,18 @@ test( 'The band library and its engine are beside the page', async () => {
 	for ( const file of [ 'lib/balkan-band.js', 'lib/engine/gm.js', 'lib/engine/worklet.js', 'lib/engine/LICENSE', 'lib/LICENSE-abcjs.txt' ] ) assert.ok( ( await stat( at( file ) ) ).size > 500, file );
 
 } );
+
+test( 'The band’s other looks are the same scene and script with other settings', async () => {
+
+	const own = Object.values( json.scripts )[ 0 ][ 0 ];
+	for ( const [ id, set ] of [ [ 'balkan-skein', { look: 'Dust', skein: 1, line: 0 } ], [ 'balkan-oneline', { look: 'Dust', skein: 0, line: 1 } ] ] ) {
+
+		const other = JSON.parse( await readFile( at( `../${ id }/scene.json` ), 'utf8' ) ), script = Object.values( other.scripts )[ 0 ][ 0 ];
+		assert.equal( script.source, own.source, id );
+		assert.deepEqual( script.parameters, { ...own.parameters, ...set }, id );
+		const page = await readFile( at( `../${ id }/index.html` ), 'utf8' );
+		assert.ok( page.includes( '../balkan-band/main.js' ) && page.includes( `demos/${ id }/scene.json` ), id );
+
+	}
+
+} );

@@ -1,10 +1,11 @@
 // Builds demos/balkan-band/scene.json: a dark stage, its lights and camera, and the Band object whose script
-// (demos/balkan-band/band.editor.js) seats a tune's players on it.
+// (demos/balkan-band/band.editor.js) seats a tune's players on it. The same scene with other settings is a demo of its
+// own (VARIANTS): its scene.json and index.html are written here too, and use balkan-band's library and page script.
 //
 //   node --import ./tools/node/import-map.mjs tools/build-balkan-band.mjs
 
 import * as THREE from 'three';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { serializeScript } from '../engine/scripting/ScriptParams.js';
 
 const output = new URL( '../demos/balkan-band/', import.meta.url );
@@ -75,3 +76,25 @@ const app = {
 };
 await writeFile( new URL( 'scene.json', output ), JSON.stringify( app, null, '\t' ) );
 console.log( 'wrote demos/balkan-band/scene.json' );
+
+const VARIANTS = [
+	{ id: 'balkan-skein', title: 'Balkan skein', set: { look: 'Dust', line: 0, skein: 1 } },
+	{ id: 'balkan-oneline', title: 'Balkan one line', set: { look: 'Dust', line: 1, skein: 0 } }
+];
+const page = await readFile( new URL( 'index.html', output ), 'utf8' );
+for ( const { id, title, set } of VARIANTS ) {
+
+	const folder = new URL( `../demos/${ id }/`, import.meta.url ), copy = structuredClone( app );
+	const [ script ] = Object.values( copy.scripts )[ 0 ];
+	for ( const key in set ) if ( ! ( key in script.parameters ) ) throw new Error( `The band has no setting “${ key }”` );
+	Object.assign( script.parameters, set );
+	copy.project.title = copy.scene.object.name = copy.scene.object.userData.lesson.title = title;
+	await mkdir( folder, { recursive: true } );
+	await writeFile( new URL( 'scene.json', folder ), JSON.stringify( copy, null, '\t' ) );
+	await writeFile( new URL( 'index.html', folder ), page
+		.replace( '<!doctype html>', '<!doctype html>\n<!-- Built by tools/build-balkan-band.mjs from demos/balkan-band/index.html -->' )
+		.replaceAll( 'Balkan band', title ).replace( 'demos/balkan-band/scene.json', `demos/${ id }/scene.json` ).replace( './main.js', '../balkan-band/main.js' )
+		.replace( /\t*<b>Look<\/b>\n(?:.*name="look".*\n)+/, '' ).replace( /.*class="stage".*\n/g, '' ) );
+	console.log( `wrote demos/${ id }/` );
+
+}

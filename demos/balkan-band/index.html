@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-	<title>Balkan band · Live stage</title>
+	<title>Live stage · Balkan band</title>
 	<style>
 		* { box-sizing: border-box; }
 		html, body { height: 100%; overflow: hidden; }
@@ -51,13 +51,16 @@
 		<details id="view">
 			<summary>View</summary>
 			<div>
+				<b>Look</b>
+				<label><input type="radio" name="look" value="stage" checked> Stage</label>
+				<label><input type="radio" name="look" value="dust"> Dust</label>
 				<b>Look inside</b>
 				<label><input type="checkbox" name="insides"> Singers in section</label>
 				<label><input type="checkbox" name="closeups"> Close-ups over the players</label>
 				<b>Sound you can see</b>
-				<label><input type="checkbox" name="halo"> Note patterns in sand</label>
-				<label><input type="checkbox" name="light"> Light beams</label>
-				<label><input type="checkbox" name="dust"> Dust in the air</label>
+				<label class="stage"><input type="checkbox" name="halo"> Note patterns in sand</label>
+				<label class="stage"><input type="checkbox" name="light"> Light beams</label>
+				<label class="stage"><input type="checkbox" name="dust"> Dust in the air</label>
 				<label><input type="checkbox" name="sand"> Waves on the floor</label>
 			</div>
 		</details>

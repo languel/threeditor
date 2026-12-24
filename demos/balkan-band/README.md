@@ -26,6 +26,12 @@ Everything is made from the partials heard of each player at that moment.
 
 On the page these are under **View**, and the address keeps them (`&view=insides,halo,light`). In the editor they are in **Look inside** and **Sound you can see**, where each kind of sound has a strength from 0 to 2.
 
+## The dust look
+
+**View → Dust** (`&look=dust` in the address, **Look** in the editor's Controls) shows the same band as a sky of dust. Each player is one line that never lifts, drawn as a bundle of threads that takes the colour of the note and swings open as they sound. Standing waves gather the dust, passing waves push it out, and a flow that the dust itself stirs carries it round. In silence it all settles. Liquid waves of sound roll through all of it. **Dust look** in the Controls has a strength for each. It needs a WebGL renderer with floating-point pictures; without one the stage is shown. [How it works](https://github.com/languel/instruments-balkans/blob/main/apps/balkan/docs/DUST-LOOK.md).
+
+Two versions of it are demos of their own: [Balkan skein](../balkan-skein/README.md) (players of thread and paint) and [Balkan one line](../balkan-oneline/README.md).
+
 ## Change it
 
 The project is `scene.json`: a floor, two spots, a camera and a **Band** object.

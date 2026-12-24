@@ -4,6 +4,9 @@
 // @param tune = "The wheel and the bow"
 // @label tune = "Tune"
 // @options tune = ["Ruchenitsa study","Dancing seconds","Kaval, gaida and voices","Women’s horo","Pravo horo","Gankino horo","Paydushko","The wheel","Island syrtos","Black Sea horon","Rhodope lament","Village voices","Oi lele, quiet night","Dusk field","Far kaval","Night on the mountain","Under the mountain","Verse with gusle","Harvest song","Wedding procession","Accordion lesnoto","The wheel and the bow","Five voices","Ten voices","Thirty voices","Hum and bloom","Stone and breath","Mouth of the cave","Scat horo","Echo canon","Calls across the valley","Voices and drums","Voice and gaida","Accordion and voices","Minuet in G","Greensleeves","The Irish Washerwoman","Ode to Joy","Ah! vous dirai-je, maman"]
+// @param look = "Stage"
+// @label look = "Look"
+// @options look = ["Stage","Dust"]
 // @section Look inside
 // @param insides = false
 // @label insides = "Singers in section"
@@ -20,6 +23,33 @@
 // @label sand = "Waves on the floor"
 // @param rings = 0 (0..3)
 // @label rings = "Loudness rings"
+// @section Dust look (closed)
+// @param liquid = 1 (0..2)
+// @label liquid = "Liquid sound waves"
+// @param line = 1 (0..2)
+// @label line = "Players as one line"
+// @param bundle = 1 (0..3)
+// @label bundle = "Looseness of the bundle"
+// @param skein = 0 (0..2)
+// @label skein = "Thread and paint on the players"
+// @param ghosts = 1 (0..2)
+// @label ghosts = "Traces of the hands"
+// @param stars = 1 (0..2)
+// @label stars = "Grains of dust"
+// @param silk = 1 (0..2)
+// @label silk = "Threads in the air"
+// @param nebula = 1 (0..2)
+// @label nebula = "Glow"
+// @param waves = 1 (0..2)
+// @label waves = "Pull into standing waves"
+// @param push = 1 (0..2)
+// @label push = "Push outwards"
+// @param swirl = 1 (0..2)
+// @label swirl = "Swirl"
+// @param mutate = 1 (0..2)
+// @label mutate = "Sound bends the players"
+// @param lines = 0 (0..1)
+// @label lines = "Line drawings on top"
 // @section Stage (closed)
 // @param autoplay = true
 // @label autoplay = "Start with Play"
@@ -42,7 +72,7 @@
 // @label labels = "Names"
 let band, gone = false, busy = true, sounding = false, asked = 0, from = 0;
 const size = new THREE.Vector2();
-const looks = () => { const { tune, autoplay, ...rest } = params; return rest; };
+const looks = () => { const { tune, autoplay, look, ...rest } = params; return { ...rest, look: look === 'Dust' ? 'dust' : 'stage' }; };
 
 // The library sits beside the demo, on whichever site the editor or the page is on.
 async function library() {
@@ -105,10 +135,13 @@ async function start() {
   if ( ! gone ) player.streams?.emit( 'band.ready', band );
  } catch ( error ) { failed( error ); }
 }
+// A sky of dust has no edge.
+const edge = this.parent?.getObjectByName( 'Stage edge' );
 function draw( delta ) {
  if ( ! band ) return;
+ if ( edge ) edge.visible = params.look !== 'Dust' && band.settings.look !== 'dust';
  renderer.getDrawingBufferSize( size );
- band.update( delta, camera, size.x, size.y );
+ band.update( delta, camera, size.x, size.y, renderer );
 }
 function update( event ) { draw( event.delta / 1000 ); }
 function setParameters( next ) {
@@ -123,4 +156,5 @@ function stop() {
  gone = true;
  band?.dispose();
  band = null;
+ if ( edge ) edge.visible = true;
 }

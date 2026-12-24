@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { Player } from '../../engine/index.js';
 
-// The page round the scene: which tune, play and pause, and the camera's two views (the band, or one player).
+// The page round the scene (balkan-skein and balkan-oneline use it too): which tune, play and pause, and the camera's two views (the band, or one player).
 // The band itself is the scene's own script (scene.json, "Band"), which puts its API on the stream bus as "band".
 
 const $ = id => document.getElementById( id );
@@ -31,6 +31,7 @@ try {
 	const asked = new URLSearchParams( location.hash.slice( 1 ) );
 	const script = Object.values( json.scripts ).flat().find( s => s.name === 'Band' );
 	script.parameters.autoplay = false;
+	const usualLook = script.parameters.look === 'Dust' ? 'dust' : 'stage', name = document.title.split( ' · ' ).at( - 1 );
 	if ( asked.get( 'tune' ) ) script.parameters.tune = asked.get( 'tune' );
 	await player.load( json );
 	document.body.prepend( player.dom );
@@ -149,9 +150,9 @@ try {
 
 		const names = band.places().map( p => p.name );
 		list.value = band.opened;
-		$( 'title' ).textContent = band.player.tune?.title || 'Balkan band';
+		$( 'title' ).textContent = band.player.tune?.title || name;
 		$( 'who' ).textContent = names.join( ', ' );
-		document.title = `${ $( 'title' ).textContent } · Balkan band`;
+		document.title = `${ $( 'title' ).textContent } · ${ name }`;
 
 	};
 	let seated = '';
@@ -181,12 +182,21 @@ try {
 	} );
 
 	// ---- what is shown: kept in the address with the tune
-	const view = $( 'view' ), boxes = [ ...view.querySelectorAll( 'input' ) ], given = asked.get( 'view' )?.split( ',' );
+	const view = $( 'view' ), boxes = [ ...view.querySelectorAll( 'input[type=checkbox]' ) ], given = asked.get( 'view' )?.split( ',' );
 	if ( given ) band.set( Object.fromEntries( boxes.map( b => [ b.name, typeof band.settings[ b.name ] === 'boolean' ? given.includes( b.name ) : Number( given.includes( b.name ) ) ] ) ) );
+	const looks = [ ...view.querySelectorAll( '[name=look]' ) ];
+	// (three of the boxes are the stage's alone: the dust has its own air)
+	const wear = look => {
+
+		band.set( { look } );
+		for ( const l of looks ) l.checked = l.value === look;
+		for ( const l of view.querySelectorAll( '.stage' ) ) l.hidden = look !== 'stage';
+
+	};
 	const address = () => {
 
 		const usual = boxes.every( b => b.checked === b.defaultChecked );
-		history.replaceState( null, '', '#tune=' + band.opened + ( usual ? '' : '&view=' + boxes.filter( b => b.checked ).map( b => b.name ).join() ) );
+		history.replaceState( null, '', '#tune=' + band.opened + ( band.settings.look === usualLook ? '' : '&look=' + band.settings.look ) + ( usual ? '' : '&view=' + boxes.filter( b => b.checked ).map( b => b.name ).join() ) );
 
 	};
 	for ( const box of boxes ) {
@@ -202,6 +212,8 @@ try {
 		} );
 
 	}
+	for ( const l of looks ) l.addEventListener( 'change', () => { wear( l.value ); if ( band.opened ) address(); } );
+	wear( [ 'dust', 'stage' ].includes( asked.get( 'look' ) ) ? asked.get( 'look' ) : usualLook );
 	addEventListener( 'pointerdown', e => { if ( ! view.contains( e.target ) ) view.open = false; } );
 
 	// ---- playing
