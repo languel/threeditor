@@ -1,4 +1,4 @@
-import { comboFromEvent, formatCombo } from './Keymap.js?v=timeline-delete';
+import { comboFromEvent, formatCombo } from './Keymap.js?v=timeline-select';
 
 // Right-click a button, menu item or command panel entry to keep it in Quick
 // Favorites (Q) or to give it a shortcut, as in Blender.

@@ -21,11 +21,12 @@ import { plantStrips } from '../../engine/animation/PlantFeet.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
 import { simplifyKeys, smoothKeys } from '../../engine/animation/KeyRefine.js';
 import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engine/animation/GestureKeys.js';
-import { copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
+import { chosenKeys, copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
 import { createCurveEditor } from './animation/CurveEditor.js';
 import { buildRows, groupId } from './animation/DopeRows.js';
+import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
 import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=param-links';
@@ -116,9 +117,10 @@ function Animation( editor ) {
 	let markerSelection = new Set();
 	let view = null, viewFrame = 0; // the zoomed and panned part of the timeline; null fits it all
 	let selection, channel, keyTime, draft, lastFrame;
-	let strips = new Set(); // every strip selected in the Nonlinear view; selection is the active one
+	let strips = new Set(); // every clip selected in the Timeline and Nonlinear views; selection is the active one
+	let copiedStrips, trackRows = []; // the Timeline view's channel rows as drawn: { entry, track, lane }
 	let mode = 'timeline';
-	let keySelection = new Map(), copiedKeys, dopeRoot, dopeKey; // the Dope Sheet's selected keys, and its rows
+	let keySelection = new Map(), copiedKeys, dopeRoot, dopeKey; // the selected keys, and the Dope Sheet's rows
 	const drivers = element( 'div', panel );
 	drivers.className = 'animation-driver-list';
 	const driverStatus = element( 'output', drivers );
@@ -827,8 +829,89 @@ function Animation( editor ) {
 		strips = new Set( id ? [ id ] : [] );
 		if ( id ) markerSelection = new Set();
 		channel = keyTime = undefined;
+		if ( mode === 'timeline' ) keySelection = new Map();
 
 	}
+
+	// The Timeline view selects either keys or clips. A key's clip stays open, as do the other selected ones.
+	function chooseKey( strip, id, at ) {
+
+		markerSelection = new Set();
+		selection = strip;
+		strips.add( strip );
+		channel = id;
+		keyTime = at;
+		keySelection = selectionOf( [ { strip, channel: id, times: new Set( [ at ] ) } ] );
+
+	}
+
+	function chooseStrips( ids ) {
+
+		selectClip( ids.includes( selection ) ? selection : ids.at( - 1 ) );
+		strips = new Set( ids );
+		refresh();
+
+	}
+
+	// Shift adds or takes away one clip, and Ctrl or Cmd takes it away.
+	function chooseStrip( id, event ) {
+
+		const remove = event.ctrlKey || event.metaKey;
+		if ( ! event.shiftKey && ! remove ) return chooseStrips( [ id ] );
+		const others = [ ...strips ].filter( item => item !== id );
+		chooseStrips( remove || strips.has( id ) ? others : [ ...others, id ] );
+
+	}
+
+	// Keeps the inspector's key and the selected keys in step, and forgets keys that are gone.
+	function syncKeys() {
+
+		if ( mode !== 'timeline' ) return;
+		if ( selection && channel !== undefined && keyTime !== undefined ) {
+
+			if ( ! keySelection.get( groupId( selection, channel ) )?.times.has( keyTime ) ) chooseKey( selection, channel, keyTime );
+			return;
+
+		}
+		const chosen = chosenKeys( data(), [ ...keySelection.values() ] ), count = chosen.reduce( ( sum, { keys } ) => sum + keys.size, 0 );
+		if ( ! count ) keySelection = new Map();
+		else if ( count === 1 ) chooseKey( chosen[ 0 ].clip.id, chosen[ 0 ].channel, [ ...chosen[ 0 ].keys ][ 0 ].time );
+
+	}
+
+	// The keys on the Timeline view's channel rows, narrowed to a box.
+	function keysInRows( box ) {
+
+		const { start, span } = viewWindow(), groups = [];
+		for ( const { entry, track, lane } of trackRows ) {
+
+			const rect = box && lane.getBoundingClientRect();
+			if ( box && ( rect.top > box.bottom || rect.bottom < box.top ) ) continue;
+			const from = box ? start + ( box.left - 4 - rect.left ) / rect.width * span : - Infinity;
+			const to = box ? start + ( box.right + 4 - rect.left ) / rect.width * span : Infinity;
+			const times = track.keys.map( key => key.time ).filter( time => clipSceneTimes( entry, time ).some( at => at >= from && at <= to ) );
+			if ( times.length ) groups.push( { strip: entry.id, channel: targetId( track.target ), times: new Set( times ) } );
+
+		}
+		return selectionOf( groups );
+
+	}
+
+	// A box from a channel row takes keys. One from elsewhere takes clips, or else keys.
+	const boxSelect = createBoxSelect( lanes, {
+		ready: () => ! recording && ( mode === 'timeline' || mode === 'nla' ),
+		select: ( box, how, row ) => {
+
+			const inKeys = row?.classList.contains( 'scene-timeline-track' );
+			markerSelection = new Set();
+			const inside = box && ! inKeys ? [ ...lanes.querySelectorAll( '[data-strip]' ) ].filter( item => touches( box, item.getBoundingClientRect() ) ).map( item => item.dataset.strip ) : [];
+			const keys = box && mode === 'timeline' && ! inside.length ? keysInRows( box ) : new Map();
+			if ( inKeys || keys.size ) return selectKeys( keys, how );
+			const kept = [ ...strips ].filter( id => ! inside.includes( id ) );
+			chooseStrips( how === 'set' ? inside : how === 'add' ? [ ...kept, ...inside ] : kept );
+
+		}
+	} );
 
 	// Edits every selected strip as one undo step.
 	function modifyStrips( name, change ) {
@@ -892,10 +975,12 @@ function Animation( editor ) {
 
 	function duplicateStrips( linked ) {
 
-		const copies = [];
+		const copies = [], chosen = data().clips.filter( clip => strips.has( clip.id ) );
+		// The copies keep their spacing and follow the last selected strip.
+		const by = Math.max( ...chosen.map( clip => clip.start + clip.duration ) ) - Math.min( ...chosen.map( clip => clip.start ) );
 		modifyStrips( linked ? 'Duplicate linked strips' : 'Duplicate strips', ( doc, id ) => {
 
-			const clip = findStrip( doc, id ), copy = MathUtils.generateUUID(), start = clip.start + clip.duration;
+			const clip = findStrip( doc, id ), copy = MathUtils.generateUUID(), start = clip.start + by;
 			if ( linked && ! clip.animation ) duplicateLinked( doc, id, { id: copy, actionId: MathUtils.generateUUID(), start } );
 			else doc.clips.push( { ...structuredClone( clip ), id: copy, start } );
 			copies.push( copy );
@@ -905,6 +990,38 @@ function Animation( editor ) {
 		selectClip( copies.at( - 1 ) );
 		strips = new Set( copies );
 		refresh();
+
+	}
+
+	function copySelectedStrips() {
+
+		const chosen = data().clips.filter( clip => strips.has( clip.id ) );
+		if ( chosen.length ) copiedStrips = structuredClone( chosen );
+
+	}
+
+	function pasteCopiedStrips() {
+
+		if ( recording ) return;
+		const by = snapTime( time ) - Math.min( ...copiedStrips.map( clip => clip.start ) );
+		const copies = copiedStrips.map( clip => ( { ...structuredClone( clip ), id: MathUtils.generateUUID(), start: clip.start + by } ) );
+		modify( copies.length > 1 ? 'Paste clips' : 'Paste clip', doc => { doc.clips.push( ...copies ); } );
+		chooseStrips( copies.map( clip => clip.id ) );
+
+	}
+
+	// The selection moves together and stops where its first strip reaches zero.
+	function moveStrips( id, by, layers = 0 ) {
+
+		if ( ! strips.has( id ) ) selectClip( id );
+		if ( ! by && ! layers ) return refresh();
+		const shift = Math.max( by, - Math.min( ...data().clips.filter( clip => strips.has( clip.id ) ).map( clip => clip.start ) ) );
+		modifyStrips( 'Move timeline clip', ( doc, item ) => {
+
+			const clip = findStrip( doc, item );
+			editStrip( doc, item, { start: clip.start + shift, layer: ( clip.layer ?? 0 ) + layers } );
+
+		} );
 
 	}
 
@@ -945,6 +1062,7 @@ function Animation( editor ) {
 	// Actions and captured clips that can be placed as strips.
 	// Dope Sheet: edits to every selected key as one undo step.
 	const showsKeys = () => mode === 'dope' || mode === 'curves';
+	const actsOnKeys = () => showsKeys() || mode === 'timeline' && keySelection.size > 0; // or else on clips
 
 	function selectKeys( groups, how, row ) {
 
@@ -959,13 +1077,13 @@ function Animation( editor ) {
 	function editKeys( name, change ) {
 
 		if ( ! keySelection.size || recording ) return;
+		channel = keyTime = undefined;
 		modify( name, doc => {
 
 			const keys = [ ...keySelection.values() ];
 			keySelection = selectionOf( change( doc, keys ) ?? keys );
 
 		} );
-		channel = keyTime = undefined;
 		refresh();
 
 	}
@@ -979,6 +1097,7 @@ function Animation( editor ) {
 	function copySelectedKeys() {
 
 		copiedKeys = copyKeys( data(), [ ...keySelection.values() ] ) ?? copiedKeys;
+		copiedStrips = undefined;
 
 	}
 
@@ -987,6 +1106,7 @@ function Animation( editor ) {
 		if ( ! copiedKeys || recording ) return;
 		const doc = structuredClone( data() ), pasted = pasteKeys( doc, copiedKeys, snapTime( time ) );
 		if ( ! pasted.length ) return notice( 'Place the playhead inside the strips the keys came from' );
+		channel = keyTime = undefined;
 		keySelection = selectionOf( pasted );
 		commit( doc, 'Paste keyframes' );
 		refresh();
@@ -1176,6 +1296,19 @@ function Animation( editor ) {
 			const all = mode === 'curves' ? curves.all() : dope.all();
 			selectKeys( how === 'invert' ? mergeSelection( all, keySelection, 'remove' ) : how === 'all' ? all : new Map(), 'set' );
 
+		} else if ( mode === 'timeline' ) {
+
+			const ids = data().clips.map( clip => clip.id );
+			if ( how === 'none' ) return chooseStrips( [] );
+			// Once keys or all the clips are selected, All takes the keys shown.
+			if ( keySelection.size || how === 'all' && ids.every( id => strips.has( id ) ) ) {
+
+				const all = keysInRows();
+				if ( all.size ) return selectKeys( how === 'all' ? all : mergeSelection( all, keySelection, 'remove' ), 'set' );
+
+			}
+			chooseStrips( how === 'all' ? ids : ids.filter( id => ! strips.has( id ) ) );
+
 		}
 
 	}
@@ -1279,9 +1412,8 @@ function Animation( editor ) {
 	function deleteChosen() {
 
 		if ( markerSelection.size ) deleteMarkers();
-		else if ( mode === 'nla' ) deleteStrips();
-		else if ( mode === 'timeline' ) deleteSelection(); // the selected keyframe, or else its clip
-		else if ( showsKeys() ) deleteSelectedKeys();
+		else if ( actsOnKeys() ) deleteSelectedKeys();
+		else if ( ! showsKeys() ) deleteStrips();
 
 	}
 
@@ -1469,7 +1601,9 @@ function Animation( editor ) {
 
 		drivers.hidden = mode !== 'drivers';
 		stripMenu.hidden = addStripMenu.hidden = mode !== 'nla';
-		keyMenu.hidden = keyFilter.hidden = ! showsKeys();
+		keyFilter.hidden = ! showsKeys();
+		keyMenu.hidden = ! showsKeys() && mode !== 'timeline';
+		boxSelect.disarm();
 		modifierMenu.hidden = mode !== 'curves';
 		lanes.hidden = headAnchor.hidden = mode === 'drivers';
 		// Drivers has no channel column, so the chooser moves to the bar.
@@ -2153,6 +2287,7 @@ function Animation( editor ) {
 
 		const scroll = lanes.scrollTop;
 		lanes.replaceChildren();
+		trackRows = [];
 		const { start: viewStart, span } = viewWindow();
 		const end = viewStart + span;
 		const left = at => ( at - viewStart ) / span * 100 + '%';
@@ -2262,6 +2397,50 @@ function Animation( editor ) {
 
 		}
 
+		// A clip or key: a click selects it, and a drag moves everything selected with it.
+		function dragChosen( node, lane, original, least, exclude, click, move ) {
+
+			let by, dragged = false;
+			node.onclick = event => {
+
+				if ( ! dragged && ! recording ) click( event );
+				dragged = false;
+
+			};
+			node.onpointerdown = event => {
+
+				if ( recording || event.button !== 0 ) return;
+				const width = lane.getBoundingClientRect().width;
+				const nodes = node.classList.contains( 'chosen' ) ? lanes.querySelectorAll( ( node.dataset.strip ? '.scene-timeline-clip' : '.scene-timeline-key' ) + '.chosen' ) : [ node ];
+				dragged = false;
+				node.setPointerCapture( event.pointerId );
+				const shift = pixels => { for ( const item of nodes ) item.style.translate = pixels && pixels + 'px'; };
+				const finish = () => {
+
+					node.onpointermove = node.onpointerup = node.onpointercancel = null;
+					shift( '' );
+
+				};
+				node.onpointermove = drag => {
+
+					if ( ! dragged && Math.abs( drag.clientX - event.clientX ) < 3 ) return;
+					dragged = true;
+					by = Math.max( least, snapDrag( original + ( drag.clientX - event.clientX ) / width * span, span, width, exclude ) - original );
+					shift( by / span * width );
+
+				};
+				node.onpointerup = () => {
+
+					finish();
+					if ( dragged && by ) move( by );
+
+				};
+				node.onpointercancel = finish;
+
+			};
+
+		}
+
 		if ( setting( 'timelineShowMarkers', true ) && markers().length ) {
 
 			const lane = row( 'Markers', 'scene-timeline-markers' );
@@ -2328,20 +2507,7 @@ function Animation( editor ) {
 				refresh();
 
 			},
-			move: ( id, by, layers ) => {
-
-				if ( ! strips.has( id ) ) selectClip( id );
-				if ( ! by && ! layers ) return refresh();
-				// The selection moves together and stops where its first strip reaches zero.
-				const shift = Math.max( by, - Math.min( ...data().clips.filter( clip => strips.has( clip.id ) ).map( clip => clip.start ) ) );
-				modifyStrips( 'Move timeline clip', ( doc, item ) => {
-
-					const clip = findStrip( doc, item );
-					editStrip( doc, item, { start: clip.start + shift, layer: ( clip.layer ?? 0 ) + layers } );
-
-				} );
-
-			},
+			move: moveStrips,
 			edit: ( id, name, change ) => {
 
 				if ( ! strips.has( id ) ) selectClip( id );
@@ -2369,31 +2535,24 @@ function Animation( editor ) {
 
 		} else for ( const entry of data().clips ) {
 
-			const lane = row( entry.name, entry.id === selection ? 'selected' : '' );
+			const chosen = strips.has( entry.id );
+			const lane = row( entry.name, chosen ? 'selected' : '' );
 			const clipButton = button( lane, entry.name, null );
+			clipButton.dataset.strip = entry.id;
 			clipButton.classList.add( 'scene-timeline-clip' );
+			clipButton.classList.toggle( 'chosen', chosen );
 			clipButton.classList.toggle( 'imported-clip', Boolean( entry.animation ) );
 			clipButton.style.left = left( entry.start );
 			clipButton.style.width = entry.duration / span * 100 + '%';
-			clipButton.onclick = () => {
-
-				if ( recording ) return;
-				selectClip( entry.id );
-				refresh();
-
-			};
-			dragTime( clipButton, lane, entry.start, 0, Infinity, start => {
-
-				selectClip( entry.id );
-				modify( 'Move timeline clip', doc => doc.clips.find( clip => clip.id === entry.id ).start = start );
-
-			}, entry );
-			if ( entry.id !== selection ) continue;
+			const first = chosen ? Math.min( ...data().clips.filter( clip => strips.has( clip.id ) ).map( clip => clip.start ) ) : entry.start;
+			dragChosen( clipButton, lane, entry.start, - first, entry, event => chooseStrip( entry.id, event ), by => moveStrips( entry.id, by ) );
+			if ( ! chosen && entry.id !== selection ) continue;
 			for ( const track of clipTracks( data(), entry ) ) {
 
 				const object = context.object( track.target.object );
 				const trackLane = row( ( object?.name || object?.type || 'Missing object' ) + ' · ' + targetLabel( track.target ), 'scene-timeline-track' );
-				const id = targetId( track.target );
+				const id = targetId( track.target ), times = keySelection.get( groupId( entry.id, id ) )?.times;
+				trackRows.push( { entry, track, lane: trackLane } );
 				// Captured tracks hold thousands of keys. Draw what is in view, and
 				// where keys crowd together only as many as can be told apart.
 				const gap = track.keys.length > 200 ? 4 / Math.max( 1, trackLane.getBoundingClientRect().width ) * span : 0;
@@ -2404,32 +2563,25 @@ function Animation( editor ) {
 
 					if ( at - last < gap ) continue;
 					last = at;
-					const mark = button( trackLane, 'Keyframe ' + Math.round( at * data().fps ), () => {
+					const mark = button( trackLane, 'Keyframe ' + Math.round( at * data().fps ), null ), chosen = !! times?.has( key.time );
+					mark.classList.add( 'scene-timeline-key', 'key-' + ( key.type || 'keyframe' ) );
+					mark.classList.toggle( 'chosen', chosen );
+					mark.setAttribute( 'aria-pressed', String( chosen ) );
+					mark.style.left = left( at );
+					dragChosen( mark, trackLane, at, entry.start - at, key, event => {
 
-						if ( recording ) return;
-						selection = entry.id;
-						channel = id;
-						keyTime = key.time;
+						const remove = event.ctrlKey || event.metaKey;
+						if ( event.shiftKey || remove ) return selectKeys( selectionOf( [ { strip: entry.id, channel: id, times: new Set( [ key.time ] ) } ] ), remove || chosen ? 'remove' : 'add' );
+						chooseKey( entry.id, id, key.time );
 						seek( at );
 						refresh();
 
+					}, by => {
+
+						if ( ! chosen ) chooseKey( entry.id, id, key.time );
+						editKeys( 'Move keyframes', ( doc, keys ) => moveKeys( doc, keys, { offset: by } ) );
+
 					} );
-					mark.classList.add( 'scene-timeline-key', 'key-' + ( key.type || 'keyframe' ) );
-					mark.setAttribute( 'aria-pressed', String( channel === id && keyTime === key.time ) );
-					mark.style.left = left( at );
-					dragTime( mark, trackLane, at, entry.start, entry.start + entry.duration, at => {
-
-						selection = entry.id;
-						channel = id;
-						keyTime = clipSourceTime( entry, at );
-						modify( 'Move keyframe', doc => {
-
-							const edit = clipTracks( doc, findStrip( doc, entry.id ) ).find( item => targetId( item.target ) === id );
-							moveTimelineKey( edit, key, keyTime );
-
-						} );
-
-					}, key );
 
 				}
 
@@ -2442,6 +2594,7 @@ function Animation( editor ) {
 
 	function refresh() {
 
+		syncKeys();
 		syncHeader();
 		const previous = targetSelect.value;
 		const selectedObjects = editor.selected ? [ editor.selected ] : editor.selector.selection;
@@ -2704,8 +2857,9 @@ function Animation( editor ) {
 			// One set of keys acts on the selected markers, or else on the selected strips or keyframes.
 			markerAdd: addMarker, markerRename: renameMarker,
 			markerDelete: deleteChosen, timelineDelete: deleteChosen, timelineDeleteBack: deleteChosen,
-			markerDuplicate: () => markerSelection.size ? duplicateMarkers() : mode === 'nla' || mode === 'timeline' ? duplicateStrips( false ) : showsKeys() && duplicateKeys(),
-			keysCopy: () => { if ( showsKeys() ) copySelectedKeys(); }, keysPaste: () => { if ( showsKeys() ) pasteCopiedKeys(); },
+			markerDuplicate: () => markerSelection.size ? duplicateMarkers() : actsOnKeys() ? duplicateKeys() : ! showsKeys() && strips.size && duplicateStrips( false ),
+			keysCopy: () => actsOnKeys() ? copySelectedKeys() : copySelectedStrips(),
+			keysPaste: () => copiedStrips && ! showsKeys() ? pasteCopiedStrips() : pasteCopiedKeys(), timelineBoxSelect: boxSelect.arm,
 			timelineSelectAll: () => selectAllIn( 'all' ), timelineSelectNone: () => selectAllIn( 'none' ), timelineInvertSelection: () => selectAllIn( 'invert' ),
 			stripDuplicateLinked: () => { if ( mode === 'nla' ) duplicateStrips( true ); },
 			stripSplit: () => { if ( mode === 'nla' ) splitStrips(); },

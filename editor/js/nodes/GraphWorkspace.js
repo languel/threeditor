@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=timeline-delete';
+import { comboFromEvent } from '../Keymap.js?v=timeline-select';
 
 export function bindGraphHistory( editor, panel ) {
 

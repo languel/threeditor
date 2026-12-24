@@ -1,7 +1,7 @@
 import { extraTransformPivots, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { originActions } from './modeling/OriginActions.js?v=user-data-section-2';
 import { outlineActions, simplifyActions } from './modeling/OutlineActions.js?v=smooth-simplify';
-import { formatCombo } from './Keymap.js?v=timeline-delete';
+import { formatCombo } from './Keymap.js?v=timeline-select';
 import { changeParent } from './ObjectParenting.js?v=user-data-section-2';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';

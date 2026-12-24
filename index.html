@@ -16,7 +16,7 @@
 		<link rel="shortcut icon" href="../files/favicon.ico" media="(prefers-color-scheme: light)" />
 	</head>
 	<body>
-		<link rel="stylesheet" href="css/main.css?v=channel-head">
+		<link rel="stylesheet" href="css/main.css?v=timeline-select">
 
 		<script type="importmap">
 			{
@@ -73,7 +73,7 @@
 
 		<script type="module">
 
-			import { startEditor } from './js/EditorApp.js?v=timeline-delete';
+			import { startEditor } from './js/EditorApp.js?v=timeline-select';
 
 			const editor = await startEditor();
 			if ( new URLSearchParams( location.search ).has( 'threecoder' ) ) {

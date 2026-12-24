@@ -3048,6 +3048,8 @@ dialog.channel-chooser::backdrop { background: transparent; }
 	overflow: clip; /* clips, keys and ticks scrolled out of view */
 }
 .scene-timeline-lanes.panning { cursor: grabbing; }
+.scene-timeline-lanes.boxing, .scene-timeline-lanes.boxing * { cursor: crosshair !important; }
+.timeline-box-select { position: fixed; z-index: 10; box-sizing: border-box; border: 1px dashed var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 12%, transparent); pointer-events: none; }
 .scene-timeline-ruler { background: var(--theme-surface); position: sticky; top: 0; z-index: 2; }
 .scene-timeline-ruler > div { cursor: ew-resize; touch-action: none; }
 .scene-timeline-ruler > div > span:not(.scene-timeline-playhead) { position: absolute; top: 3px; pointer-events: none; font-variant-numeric: tabular-nums; }
@@ -3062,7 +3064,7 @@ dialog.channel-chooser::backdrop { background: transparent; }
 #animation .scene-timeline-clip.imported-clip { --clip-color: #a585cf; }
 #animation .scene-timeline-clip.transport-clip { --clip-color: #d9a441; box-sizing: border-box; pointer-events: none; }
 #animation .scene-timeline-row.selected .scene-timeline-clip {
-	border-color: var(--clip-color);
+	border-color: var(--theme-text);
 	background: color-mix(in srgb, var(--clip-color) 42%, var(--theme-background));
 }
 /* Dope Sheet: rows on one canvas that stays in view while they scroll past. */

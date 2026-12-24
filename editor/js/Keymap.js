@@ -127,9 +127,10 @@ const definitions = [
  ['frameJumpStart','Jump to start','Animation','','shift+arrowleft'], ['frameJumpEnd','Jump to end','Animation','','shift+arrowright'],
  ['markerAdd','Add Marker','Timeline','','m'], ['markerRename','Rename Marker','Timeline','','f2'], ['markerDelete','Delete Marker, Clip or Keyframe','Timeline','','x'],
  ['timelineDelete','Delete in Timeline (Delete)','Timeline','delete','delete'], ['timelineDeleteBack','Delete in Timeline (Backspace)','Timeline','backspace','backspace'],
- ['markerDuplicate','Duplicate Marker','Timeline','','shift+d'], ['markerBindCamera','Bind Camera to Markers','Timeline','',control+'+b'],
+ ['markerDuplicate','Duplicate Marker, Clip or Keyframe','Timeline','','shift+d'], ['markerBindCamera','Bind Camera to Markers','Timeline','',control+'+b'],
  ['stripDuplicateLinked','Duplicate Strip Linked','Timeline','','alt+d'], ['stripSplit','Split Strip','Timeline','','y'], ['stripMute','Mute Strip','Timeline','','h'],
- ['keysCopy','Copy Keyframes','Timeline','',control+'+c'], ['keysPaste','Paste Keyframes','Timeline','',control+'+v'],
+ ['timelineBoxSelect','Box Select in Timeline','Timeline','b','b'],
+ ['keysCopy','Copy Keyframes or Clips','Timeline','',control+'+c'], ['keysPaste','Paste Keyframes or Clips','Timeline','',control+'+v'],
  ['timelineSelectAll','Select All in Timeline','Timeline','a','a'], ['timelineSelectNone','Deselect All in Timeline','Timeline','','alt+a'], ['timelineInvertSelection','Invert Timeline Selection','Timeline','',control+'+i'],
  ['timelineShowSeconds','Show Seconds','Timeline','',control+'+t'], ['frameSetStart','Set Start Frame','Timeline','',control+'+home'], ['frameSetEnd','Set End Frame','Timeline','',control+'+end'],
  ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','','']
@@ -228,8 +229,9 @@ class Keymap {
   if ( id === 'fly' ) return inViewport;
   if ( [ 'favoriteScriptParameters', 'viewportOverlays' ].includes( id ) && target?.closest( '#player' ) ) return true; // Play covers the viewport
   // Timeline shortcuts work over the timeline; frame stepping also over the 3D view, as in Blender.
-  if ( [ 'keysCopy', 'keysPaste' ].includes( id ) && ! [ 'dope', 'curves' ].includes( this.editor.timeline?.view ) ) return false;
-  if ( [ 'timelineSelectAll', 'timelineSelectNone', 'timelineInvertSelection' ].includes( id ) && ! [ 'dope', 'curves', 'nla' ].includes( this.editor.timeline?.view ) ) return false;
+  if ( [ 'keysCopy', 'keysPaste' ].includes( id ) && this.editor.timeline?.view === 'drivers' ) return false;
+  if ( [ 'timelineSelectAll', 'timelineSelectNone', 'timelineInvertSelection' ].includes( id ) && this.editor.timeline?.view === 'drivers' ) return false;
+  if ( id === 'timelineBoxSelect' && ! [ 'timeline', 'nla' ].includes( this.editor.timeline?.view ) ) return false;
   if ( category === 'Timeline' ) return !! target?.closest( '#animation' );
   if ( id === 'frameAll' && target?.closest( '#animation' ) ) return true; // Home frames the timeline
   if ( [ 'frameStepBack', 'frameStepForward', 'keyframePrevious', 'keyframeNext', 'frameJumpStart', 'frameJumpEnd' ].includes( id ) ) return inViewport || !! target?.closest( '#animation' );
@@ -514,7 +516,7 @@ class Keymap {
    case 'timelineInsertKey':e.timeline?.insertKey( hoveredTimelineProperty() );break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
-   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
+   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineBoxSelect':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
   }
  }
 }

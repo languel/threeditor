@@ -7,7 +7,7 @@ import { MenubarFile } from './Menubar.File.js?v=overlays';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=asset-picker-glyphs';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=timeline-delete';
+import { formatCombo } from './Keymap.js?v=timeline-select';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 
