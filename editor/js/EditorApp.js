@@ -11,7 +11,7 @@ import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
 import { Viewport } from './Viewport.js?v=studio-light';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
-import { QuickFavorites } from './QuickFavorites.js';
+import { QuickFavorites } from './QuickFavorites.js?v=shortcuts';
 import { Player } from './Player.js?v=stars';
 import { Sidebar } from './Sidebar.js?v=overlays';
 import { Menubar } from './Menubar.js?v=overlays';

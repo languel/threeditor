@@ -9,6 +9,36 @@ const SCOPES = [ '#viewport', '#toolbar', '#sidebar', '#animation', '#menubar', 
 // Lists of things, not commands.
 const NOT_COMMANDS = '#player, #outliner, dialog, .shortcut-list, .command-popup, .CodeMirror';
 
+// Buttons and menu items that do what a command of another name does, so that
+// they show and share its shortcut.
+const STANDS_FOR = {
+	'#viewport|Pencil': 'pencilTool', '#viewport|Translate': 'translate', '#viewport|Box select': 'selectionBox',
+	'#viewport|Circle select': 'selectionCircle', '#viewport|Lasso select': 'selectionLasso', '#viewport|Select': 'selectionCycle',
+	'#viewport|Polybuild (6)': 'topologyPen', '#viewport|Viewport Sidebar': 'viewportSidebar',
+	'#viewport|Show Viewport Toolbar': 'viewportToolbar', '#viewport|Exit Local View': 'localView',
+	'#toolbar|Proportional Editing (O)': 'proportional', '#toolbar|Toggle snapping': 'toggleSnap',
+	'#animation|Insert keyframe': 'timelineInsertKey', '#animation|Play timeline': 'animationPlay',
+	'#animation|Play Reverse': 'animationPlayReverse', '#animation|Stop timeline': 'animationStop',
+	'#menubar|Add': 'addMenu', '#menubar|Restore Area (Ctrl+Space)': 'maximizeArea', '#menubar|Settings': 'settings',
+	'#menubar|Toggle right sidebar': 'sidebar', '#menubar|Toggle animation timeline': 'timeline',
+	'#menubar|Undo': 'undo', '#menubar|Redo': 'redo', '#menubar|Delete': 'delete', '#menubar|Join': 'joinMeshes'
+};
+// Keys that are wired to a tool and are not commands that can be rebound.
+const BUILT_IN = { 'Knife (K)': 'K' };
+
+const scopeOf = item => SCOPES.find( selector => item.closest( selector ) ) ?? 'body';
+
+function standsFor( item ) {
+
+	// The selection tool button is named after the tool in hand.
+	const name = nameOf( item );
+	if ( name.endsWith( '· Selection tools' ) ) return 'selectionCycle';
+	// A menu item's name is its text without the shortcut beside it.
+	const key = item.querySelector( '.key' );
+	return STANDS_FOR[ scopeOf( item ) + '|' + ( key ? item.textContent.replace( key.textContent, '' ).trim() : name ) ];
+
+}
+
 // Menu items and buttons often share a short name, so say where each one is.
 const whereIs = ( { id, category } ) => category.startsWith( 'Menu · ' ) ? ' · ' + category.slice( 7 ) :
 	category === 'Buttons' ? ' · ' + id.slice( 8, id.indexOf( '|' ) ).replace( 'animation', 'timeline' ) : '';
@@ -61,16 +91,18 @@ export function QuickFavorites( editor ) {
 	// What a right-clicked element stands for, or nothing.
 	function target( element ) {
 
-		const item = element.closest?.( '[data-action-id], .option, button' );
+		const item = element.closest?.( '[data-action-id], [data-keymap-action], .option, button' );
 		if ( ! item || item.closest( NOT_COMMANDS ) ) return;
 		const id = item.dataset.actionId || item.dataset.keymapAction;
+		const other = ( ! id || id.startsWith( 'menu.' ) ) && find( standsFor( item ) );
+		if ( other ) return { action: other, item };
 		if ( id ) return find( id ) && { action: find( id ), item };
 		if ( item.tagName !== 'BUTTON' || item.closest( '.context-menu' ) ) return;
 		const name = nameOf( item );
 		if ( ! name || name.length > 60 ) return;
 		const same = keymap.actions.find( action => action.category !== 'Buttons' && action.label.toLowerCase() === name.toLowerCase() );
 		if ( same ) return { action: same, item };
-		const scope = SCOPES.find( selector => item.closest( selector ) ) ?? 'body';
+		const scope = scopeOf( item );
 		if ( namedButtons( scope, name ).length !== 1 ) return; // no telling which one to press later
 		const command = { id: 'button:' + scope + '|' + name, scope, name };
 		return { action: find( command.id ) ?? buttonAction( command ), command, item };
@@ -166,7 +198,15 @@ export function QuickFavorites( editor ) {
 			entry( combo ? 'Change Shortcut…' : 'Assign Shortcut…', () => record( found, position ), combo ? formatCombo( combo ) : '' )
 		];
 		if ( combo ) entries.push( entry( 'Remove Shortcut', () => { keymap.rebind( action.id, '' ); close(); } ) );
-		fill( action.label, ...entries );
+		const builtIn = ! combo && BUILT_IN[ nameOf( found.item ) ];
+		if ( builtIn ) {
+
+			const note = document.createElement( 'div' );
+			note.className = 'command-popup-note';
+			note.textContent = 'Built-in key: ' + builtIn;
+			fill( action.label, note, ...entries );
+
+		} else fill( action.label, ...entries );
 		place( position );
 		entries[ 0 ].focus( { preventScroll: true } );
 
