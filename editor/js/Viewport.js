@@ -1,6 +1,6 @@
 import { isCurve } from './modeling/SculptTarget.js?v=sculpt-nearest';
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=launch';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=help';
 import { transformSnapStep } from './TransformSettings.js?v=launch';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import { snapOptions } from './modeling/TransformGesture.js?v=launch';

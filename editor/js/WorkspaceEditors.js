@@ -1,13 +1,14 @@
 import { icon } from './Glyphs.js?v=launch';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 
-const groups = [
+export const EDITOR_GROUPS = [
 	[ 'General', [
 		[ 'viewport', '3D Viewport', 'editorViewport' ],
 		[ 'image', 'Image & Vector', 'editorImage', 'editor' ],
 		[ 'uv', 'UV Editor', 'editorUV', 'editor' ],
 		[ 'mask', 'Mask Editor', 'toolMask', 'editor' ],
-		[ 'warp', 'Projection Warp', 'placePlane', 'editor' ]
+		[ 'warp', 'Projection Warp', 'placePlane', 'editor' ],
+		[ 'help', 'Help', 'help', 'editor' ]
 	] ],
 	[ 'Nodes', [
 		[ 'nodes', 'Geometry Nodes', 'editorNodes', 'editor' ],
@@ -35,7 +36,7 @@ const groups = [
 		[ 'settings', 'Settings', 'settings', 'properties' ]
 	] ]
 ];
-const types = new Map( groups.flatMap( ( [ , choices ] ) => choices.map( choice => [ choice[ 0 ], choice ] ) ) );
+const types = new Map( EDITOR_GROUPS.flatMap( ( [ , choices ] ) => choices.map( choice => [ choice[ 0 ], choice ] ) ) );
 
 export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDividers ) {
 
@@ -283,7 +284,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 		if ( ! slot ) return;
 		event.preventDefault();
 		event.stopPropagation();
-		editor.contextMenu.show( 'Editor Area', [ { label: 'Close Area', run: () => closeArea( slot ) } ],
+		editor.contextMenu.show( 'Editor Area', [ { label: 'Help', run: () => editor.help.about( header ) }, { label: 'Close Area', run: () => closeArea( slot ) } ],
 			{ x: event.clientX, y: event.clientY } );
 
 	}
@@ -443,7 +444,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 		const activeType = slot.dom.dataset.paneEditor || ( slot.editor === 'timeline' ? editor.timeline.view : null ) ||
 			( slot.editor === 'properties' && types.get( sidebar.selected )?.[ 3 ] === 'properties' ? sidebar.selected : slot.editor );
 		picker.replaceChildren();
-		for ( const [ label, choices ] of groups ) {
+		for ( const [ label, choices ] of EDITOR_GROUPS ) {
 
 			const section = document.createElement( 'section' );
 			const heading = document.createElement( 'div' );
@@ -482,6 +483,25 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 		for ( const slot of allSlots() ) refreshSlot( slot );
 
 	} );
+	// Open an editor by its id, wherever it has a place.
+	editor.openEditor = id => {
+
+		const [ , , , kind ] = types.get( id );
+		if ( kind === 'editor' ) flat.open( id );
+		else if ( id === 'timeline' || kind === 'timeline' ) {
+
+			editor.timeline.setView( id );
+			editor.timeline.reveal();
+
+		} else if ( id !== 'viewport' ) {
+
+			editor.workspaceArea.reveal( sidebar.dom );
+			editor.modeling.showSidebar();
+			if ( kind === 'properties' ) sidebar.select( id );
+
+		}
+
+	};
 	return slots;
 
 }

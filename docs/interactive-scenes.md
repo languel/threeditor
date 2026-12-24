@@ -39,6 +39,8 @@ Read the values directly. They change while the script runs, without starting it
 
 In Properties, drag a number to change it, Shift-drag for finer adjustments, and Shift-double-click to restore the declared default. Click and type to enter a value outside the range. The project stores your values separately from the source. `@param` values can be keyed on the timeline. `@label` names any control.
 
+### Lay out the controls
+
 **Laying out the controls.** Controls appear in the order of the source. These comments arrange them:
 
 ```js
@@ -54,6 +56,8 @@ In Properties, drag a number to change it, Shift-drag for finer adjustments, and
 The lesson **Every control** has one of each.
 
 **The control stack.** Star a control (☆) in **Script** to show it in the stack. A `// @panel` line in a script stars all of its controls, and clicking a filled star takes one out. Notes, lines, watched values and graphs need the `// @panel` line. The stack lays itself out, with a folder for each object when there are several. It appears during Play, in the phone view and on published pages, so your audience gets the same controls. `// @panel hidden` starts it closed, and `// @panel off` keeps a script out of it. **Shift+P** or the ★ at the top right of the viewport hides and shows the stack. It starts hidden in presentation mode and in pages published as an installation. While you edit, the ★ and **Shift+P** open the same controls as a list, without the buttons.
+
+### Pieces with a clock of their own
 
 **Music and other pieces with a clock of their own.** A script that plays music can hand its transport to the player. The timeline then shows the piece as a bar, plays, pauses, scrubs and loops it, and keyed animation follows the music. The control stack gets a play button and a slider, also on published pages and in the phone view.
 
@@ -75,6 +79,8 @@ function start() {
 
 To write music as code, turn on the [Walzer add-on](addons.md#walzer). Its songs lie on the timeline and play while you edit.
 
+### Scripts and their settings
+
 What you set during Play stays in the project. Visitors to a published page change only what they see.
 
 Audio and video expose playback, mute, loop, volume, seek, and speed in the Script panel. Favorite the controls you want to use during playback.
@@ -93,9 +99,13 @@ function update(event) {
 
 The script player binds `this` to the script's object. It provides `THREE`, `scene`, `camera`, `renderer`, and `player`. Frame time and delta are in milliseconds. Other handlers include `init`, `start`, `stop`, `keydown`, `keyup`, and the pointer events.
 
+### The timeline
+
 The **bottom timeline** arranges parameter clips and imported animation clips on a shared clock. The **Search** field at the head of the channel column opens the channels for the selection. Type a few letters to find one (`posx` finds `position x`), or fold and unfold the groups; several selected objects are grouped by name. The **‹** tab beside it folds the whole column away, and **›** brings it back. Channels include transforms, camera and light settings, materials, texture settings, morph weights, shader uniforms, and declared Script parameters. Scene channels include background, fog, Bloom, and Focus.
 
 Click the glyph at the start of the timeline's header to switch between **Timeline**, **Dope Sheet**, **Curve Editor**, **Nonlinear Animation**, and **Drivers**. They use the same clips and playhead. The Dope Sheet shows every key, as described below. The Curve Editor shows how values change between keys, also described below.
+
+### Dope Sheet
 
 The **Dope Sheet** lists strips, objects, bones and channels under a summary row. Click a triangle to open a row, and click a name to select all its keys. **Filter channels** and **View → Only Show Selected** narrow the list.
 
@@ -103,6 +113,8 @@ The **Dope Sheet** lists strips, objects, bones and channels under a summary row
 - Drag a selected key to move the whole selection. **Alt+drag** stretches it away from its far end. Keys replace others they land on.
 - **Ctrl+C** and **Ctrl+V** copy keys and paste them at the playhead. **Shift+D** duplicates and **X** deletes. The **Key** menu also sets interpolation and key type, and scales from the playhead.
 - Captured motion shows as gray keys that can't be edited. Select its strip, then choose **Key → Bake Strip to Keys**. Baking drops samples that interpolation recreates within 0.25° for each bone. Strips baked together from one capture share their keys.
+
+### Curve Editor
 
 The **Curve Editor** draws the channels picked in the list on its left. Click a channel to show it, Shift-click to show several, and use **X**, **Y** and **Z** to lock parts: a locked curve turns faint, loses its points and can't be selected or edited. **Alt+click** a letter to hide or show its curve. The parts of a key share its time, so while one is locked its keys keep their times. Rotations show in degrees.
 
@@ -114,11 +126,15 @@ The **Curve Editor** draws the channels picked in the list on its left. Click a 
 
 **Sculpt animation curves** with the scene's own brushes. Turn on **Sculpt brush** in the Curve Editor's header, or pick a brush from the tool menu (**Shift+Space**) with the pointer over the curves. When the scene's Sculpt brush is on, it works here too. **Grab**, **Push**, **Smooth**, **Pinch**, **Twist** and **Jitter** move the values of the keys under the brush, and never their times. **Simplify** removes keys the curves don't need and makes the curve smooth beside each gap. **Resample** adds keys, on frames. As in the scene, **Shift** smooths, **Ctrl/⌘** does the opposite, **[** and **]** set the radius, **Shift+[** and **Shift+]** set the strength, and **Esc** cancels the stroke. The brush touches every curve it passes over. Click a channel's **X**, **Y** or **Z** to lock that part and leave it alone. Each stroke is one undo step. Simplify gives the keys beside a gap free handles, so the curve keeps its direction there.
 
+### Nonlinear Animation
+
 **Nonlinear Animation** shows a row for each track, with the top track lying over the ones below. **Add Strip** places a stored action or captured motion at the playhead. Drag a strip to move it, or drop it on another track. Drag an end to trim it, and hold **Alt** while dragging an end to stretch it. **Scale**, **Repeat**, **Influence** and the fades sit in the bar above the tracks. The **Strip** menu sets blending, what the strip holds outside its time, reversed and mirrored playback, and muting. **M** and **S** on a track mute or solo it, and a double-click renames it. Over the timeline, **Shift+D** duplicates the selected strips, **Alt+D** duplicates them so that they share keys, **Y** splits at the playhead, **H** mutes and **X** deletes.
 
 To build a sequence from phrases, select strips of the same figure and choose **Place End to End** in the **Strip** menu. Each strip cross-fades from the one before it, over the time in **Blend Between**, and is moved and turned so that the figure carries on from where it was. **Move X**, **Move Z** and **Turn** in the same menu place a whole phrase on the floor without changing its keys.
 
 **Redraw animation curves** with the Pencil. Turn on **Pencil** in the Curve Editor's header, or press **D** with the pointer over the curves. The curve nearest the pointer is highlighted. Draw over it to replace that stretch of time. Press **B** to hold the highlighted curve, so you can start anywhere, and **B** again to let it go. Going back over the line draws it again, and **Escape** cancels. The other curves keep their shape. Stabilize, Smoothing and Simplify are the scene Pencil's own settings, and Shift stabilizes while you draw.
+
+### Refine motion
 
 **Plant Feet** keeps a figure's feet from sliding while they are on the floor. It finds the steps in each phrase and writes the leg corrections on a **Planted feet** strip above, so the phrases stay as they are, and you can mute or delete the strip. **Place End to End** does it too when **Plant Feet** is on in the **Strip** menu. Choose it again after you move or edit the phrases. A foot that the phrases put more than a quarter of a leg apart still slides the rest of the way, and so does a deliberate fast slide. A slow, deliberate slide is held still, so mute the strip there.
 
@@ -128,6 +144,8 @@ To build a sequence from phrases, select strips of the same figure and choose **
 - **Relax** evens the speed. Keys slide along the path they are on, and their times and the ends stay.
 - **Simplify** removes keys that a smooth curve through the others can do without. Rotations stored as quaternions keep straight steps.
 - **Loop Seamlessly** makes the whole clip end as it begins, on every channel it has: position, rotation, scale, color or any other parameter. **End Meets Start** changes the end, **Start Meets End** the start, and **Meet in the Middle** both. Recorded motion bends over the last second to arrive in the right place at the right speed; **Blend Over** in the Key menu sets how long. Where a channel has only a few keys, just the first or last one changes. **Back and Forth** adds the motion again backwards and doubles the clip's length.
+
+### Edit motion in the scene
 
 **Edit motion in the scene.** Select an object with position keys, and its whole motion shows in the viewport as a curve, gray before the playhead and blue after it, with a dot for each frame. It is the same curve as X, Y and Z in the Curve Editor, so a change in one shows in the other as you make it, and pointing at a key in one rings it in the other.
 
@@ -142,6 +160,8 @@ To build a sequence from phrases, select strips of the same figure and choose **
 To see a phrase's shape while you edit it, turn on **Motion Paths** or **Ghosts** in the Viewport Overlays menu and select a figure or its bones. A motion path runs through the time around the playhead, gray before it and blue after it, with a dot for each frame, so that dots far apart mean fast movement. A selected figure shows the path of its hips. Ghosts draw the figure's skeleton in the poses before and after the playhead. Both follow the timeline's strips and keys, but leave out constraints, IK, drivers and physics.
 
 To correct captured motion, add a clip on a higher track, set its blending to **Combine**, pose the figure and insert a key. Only the difference from the motion below is stored. **Marker → Loop Between Markers** plays the section around the playhead. **Drivers** accepts a math expression on a numeric parameter. Use `x` for seconds, `y` for frame, and `z` for the value from the underlying animation or property. For example, `z + sin(x * tau)` adds a one-Hz oscillation. Play Scene and playable exports evaluate the same drivers. [Blender Animation Editors](https://docs.blender.org/manual/en/latest/animation/animation_editors.html)
+
+### Movie Editor and tracking
 
 Choose **Movie Editor** to import video, audio, and still images into one sequence. Drag strips to move them in time and use **Channel** to layer them. Higher channels draw over lower ones and overlapping audio mixes together. Select a strip to edit its source offset, length, speed, volume, opacity, or fades. Use **Split** and **Trim** at the playhead. **Export Movie** records the sequence in real time using the format available in the browser. Keep the editor visible during export. The sequence and its imported files are retained in the editor session and Editable HTML. WebMCP reads or replaces the strip list with `threeditor_movie_get` and `threeditor_movie_set`.
 
@@ -169,14 +189,13 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
 
 **Movie Landmark** reads a reconstructed Empty in Geometry Nodes, Logic Nodes, and the Compositor. It outputs position, inlier sample count, reprojection error, and **Found**. Geometry Nodes returns the point in the graph host’s local space. Logic Nodes and the Compositor use world space.
 
+### Navigate and play the timeline
+
 - The timeline header follows Blender's:
   - **View**, **Marker** and **Playback** menus on the left. In the Compact interface style they are glyphs.
   - **Auto Keying** and the **Keyframing** popover. The popover holds the Keying Set (our armed parameters), the **New Keyframes** type, and the Auto Keying mode: **Replace** keys only properties that are already animated.
   - The transport: jump to start, step back, previous keyframe, play reverse, play, next keyframe, step forward, jump to end. Its menu sets the step unit (frames or seconds), the step size and **Wrap Timeline Navigation**.
   - **Snap** and its menu: snap distance and targets (frames, seconds, markers, keyframes, clips) for dragged keys, clips and markers.
-  - Music: the metronome turns on **Bars and Beats**, which counts the ruler and the playhead in bars. The position reads bar.beat.quarter, and you can type one, such as `3.2`. **Tempo** and its menu set the beats a minute and the time signature. They follow the first song on the timeline until you set them; **Follow the Song's Tempo** goes back. Snap and Jump can use beats and bars too.
-  - **Start and Stop on the Beat** (the play glyph with bar lines) is like Ableton Live's launch quantization. Pausing, stopping and rewinding wait for the next bar, and the play button blinks until then. The Tempo menu sets the step, from half a beat to 8 bars. Playing from the middle of a step begins at its start. Ask again while it waits to stop or start at once. Recording and reverse playback don't wait.
-  - **MIDI Clock** in the Tempo menu keeps time with Ableton Live, a drum machine or another app. **Follow Clock** lets the other side start and stop the timeline and set its tempo, also for songs; **Offset** makes up for a delay. **Send Clock** makes the timeline the leader. See [MIDI clock and controllers](editor-reference.md#midi-clock-and-controllers).
   - The current frame, the **Use Preview Range** stopwatch, and **Start** and **End**. Without an End frame, the range ends with the last clip. While the preview range is on, Start and End edit it in orange, and playback stays inside it.
 - Navigate the timeline, Dope Sheet and Nonlinear Animation like the node editors: the mouse wheel, a trackpad pinch or Ctrl/⌘+wheel zooms at the pointer; a two-finger swipe or Shift+wheel pans; the middle button drags (Ctrl+middle drag zooms). **View → Frame All** (**Home** over the timeline) fits everything again. A pinch anywhere in the editor zooms the panel under it, never the page.
 - **Playback** sets the sync (**Play Every Frame**, or **Frame Dropping** to keep real time), **Limit to Frame Range** for scrubbing, and the loop: **Infinite**, **Ping-Pong** or **Once**. **Set Start Frame** and **Set End Frame** use the playhead.
@@ -187,10 +206,21 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
 - **Bind Camera to Markers** (**Ctrl+B** over the timeline) binds the selected camera to a marker at the playhead. Playback, Play Scene and exports cut to each marker's camera, and the main camera returns when you stop.
 - The label on the playhead shows the frame, the seconds, or the bar, beat and quarter, in the units of the ruler. Set the playhead by clicking or dragging the ruler, or enter a **Frame**. Change the value and click its inspector diamond to add a key at that frame. A filled gold diamond marks a key at the current frame. Click it again to remove the key. Hover the field and press **I** to insert or update its key. With no field under the pointer, **I** keys the armed parameters, or else the selected objects' location, rotation and scale. Add a second key at another frame to animate between the two. Use **Add clip** to start a separate section.
 - Move clips by dragging their bars or editing **Start**. Edit **Length** to trim or extend the clip. Drag a keyframe diamond to move it, or select it to edit its time, value, or interpolation. Click a clip or keyframe to select it. **Shift**-click adds or removes one, and **Ctrl/⌘**-click removes it. Drag from empty space to select with a box, with **Shift** to add and **Ctrl/⌘** to remove, or press **B** first to start the box anywhere. A box from a channel row selects keyframes, and one from elsewhere selects clips. Click empty space to deselect. With the pointer over the timeline, **A** selects all clips, and again all their keyframes, **Alt+A** selects none and **Ctrl+I** inverts. Drag any selected item to move them all. **X**, **Delete** or **Backspace** deletes the selected keyframes, or the selected clips when no keyframe is selected. **Shift+D** duplicates and **Ctrl+C**/**Ctrl+V** copies and pastes at the playhead in the same way. When overlapping clips address the same parameter, the last clip in the list supplies the value.
+- Find GLB clips under **Properties → Animations**. Preview or scrub a clip there, or choose **Add to timeline** to schedule it at the current frame. Try the bundled [spinner model](../test-models/spinner.glb).
+
+### Record and key
+
 - Turn on **Auto Key** in the timeline to insert or update keys at the playhead when you change supported properties. This works with object transforms, numeric and color material settings, shader uniforms, Script parameters, and scene effects. One undo reverses the edit and its keys. Its toggle is remembered across sessions.
 - Record a gesture, as in Blender: turn on **Auto Key**, press play so the timeline loops, then grab an object (**G**, **R** or **S**, or the gizmo) and move it. Every frame gets a key while you hold the object, and each pass of the loop writes over the last. Click or press **Enter** to keep the take as one undo step, or **Esc** to discard it. Only the transform you perform is recorded, so you can record the position on one take and the rotation on the next. Without Auto Key, an object can still be moved during playback, but its keys take over again when you let go.
 - Shift-click an inspector diamond or use **Arm parameter** beside the search field to build a set. The timeline lists the armed properties by object. **Record** captures changes to the armed set, or to the chosen parameter when the set is empty. Click an armed property in the timeline to disarm it. Edit values in the inspector, with a gizmo, or through a routed stream, then stop recording to commit the take as one undoable edit.
-- Find GLB clips under **Properties → Animations**. Preview or scrub a clip there, or choose **Add to timeline** to schedule it at the current frame. Try the bundled [spinner model](../test-models/spinner.glb).
+
+### Music and tempo
+
+- The metronome in the timeline's header turns on **Bars and Beats**, which counts the ruler and the playhead in bars. The position reads bar.beat.quarter, and you can type one, such as `3.2`. **Tempo** and its menu set the beats a minute and the time signature. They follow the first song on the timeline until you set them; **Follow the Song's Tempo** goes back. Snap and Jump can use beats and bars too.
+- **Start and Stop on the Beat** (the play glyph with bar lines) is like Ableton Live's launch quantization. Pausing, stopping and rewinding wait for the next bar, and the play button blinks until then. The Tempo menu sets the step, from half a beat to 8 bars. Playing from the middle of a step begins at its start. Ask again while it waits to stop or start at once. Recording and reverse playback don't wait.
+- **MIDI Clock** in the Tempo menu keeps time with Ableton Live, a drum machine or another app. **Follow Clock** lets the other side start and stop the timeline and set its tempo, also for songs; **Offset** makes up for a delay. **Send Clock** makes the timeline the leader. See [MIDI clock and controllers](editor-reference.md#midi-clock-and-controllers).
+
+### Play and export the timeline
 
 Play and playable exports run the saved timeline. While Play runs, drag the playhead or press the timeline's play button and the playing scene follows it, with its scripts, simulations and add-ons. Keys and strips you change show at once. Other scene edits show the next time you start Play. In a split view, play one pane to edit beside it. Script parameters attached to live asset behaviors can also be previewed while editing.
 

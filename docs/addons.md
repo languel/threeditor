@@ -89,6 +89,18 @@ Follow this pattern so an add-on looks and behaves like the rest of the editor. 
 5. **Lay out the sidebar tab like a Blender add-on.** One panel per concern: the selected object first, then the actions that aren't about one object (Simulate, Bake, Stop), then scene-wide settings, with rarely changed ones collapsed (`open: false`). Reuse your section's fields with `ui.field` so the sidebar and Properties stay in step.
 6. **Read the settings in `runtime()`.** Read them every frame, so keyed and driven values play in Play mode and published pages.
 
+### Help for an add-on
+
+Give the definition a `help` string of Markdown. While the add-on is active, the built-in help lists it under **Installed add-ons**, search finds it, and **F1** on one of its buttons shows the sentences that name the button in bold.
+
+```js
+export default {
+  id: 'my.addon',
+  name: 'My add-on',
+  help: '**Scatter** places copies of the selected object.\n\n## Settings\n\n**Density** sets how many.'
+};
+```
+
 ## Script languages
 
 `ctx.addScriptLanguage( language )` teaches the Script panel a language. A script with `type: language.type` is edited in it, and threeditor doesn't run that script: your runtime half does, from `engine.scriptSources`. Give the script `transport: true` if it plays music, so that published pages get a play button.

@@ -19,6 +19,8 @@ Open **File → Examples** for a searchable folder tree:
 
 Named projects use IndexedDB independently of the current workspace autosave. **File → New → Empty** does not erase the User folder. The collection belongs to this browser and site address; localhost and GitHub Pages have separate collections. Clearing the site's browser storage removes its local collection. Downloaded JSON retains the serialized scene; use the browser copy or Editable HTML to retain original source assets for later publishing.
 
+### Asset browser
+
 The **Assets** sidebar tab (also available from the folder button in the top bar) has three sources: **Project** for files already retained with the scene, **My assets** for a reusable browser library, and **Mediatheque** for the full public catalog at [languel/mediatheque](https://github.com/languel/mediatheque). Search words or exact `#tags`, filter by type and collection, and inspect credits, rights, originals and BVH links. **Catalog connection** accepts another CORS-enabled catalog host.
 
 Select an asset to see its preview and actions in the sidebar, or right-click it for a context menu. Drag an asset onto **Project** to retain its file in the project without adding an object, or onto **My assets** to save a reusable local copy. Drag an image or video onto a scene object to choose a material map; hold **Option/Alt** while dropping to create a plane instead.
@@ -41,6 +43,8 @@ Use **Edit attached behavior** or the object's **Script** tab to change the scri
 
 
 Regenerate the five adapted lesson projects with `node tools/build-lessons.mjs`. The builder and its vendored source modules/recording are in `tools/`; provenance and the adaptation scope are documented in [the lesson notes](../editor/examples/lessons/README.md).
+
+### Labels and scans
 
 **Settings → General → Show object names** overlays names in each viewport pane, including in split view. Press **Alt+Shift+L** in the Blender preset or **Shift+L** in the Basic preset to toggle the overlay, or rebind it in **Settings → Shortcuts**. **Settings → General → Transform gizmo size** changes the size of the move, rotate, and scale handles across projects. It defaults to 75%. **Auto-hide top menu** lets the viewport fill the space up to the top edge, where you can reveal the menu.
 
@@ -473,6 +477,17 @@ Open **File → Examples → Captured spaces** for the DDA gallery survey, the g
 - The **Director** camera is the main navigation view. In a split, hover the Director pane to orbit or edit the scene. Hover the camera or projector preview to use view commands such as toggling the camera preview. For scene cameras, **Object → Controller** attaches an editable Orbit, Fly, First Person, or Third Person script for Play and playable exports. Fly uses left-drag to look, WASD to move, Q/E to descend or rise, Shift for faster movement, and the wheel to adjust speed. Orbit keeps the world horizon level. Third Person offers a **Follow target**. Use **Components** to edit the controller or adjust speed, sensitivity, zoom, pan, and follow parameters. Scene cameras start with no controller. Source exports retain the controller preset and parameters. Playable exports support custom script behavior.
 - Press **Z** for the shading pie, then **1** for Preview. Choose **Rendered** in the viewport shading dropdown. **Shift+Z** toggles Wireframe. **Alt+Z** toggles X-Ray in Solid shading. Surface Paint opens Material Preview so brush colors are visible.
 - **Solid** shows neutral shading and scene guides. **Material Preview** shows scene materials under a neutral studio light and leaves out the scene's own lights, environment, and fog, so materials stay readable in a dark scene. The background and post effects stay. **Preview** shows the real-time scene, with its own lights, as Play draws it. Objects can still be moved, and turning overlays off leaves only the picture. **Rendered** progressively samples a still view. It path-traces supported WebGL scenes and accumulates subpixel raster samples for scenes with splats, projectors, custom shaders, or post effects. Split views and moving scenes use real-time raster shading. The viewport reports the sampling mode and count. Drag the axis gizmo in Solid to orbit or click an axis to align the view.
+
+### Built-in help
+
+- **F1** explains what is under the pointer: a button, a setting, a node, or the editor itself. In the code editor it explains the word at the cursor. Press it again over the help to close it. On many Mac keyboards F1 is **Fn+F1**.
+- **Shift+?** shows and hides the help over the right side of the window. **Open in an Area** in its header turns it into an editor in an area, and the editor-type glyph can choose **Help** too.
+- Search covers these guides, every node, every command with its current shortcut, and the examples. Pages of the help are also in the command palette (**F3**).
+- Dotted names in the text are live. A command can run, show where it is on screen, or get a shortcut. The name of an example opens it.
+- **Commands and Shortcuts**, **Editors**, the node lists and **Agent tools** are made from the editor itself, so they show your own shortcuts and any installed add-ons.
+- **Help → Quick Tour** points at the parts of the window.
+
+### Shortcuts and navigation
 
 In **Settings → Shortcuts**, choose **Blender** (the default) or **Basic (Maya)**, search actions and menu commands, and click a binding to record a combination. The × clears a binding; assigning an existing combination clears its previous action. Each preset keeps its own changes. Reset restores that preset's defaults. Keyboard shortcuts are suspended while typing in fields or the code editor, except the ones below.
 

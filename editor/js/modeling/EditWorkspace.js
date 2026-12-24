@@ -21,7 +21,7 @@ export function createEditWorkspace( editor ) {
 	const names = {
 		mask: 'Mask', image: 'Image & Vector', uv: 'UV', warp: 'Warp', script: 'Script Window',
 		nodes: 'Geometry Nodes', shader: 'Shader & Texture Nodes', logic: 'Logic Nodes', compositor: 'Compositor', console: 'Console',
-		movie: 'Movie Editor', spreadsheet: 'Spreadsheet', files: 'Project Files'
+		movie: 'Movie Editor', spreadsheet: 'Spreadsheet', files: 'Project Files', help: 'Help'
 	};
 	let current, requestedHost, nextId = 0;
 
@@ -86,10 +86,11 @@ export function createEditWorkspace( editor ) {
 	const movieButton = modelButton( modes, 'Movie Editor', 'editorMovie', () => openMovieEditor( editor ) );
 	const tableButton = modelButton( modes, 'Spreadsheet', 'editorProperties', () => openGeometrySpreadsheet( editor ) );
 	const filesButton = modelButton( modes, 'Project Files', 'editorFiles', () => openProjectFileBrowser( editor ) );
+	const helpButton = modelButton( modes, 'Help', 'help', () => editor.help.mount() );
 	const buttons = {
 		mask: maskButton, image: imageButton, uv: uvButton, warp: warpButton, script: scriptButton,
 		nodes: nodesButton, shader: shaderButton, logic: logicButton, compositor: compositorButton, console: consoleButton,
-		movie: movieButton, spreadsheet: tableButton, files: filesButton
+		movie: movieButton, spreadsheet: tableButton, files: filesButton, help: helpButton
 	};
 	function switchMode( mode, object, open ) {
 
