@@ -572,7 +572,12 @@ These work like TouchDesigner's references, for students who come from it:
 
 References name objects by name when the name is unique, otherwise by uuid, so renaming a referenced object breaks the reference (the field turns red).
 
-The **Sculpt brush** button in the left tool strip, under Pencil, turns on your last brush inside Edit Mode (entering it if needed), so you can move points and brush without changing mode. Click it again, or click **Select**, to go back to selecting. **Sculpt** in the mode menu is still there as its own mode and always starts on Grab.
+The **Sculpt brush** button in the left tool strip, under Pencil, turns on your last brush without leaving the mode you are in. Click it again, click **Select** or press **Esc** to go back to selecting.
+- In **Object Mode** it needs no selection. The brush works on the curve or mesh nearest the pointer, which is highlighted, and leaves the selection alone. A stroke stays on the object it started on. Near a surface, a curve wins while it is within the inner half of the brush. **B** holds the highlighted object, so the brush ignores everything else; **B** or **Esc** lets it go. **Simplify**, **Resample** and **Jitter** look for curves only, and **Stroke thickness** and **Stroke opacity** for Pencil strokes. The brush menu, radius and strength are in the strip along the bottom of the viewport.
+- In **Edit Mode** it works on the object being edited, so you can move points and brush without changing mode.
+- **Sculpt** in the mode menu is still its own mode. It works on the selected objects and starts on Grab.
+
+**Alt+Q** (Switch to Object Under Pointer) selects the object under the pointer and keeps the mode and tool, like Transfer Mode in Blender. In Edit and Sculpt Mode you move straight on to editing that object, and in Pose Mode to that armature.
 
 **Editing elements after creation.** The settings a Pencil stroke, path or shape was made with stay editable, in the **Object** tab below Render Order and in the **Modeling** tab:
 - A **Pencil stroke** has Color, Width, Strength, Hardness, Grain, Grain scale, Grain pattern, Tip aspect, Tip angle, Start and End taper, Smooth curve and Closed path. **Width** scales the whole stroke and keeps its pressure variation. **Apply current Pencil brush style** copies the current brush's style (not its size) onto the stroke.

@@ -1,7 +1,8 @@
 import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=live-simplify';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
+import { curveUnder } from './SculptTarget.js?v=sculpt-nearest';
 import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=redraw-ends';
-import { modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
+import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
@@ -9,7 +10,7 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=live-simplify';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanView } from '../ViewportShading.js?v=overlays';
-import { formatCombo } from '../Keymap.js?v=redraw-ends';
+import { formatCombo } from '../Keymap.js?v=sculpt-nearest';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=adjust-panel';
 import * as THREE from 'three';
@@ -166,9 +167,9 @@ export class ViewportTools {
 			return [ mode, control ];
 
 		} ) );
-		// Sculpt as a tool inside Edit mode, beside Pencil, so moving points and brushing are one click apart.
+		// Sculpt as a tool in Object and Edit mode, beside Pencil. In Object Mode it needs no selection.
 		// The Sculpt entry in the mode menu stays as its own mode.
-		this.sculptButton = modelButton( strip, 'Sculpt brush · in Edit Mode', 'sculptTool', () => this.run( () => this.toggleSculptTool() ) );
+		this.sculptButton = modelButton( strip, 'Sculpt brush · In Object Mode it works on whatever is nearest, B holds it', 'sculptTool', () => this.run( () => this.toggleSculptTool() ) );
 		this.toolButtons.get( 'pencil' ).after( this.sculptButton );
 		this.geometryTools = element( 'div', this.panel.parentNode );
 		this.geometryTools.className = 'viewport-geometry-tools';
@@ -499,7 +500,7 @@ export class ViewportTools {
 	selectOrOpenMenu() {
 
 		const model = this.editor.modeling;
-		if ( ! this.mode && model.editMode && ( model.brush || model.pen || model.knife ) && ! model.adding ) {
+		if ( ! this.mode && ( model.editMode || model.isSculpting ) && ( model.brush || model.pen || model.knife ) && ! model.adding ) {
 
 			this.run( () => model.setSelectionTool( model.selectionTool ) );
 			return;
@@ -512,17 +513,41 @@ export class ViewportTools {
 	toggleSculptTool() {
 
 		const model = this.editor.modeling;
-		if ( ! this.mode && model.editMode && model.brush && model.brush !== 'freehand' ) {
+		if ( ! this.mode && model.isSculpting ) {
 
 			model.setBrush( '' );
 			return;
 
 		}
 		if ( this.mode ) this.setMode( '' );
-		if ( ! model.editMode ) model.setMode( 'edit' );
+		this.armature.setMode( '' );
 		model.brushTool = true;
 		model.setBrush( model.sculptBrushes.some( ( [ id ] ) => id === model.lastBrush ) ? model.lastBrush : 'grab' );
 		if ( ! model.brush ) model.brushTool = false;
+		this.refreshWorkspace();
+
+	}
+
+	// Blender's Transfer Mode: make the object under the pointer the active one and stay in the same mode, with the same tool.
+	switchToPointer( pointer ) {
+
+		const { editor, armature, status } = this, model = editor.modeling;
+		const frame = pointer && this.layout.at( pointer.x, pointer.y );
+		if ( ! frame?.director ) return;
+		const weights = this.mode === 'weights', rigMode = armature.mode;
+		const rigOf = object => armatureOf( object ) || object.userData.armatureBinding && editor.scene.getObjectByProperty( 'uuid', object.userData.armatureBinding.rig );
+		// What this mode can work on, from what the pointer hit.
+		const fit = object => rigMode ? rigOf( object ) : weights ? object.userData.armatureBinding && object : ! model.editMode || model.canEditTarget( object ) ? object : null;
+		const curve = curveUnder( editor, frame, pointer.x, pointer.y, 12, object => ! hasRestriction( object, 'unselectable' ) && !! fit( object ) );
+		const rect = this.layout.clientRect( frame );
+		const hits = editor.selector.getPointerIntersects( { x: ( pointer.x - rect.left ) / rect.width, y: ( pointer.y - rect.top ) / rect.height }, frame.camera, frame );
+		const object = [ curve, ...hits ].filter( Boolean ).map( hit => hit.object.userData.object || hit.object ).map( fit ).find( Boolean );
+		status.textContent = object ? '' : rigMode ? 'No armature under the pointer.' : 'Nothing to switch to under the pointer.';
+		if ( ! object || object === ( rigMode ? armature.rig : editor.selected ) && editor.selector.selection.length === 1 ) return;
+		if ( rigMode ) armature.setMode( '' );
+		editor.select( object );
+		if ( rigMode ) armature.setMode( rigMode );
+		else if ( weights ) this.setMode( 'weights' );
 		this.refreshWorkspace();
 
 	}
@@ -600,11 +625,12 @@ export class ViewportTools {
 		this.sculptButton.setAttribute( 'aria-pressed', String( ! this.mode && Boolean( sculpt ) ) );
 		this.penButton.disabled = ! model.canEdit() || ! model.data?.faces?.length;
 		this.sculptButton.hidden = !! this.armature.mode;
-		this.sculptButton.disabled = edit ? ! model.canEdit() || ! model.data?.points.length : ! this.editor.selected;
+		this.sculptButton.disabled = edit && ( ! model.canEdit() || ! model.data?.points.length );
 		this.editor.viewportSidebar?.refresh();
 		this.editor.primitiveAdjustment?.refresh();
 		this.editor.timeline?.syncBrush();
 		this.editor.updateToolProperties?.();
+		if ( sculpt && ! this.mode ) this.buildSculptProperties( this.brushSettings, false );
 		if ( ! edit || this.mode ) return;
 		for ( const { label, glyph, run, disabled, pressed } of model.actions() ) {
 
@@ -618,7 +644,6 @@ export class ViewportTools {
 			modelButton( this.modelOptions, label, glyph, () => { this.actionMenu.open = false; run(); } );
 
 		}
-		if ( sculpt ) this.buildSculptProperties( this.brushSettings, false );
 
 	}
 
@@ -1260,7 +1285,7 @@ export class ViewportTools {
 
 	get canLockPencilReference() {
 
-		return this.mode === 'pencil' && ( this.pencilUsesPlacement() || this.pencilTool === 'redraw' ) && ! this.pointer &&
+		return ( this.mode === 'pencil' && ( this.pencilUsesPlacement() || this.pencilTool === 'redraw' ) || this.editor.modeling.sculptsUnderPointer && ! this.editor.modeling.drag ) && ! this.pointer &&
 			! this.editor.modalTransform?.active && ! this.editor.flyControls?.active && ! this.editor.editWorkspace?.exclusive;
 
 	}
@@ -1287,6 +1312,7 @@ export class ViewportTools {
 	togglePencilReference( pointer = this.pencilPointer ) {
 
 		if ( ! this.canLockPencilReference ) return;
+		if ( this.editor.modeling.sculptsUnderPointer ) { this.editor.modeling.toggleBrushTarget(); return; }
 		if ( this.pencilReference ) { this.clearPencilReference(); return; }
 		const frame = pointer && this.layout.at( pointer.x, pointer.y );
 		if ( ! frame?.director ) return;
@@ -2003,7 +2029,7 @@ export class ViewportTools {
 
 	}
 
-	pickPencilStroke( frame, x, y, radius, target, { excluded, only, near, allows } = {} ) {
+	pickPencilStroke( frame, x, y, radius, target, { excluded, only, near, allows, kinds = [ 'path' ] } = {} ) {
 
 		const bounds = this.layout.clientRect( frame );
 		const pixel = [ frame.rect.x + x - bounds.left, frame.rect.y + y - bounds.top ];
@@ -2011,7 +2037,7 @@ export class ViewportTools {
 		const visit = object => {
 
 			const data = object.geometry?.userData.modeling;
-			if ( data?.kind !== 'path' || ! data.points.length || object.userData.runtimeOnly || excluded?.has( object ) || ! isVisible( object ) || allows && ! allows( object ) ) return;
+			if ( ! kinds.includes( data?.kind ) || ! data.points.length || object.userData.runtimeOnly || excluded?.has( object ) || ! isVisible( object ) || allows && ! allows( object ) ) return;
 			if ( excluded && ( ! ( object.userData.pencilStroke || object.name === 'Pencil stroke' ) || hasRestriction( object, 'locked' ) ) ) return;
 			const test = ( a, b, from, to ) => {
 
@@ -2029,7 +2055,7 @@ export class ViewportTools {
 				if ( near && point.distanceTo( near.point ) > near.reach ) return;
 				threshold = distance;
 				nearestDepth = depth;
-				best = { object, point };
+				best = { object, point, distance };
 
 			};
 			if ( target === 'first' || target === 'ends' ) {
@@ -2047,7 +2073,7 @@ export class ViewportTools {
 			// Pick the visible curve samples, including bends between authored points.
 			const world = outlinePoints( THREE, data, Infinity ).map( point => point.applyMatrix4( object.matrixWorld ) );
 			const screen = world.map( point => this.project( point, frame ) );
-			for ( let i = 0; i < segmentCount( world, data.closed ); i ++ ) {
+			for ( let i = 0; i < segmentCount( world, isClosedOutline( data ) ); i ++ ) {
 
 				const next = ( i + 1 ) % world.length;
 				test( screen[ i ], screen[ next ], world[ i ], world[ next ] );

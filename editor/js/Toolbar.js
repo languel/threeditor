@@ -18,7 +18,12 @@ function Toolbar( editor ) {
 		button.dom.title = mode === 'combined' ? 'Combined Transform' : strings.getKey( 'toolbar/' + mode );
 		button.dom.setAttribute( 'aria-label', button.dom.title );
 		button.dom.innerHTML = icon( glyph );
-		button.onClick( () => signals.transformModeChanged.dispatch( mode ) );
+		button.onClick( () => {
+
+			if ( editor.modeling?.sculptsUnderPointer ) editor.modeling.setBrush( '' ); // the gizmo hides under a brush
+			signals.transformModeChanged.dispatch( mode );
+
+		} );
 		tools.append( button.dom );
 		return [ mode, button.dom ];
 

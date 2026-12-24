@@ -53,7 +53,8 @@ const definitions = [
  ['clearSelection','Clear selection','Selection','escape','escape'],
  ['pencilTool','Toggle Pencil','Modeling','d','d'],
  ['pencilRedraw','Redraw Curves with the Pencil','Modeling','',''],
- ['pencilReference','Lock or release Pencil reference','Modeling','b','b'],
+ ['pencilReference','Lock or release Pencil reference or Sculpt target','Modeling','b','b'],
+ ['sculptBrush','Toggle Sculpt Brush','Modeling','',''],
  ['selectionCycle','Cycle selection tools','Modeling','','w'], ['selectionBox','Box select tool','Modeling','b','b'],
  ['selectionCircle','Circle select tool','Modeling','c','c'], ['selectionLasso','Lasso select tool','Modeling','shift+b','shift+b'],
  ['selectAll','Select all','Selection','a','a'], ['selectNone','Deselect all','Selection','','alt+a'],
@@ -93,6 +94,7 @@ const definitions = [
  ['viewportOverlays','Toggle Viewport Overlays','View','','alt+shift+z'],
  ['maximizeArea','Toggle Maximize Area','Workspace',control+'+space',control+'+space'],
  ['workspaceMode','Switch Object / Edit mode','Modeling','tab','tab'],
+ ['transferMode','Switch to Object Under Pointer','Modeling','alt+q','alt+q'],
  ['modePie','Switch interaction mode','Modeling','shift+q','shift+q'], ['toolPie','Current tool menu','Modeling','shift+space','shift+space'],
  ['hideSelection','Hide selected in viewport','Visibility','','h'],
  ['hideUnselected','Hide unselected in viewport','Visibility','','shift+h'],
@@ -308,7 +310,9 @@ class Keymap {
   if ( id === 'pencilTool' && e.timeline?.overCurves || id === 'pencilReference' && e.timeline?.redrawsCurves ) return true;
   if ( id === 'pencilReference' ) return !!e.viewTools?.canLockPencilReference;
   if ( id === 'selectionBox' && e.viewTools?.canLockPencilReference ) return false;
-  if ( [ 'pencilTool', 'selectionCycle', 'selectionBox', 'selectionCircle', 'selectionLasso' ].includes( id ) )
+  if ( id === 'sculptBrush' && e.viewTools?.sculptButton?.disabled ) return false;
+  if ( [ 'transferMode', 'sculptBrush' ].includes( id ) && e.streams?.playing ) return false;
+  if ( [ 'transferMode', 'sculptBrush', 'pencilTool', 'selectionCycle', 'selectionBox', 'selectionCircle', 'selectionLasso' ].includes( id ) )
    return !m?.gesture && !m?.drag && !e.viewTools?.pointer && !e.modalTransform?.active && !e.flyControls?.active;
   if ( id === 'toggleXRay' ) return e.viewportShading === 'solid';
   const elementSelect = ['selectVertex','selectEdge','selectFace'].includes(id);
@@ -404,6 +408,8 @@ class Keymap {
    case 'invertMeshSelection':if(this.actionAvailable(id))e.modeling.invertElementSelection();break;
    case 'selectVertex':case 'selectEdge':case 'selectFace':e.modeling.setSelectionMode(id.slice(6).toLowerCase());break;
    case 'pencilTool':if(e.timeline?.overCurves)e.timeline.togglePencil();else e.viewTools.togglePencil();break;
+   case 'sculptBrush':if(this.actionAvailable(id))e.viewTools.run(()=>e.viewTools.toggleSculptTool());break;
+   case 'transferMode':if(this.actionAvailable(id))e.viewTools.switchToPointer(this.pointer);break;
    case 'pencilRedraw':e.viewTools.togglePencilRedraw();break;
    case 'pencilReference':if(e.timeline?.redrawsCurves)e.timeline.curves.toggleReference();else e.viewTools.togglePencilReference(this.pointer);break;
    case 'selectionCycle':case 'selectionBox':case 'selectionCircle':case 'selectionLasso':

@@ -4,6 +4,8 @@ import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
 import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
+import { isCurve, pickSculptTarget } from './SculptTarget.js?v=sculpt-nearest';
+import { drawRedraw } from './PencilRedraw.js?v=redraw-ends';
 import { separateMesh } from './MeshSeparation.js';
 import { brushOffset, meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=curve-sculpt';
 import * as THREE from 'three';
@@ -28,6 +30,7 @@ import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdg
 
 const editSelectionColor = '#ff9d45';
 const editWireColor = '#22262d';
+const worldSpace = new THREE.Object3D();
 const worldAxes = [ new THREE.Vector3( 1, 0, 0 ), new THREE.Vector3( 0, 1, 0 ), new THREE.Vector3( 0, 0, 1 ) ];
 
 function elementCenter( data, ids ) {
@@ -83,6 +86,7 @@ export class ModelViewport {
 
 			if ( ! this.placementSnap && ! this.penHover && ! this.isSculpting ) return;
 			if ( this.isSculpting ) this.lastPointer = null;
+			this.setBrushTarget( null );
 			this.placementSnap = this.penHover = null;
 			this.draw();
 
@@ -95,7 +99,7 @@ export class ModelViewport {
 		viewport.addEventListener( 'dblclick', event => this.closeOnFirstPoint( event ), true );
 		for ( const type of [ 'mousedown', 'mouseup', 'dblclick', 'touchstart', 'touchend' ] ) viewport.addEventListener( type, event => {
 
-			if ( this.object && ! editor.viewTools?.mode && event.target === editor.renderer?.domElement ) event.stopImmediatePropagation();
+			if ( ( this.object || this.sculptsUnderPointer ) && ! editor.viewTools?.mode && event.target === editor.renderer?.domElement ) event.stopImmediatePropagation();
 
 		}, true );
 
@@ -249,6 +253,17 @@ export class ModelViewport {
 				return;
 
 			}
+			if ( this.sculptsUnderPointer && ! this.drag && event.key === 'Escape' && editor.keymap?.overEditableViewport !== false && ! editor.modalTransform?.active &&
+				! document.querySelector( 'dialog[open]' ) && ! event.target.closest?.( 'input, textarea, select, [contenteditable], .context-menu' ) ) {
+
+				// Escape lets go of a held object first, then leaves the brush.
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				if ( this.heldTarget ) this.toggleBrushTarget();
+				else this.setBrush( '' );
+				return;
+
+			}
 			if ( ( ! this.object && ! this.drag?.sculpt ) || editor.viewTools?.mode || editor.editWorkspace?.exclusive || document.querySelector( 'dialog[open]' ) || event.target.closest?.( '.context-menu, .viewport-edit-workspace' ) ) return;
 			if ( this.gesture?.modal ) { this.modalKey( event ); return; }
 			if ( this.penChain && ! event.target.closest?.( 'input, textarea, select, [contenteditable]' ) && [ 'Escape', 'Enter', 'f', 'F' ].includes( event.key ) ) {
@@ -396,11 +411,12 @@ export class ModelViewport {
 		} else if ( wasPencilStroke ) {
 
 			this.selectionMode = this.preStrokeSelectionMode;
-			if ( ! this.sculptBrushes.some( ( [ id ] ) => id === this.brush ) ) this.brush = 'grab';
 
 		}
+		if ( this.editMode && this.isSculpting && ! this.sculptBrushes.some( ( [ id ] ) => id === this.brush ) ) this.brush = 'grab';
 		this.penHover = null;
 		this.penChain = null;
+		this.brushTarget = this.heldTarget = null;
 		if ( ! this.editMode ) this.brush = '';
 		this.changed();
 		this.render();
@@ -1014,8 +1030,62 @@ export class ModelViewport {
 
 	}
 
+	// In Object Mode the brush works on the object nearest the pointer, whatever is selected.
+	get sculptsUnderPointer() {
+
+		return ! this.editMode && this.isSculpting && ! this.editor.viewTools?.mode;
+
+	}
+
+	// The object the brush would change: the held one, else the one last found under the pointer.
+	get objectUnderBrush() {
+
+		const held = this.heldTarget;
+		if ( held && ( ! held.parent || ! this.canEditTarget( held ) ) ) this.heldTarget = null;
+		return this.heldTarget || this.brushTarget || null;
+
+	}
+
+	setBrushTarget( object ) {
+
+		if ( object === ( this.brushTarget || null ) ) return;
+		this.brushTarget = object;
+		this.render();
+
+	}
+
+	// force looks again even when finding the last target was slow, as in a dense scene.
+	findBrushTarget( event, force = false ) {
+
+		if ( ! this.sculptsUnderPointer || this.heldTarget ) return;
+		const inside = event.target === this.editor.renderer?.domElement && this.editor.viewLayout.at( event.clientX, event.clientY ) === this.frame;
+		if ( ! inside ) { this.setBrushTarget( null ); return; }
+		const now = performance.now();
+		if ( ! force && now < this.nextTargetLook ) return;
+		this.setBrushTarget( pickSculptTarget( this.editor, this.frame, event.clientX, event.clientY, this.brush, this.brushRadius ) );
+		const cost = performance.now() - now;
+		this.nextTargetLook = cost > 8 ? performance.now() + cost * 3 : 0;
+
+	}
+
+	toggleBrushTarget() {
+
+		const { status } = this.editor.viewTools;
+		if ( this.heldTarget ) this.heldTarget = null;
+		else {
+
+			if ( this.lastPointer ) this.findBrushTarget( this.lastPointer, true );
+			this.heldTarget = this.brushTarget || null;
+
+		}
+		status.textContent = this.heldTarget || ! this.lastPointer || this.brushTarget ? '' : 'Point at a curve or mesh to hold it.';
+		this.render();
+
+	}
+
 	get sculptBrushes() {
 
+		if ( ! this.editMode ) return strokeBrushes;
 		const { selection } = this.editor.selector;
 		if ( ! selection.some( object => object !== this.editor.scene ) ) return strokeBrushes;
 		const modeling = this.sculptTargets().map( object => modifierSource( object ).userData.modeling );
@@ -1044,10 +1114,12 @@ export class ModelViewport {
 
 	setBrush( brush ) {
 
-		if ( ! this.editMode || this.drag || this.gesture || ( brush === 'freehand' ? ! this.canEdit() || ! this.data.points.length :
+		if ( this.drag || this.gesture || ( brush === 'freehand' ? ! this.canEdit() || ! this.data.points.length :
 			brush && ! this.sculptBrushes.some( ( [ id ] ) => id === brush ) ) ) return;
 		this.pen = false;
 		this.brush = brush;
+		this.brushTarget = null;
+		if ( ! brush ) this.heldTarget = null;
 		// The Sculpt tool in Edit mode (brushTool) remembers its brush; Sculpt mode starts on Grab.
 		if ( brush && brush !== 'freehand' ) this.lastBrush = brush;
 		else this.brushTool = false;
@@ -1854,6 +1926,13 @@ export class ModelViewport {
 			ctx.stroke();
 
 		}
+		const target = interactive && this.sculptsUnderPointer && this.objectUnderBrush;
+		if ( target && isCurve( target ) ) {
+
+			const outline = this.drag?.targets?.get( target )?.draft || this.read( target );
+			drawRedraw( ctx, target, { ...outline, closed: isClosedOutline( outline ) }, point => this.project( point.toArray(), width, height, frame.camera, worldSpace ), !! this.heldTarget );
+
+		}
 		if ( ! this.data ) { ctx.restore(); return; }
 		const state = this.drag?.sculpt ? this.drag.targets.get( this.object ) : this.gesture || this.drag;
 		const data = this.penChain?.data || state?.draft || this.data;
@@ -2553,7 +2632,7 @@ export class ModelViewport {
 		if ( cleanView( this.editor ) || controls?.navigationGesture( event ) ) return;
 		if ( this.editor.viewTools?.poseGrab.pointerDown( event ) ) return;
 		const regionSelect = this.selectionTool !== 'select' || controls?.emptySpaceDrag() === 'select' && event.pointerType !== 'touch';
-		if ( ! this.editMode && regionSelect && ! this.editor.viewTools?.mode && ! this.editor.editWorkspace?.exclusive &&
+		if ( ! this.editMode && ! this.isSculpting && regionSelect && ! this.editor.viewTools?.mode && ! this.editor.editWorkspace?.exclusive &&
 			! this.editor.modalTransform?.active && ! this.editor.flyControls?.active && ! this.drag && event.button === 0 && ! event.altKey &&
 			event.target === this.editor.renderer?.domElement && this.editor.viewLayout.navigation &&
 			this.editor.viewLayout.at( event.clientX, event.clientY ) === this.editor.viewLayout.navigation ) {
@@ -2566,7 +2645,7 @@ export class ModelViewport {
 		}
 		if ( this.isSculpting && ! this.editor.viewTools?.mode && ! this.editor.editWorkspace?.exclusive && ! this.drag &&
 			! this.gesture && ! this.editor.modalTransform?.active && ! this.editor.flyControls?.active && event.button === 0 &&
-			! event.altKey && ! event.metaKey && event.target === this.editor.renderer?.domElement &&
+			! event.altKey && ( ! event.metaKey || ! this.editMode ) && event.target === this.editor.renderer?.domElement &&
 			this.editor.viewLayout.at( event.clientX, event.clientY ) === this.frame ) {
 
 			this.beginBrush( event );
@@ -2739,7 +2818,9 @@ export class ModelViewport {
 		} else {
 
 			stroke.sculpt = true;
-			stroke.objects = this.pen ? [ this.object ] : this.sculptTargets();
+			stroke.nearest = this.sculptsUnderPointer;
+			if ( stroke.nearest ) { this.lastPointer = event; this.findBrushTarget( event, true ); }
+			stroke.objects = this.pen ? [ this.object ] : stroke.nearest ? [ this.objectUnderBrush ].filter( Boolean ) : this.sculptTargets();
 			stroke.targets = new Map();
 			stroke.last = cursor;
 
@@ -2773,6 +2854,13 @@ export class ModelViewport {
 			// Modifiers are read on every move, so Cmd (the opposite) or Shift (Smooth) can be pressed mid-stroke.
 			const { tool } = sculptModifiers( stroke.brush, event );
 			const at = tool === 'grab' ? stroke.cursor : cursor;
+			// A stroke that starts beside everything takes the first object it reaches, and stays on it.
+			if ( stroke.nearest && ! stroke.objects.length && tool !== 'grab' ) {
+
+				this.findBrushTarget( event );
+				if ( this.objectUnderBrush ) stroke.objects = [ this.objectUnderBrush ];
+
+			}
 			for ( const object of stroke.objects ) {
 
 				if ( ! this.canEditTarget( object ) || ( tool === 'thickness' || tool === 'opacity' ) &&
@@ -2781,7 +2869,7 @@ export class ModelViewport {
 				if ( ! target ) {
 
 					if ( tool === 'grab' && stroke.grabTested ) continue;
-					target = this.startSculptTarget( object, at );
+					target = this.startSculptTarget( object, at, tool === 'resample' );
 					if ( ! target ) continue;
 					stroke.targets.set( object, target );
 
@@ -2797,7 +2885,8 @@ export class ModelViewport {
 
 	}
 
-	startSculptTarget( object, cursor ) {
+	// between also takes a curve that only passes under the brush, with its points outside.
+	startSculptTarget( object, cursor, between = false ) {
 
 		const source = modifierSource( object );
 		object.updateWorldMatrix( true, false );
@@ -2812,7 +2901,7 @@ export class ModelViewport {
 			corners.every( point => point[ axis ] < cursor[ axis ] - this.brushRadius ) ) ) return;
 		const data = this.read( object );
 		const pixels = data.points.map( point => this.project( point, width, height, camera, object ) );
-		let index = -1, nearest = this.brushRadius;
+		let index = -1, nearest = between ? Infinity : this.brushRadius;
 		for ( const [ i, p ] of pixels.entries() ) {
 
 			if ( ! p ) continue;
@@ -2952,6 +3041,7 @@ export class ModelViewport {
 				this.draw();
 
 			}
+			if ( this.sculptsUnderPointer ) { this.lastPointer = event; this.findBrushTarget( event ); }
 			if ( this.isSculpting || this.brush && this.object ) this.draw();
 			if ( ! this.canEdit() || this.editor.viewTools?.mode || ! this.adding || this.gesture || ! this.editor.viewLayout.navigation ) return;
 			const marker = {};

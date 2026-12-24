@@ -1,3 +1,4 @@
+import { isCurve } from './modeling/SculptTarget.js?v=sculpt-nearest';
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
 import { createEditWorkspace } from './modeling/EditWorkspace.js?v=smooth-simplify';
 import { transformSnapStep } from './TransformSettings.js?v=curve-sculpt';
@@ -41,7 +42,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=redraw-ends';
+import { ViewportTools } from './modeling/ViewportTools.js?v=sculpt-nearest';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=asset-picker-glyphs';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
@@ -49,7 +50,7 @@ import { solvedCameraAspect } from '../../engine/modeling/LightView.js';
 import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
 import { resolveUVWarp } from '../../engine/modeling/UVWarp.js';
 import { activeCameraLens } from '../../engine/modeling/CameraLens.js';
-import { ModelViewport } from './modeling/ModelViewport.js?v=curve-sculpt';
+import { ModelViewport } from './modeling/ModelViewport.js?v=sculpt-nearest';
 import { PostProcessingHost } from '../../engine/render/PostProcessing.js';
 import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
@@ -252,7 +253,7 @@ function Viewport( editor ) {
 	let proportionalCircle;
 	const gizmoAllowed = () => editor.config.getKey( 'settings/showTransformGizmo' ) !== false &&
 		! cleanView( editor ) && ! editor.viewTools.mode && ! editor.modalTransform.active &&
-		! editor.flyControls?.active && ! editor.editWorkspace.exclusive && ! model.gesture?.modal && ! model.pen && ! model.knife;
+		! editor.flyControls?.active && ! editor.editWorkspace.exclusive && ! model.gesture?.modal && ! model.pen && ! model.knife && ! model.sculptsUnderPointer;
 
 	function syncTransformTarget() {
 
@@ -718,7 +719,7 @@ function Viewport( editor ) {
 	controls.emptySpaceDrag = () => editor.config.getKey( 'settings/emptySpaceDrag' ) || 'select';
 	controls.canNavigate = () => !! layout.navigation && ! hasRestriction( layout.navigation.camera, 'locked' );
 	controls.canStartNavigation = event => ! editor.editWorkspace.exclusive && ! model.drag && ! editor.viewTools.pointer &&
-		( event.pointerType === 'touch' || controls.navigationGesture( event ) || ! ( model.editMode || editor.viewTools.mode ) );
+		( event.pointerType === 'touch' || controls.navigationGesture( event ) || ! ( model.editMode || model.isSculpting || editor.viewTools.mode ) );
 	controls.emulateThreeButton = () => editor.config.getKey( 'settings/emulateThreeButtonMouse' );
 	controls.onEmulatedClick = event => model.altClick( event );
 	controls.addEventListener( 'change', function () {
@@ -1465,6 +1466,9 @@ function Viewport( editor ) {
 			editor.config.getKey( 'settings/selectionHighlight' ) === 'bounds' ) return;
 		const roots = selector.selection.filter( object => object !== scene && object !== camera && isVisible( object ) && hasSelectionSurface( object ) );
 		const active = editor.selected;
+		// Curves get their highlight in the modeling overlay.
+		const brushTarget = model.sculptsUnderPointer && model.objectUnderBrush;
+		const target = brushTarget && ! isCurve( brushTarget ) ? brushTarget : null;
 		const mask = () => host.render( renderer, scene, () => withViewportShading( scene, editor.viewportXRay ? 'xray' : editor.viewportShading,
 			() => model.withPreview( () => withArmatureDeformation( THREE, scene,
 				() => withShaderGraphs( renderer, scene, () => renderer.render( scene, view ) ),
@@ -1473,6 +1477,7 @@ function Viewport( editor ) {
 
 			selectionOutline.draw( renderer, scene, view, roots.filter( object => object !== active ), mask );
 			if ( roots.includes( active ) ) selectionOutline.draw( renderer, scene, view, [ active ], mask, ACTIVE_OUTLINE );
+			if ( target ) selectionOutline.draw( renderer, scene, view, [ target ], mask, model.heldTarget ? 0xffae66 : 0xffe098 );
 
 		} );
 

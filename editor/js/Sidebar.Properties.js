@@ -7,7 +7,7 @@ import { SidebarObject } from './Sidebar.Object.js?v=element-rows';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=param-links';
 import { SidebarMaterial } from './Sidebar.Material.js?v=param-links';
 import { SidebarModeling } from './Sidebar.Modeling.js?v=element-rows';
-import { editableMesh } from './modeling/ModelViewport.js?v=curve-sculpt';
+import { editableMesh } from './modeling/ModelViewport.js?v=sculpt-nearest';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { SidebarScript } from './Sidebar.Script.js?v=stars';

@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=redraw-ends';
+import { comboFromEvent } from '../Keymap.js?v=sculpt-nearest';
 
 export function bindGraphHistory( editor, panel ) {
 
