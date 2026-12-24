@@ -1,3 +1,4 @@
+import { glyphButton } from './modeling/ModelControls.js?v=clean';
 import { isImportAsset, storeSourceFiles } from './ProjectAssets.js';
 
 export function openProjectFileBrowser( editor ) {
@@ -5,30 +6,29 @@ export function openProjectFileBrowser( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor';
 	const bar = document.createElement( 'div' );
-	bar.className = 'node-graph-toolbar';
+	bar.className = 'node-graph-toolbar editor-2d-header';
 	const input = document.createElement( 'input' );
 	input.type = 'file';
 	input.multiple = true;
 	input.hidden = true;
-	const button = ( label, action ) => {
+	const button = ( label, glyph, action ) => {
 
-		const node = document.createElement( 'button' );
-		node.type = 'button';
-		node.textContent = label;
+		const node = glyphButton( document.createElement( 'button' ), label, glyph );
 		node.onclick = action;
 		return node;
 
 	};
-	const add = button( 'Add Files…', () => input.click() );
+	const add = button( 'Add Files…', 'add', () => input.click() );
 	const search = document.createElement( 'input' );
 	search.type = 'search';
 	search.placeholder = 'Find files';
 	search.setAttribute( 'aria-label', 'Find project files' );
 	const path = document.createElement( 'output' );
-	const up = button( 'Up', () => { directory = directory.split( '/' ).slice( 0, -2 ).map( segment => segment + '/' ).join( '' ); refresh(); } );
-	const show = button( 'Open in Scene…', openInScene );
-	const download = button( 'Download File', downloadFile );
-	bar.append( input, add, search, up, path, show, download );
+	const up = button( 'Up', 'up', () => { directory = directory.split( '/' ).slice( 0, -2 ).map( segment => segment + '/' ).join( '' ); refresh(); } );
+	const show = button( 'Open in Scene…', 'scene', openInScene );
+	const download = button( 'Download File', 'export', downloadFile );
+	path.className = 'editor-2d-target';
+	bar.append( input, up, path, search, add, show, download );
 	const list = document.createElement( 'div' );
 	list.className = 'editor-data-table';
 	const table = document.createElement( 'table' );

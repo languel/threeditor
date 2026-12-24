@@ -1,3 +1,4 @@
+import { glyphButton } from './modeling/ModelControls.js?v=clean';
 import * as THREE from 'three';
 import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
 
@@ -78,7 +79,7 @@ export function openGeometrySpreadsheet( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor';
 	const toolbar = document.createElement( 'div' );
-	toolbar.className = 'node-graph-toolbar';
+	toolbar.className = 'node-graph-toolbar editor-2d-header';
 	const domain = document.createElement( 'select' );
 	domain.setAttribute( 'aria-label', 'Geometry domain' );
 	for ( const [ value, label ] of [ [ 'vertices', 'Vertices' ], [ 'triangles', 'Triangles' ], [ 'instances', 'Instances' ] ] ) {
@@ -93,14 +94,12 @@ export function openGeometrySpreadsheet( editor ) {
 	const pin = document.createElement( 'button' );
 	const previous = document.createElement( 'button' );
 	const next = document.createElement( 'button' );
-	for ( const [ node, label ] of [ [ pin, 'Pin Object' ], [ previous, 'Previous Page' ], [ next, 'Next Page' ] ] ) {
-
-		node.type = 'button';
-		node.textContent = label;
-
-	}
+	glyphButton( pin, 'Pin Object', 'uvPin' );
+	glyphButton( previous, 'Previous Page', 'left' );
+	glyphButton( next, 'Next Page', 'right' );
 	const stats = document.createElement( 'output' );
-	toolbar.append( domain, source, pin, previous, next, stats );
+	stats.className = 'editor-2d-target';
+	toolbar.append( pin, domain, source, stats, previous, next );
 	const scroll = document.createElement( 'div' );
 	scroll.className = 'editor-data-table';
 	const table = document.createElement( 'table' );
@@ -133,7 +132,7 @@ export function openGeometrySpreadsheet( editor ) {
 		const name = object?.name || object?.type || '';
 		stats.textContent = name ? name + ' · ' + data.count.toLocaleString() + ' rows' : '';
 		pin.disabled = ! object;
-		pin.textContent = pinned ? 'Unpin Object' : 'Pin Object';
+		glyphButton( pin, pinned ? 'Unpin Object' : 'Pin Object', 'uvPin' );
 		pin.setAttribute( 'aria-pressed', String( !! pinned ) );
 		previous.disabled = page === 0;
 		next.disabled = ( page + 1 ) * data.pageSize >= data.count;

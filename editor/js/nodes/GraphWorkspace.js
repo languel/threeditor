@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=glyphs';
+import { comboFromEvent } from '../Keymap.js?v=clean';
 
 export function bindGraphHistory( editor, panel ) {
 

@@ -1,9 +1,10 @@
+import { glyphButton } from '../modeling/ModelControls.js?v=clean';
 import { TSL } from 'three/webgpu';
 import { SetMaterialValueCommand } from '../commands/SetMaterialValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=glyphs';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=timeline-gestures-2';
+import { bindGraphHistory } from './GraphWorkspace.js?v=clean';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=clean';
 import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../../../engine/nodes/ShaderNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 
@@ -12,7 +13,7 @@ export function openShaderGraph( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor';
 	const toolbar = document.createElement( 'div' );
-	toolbar.className = 'node-graph-toolbar node-domain-target';
+	toolbar.className = 'node-graph-toolbar node-domain-target editor-2d-header';
 	const title = document.createElement( 'span' );
 	const slots = document.createElement( 'select' );
 	slots.className = 'Select';
@@ -28,7 +29,7 @@ export function openShaderGraph( editor ) {
 
 	}
 	const create = button( 'New shader graph', () => save( createShaderGraph( material?.color ? '#' + material.color.getHexString() : '#a8b4c2' ) ) );
-	const remove = button( 'Remove shader graph', () => save() );
+	const remove = glyphButton( button( '', () => save() ), 'Remove shader graph', 'delete' );
 	const enable = button( 'Use WebGPU', async () => {
 
 		enable.disabled = true;
@@ -50,6 +51,7 @@ export function openShaderGraph( editor ) {
 	status.className = 'node-graph-status';
 	status.setAttribute( 'role', 'status' );
 	const canvas = NodeGraphEditor( SHADER_DOMAIN, { onChange: save, onError: report } );
+	toolbar.append( canvas.toolbar, remove );
 	panel.append( toolbar, canvas.dom, status );
 	let object, material, graph, component, editable, queued, disposed, validationError;
 	let slot = 0;
@@ -122,7 +124,7 @@ export function openShaderGraph( editor ) {
 		remove.hidden = ! graph;
 		create.disabled = remove.disabled = ! canEdit;
 		enable.hidden = !! editor.renderer?.isWebGPURenderer;
-		canvas.dom.hidden = ! graph;
+		canvas.hidden = ! graph;
 		status.classList.remove( 'is-error' );
 		if ( changed ) {
 

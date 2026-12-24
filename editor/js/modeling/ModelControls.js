@@ -13,6 +13,21 @@ function labelContent( node, label, glyph ) {
 
 }
 
+// Shows a header button as a glyph. Its label stays as the tooltip and for screen readers.
+export function glyphButton( button, label, glyph, hint = label ) {
+
+	if ( button.dataset.headerGlyph === glyph + label ) return button;
+	button.dataset.headerGlyph = glyph + label;
+	button.type = 'button';
+	button.classList.add( 'Button', 'model-control-button' );
+	button.replaceChildren();
+	labelContent( button, label, glyph );
+	button.setAttribute( 'aria-label', label );
+	button.title = hint;
+	return button;
+
+}
+
 export function modelButton( parent, label, glyph, action, disabled = false ) {
 
 	const button = document.createElement( 'button' );

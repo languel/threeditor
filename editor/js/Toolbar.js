@@ -1,5 +1,5 @@
 import { icon } from './Glyphs.js?v=glyphs';
-import { addTransformSettings } from './TransformSettings.js?v=glyphs';
+import { addTransformSettings } from './TransformSettings.js?v=clean';
 import { UIPanel, UIButton } from './libs/ui.js';
 
 function Toolbar( editor ) {

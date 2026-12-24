@@ -1,9 +1,10 @@
+import { glyphButton } from '../modeling/ModelControls.js?v=clean';
 import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from '../../../engine/nodes/GeometryNodes.js';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=timeline-gestures-2';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=clean';
 import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=user-data-section-2';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=glyphs';
+import { bindGraphHistory } from './GraphWorkspace.js?v=clean';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
@@ -29,7 +30,7 @@ export function openGeometryNodes( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor';
 	const controls = document.createElement( 'div' );
-	controls.className = 'node-graph-toolbar node-domain-target';
+	controls.className = 'node-graph-toolbar node-domain-target editor-2d-header';
 	const target = document.createElement( 'span' );
 	const choose = document.createElement( 'select' );
 	choose.className = 'Select';
@@ -41,13 +42,14 @@ export function openGeometryNodes( editor ) {
 	const blank = create.cloneNode();
 	blank.textContent = 'New blank graph';
 	const remove = create.cloneNode();
-	remove.textContent = 'Remove graph';
+	glyphButton( remove, 'Remove graph', 'delete' );
 	controls.append( target, choose, create, blank, remove );
 	const status = document.createElement( 'div' );
 	status.className = 'node-graph-status';
 	status.setAttribute( 'role', 'status' );
 	let object, modifier, component, canEdit, queued, closed, references = [], referenceKey, movie;
 	const graphEditor = NodeGraphEditor( GEOMETRY_DOMAIN, { onChange: save, onError: error, inputOptions } );
+	controls.append( graphEditor.toolbar, remove );
 	panel.append( controls, graphEditor.dom, status );
 
 	function inputOptions( spec, value ) {
@@ -141,7 +143,7 @@ export function openGeometryNodes( editor ) {
 
 		status.classList.remove( 'is-error' );
 		const graph = component || next?.params.graph;
-		graphEditor.dom.hidden = ! graph;
+		graphEditor.hidden = ! graph;
 		try {
 
 			const plan = graph && planGeometryGraph( graph );
@@ -158,7 +160,7 @@ export function openGeometryNodes( editor ) {
 		} catch ( problem ) {
 
 			graphEditor.setGraph( null, false, true );
-			graphEditor.dom.hidden = true;
+			graphEditor.hidden = true;
 			error( problem.message );
 
 		}

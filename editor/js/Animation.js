@@ -26,7 +26,7 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, findKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { pencilBrush } from './modeling/PencilBrush.js?v=glyphs';
+import { pencilBrush } from './modeling/PencilBrush.js?v=clean';
 import { createCurveEditor } from './animation/CurveEditor.js?v=key-menu';
 import { animationBrushes } from './animation/CurveSculpt.js?v=key-menu';
 import { buildRows, groupId } from './animation/DopeRows.js';
@@ -821,6 +821,16 @@ function Animation( editor ) {
 
 		const { start, end } = playBounds();
 		seek( toEnd ? end : start );
+
+	}
+
+	// Back to the start without stopping what plays.
+	function rewind() {
+
+		if ( music?.playing ) return music.seek( playBounds().start );
+		const wasPlaying = playing, towards = direction;
+		jumpEndpoint( false );
+		if ( wasPlaying ) togglePlayback( towards );
 
 	}
 
@@ -3225,7 +3235,7 @@ function Animation( editor ) {
 		commands: {
 			animationPlayReverse: () => togglePlayback( - 1 ), frameStepBack: () => stepFrame( - 1 ), frameStepForward: () => stepFrame( 1 ),
 			keyframePrevious: () => jumpKeyframe( - 1 ), keyframeNext: () => jumpKeyframe( 1 ),
-			frameJumpStart: () => jumpEndpoint( false ), frameJumpEnd: () => jumpEndpoint( true ),
+			rewind, frameJumpStart: () => jumpEndpoint( false ), frameJumpEnd: () => jumpEndpoint( true ),
 			// One set of keys acts on the selected markers, or else on the selected strips or keyframes.
 			markerAdd: addMarker, markerRename: renameMarker,
 			markerDelete: deleteChosen, timelineDelete: deleteChosen, timelineDeleteBack: deleteChosen,

@@ -4,11 +4,11 @@ import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
 import * as THREE from 'three';
-import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=glyphs';
-import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=glyphs';
+import { canvasView, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=clean';
+import { brushDab, brushGrainFill, brushGrainTile, brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=clean';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { createBrushColorSampler } from './BrushColorSampler.js?v=glyphs';
-import { modelButton, modelField } from './ModelControls.js?v=glyphs';
+import { createBrushColorSampler } from './BrushColorSampler.js?v=clean';
+import { modelButton, modelField } from './ModelControls.js?v=clean';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
@@ -79,7 +79,7 @@ export function openMaskEditor( editor, light, showPicker = false, vectorMode = 
 	workspacePanel.setAttribute( 'aria-label', vectorMode ? 'Image and vector editor' : '2D mask editor' );
 	if ( ! vectorMode ) node( 'h3', workspacePanel, ( light.name || light.type ) + ' · Mask editor' );
 	const imageHeader = vectorMode && node( 'div', workspacePanel );
-	if ( imageHeader ) imageHeader.className = 'image-editor-header';
+	if ( imageHeader ) imageHeader.className = 'image-editor-header editor-2d-header';
 	const toolbar = node( 'div' );
 	const tools = new Map();
 	const addTool = ( id, label, glyph ) => tools.set( id, modelButton( toolbar, label, glyph, () => {

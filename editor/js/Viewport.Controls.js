@@ -2,7 +2,7 @@ import { shadingModes } from './ViewportShading.js?v=overlays';
 import { icon } from './Glyphs.js?v=glyphs';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { hasLightView } from '../../engine/modeling/LightView.js';
-import { formatCombo } from './Keymap.js?v=glyphs';
+import { formatCombo } from './Keymap.js?v=clean';
 import { UISpan, UIPanel, UISelect, UIButton } from './libs/ui.js';
 import { ViewportParameters } from './Viewport.Parameters.js?v=overlays';
 

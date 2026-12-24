@@ -1,10 +1,11 @@
+import { glyphButton } from '../modeling/ModelControls.js?v=clean';
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
-import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=glyphs';
+import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=clean';
 import { loadMovieMedia, movieMetadata } from '../../../engine/animation/MovieMedia.js';
 import { MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
 import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
-import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=addons-r1';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=clean';
 import { moviePlaneOptions, resolveMoviePlane } from '../../../engine/animation/MoviePlanes.js';
 
 export function openMovieEditor( editor ) {
@@ -62,17 +63,18 @@ export function openMovieEditor( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor movie-editor';
 	const toolbar = element( 'div', panel );
-	toolbar.className = 'node-graph-toolbar';
+	toolbar.className = 'node-graph-toolbar editor-2d-header';
 	const file = element( 'input', toolbar );
 	file.type = 'file';
 	file.accept = 'image/*,video/*,audio/*';
 	file.hidden = true;
-	const addFile = button( toolbar, 'Import Media…', () => file.click() );
+	const addFile = glyphButton( button( toolbar, '', () => file.click() ), 'Import Media…', 'add' );
 	const assets = element( 'select', toolbar );
 	assets.setAttribute( 'aria-label', 'Project media' );
-	const addAsset = button( toolbar, 'Add Strip', () => add( editor.sourceFiles.get( assets.value )?.file, assets.value ) );
-	const play = button( toolbar, 'Play', toggle );
-	const exportButton = button( toolbar, 'Export Movie…', exportMovie );
+	const addAsset = glyphButton( button( toolbar, '', () => add( editor.sourceFiles.get( assets.value )?.file, assets.value ) ), 'Add Strip', 'film' );
+	const play = glyphButton( button( toolbar, '', toggle ), 'Play', 'play' );
+	element( 'span', toolbar ).className = 'editor-2d-target';
+	const exportButton = glyphButton( button( toolbar, '', exportMovie ), 'Export Movie…', 'export' );
 	const monitor = element( 'div', panel );
 	monitor.className = 'movie-monitor';
 	const canvas = element( 'canvas', monitor );
@@ -171,7 +173,7 @@ export function openMovieEditor( editor ) {
 	function syncTransport() {
 
 		if ( ! data ) return;
-		if ( ! busy ) play.textContent = playback.playing ? 'Pause' : 'Play';
+		if ( ! busy ) glyphButton( play, playback.playing ? 'Pause' : 'Play', playback.playing ? 'pause' : 'play' );
 		scrub.value = playback.time;
 		const frame = Math.round( playback.time * data.fps );
 		timeCode.textContent = playback.time.toFixed( 2 ) + ' s · frame ' + frame;
@@ -412,7 +414,7 @@ export function openMovieEditor( editor ) {
 		if ( data.strips.some( strip => strip.plane && ! resolveMoviePlane( data, strip.plane ) ) ) return report( 'Restore or clear missing plane attachments before exporting.' );
 		busy = true;
 		playback.pause();
-		exportButton.textContent = 'Cancel Export';
+		glyphButton( exportButton, 'Cancel Export', 'stop' );
 		for ( const control of [ addFile, addAsset, assets, play, scrub, strips, tracking.button, ...inspector.querySelectorAll( 'input, select, button' ), ...tracks.querySelectorAll( 'button' ) ] ) control.disabled = true;
 		status.classList.remove( 'is-error' );
 		status.textContent = 'Recording the sequence in real time.';
@@ -425,7 +427,7 @@ export function openMovieEditor( editor ) {
 			capture = null;
 			if ( closed ) return;
 			addFile.disabled = assets.disabled = scrub.disabled = strips.disabled = false;
-			exportButton.textContent = 'Export Movie…';
+			glyphButton( exportButton, 'Export Movie…', 'export' );
 			playback.seek( previous );
 			refresh();
 

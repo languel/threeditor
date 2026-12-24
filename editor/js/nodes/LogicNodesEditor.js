@@ -1,7 +1,8 @@
+import { glyphButton } from '../modeling/ModelControls.js?v=clean';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=glyphs';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=timeline-gestures-2';
+import { bindGraphHistory } from './GraphWorkspace.js?v=clean';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=clean';
 import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from '../../../engine/nodes/LogicNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
@@ -11,7 +12,7 @@ export function openLogicNodes( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor';
 	const toolbar = document.createElement( 'div' );
-	toolbar.className = 'node-graph-toolbar node-domain-target';
+	toolbar.className = 'node-graph-toolbar node-domain-target editor-2d-header';
 	const title = document.createElement( 'span' );
 	const create = document.createElement( 'button' );
 	create.type = 'button';
@@ -21,13 +22,14 @@ export function openLogicNodes( editor ) {
 	const remove = document.createElement( 'button' );
 	remove.type = 'button';
 	remove.className = 'Button';
-	remove.textContent = 'Remove logic graph';
+	glyphButton( remove, 'Remove logic graph', 'delete' );
 	remove.onclick = () => commit();
 	toolbar.append( title, create, remove );
 	const status = document.createElement( 'div' );
 	status.className = 'node-graph-status';
 	status.setAttribute( 'role', 'status' );
 	const view = NodeGraphEditor( LOGIC_DOMAIN, { onChange: commit, onError: report, inputOptions, decorateInput } );
+	toolbar.append( view.toolbar, remove );
 	panel.append( toolbar, view.dom, status );
 	let object, graph, editable, references = [], referenceKey, movie, queued, disposed, invalid;
 
@@ -113,7 +115,7 @@ export function openLogicNodes( editor ) {
 		create.hidden = ! supported || !! graph;
 		remove.hidden = ! graph;
 		create.disabled = remove.disabled = ! editable;
-		view.dom.hidden = ! graph;
+		view.hidden = ! graph;
 		status.classList.remove( 'is-error' );
 		if ( changed ) {
 

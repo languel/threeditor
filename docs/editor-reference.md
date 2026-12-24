@@ -467,7 +467,19 @@ Open **File → Examples → Captured spaces** for the DDA gallery survey, the g
 - Press **Z** for the shading pie, then **1** for Preview. Choose **Rendered** in the viewport shading dropdown. **Shift+Z** toggles Wireframe. **Alt+Z** toggles X-Ray in Solid shading. Surface Paint opens Material Preview so brush colors are visible.
 - **Solid** shows neutral shading and scene guides. **Material Preview** shows scene materials under a neutral studio light and leaves out the scene's own lights, environment, and fog, so materials stay readable in a dark scene. The background and post effects stay. **Preview** shows the real-time scene, with its own lights, as Play draws it. Objects can still be moved, and turning overlays off leaves only the picture. **Rendered** progressively samples a still view. It path-traces supported WebGL scenes and accumulates subpixel raster samples for scenes with splats, projectors, custom shaders, or post effects. Split views and moving scenes use real-time raster shading. The viewport reports the sampling mode and count. Drag the axis gizmo in Solid to orbit or click an axis to align the view.
 
-In **Settings → Shortcuts**, choose **Blender** (the default) or **Basic (Maya)**, search actions and menu commands, and click a binding to record a combination. The × clears a binding; assigning an existing combination clears its previous action. Each preset keeps its own changes. Reset restores that preset's defaults. Keyboard shortcuts are suspended while typing in fields or the code editor.
+In **Settings → Shortcuts**, choose **Blender** (the default) or **Basic (Maya)**, search actions and menu commands, and click a binding to record a combination. The × clears a binding; assigning an existing combination clears its previous action. Each preset keeps its own changes. Reset restores that preset's defaults. Keyboard shortcuts are suspended while typing in fields or the code editor, except the ones below.
+
+Code and transport share their keys with Artist Model Studio. They work from any view, and while you type code:
+
+| Key | Action |
+| --- | --- |
+| **Ctrl+Enter** | Run or update the open code: apply the scene, play the song, save the script. Without code to run, play the timeline |
+| **Ctrl+.** | Pause the song in the open code, or else the timeline |
+| **End**, **Alt+Space** | Play or pause the timeline |
+| **Home** | Back to the start, without stopping |
+| **Shift+Home**, **Alt+Shift+Space** | Stop and go back to the start |
+
+On a Mac laptop, Home is **Fn+Left** and End is **Fn+Right**. **Cmd+Enter** and **Cmd+.** work in the code editor too. In the Blender preset, **Home** still frames everything while the pointer is over the 3D view, the timeline or a node graph, so use **Shift+Home** or **Shift+Left** there. On Windows and Linux, Home and End move the text cursor while you type code. **Left** and **Right** step a frame, and **Up** and **Down** go to the next and previous keyframe, with the pointer over the 3D view or the timeline.
 
 In the Blender preset, **Shift+A** opens a searchable Add menu at the last viewport pointer position. Right-click the viewport for object actions and Add. Both use the same commands as the main menus, so added objects use their usual positions and can be undone. Search, use arrow keys or click an item; Escape closes the menu.
 

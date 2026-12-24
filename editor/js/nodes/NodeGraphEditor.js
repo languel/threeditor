@@ -1,3 +1,4 @@
+import { glyphButton } from '../modeling/ModelControls.js?v=clean';
 import { readWheel } from '../WheelGestures.js?v=timeline-gestures-2';
 import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, removeNode } from '../../../engine/nodes/NodeGraph.js';
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode, wireBend } from './NodeGraphEdits.js';
@@ -28,8 +29,11 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 
 	const dom = document.createElement( 'div' );
 	dom.className = 'node-graph';
-	const toolbar = element( 'div', 'node-graph-toolbar', dom );
-	const back = element( 'button', 'Button', toolbar, 'Back to parent' );
+	// The editor that shows the graph puts these buttons in its header.
+	const toolbar = document.createElement( 'div' );
+	toolbar.className = 'node-graph-actions';
+	const back = element( 'button', 'Button', toolbar );
+	glyphButton( back, 'Back to parent', 'left' );
 	back.type = 'button';
 	back.hidden = true;
 	const scopeLabel = element( 'span', 'node-graph-scope', toolbar );
@@ -38,15 +42,15 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 	groupName.setAttribute( 'aria-label', 'Group name' );
 	groupName.maxLength = 64;
 	groupName.hidden = true;
-	const palette = element( 'button', 'Button', toolbar, 'Add node…' );
+	const palette = element( 'button', 'Button', toolbar, 'Add' );
 	palette.type = 'button';
 	palette.setAttribute( 'aria-label', 'Add node' );
 	palette.setAttribute( 'aria-haspopup', 'dialog' );
 	palette.title = 'Add node (Shift+A)';
-	const remove = element( 'button', 'Button', toolbar, 'Delete node' );
-	const frame = element( 'button', 'Button', toolbar, 'Frame all' );
-	const makeGroup = element( 'button', 'Button', toolbar, 'Group selected' );
-	const ungroup = element( 'button', 'Button', toolbar, 'Ungroup' );
+	const remove = glyphButton( element( 'button', 'Button', toolbar ), 'Delete node', 'remove' );
+	const frame = glyphButton( element( 'button', 'Button', toolbar ), 'Frame all', 'frame', 'Frame all (Home)' );
+	const makeGroup = glyphButton( element( 'button', 'Button', toolbar ), 'Group selected', 'group' );
+	const ungroup = glyphButton( element( 'button', 'Button', toolbar ), 'Ungroup', 'splitTool' );
 	const expose = element( 'button', 'Button', toolbar, 'Expose socket' );
 	makeGroup.type = ungroup.type = expose.type = 'button';
 	makeGroup.hidden = ungroup.hidden = expose.hidden = true;
@@ -985,6 +989,8 @@ export function NodeGraphEditor( rootDomain, { onChange, onError, inputOptions, 
 	resize.observe( board );
 	return {
 		dom,
+		toolbar,
+		set hidden( value ) { dom.hidden = toolbar.hidden = value; },
 		setGraph( next, canEdit, resetView ) {
 
 			root = next;

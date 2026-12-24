@@ -1,3 +1,5 @@
+import { glyphButton } from './modeling/ModelControls.js?v=clean';
+
 const entries = [];
 const subscribers = new Set();
 const levels = [ 'debug', 'log', 'info', 'warn', 'error' ];
@@ -82,7 +84,7 @@ export function openEditorConsole( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor';
 	const toolbar = document.createElement( 'div' );
-	toolbar.className = 'node-graph-toolbar';
+	toolbar.className = 'node-graph-toolbar editor-2d-header';
 	const level = document.createElement( 'select' );
 	level.setAttribute( 'aria-label', 'Log level' );
 	for ( const [ value, label ] of [ [ 'all', 'All messages' ], [ 'errors', 'Warnings and errors' ],
@@ -96,8 +98,7 @@ export function openEditorConsole( editor ) {
 	search.placeholder = 'Filter messages';
 	search.setAttribute( 'aria-label', 'Filter console messages' );
 	const clear = document.createElement( 'button' );
-	clear.type = 'button';
-	clear.textContent = 'Clear';
+	glyphButton( clear, 'Clear', 'delete', 'Clear messages' );
 	toolbar.append( level, search, clear );
 	const list = document.createElement( 'div' );
 	list.className = 'editor-console-entries';

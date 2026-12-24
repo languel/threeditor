@@ -17,7 +17,7 @@ import { codeEditorSettings, setCodeEditorSettings } from './CodeEditorSettings.
 import { createCodeLanguageService } from './CodeLanguageService.js';
 import { createLanguageView } from './CodeLanguages.js?v=walzer';
 import { icon } from './Glyphs.js?v=glyphs';
-import { modelButton } from './modeling/ModelControls.js?v=glyphs';
+import { glyphButton, modelButton } from './modeling/ModelControls.js?v=clean';
 import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 
 function CodePanel( editor ) {
@@ -28,18 +28,15 @@ function CodePanel( editor ) {
 	const dom = document.createElement( 'div' );
 	dom.id = 'script-window';
 
-	const bar = document.createElement( 'div' );
-	bar.className = 'code-bar';
 	const status = document.createElement( 'div' );
 	status.className = 'code-status';
+	status.setAttribute( 'role', 'status' );
 	const host = document.createElement( 'div' );
 	host.className = 'code-host';
 	const head = document.createElement( 'div' );
-	head.className = 'code-target';
+	head.className = 'code-target editor-2d-header';
 	const backBtn = document.createElement( 'button' );
-	backBtn.textContent = '← Scene';
-	backBtn.className = 'Button';
-	backBtn.title = 'Back to the scene code';
+	glyphButton( backBtn, '← Scene', 'left', 'Back to the scene code' );
 	const browse = modelButton( head, 'Browse code documents', 'assets', browseDocuments );
 	browse.setAttribute( 'aria-haspopup', 'dialog' );
 	const pin = modelButton( head, 'Pin code document', 'uvPin', () => {
@@ -59,18 +56,30 @@ function CodePanel( editor ) {
 	const run = modelButton( head, 'Play', 'play', () => runLanguage() );
 	run.classList.add( 'code-run' );
 	run.hidden = true;
-	head.append( backBtn, label, select, run );
-	dom.append( bar, head, host, status );
+	// Actions on the document sit beside its name, and how the code is shown on the far side.
+	const actions = document.createElement( 'span' );
+	actions.className = 'code-actions';
+	actions.append( run );
+	const spacer = document.createElement( 'span' );
+	spacer.className = 'code-spacer';
+	head.append( browse, backBtn, label, select, pin, actions, spacer );
+	const formatBtn = modelButton( head, 'Format code', 'format', () => transformCode( 'format' ) );
+	formatBtn.title = 'Format the selection, or all the code (Alt+Shift+F)';
+	const toggles = [ [ 'lineNumbers', 'Line numbers' ], [ 'wrap', 'Wrap lines', ' (Alt+Z)' ] ].map( ( [ key, name, hint = '' ] ) => {
 
-	const button = ( label, id, title, fn ) => {
+		const toggle = modelButton( head, name, key, () => setCodeEditorSettings( editor, { [ key ]: ! codeEditorSettings( editor )[ key ] } ) );
+		toggle.title = name + hint;
+		return [ key, toggle ];
 
-		const b = document.createElement( 'button' );
-		b.textContent = label;
+	} );
+	dom.append( head, host, status );
+
+	const button = ( label, glyph, id, title, fn ) => {
+
+		const b = glyphButton( document.createElement( 'button' ), label, glyph, title );
 		b.id = id;
-		b.className = 'Button';
-		b.title = title;
 		b.onclick = fn;
-		bar.appendChild( b );
+		actions.append( b );
 		return b;
 
 	};
@@ -103,6 +112,7 @@ function CodePanel( editor ) {
 	let ranges = {};
 	let focusMark = null;
 	let saveTimer = 0;
+	let statusTimer = 0;
 	let targetDirty = false;
 	let documents = new WeakMap();
 	let sceneView;
@@ -195,6 +205,33 @@ function CodePanel( editor ) {
 
 	}
 
+	// Runs or updates the shown document: the scene's code is applied, a song plays, a script is saved.
+	function runDocument() {
+
+		if ( ! matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) host.animate( [ { opacity: .55 }, { opacity: 1 } ], 220 );
+		if ( target.kind === 'scene' ) apply();
+		else if ( language()?.run ) runLanguage( true );
+		else flushTarget( true );
+
+	}
+
+	// For the shortcuts outside the code. They say if there was anything to do.
+	function runOpen() {
+
+		if ( ! isOpen() || ! ( language()?.run || ( target.kind === 'scene' ? dirty : targetDirty ) ) ) return false;
+		runDocument();
+		return true;
+
+	}
+
+	function stopOpen() {
+
+		if ( ! isOpen() || ! language()?.playing?.( target.object, target.script ) ) return false;
+		runLanguage( false );
+		return true;
+
+	}
+
 	const getCode = () => cm ? cm.getValue() : textarea.value;
 
 	if ( cm ) window.CodeMirror.defineMode( 'threeditor-language', ( config, options ) => options.language.mode( window.CodeMirror, config ) );
@@ -202,6 +239,7 @@ function CodePanel( editor ) {
 	function refreshCodeSettings() {
 
 		const settings = codeEditorSettings( editor );
+		for ( const [ key, toggle ] of toggles ) toggle.setAttribute( 'aria-pressed', String( Boolean( settings[ key ] ) ) );
 		host.style.setProperty( '--code-font', `"${ settings.font.replaceAll( '"', '' ) }", monospace` );
 		host.style.setProperty( '--code-font-size', `${ settings.fontSize }px` );
 		host.style.setProperty( '--code-ligatures', settings.ligatures ? 'normal' : 'none' );
@@ -272,12 +310,26 @@ function CodePanel( editor ) {
 
 	function setStatus( text, error = false ) {
 
+		markDraft();
+		if ( status.textContent === text && status.classList.contains( 'error' ) === error ) return;
 		status.textContent = text;
 		status.classList.toggle( 'error', error );
+		// Errors stay. Everything else is over the code for a moment only.
+		clearTimeout( statusTimer );
+		status.classList.remove( 'is-past' );
+		if ( ! error ) statusTimer = setTimeout( () => status.classList.add( 'is-past' ), 2500 );
 
 	}
 
-	const applyBtn = button( 'Apply ▶', 'code-apply', 'Run the code and replace the scene (Ctrl/Cmd+Enter)', () => apply() );
+	// A dot beside the name says that the document has edits not applied yet.
+	function markDraft() {
+
+		const draft = target.kind === 'scene' ? dirty : targetDirty;
+		label.classList.toggle( 'is-draft', draft );
+
+	}
+
+	const applyBtn = button( 'Apply', 'play', 'code-apply', 'Run the code and replace the scene (Ctrl/Cmd+Enter)', () => apply() );
 	const autoLabel = document.createElement( 'label' );
 	const auto = document.createElement( 'input' );
 	auto.type = 'checkbox';
@@ -291,11 +343,11 @@ function CodePanel( editor ) {
 	} );
 	const autoText = document.createElement( 'span' );
 	autoText.className = 'glyph-auto';
-	autoText.textContent = 'auto';
+	autoText.textContent = 'Auto';
 	autoLabel.append( auto, autoText );
 	autoLabel.title = 'Apply valid scene code after a pause while typing';
-	bar.appendChild( autoLabel );
-	const regenBtn = button( 'Regenerate', 'code-regen', 'Throw away edits and rebuild the code from the scene', () => {
+	actions.append( autoLabel );
+	const regenBtn = button( 'Regenerate', 'regenerate', 'code-regen', 'Throw away edits and rebuild the code from the scene', () => {
 
 		showScene( editor.selected );
 		regenerate( true );
@@ -382,6 +434,8 @@ function CodePanel( editor ) {
 
 		}
 		label.title = label.textContent;
+		formatBtn.disabled = ! [ 'scene', 'script' ].includes( target.kind );
+		markDraft();
 
 	}
 
@@ -934,9 +988,7 @@ function CodePanel( editor ) {
 		if ( ( e.metaKey || e.ctrlKey ) && e.key === 'Enter' ) {
 
 			e.preventDefault();
-			if ( target.kind === 'scene' ) apply();
-			else if ( language()?.run ) runLanguage( true );
-			else flushTarget( true );
+			runDocument();
 
 		} else if ( ( e.metaKey || e.ctrlKey ) && e.key === '.' && language()?.run ) {
 
@@ -958,6 +1010,7 @@ function CodePanel( editor ) {
 		if ( target.kind !== 'scene' ) {
 
 			targetDirty = true;
+			markDraft();
 			if ( language() ) languageView?.redraw();
 			clearTimeout( saveTimer );
 			saveTimer = setTimeout( flushTarget, 300 );
@@ -1391,7 +1444,7 @@ function CodePanel( editor ) {
 
 	}
 
-	return { dom, open, close, getPublishInputs, toggleScript, apply, applySceneSource, regenerate, isOpen, showLanguageStatus, getSceneSource: sceneCode };
+	return { dom, open, close, getPublishInputs, toggleScript, apply, applySceneSource, regenerate, isOpen, run: runOpen, stop: stopOpen, showLanguageStatus, getSceneSource: sceneCode };
 
 }
 

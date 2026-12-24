@@ -1,16 +1,16 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=glyphs';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=clean';
 import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=glyphs';
+import { SidebarObject } from './Sidebar.Object.js?v=clean';
 import { SidebarGeometry } from './Sidebar.Geometry.js?v=glyphs';
 import { SidebarMaterial } from './Sidebar.Material.js?v=glyphs';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=glyphs';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=clean';
 import { editableMesh } from './modeling/ModelViewport.js?v=glyphs';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=glyphs';
+import { SidebarScript } from './Sidebar.Script.js?v=clean';
 import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=glyphs';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';

@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=glyphs';
+import { pencilBrush } from './PencilBrush.js?v=clean';
 
 export function createBrushColorSampler( editor ) {
 

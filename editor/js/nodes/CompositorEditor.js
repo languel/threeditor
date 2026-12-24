@@ -1,8 +1,9 @@
+import { glyphButton } from '../modeling/ModelControls.js?v=clean';
 import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=addons-r1';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorClipPaths, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from '../../../engine/nodes/CompositorNodes.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=glyphs';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=timeline-gestures-2';
+import { bindGraphHistory } from './GraphWorkspace.js?v=clean';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=clean';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
 import { moviePlaneOptions } from '../../../engine/animation/MoviePlanes.js';
@@ -51,7 +52,7 @@ export function openCompositor( editor ) {
 	const panel = document.createElement( 'div' );
 	panel.className = 'node-domain-editor';
 	const toolbar = document.createElement( 'div' );
-	toolbar.className = 'node-graph-toolbar node-domain-target';
+	toolbar.className = 'node-graph-toolbar node-domain-target editor-2d-header';
 	const newGraph = document.createElement( 'button' );
 	const toggle = document.createElement( 'button' );
 	const remove = document.createElement( 'button' );
@@ -69,7 +70,7 @@ export function openCompositor( editor ) {
 
 	}
 	newGraph.textContent = 'New Compositor';
-	remove.textContent = 'Remove Graph';
+	glyphButton( remove, 'Remove Graph', 'delete' );
 	importImage.textContent = 'Import Image…';
 	importImage.title = 'Import a color image or UV map';
 	toolbar.append( newGraph, importImage, toggle, output, remove, file );
@@ -123,6 +124,7 @@ export function openCompositor( editor ) {
 		}
 	} );
 	const calibration = createUVWarpControls( editor, false );
+	toolbar.append( view.toolbar, remove );
 	panel.append( toolbar, calibration.dom, view.dom, status );
 	bindGraphHistory( editor, panel );
 	let current;
@@ -134,7 +136,7 @@ export function openCompositor( editor ) {
 		const reset = ! current || ! graph;
 		current = graph;
 		newGraph.hidden = !! graph;
-		view.dom.hidden = toggle.hidden = remove.hidden = ! graph;
+		view.hidden = toggle.hidden = remove.hidden = ! graph;
 		const viewers = graph?.nodes?.filter?.( node => node.type === COMPOSITOR_VIEWER ) ?? [];
 		output.replaceChildren( new Option( 'Composite', '' ), ...viewers.map( node => new Option( node.values?.name || 'Viewer', node.id ) ) );
 		output.hidden = ! viewers.length;

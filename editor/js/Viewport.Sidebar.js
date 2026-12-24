@@ -5,7 +5,7 @@ import { SetScaleCommand } from './commands/SetScaleCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { ObjectTransformControls, TransformAxis } from './ObjectTransformControls.js?v=glyphs';
-import { modelButton } from './modeling/ModelControls.js?v=glyphs';
+import { modelButton } from './modeling/ModelControls.js?v=clean';
 
 // The viewport's N sidebar, as in Blender: tabs down its right edge, each a
 // stack of collapsible panels. Item, Tool and View come first; add-ons add

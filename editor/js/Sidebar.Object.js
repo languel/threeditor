@@ -10,7 +10,7 @@ import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
 import { createUserDataSection } from './UserDataSection.js';
-import { addElementProperties } from './modeling/ElementProperties.js?v=glyphs';
+import { addElementProperties } from './modeling/ElementProperties.js?v=clean';
 import { UIBoolean } from './libs/ui.three.js?v=param-links';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js?v=smooth-simplify';

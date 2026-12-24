@@ -31,7 +31,12 @@ import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations
 
 const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };
 
-const control = /Mac|iPhone|iPad/.test( navigator.platform ) ? 'ctrl' : 'mod';
+const mac = /Mac|iPhone|iPad/.test( navigator.platform );
+const control = mac ? 'ctrl' : 'mod';
+const transportActions = [ 'transportToggle', 'transportToggleAlternate', 'transportRewind', 'transportStop', 'transportStopAlternate' ];
+// Transport keys reach past the code editor. Off the Mac, Home and End move the text cursor there.
+const worksInCode = ( id, event ) => transportActions.includes( id ) && ( mac || ! [ 'Home', 'End' ].includes( event.key ) ) && !! event.target.closest?.( '.CodeMirror' );
+
 const alignCameraShortcut = control + '+alt+numpad0';
 const topologySelectionActions = {
  linkedUnderPointer: 'linked', deselectLinkedUnderPointer: 'subtract', selectLinked: 'linked',
@@ -136,7 +141,12 @@ const definitions = [
  ['keysCopy','Copy Keyframes or Clips','Timeline','',control+'+c'], ['keysPaste','Paste Keyframes or Clips','Timeline','',control+'+v'],
  ['timelineSelectAll','Select All in Timeline','Timeline','a','a'], ['timelineSelectNone','Deselect All in Timeline','Timeline','','alt+a'], ['timelineInvertSelection','Invert Timeline Selection','Timeline','',control+'+i'],
  ['timelineShowSeconds','Show Seconds','Timeline','',control+'+t'], ['timelineShowBars','Show Bars and Beats','Timeline','',''], ['frameSetStart','Set Start Frame','Timeline','',control+'+home'], ['frameSetEnd','Set End Frame','Timeline','',control+'+end'],
- ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','','']
+ ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','',''],
+ // The same keys as Artist Model Studio. They also work while typing code (see worksInCode).
+ ['transportToggle','Play / pause the transport','Transport','end','end'], ['transportToggleAlternate','Play / pause the transport (alternate)','Transport','alt+space','alt+space'],
+ ['transportRewind','Rewind to the start','Transport','home','home'],
+ ['transportStop','Stop and rewind','Transport','shift+home','shift+home'], ['transportStopAlternate','Stop and rewind (alternate)','Transport','alt+shift+space','alt+shift+space'],
+ ['codeRun','Run or update the open code','Transport',control+'+enter',control+'+enter'], ['codeStop','Pause the open code','Transport',control+'+.',control+'+.']
 ];
 
 function comboFromEvent( event ) {
@@ -148,6 +158,7 @@ function comboFromEvent( event ) {
  else if ( event.code === 'BracketRight' ) key = ']';
  else if ( event.code === 'Comma' ) key = ',';
  else if ( event.code === 'Period' ) key = '.';
+ else if ( event.code === 'Space' ) key = 'space';
  else if ( event.altKey && event.code?.startsWith( 'Key' ) ) key = event.code.slice( 3 ).toLowerCase();
  else if ( key === ' ' ) key = 'space';
  const mod = /Mac|iPhone|iPad/.test( navigator.platform ) ? event.metaKey : event.ctrlKey;
@@ -174,7 +185,7 @@ class Keymap {
   };
   document.addEventListener( 'pointermove', trackPointer, true );
   document.addEventListener( 'pointerdown', trackPointer, true );
-  window.addEventListener('keydown',e=>{if(this.recording||e.repeat||e.isComposing||editor.modalTransform?.active||editor.flyControls?.active||document.body.classList.contains('presenting')||document.querySelector('dialog[open]'))return;if(handleGraphShortcut(e,this.pointerTarget))return;const combo=comboFromEvent(e);const action=this.actions.find(a=>['palette','paletteAlternate','save','maximizeArea'].includes(a.id)&&combo&&this.combo(a.id)===combo);if(action){e.preventDefault();e.stopPropagation();action.run();}},true);
+  window.addEventListener('keydown',e=>{if(this.recording||e.repeat||e.isComposing||editor.modalTransform?.active||editor.flyControls?.active||document.body.classList.contains('presenting')||document.querySelector('dialog[open]'))return;if(handleGraphShortcut(e,this.pointerTarget))return;const combo=comboFromEvent(e);const action=this.actions.find(a=>(['palette','paletteAlternate','save','maximizeArea'].includes(a.id)||worksInCode(a.id,e))&&combo&&this.combo(a.id)===combo);if(action){e.preventDefault();e.stopPropagation();action.run();}},true);
   document.addEventListener('keydown',e=>this.onKey(e));
  }
  register(action){if(!this.actions.some(a=>a.id===action.id))this.actions.push(action);}
@@ -526,6 +537,12 @@ class Keymap {
    case 'grid':e.toggleTransformGrid?.();break;
    case 'cameraHelpers':case 'lightHelpers':case 'skeletonHelpers':e.shortcutToggleHelper?.(id);break;
    case 'timelineInsertKey':e.timeline?.insertKey( hoveredTimelineProperty() );break;
+   case 'transportToggle':case 'transportToggleAlternate':e.animationCommands?.animationPlay();break;
+   case 'transportRewind':e.timeline?.commands?.rewind();break;
+   case 'transportStop':case 'transportStopAlternate':e.animationCommands?.animationStop();break;
+   // Without code to run they start and pause the transport. Pressed twice they do no harm.
+   case 'codeRun':if(!e.codePanel?.run()&&!e.timeline?.playing)e.animationCommands?.animationPlay();break;
+   case 'codeStop':if(!e.codePanel?.stop())e.animationCommands?.animationPause();break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
    case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineBoxSelect':case 'timelineShowSeconds':case 'timelineShowBars':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;

@@ -3,17 +3,17 @@ import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
 import { editableMesh } from './ModelViewport.js?v=glyphs';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=glyphs';
-import { openMaskEditor } from './MaskEditor.js?v=glyphs';
-import { openUVEditor } from './UVEditor.js?v=glyphs';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=glyphs';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=glyphs';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=glyphs';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=glyphs';
+import { modelButton } from './ModelControls.js?v=clean';
+import { openMaskEditor } from './MaskEditor.js?v=clean';
+import { openUVEditor } from './UVEditor.js?v=clean';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=clean';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=clean';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=clean';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=clean';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=glyphs';
-import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
-import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=clean';
+import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=clean';
+import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=clean';
 
 export function createEditWorkspace( editor ) {
 
@@ -33,11 +33,10 @@ export function createEditWorkspace( editor ) {
 		dock.className = 'viewport-edit-workspace';
 		const header = document.createElement( 'div' );
 		header.className = 'editor-2d-header';
-		const title = document.createElement( 'span' );
 		const target = document.createElement( 'span' );
 		target.className = 'editor-2d-target';
-		header.append( title, target );
-		const session = { dock, title, target };
+		header.append( target );
+		const session = { dock, header, target };
 		const screen = document.createElement( 'div' );
 		screen.className = 'viewport-edit-content';
 		dock.append( header, screen );
@@ -270,10 +269,11 @@ export function createEditWorkspace( editor ) {
 			sessions.set( mode, session );
 			session.dock.dataset.editorMode = mode;
 			session.dock.setAttribute( 'aria-label', mode === 'script' ? names[ mode ] : names[ mode ] + ' editor area' );
-			session.title.textContent = names[ mode ];
 			session.target.textContent = object?.name || object?.type || '';
 			session.target.title = session.target.textContent;
 			session.screen.append( content );
+			// An editor with a bar of its own needs no second one above it.
+			session.header.hidden = !! content.querySelector( '.editor-2d-header' );
 			session.dock.hidden = false;
 			picker.open = false;
 			placeDock( area, session );

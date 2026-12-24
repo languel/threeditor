@@ -1291,45 +1291,6 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 	overflow: hidden;
 }
 
-	#script-window .code-bar {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 4px;
-		align-items: center;
-		padding: 6px 8px;
-		font-size: 12px;
-		text-transform: uppercase;
-	}
-
-	#script-window .code-bar label {
-		cursor: pointer;
-		padding: 0 4px;
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-	}
-
-	#script-window .code-target {
-		display: flex;
-		gap: 6px;
-		align-items: center;
-		padding: 0 8px 4px;
-		font-size: 12px;
-	}
-
-	#script-window .code-document-label {
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	#script-window .code-target select {
-		min-width: 0;
-		max-width: 35%;
-		font-size: 12px;
-	}
-
 	#script-window .code-focus {
 		background: #08f2;
 	}
@@ -1345,18 +1306,6 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 		text-align: left;
 	}
 
-	#script-window .code-status {
-		padding: 3px 8px;
-		font-size: 12px;
-		color: #888;
-		min-height: 16px;
-		border-top: 1px solid #ddd;
-	}
-
-	#script-window .code-status.error {
-		color: #f44;
-	}
-
 	#script-window .code-host {
 		flex: 1;
 		min-height: 0;
@@ -1366,7 +1315,7 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 	#script-window .CodeMirror {
 		position: absolute;
 		inset: 0;
-		height: auto;
+		height: auto !important;
 		font-size: 12px;
 	}
 
@@ -1394,8 +1343,6 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 	#script-window { background: #111; color: #aaa; }
 	.panel-toggles { color: #aaa; }
 	.panel-toggles button[aria-pressed="true"] { color: #75bfff; }
-	#script-window .code-status { color: #888; border-top-color: #222; }
-	#script-window .code-status.error { color: #f66; }
 
 	.cm-s-editor.CodeMirror { background: #1b1b1b; color: #bbb; }
 	.cm-s-editor .CodeMirror-gutters { background: #151515; border-right: 1px solid #222; }
@@ -1467,7 +1414,7 @@ body { min-height: 100dvh; background: var(--theme-viewport); }
 }
 #toolbar { border-color: var(--theme-background); }
 #animation, #animation .Panel, :is(#sidebar, .sidebar-inspector) .Panel, #tabs, #tabs span,
-.TabbedPanel .Tabs, .TabbedPanel .Tab, #script-window .code-status,
+.TabbedPanel .Tabs, .TabbedPanel .Tab,
 #menubar .menu .options hr, #menubar .menu .key { border-color: color-mix(in srgb, var(--theme-background), var(--theme-text) 18%); }
 .Dialog-content { background: var(--theme-background); color: var(--theme-text); }
 .Dialog-title, .Dialog-body .Row .Label { color: var(--theme-text); }
@@ -1866,8 +1813,6 @@ body[data-ui-style="compact"] #menubar .menu .title,
 body[data-ui-style="clean"] #menubar .menu .title,
 body[data-ui-style="compact"] .Dialog-title,
 body[data-ui-style="clean"] .Dialog-title,
-body[data-ui-style="compact"] #script-window .code-bar,
-body[data-ui-style="clean"] #script-window .code-bar,
 body[data-ui-style="compact"] .shortcut-category,
 body[data-ui-style="clean"] .shortcut-category,
 body[data-ui-style="compact"] .context-menu-section,
@@ -1897,9 +1842,7 @@ body[data-ui-style="clean"] #menubar .menu .options .option,
 body[data-ui-style="compact"] .TabbedPanel .Tabs .Tab,
 body[data-ui-style="clean"] .TabbedPanel .Tabs .Tab,
 body[data-ui-style="compact"] #tabs span,
-body[data-ui-style="clean"] #tabs span,
-body[data-ui-style="compact"] #script-window .code-bar,
-body[data-ui-style="clean"] #script-window .code-bar {
+body[data-ui-style="clean"] #tabs span {
 	font-family: inherit;
 	font-weight: 400;
 }
@@ -1919,10 +1862,7 @@ body[data-ui-style="compact"] .Listbox,
 body[data-ui-style="compact"] .Outliner,
 body[data-ui-style="compact"] #menubar .menu .options .option,
 body[data-ui-style="compact"] .TabbedPanel .Tabs .Tab,
-body[data-ui-style="compact"] #tabs span,
-body[data-ui-style="compact"] #script-window .code-bar,
-body[data-ui-style="compact"] #script-window .code-target,
-body[data-ui-style="compact"] #script-window .code-status {
+body[data-ui-style="compact"] #tabs span {
 	font-size: 12px;
 }
 
@@ -1933,10 +1873,7 @@ body[data-ui-style="clean"] .Listbox,
 body[data-ui-style="clean"] .Outliner,
 body[data-ui-style="clean"] #menubar .menu .options .option,
 body[data-ui-style="clean"] .TabbedPanel .Tabs .Tab,
-body[data-ui-style="clean"] #tabs span,
-body[data-ui-style="clean"] #script-window .code-bar,
-body[data-ui-style="clean"] #script-window .code-target,
-body[data-ui-style="clean"] #script-window .code-status {
+body[data-ui-style="clean"] #tabs span {
 	font-size: 13px;
 }
 
@@ -3509,16 +3446,6 @@ dialog.transform-pie .transform-panel-segments > button[aria-pressed="true"] { b
 .viewport-edit-modes [hidden],
 .vector-editor [hidden] { display: none !important; }
 
-.editor-2d-header {
-	display: flex;
-	align-items: center;
-	min-height: 32px;
-	gap: 8px;
-	padding: 0 8px;
-	background: color-mix(in srgb, var(--theme-text) 7%, var(--theme-background));
-}
-.editor-2d-target { margin-inline-end: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .72; }
-
 .viewport-edit-workspace:is([data-editor-mode="nodes"], [data-editor-mode="shader"], [data-editor-mode="logic"]) > .viewport-edit-content {
 	flex: 1;
 	padding: 0;
@@ -4118,8 +4045,6 @@ body[data-maximized-area="timeline"] #workspace-timeline {
 }
 .workspace-editor-slot[data-pane-editor] > .workspace-editor-surface { visibility: hidden; }
 .workspace-editor-slot > .viewport-edit-workspace { height: 100%; }
-.workspace-editor-slot > .viewport-edit-workspace .editor-2d-header { padding-inline-start: 36px; }
-.workspace-editor-slot .sidebar-area-header { padding-inline-start: 36px; }
 .workspace-editor-slot .sidebar-inspector > .Tabs { padding-block-start: 29px; }
 .workspace-editor-slot #animation.scene-timeline { padding-inline-start: 36px; }
 /* The lanes sit below the editor-type button, so let them reach the left edge
@@ -5335,3 +5260,97 @@ body .app-dialog button.addon-chevron svg { width: 10px; height: 10px; min-heigh
 /* General sidebar button padding/min-width would squash the mark against the label text. */
 :is(#sidebar, .sidebar-inspector) .Row .Label > .scene-group-chevron { width: 12px; min-width: 0; height: 12px; padding: 0; margin: 0; }
 :is(#sidebar, .sidebar-inspector) .Row .Label:has(> .scene-group-chevron) { padding-left: 18px; }
+
+/* Area headers: one quiet bar per editor. The editor-type glyph names it, the
+   document and its actions follow, and how it is shown sits on the far side. */
+.editor-2d-header, .sidebar-area-header {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 30px;
+	gap: 2px 4px;
+	margin: 0;
+	padding: 2px 6px;
+	border: 0;
+	font-size: 12px;
+	color: var(--theme-text);
+	background: var(--theme-background);
+}
+.workspace-editor-slot .editor-2d-header, .workspace-editor-slot .sidebar-area-header { padding-inline-start: 38px; }
+.editor-2d-header [hidden], .editor-2d-header[hidden] { display: none !important; }
+.editor-2d-target, .node-domain-target > span:not(.node-graph-actions) {
+	flex: 1 1 0;
+	min-width: 0;
+	margin-inline: 4px auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	opacity: .72;
+}
+.node-graph-actions { display: contents; }
+.node-graph-actions[hidden] { display: none; }
+body .editor-2d-header :is(button, .Button) {
+	flex: none;
+	min-height: 24px;
+	height: 24px;
+	margin: 0;
+	padding: 0 8px;
+	border-radius: 4px;
+}
+body .editor-2d-header .Button.model-control-button {
+	display: inline-grid;
+	place-items: center;
+	width: 26px;
+	min-width: 26px;
+	padding: 0;
+}
+body .editor-2d-header .Button.model-control-button[aria-pressed="true"] {
+	color: var(--theme-accent);
+	background: color-mix(in srgb, var(--theme-accent), transparent 82%);
+}
+.editor-2d-header .model-control-button .model-control-label { display: none; }
+.editor-2d-header .model-control-button .model-control-icon { display: inline-grid; place-items: center; }
+.editor-2d-header :is(select, input) { height: 24px; min-height: 0; margin: 0; }
+.editor-2d-header input[type="search"] { flex: 0 1 160px; min-width: 60px; }
+.viewport-edit-content:has(.editor-2d-header) { flex: 1; padding: 0; }
+
+.code-document-label { min-width: 0; margin-inline: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-document-label.is-draft::after { content: ' •'; color: var(--theme-accent); }
+#script-window .code-target { flex-wrap: nowrap; }
+#script-window .code-target select { min-width: 0; max-width: 35%; }
+.code-actions { display: flex; flex: none; align-items: center; gap: 4px; }
+.code-actions label { display: inline-flex; align-items: center; gap: 4px; padding-inline: 4px; cursor: pointer; }
+.code-actions input { margin: 0; height: auto; }
+.code-spacer { flex: 1; }
+#script-window { position: relative; }
+/* Messages lie over the end of the code and go. An error keeps its own line. */
+.code-status {
+	position: absolute;
+	inset: auto 0 0 auto;
+	z-index: 5;
+	max-width: 100%;
+	box-sizing: border-box;
+	padding: 3px 10px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 11px;
+	color: color-mix(in srgb, var(--theme-text), transparent 35%);
+	background: var(--theme-background);
+	border-start-start-radius: 4px;
+	pointer-events: none;
+	transition: opacity .3s;
+}
+.code-status:is(.is-past, :empty) { opacity: 0; }
+.code-status.error {
+	position: static;
+	flex: none;
+	white-space: normal;
+	color: var(--theme-danger, #f66);
+	border-radius: 0;
+	pointer-events: auto;
+}
+.mapping-editor > .editor-2d-header ~ .uv-bake { margin: 0; }
+.node-domain-editor > details { margin-inline-start: 6px; }

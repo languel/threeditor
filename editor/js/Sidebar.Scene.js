@@ -52,14 +52,12 @@ function SidebarScene( editor, revealScene ) {
 	outlinerArea.setAttribute( 'aria-label', 'Outliner' );
 	const header = document.createElement( 'div' );
 	header.className = 'sidebar-area-header';
-	const title = document.createElement( 'span' );
-	title.textContent = 'Outliner';
 	const search = document.createElement( 'input' );
 	search.type = 'search';
 	search.className = 'Input';
 	search.placeholder = 'Search';
 	search.setAttribute( 'aria-label', 'Search Outliner' );
-	header.append( title, search );
+	header.append( search );
 	outlinerArea.append( header );
 
 	// outliner

@@ -1,4 +1,5 @@
 import { MathUtils } from 'three';
+import { glyphButton } from '../modeling/ModelControls.js?v=clean';
 import { mediaSourceTime } from './MovieSequence.js?v=structure-solve';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from '../../../engine/animation/MovieTrackingData.js';
 import { trackMovieFeature } from './MovieTrackingJob.js?v=structure-solve';
@@ -70,7 +71,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 
 	}
 
-	const toggle = button( toolbar, 'Track Motion', () => {
+	const toggle = glyphButton( button( toolbar, '', () => {
 
 		if ( ! active && strip?.kind !== 'video' ) return;
 		active = ! active;
@@ -79,7 +80,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		if ( ! active ) job?.abort();
 		changed();
 
-	} );
+	} ), 'Track Motion', 'target' );
 	const tracks = select( 'Feature', [] );
 	const add = button( controls, 'New Marker', () => arm( 'new' ) );
 	const correct = button( controls, 'Set Marker', () => arm( 'current' ) );
@@ -501,7 +502,7 @@ export function createMovieTrackingEditor( { editor, toolbar, controlsBefore, mo
 		controls.hidden = overlay.hidden = ! active;
 		toggle.disabled = ! active && strip?.kind !== 'video';
 		toggle.setAttribute( 'aria-pressed', String( active ) );
-		toggle.textContent = active ? 'Back to Sequence' : 'Track Motion';
+		glyphButton( toggle, active ? 'Back to Sequence' : 'Track Motion', active ? 'left' : 'target' );
 		for ( const input of controls.querySelectorAll( 'button, select, input' ) ) input.disabled = !! job;
 		cancel.hidden = ! job;
 		cancel.disabled = ! job;
