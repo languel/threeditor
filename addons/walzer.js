@@ -11,6 +11,7 @@
 //   and follow its tempo when it has one. An edit takes over at the next bar.
 // - In Play mode and on published pages the runtime half plays them, and gives
 //   the page a play button.
+// - While they play, objects can follow a song: streams named music.<track>.
 // - Intensity and Volume are properties of the object, so they can be keyed.
 //
 // The highlighting and the colors follow Walzer's editor (src/ui/editor.ts,
@@ -294,6 +295,32 @@ export function soundingCode( { score, spans } ) {
 
 }
 
+// A function from the place in the loop to what each track does there:
+// ( position, intensity ) => [ { level, note } ]. level jumps to 1 when a note
+// starts, falls while it rings and goes to 0 after it; note is its MIDI number.
+export function trackLevels( { score } ) {
+
+	const tracks = score.tracks.map( ( track, i ) => ( { threshold: track.intensity, events: score.events.filter( event => event.track === i ) } ) );
+	return ( position, intensity = 1 ) => tracks.map( ( { threshold, events } ) => {
+
+		let low = 0, high = events.length;
+		while ( low < high ) {
+
+			const middle = low + high >> 1;
+			if ( events[ middle ].t <= position ) low = middle + 1;
+			else high = middle;
+
+		}
+		const event = events[ low - 1 ];
+		if ( ! event ) return { level: 0, note: undefined };
+		const age = position - event.t, held = Math.max( event.d, .06 );
+		const level = ( .3 + .7 * Math.exp( - age / .16 ) ) * Math.exp( - Math.max( 0, age - held ) / .12 ) * layerGain( threshold, intensity );
+		return { level: level < .001 ? 0 : level, note: event.note };
+
+	} );
+
+}
+
 const FADE = 300, FADE_STEPS = 12; // milliseconds a note takes to go dark, and how finely
 
 // One song: its code, what it compiled to, and the player that sounds it.
@@ -425,7 +452,12 @@ class Song {
 	follow( time, playing, { intensity = DEFAULTS.intensity, volume = DEFAULTS.volume } = {} ) {
 
 		const now = performance.now();
-		if ( ! playing || ! this.compiled ) return this.pause();
+		if ( ! playing || ! this.compiled ) {
+
+			if ( this.compiled ) this.at = this.loop ? time % this.duration : time;
+			return this.pause();
+
+		}
 		if ( ! this.player || this.loaded !== this.compiled ) {
 
 			if ( this.compiled !== this.failed ) this.load();
@@ -526,6 +558,35 @@ class Song {
 
 		}
 		return { source: version.source, spans };
+
+	}
+
+	// Tell a running piece what the song does, so that objects, Logic Nodes and
+	// scripts can follow it: see docs/addons.md, Walzer.
+	publish( streams, topics ) {
+
+		const version = this.sounding || this.compiled;
+		if ( ! version || this.at === undefined ) return;
+		const { score } = version, send = ( topic, value ) => { topics.add( topic ); streams.publish( topic, value ); };
+		if ( this.published !== version ) {
+
+			this.published = version;
+			version.levels ??= trackLevels( version );
+			send( 'music.score', { title: this.name, seconds: score.seconds, bpm: version.bpm,
+				tracks: score.tracks.map( ( { name, intensity }, i ) => ( { name, intensity, color: trackColor( i ) } ) ),
+				notes: score.events.map( ( { t, d, track, note } ) => ( { time: t, duration: d, track, note } ) ) } );
+
+		}
+		const position = this.running && this.player ? this.player.position() : this.at;
+		const { intensity } = songSettings( this.object );
+		send( 'music.time', position );
+		version.levels( position, intensity ).forEach( ( { level, note }, i ) => {
+
+			const topic = 'music.' + score.tracks[ i ].name;
+			send( topic, level );
+			if ( note !== undefined ) send( topic + '.note', note );
+
+		} );
 
 	}
 
@@ -669,7 +730,7 @@ export function songClock( deck, { duration, now = () => performance.now() / 100
 
 }
 
-function runtime( { engine, player, addon } ) {
+function runtime( { engine, player, addon, streams = engine.streams } ) {
 
 	const entries = Object.entries( engine.scriptSources || {} ).flatMap( ( [ uuid, scripts ] ) => scripts.flatMap( ( script, index ) => {
 
@@ -684,6 +745,7 @@ function runtime( { engine, player, addon } ) {
 	const duration = () => Math.max( 0, engine.duration || 0, ...[ ...deck.songs.values() ].map( song => song.duration ) );
 	const clock = songClock( deck, { duration } );
 	const transport = Object.defineProperties( {}, { ...Object.getOwnPropertyDescriptors( clock ), name: { get: name } } );
+	const topics = new Set();
 	let own = false;
 	// An edit in the Script panel is heard while the piece plays.
 	deck.write = ( key, source ) => {
@@ -706,12 +768,21 @@ function runtime( { engine, player, addon } ) {
 			player.setTransport( transport );
 
 		},
-		update( engine, time ) { sync(); if ( ! own ) deck.follow( time, true ); },
+		update( engine, time ) {
+
+			sync();
+			if ( ! own ) deck.follow( time, true );
+			for ( const song of deck.songs.values() ) song.publish( streams, topics );
+
+		},
 		seek( engine, time ) { sync(); if ( ! own ) deck.follow( time, false ); },
 		stop() {
 
 			clock.pause();
 			deck.follow( 0, false );
+			for ( const topic of topics ) streams.clear( topic );
+			topics.clear();
+			for ( const song of deck.songs.values() ) song.published = null;
 			if ( shared.playing === deck ) shared.playing = null;
 
 		},

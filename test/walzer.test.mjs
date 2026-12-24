@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
-import { checkSong, layerGain, notationTokens, songClock, soundingCode, trackCode } from '../addons/walzer.js';
+import { checkSong, layerGain, notationTokens, songClock, soundingCode, trackCode, trackLevels } from '../addons/walzer.js';
 import * as library from '../addons/vendor/walzer/dist-lib/index.js';
 import { rangeMapper } from '../editor/js/CodeLanguages.js';
 import { parse } from '../engine/vendor/acorn/acorn.mjs';
@@ -53,6 +53,34 @@ test( 'the code that sounds is the note under the playhead', async () => {
 	assert.deepEqual( words( { position: .01 } ).sort(), [ 'c4', 'kick' ] );
 	assert.ok( words( { position: 1.01 } ).includes( 'snare' ) );
 	assert.ok( ! words( { position: 1.01 } ).includes( 'kick' ) );
+
+} );
+
+test( 'a track is loudest as its note starts and quiet after it', () => {
+
+	const at = trackLevels( { score: { tracks: [ { name: 'kick' }, { name: 'lead', intensity: .5 } ], events: [ { t: 0, d: .1, track: 0 }, { t: 1, d: .5, track: 1, note: 60 }, { t: 2, d: .1, track: 0 } ] } } );
+	const kick = time => at( time )[ 0 ].level;
+	assert.equal( kick( 0 ), 1 );
+	assert.ok( kick( .05 ) < 1 && kick( .05 ) > kick( .3 ) );
+	assert.equal( kick( 1.9 ), 0 );
+	assert.equal( kick( 2 ), 1 );
+	assert.deepEqual( at( .5 )[ 1 ], { level: 0, note: undefined } );
+	assert.deepEqual( at( 1 )[ 1 ], { level: 1, note: 60 } );
+	assert.equal( at( 1, .1 )[ 1 ].level, 0 );
+
+} );
+
+test( 'the example scenes have songs that compile, and connect only tracks they have', async () => {
+
+	const folder = new URL( '../editor/examples/music/', import.meta.url );
+	for ( const file of readdirSync( folder ) ) {
+
+		const project = JSON.parse( readFileSync( new URL( file, folder ), 'utf8' ) );
+		const { source } = Object.values( project.scripts ).flat().find( script => script.type === 'walzer' );
+		const names = ( await compile( source ) ).score.tracks.map( track => 'music.' + track.name );
+		for ( const route of project.scene.object.userData.streamRoutes || [] ) assert.ok( names.includes( route.source.replace( /\.note$/, '' ) ), route.source );
+
+	}
 
 } );
 

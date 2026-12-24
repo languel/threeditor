@@ -294,6 +294,16 @@ Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses.
 - **Timeline:** a song lies on the timeline as a bar. It plays, pauses, loops and scrubs with everything else, and the timeline shows bars and beats. The timeline takes its tempo from the song until you type one, and then the song follows.
 - **Properties → Add-ons → Walzer:** **Intensity** brings in the layers that a song sets for it, and **Volume** sets the level. Both can be keyed.
 - **Play and published pages:** songs play there too, with a play button in the control stack. Browsers allow sound only after a click or a key press.
+- **Moving a scene with a song:** while it plays, a song publishes streams, which **Properties → Streams**, Logic Nodes and scripts can read.
+
+  | Stream | Value |
+  | --- | --- |
+  | `music.<track>` | 1 when a note of the track starts, falling to 0 after it, as in `music.kick` |
+  | `music.<track>.note` | The MIDI number of its latest note, if it has pitches |
+  | `music.time` | Seconds into the song |
+  | `music.score` | For scripts: `{ title, seconds, bpm, tracks: [ { name, color, intensity } ], notes: [ { time, duration, track, note } ] }` |
+
+  In a script, read one with `player.streams.get( 'music.kick' )`. **File → Examples → Music** has three scenes that do this: **First song** connects each track to an object without any script, **Score wheel** draws every note as a point, and **Strings** gives each track a line. Rebuild them with `tools/build-music-examples.mjs`.
 - **Safety:** a song is JavaScript, so it is compiled in a sandbox without access to the page. Only the score comes back.
 - **Sounds:** they are fetched from Walzer's repository when a song first uses them, so that needs a connection.
 - **Limits:** Walzer's own visualizations are not part of the add-on. A song always starts at the beginning of the timeline.

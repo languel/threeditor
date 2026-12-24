@@ -1,6 +1,6 @@
 import { UIPanel, UIRow, UIHorizontalRule } from './libs/ui.js';
 import { PropertyBinding } from 'three';
-import { createExampleLibrary } from './ExampleLibrary.js?v=overlays';
+import { createExampleLibrary } from './ExampleLibrary.js?v=glyphs';
 import { openAssetBrowser } from './AssetBrowser.js';
 import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
 import { openAddonManager } from './AddonManager.js?v=glyphs';

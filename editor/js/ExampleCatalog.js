@@ -27,6 +27,9 @@ const exampleCatalog = [
 		{ title: 'Hold the camera', file: 'examples/capture/camera-walk.app.json' }
 	] },
 	{ title: 'Music', children: [
+		{ title: 'First song', file: 'examples/music/first-song.app.json', play: true },
+		{ title: 'Score wheel', file: 'examples/music/score-wheel.app.json', play: true },
+		{ title: 'Strings', file: 'examples/music/strings.app.json', play: true },
 		{ title: 'Balkan band', file: '../demos/balkan-band/scene.json', play: true },
 		{ title: 'Balkan skein', file: '../demos/balkan-skein/scene.json', play: true },
 		{ title: 'Balkan one line', file: '../demos/balkan-oneline/scene.json', play: true },

@@ -1,7 +1,7 @@
 import { collectPlayableProject, inlineScriptDependencies } from './Publish.js?v=walzer';
 import { embedResources, loadEsbuild } from './SingleHtml.js';
 import { stateId, serializeState, snapshotEditor } from './PortableSession.js';
-import { exampleResources } from './ExampleCatalog.js?v=overlays';
+import { exampleResources } from './ExampleCatalog.js?v=glyphs';
 import buildThreeDefs from './libs/tern-threejs/build-defs.js';
 
 const base = new URL( '../', import.meta.url );
