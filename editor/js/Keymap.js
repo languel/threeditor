@@ -125,7 +125,8 @@ const definitions = [
  ['frameStepBack','Step back','Animation','','arrowleft'], ['frameStepForward','Step forward','Animation','','arrowright'],
  ['keyframePrevious','Jump to previous keyframe','Animation','','arrowdown'], ['keyframeNext','Jump to next keyframe','Animation','','arrowup'],
  ['frameJumpStart','Jump to start','Animation','','shift+arrowleft'], ['frameJumpEnd','Jump to end','Animation','','shift+arrowright'],
- ['markerAdd','Add Marker','Timeline','','m'], ['markerRename','Rename Marker','Timeline','','f2'], ['markerDelete','Delete Marker','Timeline','','x'],
+ ['markerAdd','Add Marker','Timeline','','m'], ['markerRename','Rename Marker','Timeline','','f2'], ['markerDelete','Delete Marker, Clip or Keyframe','Timeline','','x'],
+ ['timelineDelete','Delete in Timeline (Delete)','Timeline','delete','delete'], ['timelineDeleteBack','Delete in Timeline (Backspace)','Timeline','backspace','backspace'],
  ['markerDuplicate','Duplicate Marker','Timeline','','shift+d'], ['markerBindCamera','Bind Camera to Markers','Timeline','',control+'+b'],
  ['stripDuplicateLinked','Duplicate Strip Linked','Timeline','','alt+d'], ['stripSplit','Split Strip','Timeline','','y'], ['stripMute','Mute Strip','Timeline','','h'],
  ['keysCopy','Copy Keyframes','Timeline','',control+'+c'], ['keysPaste','Paste Keyframes','Timeline','',control+'+v'],
@@ -513,7 +514,7 @@ class Keymap {
    case 'timelineInsertKey':e.timeline?.insertKey( hoveredTimelineProperty() );break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
-   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
+   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineShowSeconds':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
   }
  }
 }

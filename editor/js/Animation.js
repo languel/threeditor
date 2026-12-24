@@ -1275,6 +1275,16 @@ function Animation( editor ) {
 
 	}
 
+	// X, Delete or Backspace over the timeline: the selected markers, or else what this view selects.
+	function deleteChosen() {
+
+		if ( markerSelection.size ) deleteMarkers();
+		else if ( mode === 'nla' ) deleteStrips();
+		else if ( mode === 'timeline' ) deleteSelection(); // the selected keyframe, or else its clip
+		else if ( showsKeys() ) deleteSelectedKeys();
+
+	}
+
 	function snapTime( value ) {
 
 		const fps = data().fps;
@@ -2693,8 +2703,8 @@ function Animation( editor ) {
 			frameJumpStart: () => jumpEndpoint( false ), frameJumpEnd: () => jumpEndpoint( true ),
 			// One set of keys acts on the selected markers, or else on the selected strips or keyframes.
 			markerAdd: addMarker, markerRename: renameMarker,
-			markerDelete: () => markerSelection.size ? deleteMarkers() : mode === 'nla' ? deleteStrips() : showsKeys() && deleteSelectedKeys(),
-			markerDuplicate: () => markerSelection.size ? duplicateMarkers() : mode === 'nla' ? duplicateStrips( false ) : showsKeys() && duplicateKeys(),
+			markerDelete: deleteChosen, timelineDelete: deleteChosen, timelineDeleteBack: deleteChosen,
+			markerDuplicate: () => markerSelection.size ? duplicateMarkers() : mode === 'nla' || mode === 'timeline' ? duplicateStrips( false ) : showsKeys() && duplicateKeys(),
 			keysCopy: () => { if ( showsKeys() ) copySelectedKeys(); }, keysPaste: () => { if ( showsKeys() ) pasteCopiedKeys(); },
 			timelineSelectAll: () => selectAllIn( 'all' ), timelineSelectNone: () => selectAllIn( 'none' ), timelineInvertSelection: () => selectAllIn( 'invert' ),
 			stripDuplicateLinked: () => { if ( mode === 'nla' ) duplicateStrips( true ); },
