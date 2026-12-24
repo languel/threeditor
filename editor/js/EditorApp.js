@@ -30,7 +30,7 @@ import { WorkspaceEditors } from './WorkspaceEditors.js?v=asset-picker-glyphs';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=adjust-panel';
 import { CodePanel } from './CodePanel.js?v=asset-picker-glyphs';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=redraw-ends';
+import { Animation } from './Animation.js?v=pause-button';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';

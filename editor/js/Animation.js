@@ -2297,20 +2297,33 @@ function Animation( editor ) {
 
 	}
 
+	// Playback calls this every frame. Replacing what is under the pointer
+	// loses the click, so a button is only redrawn when it changes.
+	function showTransport( button, glyph, label ) {
+
+		if ( button.dataset.glyph === glyph ) return;
+		button.dataset.glyph = glyph;
+		button.innerHTML = icon( glyph );
+		button.setAttribute( 'aria-label', label );
+		button.title = label;
+
+	}
+
 	function refreshTransport() {
 
 		if ( document.activeElement !== frame ) frame.value = Math.round( time * data().fps );
 		const forward = playing && direction > 0, backward = playing && direction < 0;
-		play.innerHTML = icon( forward ? 'pause' : 'play' );
-		play.setAttribute( 'aria-label', forward ? 'Pause timeline' : 'Play timeline' );
-		play.title = play.getAttribute( 'aria-label' );
-		reverse.innerHTML = icon( backward ? 'pause' : 'playReverse' );
-		reverse.setAttribute( 'aria-label', backward ? 'Pause timeline' : 'Play Reverse' );
-		reverse.title = reverse.getAttribute( 'aria-label' );
-		rec.setAttribute( 'aria-pressed', String( !! recording ) );
-		rec.lastElementChild.textContent = recording ? 'Stop recording' : 'Record';
-		rec.title = recording ? 'Stop recording' : 'Record parameter';
-		rec.setAttribute( 'aria-label', rec.title );
+		showTransport( play, forward ? 'pause' : 'play', forward ? 'Pause timeline' : 'Play timeline' );
+		showTransport( reverse, backward ? 'pause' : 'playReverse', backward ? 'Pause timeline' : 'Play Reverse' );
+		const recordTitle = recording ? 'Stop recording' : 'Record parameter';
+		if ( rec.title !== recordTitle ) {
+
+			rec.setAttribute( 'aria-pressed', String( !! recording ) );
+			rec.lastElementChild.textContent = recording ? 'Stop recording' : 'Record';
+			rec.title = recordTitle;
+			rec.setAttribute( 'aria-label', recordTitle );
+
+		}
 		readout.textContent = recording ? recording.channels.map( sample => targetLabel( sample.target ) ).join( ', ' ) : '';
 		const entry = clip();
 		for ( const control of inspector.querySelectorAll( '[data-clip-operation]:not([data-clip-operation="duplicate"])' ) ) {
