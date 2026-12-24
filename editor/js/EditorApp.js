@@ -3,13 +3,13 @@ import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=overlays';
 import { Keymap } from './Keymap.js?v=favorites';
-import { ModalTransform } from './ModalTransform.js?v=asset-picker-glyphs';
+import { ModalTransform } from './ModalTransform.js?v=gesture';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=asset-picker-glyphs';
 import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=studio-light';
+import { Viewport } from './Viewport.js?v=gesture';
 import { Toolbar } from './Toolbar.js?v=live-simplify';
 import { QuickFavorites } from './QuickFavorites.js?v=shortcuts';
 import { Player } from './Player.js?v=stars';
@@ -30,7 +30,7 @@ import { WorkspaceEditors } from './WorkspaceEditors.js?v=asset-picker-glyphs';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=adjust-panel';
 import { CodePanel } from './CodePanel.js?v=asset-picker-glyphs';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=channel-head';
+import { Animation } from './Animation.js?v=gesture';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';

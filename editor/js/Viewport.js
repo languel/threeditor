@@ -247,7 +247,7 @@ function Viewport( editor ) {
 	sceneHelpers.add( model.proxy );
 	const origins = new ViewportOrigins( editor, sceneHelpers );
 	const motionPaths = new MotionPaths( editor, sceneHelpers );
-	let gizmoDrag, cancelGizmoDrag = false;
+	let gizmoDrag, cancelGizmoDrag = false, held = null;
 	const proportional = new ProportionalObjects( editor );
 	let proportionalCircle;
 	const gizmoAllowed = () => editor.config.getKey( 'settings/showTransformGizmo' ) !== false &&
@@ -474,6 +474,8 @@ function Viewport( editor ) {
 			scale: object.scale.clone()
 		} ) );
 
+		// While the timeline plays, the objects stay in hand and Auto Key records the motion.
+		held = editor.timeline?.hold?.( () => ( { mode: transformControls.mode, objects, near: proportional.states.map( state => state.object ), spread: object === selector.group } ) );
 		controls.enabled = false;
 
 	} );
@@ -494,7 +496,9 @@ function Viewport( editor ) {
 			return;
 
 		}
-		if ( transformControls.object !== undefined ) {
+		const recorded = ! cancelGizmoDrag && held?.end( true );
+		if ( recorded ) proportional.end();
+		else if ( transformControls.object !== undefined ) {
 
 			const commands = [];
 
@@ -546,6 +550,8 @@ function Viewport( editor ) {
 			}
 
 		}
+		if ( cancelGizmoDrag ) held?.end( false );
+		held = null;
 
 		controls.enabled = true;
 

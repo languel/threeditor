@@ -366,6 +366,19 @@ export class TimelineRuntime {
 
 	}
 
+	// Shows again what the timeline last wrote to these channels, so that a
+	// passing change does not become the value underneath.
+	revert( ids ) {
+
+		for ( const id of ids ) {
+
+			const state = this.bound.get( id );
+			if ( state && ! equal( state.binding.read(), state.last ) ) state.binding.write( state.last );
+
+		}
+
+	}
+
 	restore( state ) {
 
 		// A fresh inspector or stream edit supersedes the last preview sample.

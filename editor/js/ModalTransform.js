@@ -13,7 +13,7 @@ function ModalTransform( editor ) {
  let mode=null,states=[],originals=[],objects=[],selection=[],axis=null,plane=false,local=false,numeric='',precision=false,x=0,y=0,startX=0,startY=0,lastX=0,lastY=0,commitPreview=null;
  let pointer, trackball, auto, snapBase, pickingBase, restEdit, bases;
  const proportional=new ProportionalObjects(editor);
- let circle;
+ let circle, held;
  const notice=document.createElement('div');notice.className='navigation-notice';notice.hidden=true;
  let marker, transformPointer;
  function movingSnapBase(){
@@ -82,6 +82,9 @@ function ModalTransform( editor ) {
   const viewport=document.getElementById('viewport');
   marker ||= createSnapBaseMarker(viewport);
   transformPointer ||= createTransformPointer(viewport);
+  // While the timeline plays, the objects stay in hand and Auto Key records the motion.
+  held=restEdit||commit?null:editor.timeline?.hold?.(()=>({mode,objects,near:proportional.states.map(state=>state.object),spread:states[0]?.o===editor.selector.group,
+   turns:mode==='translate'&&snapOptions(editor.config).align&&editor.config.getKey('settings/transformSnap')!=null}));
   commitPreview=commit;editor.controls.enabled=false;viewport.appendChild(notice);notice.hidden=false;label();
  }
  function isAncestor(a,o){for(let p=o.parent;p;p=p.parent)if(p===a)return true;return false;}
@@ -182,9 +185,10 @@ function ModalTransform( editor ) {
  function finish(accept){
   if(!mode)return;
   const editing=restEdit;
+  const recorded=accept&&held?.end(true);
   const commands=[];
   const fields={position:SetPositionCommand,rotation:SetRotationCommand,scale:SetScaleCommand};
-  if(!editing)for(const state of originals){
+  if(!editing&&!recorded)for(const state of originals){
    for(const key of Object.keys(fields)){
     const current=state.o[key];
     if(current.equals(state[key]))continue;
@@ -193,7 +197,10 @@ function ModalTransform( editor ) {
    }
    if(!accept){state.o.updateMatrixWorld(true);editor.signals.objectChanged.dispatch(state.o);}
   }
-  if(!editing)commands.push(...proportional.finish(accept,(key,object,value,old)=>new fields[key](editor,object,value,old)));
+  if(recorded)proportional.end();
+  else if(!editing)commands.push(...proportional.finish(accept,(key,object,value,old)=>new fields[key](editor,object,value,old)));
+  if(!accept)held?.end(false);
+  held=null;
   if(circle)circle.hidden=true;
   mode=null;restEdit=false;states=[];originals=[];objects=[];selection=[];notice.hidden=true;marker.hidden=true;transformPointer.hidden=true;editor.controls.enabled=!editor.flyControls?.active;
   const commit=commitPreview;commitPreview=null;

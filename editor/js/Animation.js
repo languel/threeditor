@@ -20,6 +20,7 @@ import { chainStrips } from '../../engine/animation/StripChain.js';
 import { plantStrips } from '../../engine/animation/PlantFeet.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
 import { simplifyKeys, smoothKeys } from '../../engine/animation/KeyRefine.js';
+import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engine/animation/GestureKeys.js';
 import { copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
@@ -110,6 +111,7 @@ function Animation( editor ) {
 	lanes.className = 'scene-timeline-lanes';
 
 	let time = 0, playing = false, recording = null, previewing = false;
+	let gesture = null; // what a hand holds while the timeline plays
 	let direction = 1, frameClock = 0, lastMarkerCamera, noticeTimer;
 	let markerSelection = new Set();
 	let view = null, viewFrame = 0; // the zoomed and panned part of the timeline; null fits it all
@@ -1321,7 +1323,7 @@ function Animation( editor ) {
 
 	function modify( name, edit ) {
 
-		if ( recording ) return;
+		if ( recording || gesture ) return;
 		const doc = structuredClone( data() );
 		edit( doc );
 		commit( doc, name );
@@ -1411,7 +1413,7 @@ function Animation( editor ) {
 
 		if ( playing || recording || ! data().drivers?.length ) return false;
 		const errors = [ ...runtime.driverErrors.keys() ].join();
-		const changed = runtime.apply( previewing ? data() : { ...data(), clips: [] }, time );
+		const changed = runtime.apply( previewing ? data() : { ...data(), clips: [] }, time, gesture?.held );
 		if ( changed || errors !== [ ...runtime.driverErrors.keys() ].join() ) refreshTimelineKeyControls( editor.timeline );
 		return changed;
 
@@ -1636,7 +1638,7 @@ function Animation( editor ) {
 
 	function insertKey( property ) {
 
-		if ( recording ) return;
+		if ( recording || gesture ) return;
 		const samples = keyTargets( property ).map( target => ( { target, value: timelineBinding( context, target )?.read() } ) )
 			.filter( sample => sample.value !== undefined );
 		if ( ! samples.length ) return;
@@ -1653,7 +1655,7 @@ function Animation( editor ) {
 
 	function seek( at ) {
 
-		if ( recording ) return;
+		if ( recording || gesture ) return;
 		if ( music ) music.seek( at );
 		else playing = false;
 		time = at;
@@ -1676,6 +1678,7 @@ function Animation( editor ) {
 	function stop() {
 
 		if ( recording ) finishRecord();
+		gesture?.end( true );
 		if ( music ) {
 
 			music.pause();
@@ -1736,6 +1739,7 @@ function Animation( editor ) {
 
 	function toggleRecord() {
 
+		if ( gesture ) return;
 		if ( recording ) return finishRecord();
 		const channels = keyTargets().map( target => {
 
@@ -1767,6 +1771,158 @@ function Animation( editor ) {
 		draft = null;
 		commit( doc, 'Record ' + title );
 		refresh();
+
+	}
+
+	// A hand moves objects while the timeline plays, as with G or the gizmo. What
+	// it holds stays with it instead of following the keys, and with Auto Key on
+	// each frame is keyed over the last pass of the loop. read says what moves:
+	// { mode, objects, near (follows by proportional editing), spread (a shared
+	// pivot also moves the objects), turns (snapping also turns them) }.
+	// Returns { end( accept ) }, which is true once the gesture has become keys.
+	function hold( read ) {
+
+		if ( ! playing || recording || gesture || music || editor.streams.playing ) return null;
+		const { start, end } = playBounds(), rate = data().fps;
+		const first = Math.round( start * rate );
+		gesture = {
+			read, held: new Set(), loose: new Set(), lanes: new Map(), starts: new Map(), moved: false, frame: undefined, result: undefined,
+			keys: autoKeyEnabled() && ! editor.history.historyDisabled, end: endGesture,
+			first, last: Math.max( first, Math.round( end * rate ) - 1 )
+		};
+		const current = gesture;
+		if ( current.keys ) draft = structuredClone( data() );
+		holdChannels();
+		return { end: accept => current.result ?? endGesture( accept ) };
+
+	}
+
+	// Every way the timeline can address one transform of an object.
+	function transformIds( object, property ) {
+
+		const target = { kind: 'object', object: object.uuid, property };
+		return [ target, ...( property === 'rotation' ? [ { ...target, property: 'quaternion' } ] : [] ),
+			...[ 0, 1, 2 ].map( component => ( { ...target, component } ) ) ].map( targetId );
+
+	}
+
+	function holdChannels() {
+
+		const { mode, objects, near = [], spread, turns } = gesture.read();
+		const own = { translate: 'position', rotate: 'rotation', scale: 'scale' }[ mode ];
+		for ( const object of new Set( [ ...objects, ...near ] ) ) {
+
+			const main = objects.includes( object );
+			for ( const property of [ 'position', 'rotation', 'scale' ] ) {
+
+				const id = object.uuid + property, ids = transformIds( object, property );
+				if ( gesture.starts.has( id ) ) continue;
+				if ( main && property !== own && ! ( spread && property === 'position' ) && ! ( turns && property === 'rotation' ) ) {
+
+					for ( const id of ids ) gesture.loose.add( id );
+					continue;
+
+				}
+				const target = { kind: 'object', object: object.uuid, property, label: property };
+				const binding = timelineBinding( context, target );
+				if ( ! binding ) continue;
+				gesture.starts.set( id, { binding, value: binding.read() } );
+				for ( const id of ids ) gesture.held.add( id );
+				if ( ! gesture.keys ) continue;
+				const animated = data().clips.some( clip => animatedAs( clip, target ).length );
+				if ( setting( 'timelineAutoKeyMode', 'add' ) === 'replace' && ! animated ) continue;
+				if ( setting( 'timelineOnlyKeyingSet', false ) && armed.size && ! armed.has( targetId( target ) ) ) continue;
+				gesture.lanes.set( id, { object, target, binding, last: binding.read(), waiting: ! main } );
+
+			}
+
+		}
+		// A drag puts back the other transforms it started with; they keep playing.
+		runtime.revert( gesture.loose );
+
+	}
+
+	// The tracks that already animate a transform: the property itself, or its axes.
+	function animatedAs( clip, target ) {
+
+		return [ target, ...( target.property === 'rotation' ? [ { ...target, property: 'quaternion' } ] : [] ),
+			...[ 0, 1, 2 ].map( component => ( { ...target, component } ) ) ].filter( item => trackAt( data(), clip, item ) );
+
+	}
+
+	function performGesture( heading ) {
+
+		holdChannels();
+		if ( ! gesture.lanes.size ) return;
+		const at = MathUtils.clamp( Math.floor( time * draft.fps + 1e-6 ), gesture.first, gesture.last );
+		if ( at === gesture.frame ) return;
+		const spans = gesture.frame === undefined ? [] :
+			// Ping-Pong turned around at the end, so only the frames up to that end were passed.
+			heading !== direction ? sweptFrames( Math[ heading > 0 ? 'max' : 'min' ]( gesture.frame, at ), heading > 0 ? gesture.last + 1 : gesture.first - 1, heading, gesture ) :
+				sweptFrames( gesture.frame, at, heading, gesture );
+		gesture.frame = at;
+		keyGesture( at, spans );
+
+	}
+
+	function keyGesture( at, spans ) {
+
+		for ( const lane of gesture.lanes.values() ) {
+
+			let value = lane.binding.read();
+			if ( lane.target.property === 'rotation' ) value = nearestEuler( value, lane.last, lane.object.rotation.order );
+			const changed = value.some( ( part, i ) => Math.abs( part - lane.last[ i ] ) > 1e-9 );
+			if ( changed ) gesture.moved = true;
+			if ( lane.waiting && ! changed ) continue;
+			lane.waiting = false;
+			lane.last = value;
+			const seconds = at / draft.fps;
+			// The clip that already animates this comes first, then the selected one.
+			const usable = draft.clips.filter( clip => ! clip.animation );
+			const animates = clip => animatedAs( clip, lane.target ).length;
+			const chosen = usable.find( clip => clip.id === selection );
+			let entry = chosen && animates( chosen ) ? chosen : usable.findLast( animates ) ?? chosen;
+			if ( ! entry ) {
+
+				entry = newClip( draft );
+				entry.start = gesture.first / draft.fps;
+				entry.duration = ( gesture.last + 1 - gesture.first ) / draft.fps;
+
+			}
+			if ( entry.id !== selection ) selectClip( entry.id );
+			if ( seconds < entry.start - 1e-9 ) startEarlier( entry, seconds );
+			const found = animatedAs( entry, lane.target );
+			const targets = found.some( target => ! Number.isInteger( target.component ) ) || ! found.length ?
+				found.filter( target => ! Number.isInteger( target.component ) ).slice( 0, 1 ) : found;
+			for ( const target of targets.length ? targets : [ lane.target ] ) {
+
+				const track = trackAt( draft, entry, target );
+				if ( track ) clearFrames( track, entry, spans, draft.fps );
+				recordKey( draft, target, target.property === 'quaternion' ? lane.object.quaternion.toArray() :
+					Number.isInteger( target.component ) ? value[ target.component ] : value, seconds, true );
+
+			}
+
+		}
+
+	}
+
+	function endGesture( accept ) {
+
+		const done = gesture;
+		if ( ! done ) return false;
+		const keyed = done.lanes.size > 0;
+		if ( accept && keyed ) keyGesture( done.frame ??= MathUtils.clamp( Math.floor( time * draft.fps + 1e-6 ), done.first, done.last ), [] );
+		const doc = draft;
+		gesture = draft = null;
+		done.result = keyed && accept;
+		if ( accept && ! keyed ) return false;
+		// The keys hold the motion, so the object itself goes back to where it was underneath them.
+		for ( const { binding, value } of done.starts.values() ) binding.write( value );
+		runtime.revert( [ ...done.held, ...done.loose ] );
+		if ( accept && done.moved ) commit( doc, 'Record motion' );
+		refresh();
+		return done.result;
 
 	}
 
@@ -1847,6 +2003,7 @@ function Animation( editor ) {
 			// Play Every Frame steps one frame at a time, at most once per frame.
 			const step = 1 / data().fps;
 			let advance = delta;
+			const heading = direction;
 			if ( setting( 'timelineSync', 'drop' ) === 'every' ) {
 
 				frameClock += delta;
@@ -1875,11 +2032,12 @@ function Animation( editor ) {
 				else [ time, playing ] = [ start, false ];
 
 			}
+			if ( gesture ) performGesture( heading );
 
 		}
-		runtime.apply( data(), time, recording?.ids );
+		runtime.apply( data(), time, recording?.ids ?? gesture?.held );
 		applyMarkerCamera();
-		if ( recording && Math.floor( time * 10 ) !== Math.floor( ( time - delta ) * 10 ) ) drawLanes();
+		if ( ( recording || gesture?.lanes.size ) && Math.floor( time * 10 ) !== Math.floor( ( time - delta ) * 10 ) ) drawLanes();
 		refreshTransport();
 		refreshTimelineKeyControls( editor.timeline );
 		const currentFrame = Math.round( time * data().fps );
@@ -2504,7 +2662,7 @@ function Animation( editor ) {
 	signals.startPlayer.add( stop );
 	UINumber.evaluate = text => evaluateNumber( text, { scene: editor.scene } );
 	editor.timeline = {
-		tick, insertKey, toggleKey, autoKeyCommand, keyState: inspectorKeyState, toggleArmed,
+		tick, hold, insertKey, toggleKey, autoKeyCommand, keyState: inspectorKeyState, toggleArmed,
 		canEditSelection: () => ! recording && Boolean( clip() ), clearSelection, deleteSelection,
 		compact: () => stageHeight( compactHeight ),
 		refreshKeyControls: () => refreshTimelineKeyControls( editor.timeline ),
@@ -2517,7 +2675,7 @@ function Animation( editor ) {
 		// Edit the timeline document as one undo step, for agent tools and add-ons.
 		edit: ( name, change ) => {
 
-			if ( recording ) throw new Error( 'Stop recording to edit the timeline.' );
+			if ( recording || gesture ) throw new Error( 'Stop recording to edit the timeline.' );
 			let result;
 			modify( name, doc => { result = change( doc ); } );
 			return structuredClone( result );
