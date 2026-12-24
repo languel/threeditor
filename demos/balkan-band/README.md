@@ -22,6 +22,8 @@ Everything is made from the partials heard of each player at that moment.
 - **Waves on the floor:** sand is lifted where the players' waves meet.
 - **Singers in section** shows the lungs, windpipe, folds, tongue, jaw and lips as the voice's model has them. **Close-ups over the players** puts the meeting place of hand, bow, stick or breath over each head, slowed, with its trace and what it sets vibrating.
 
+[How the sound view works](https://github.com/languel/instruments-balkans/blob/main/apps/balkan/docs/SOUND-VIEW.md) has pictures of each layer, what is physics and what is chosen. The version it describes is tagged `balkan-band-sound-view-v1` here and `sound-view-v1` there.
+
 On the page these are under **View**, and the address keeps them (`&view=insides,halo,light`). In the editor they are in **Look inside** and **Sound you can see**, where each kind of sound has a strength from 0 to 2.
 
 ## Change it
