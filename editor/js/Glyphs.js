@@ -201,6 +201,7 @@ const ICONS = {
 	tempo: svg( '<ellipse cx="9" cy="17.5" rx="3.5" ry="2.5" fill="currentColor"/><path d="M12.5 17V4"/>' ),
 	rangeStart: svg( '<path d="M13 5H8v14h5M12 12h7m-3-3 3 3-3 3"/>' ),
 	rangeEnd: svg( '<path d="M11 5h5v14h-5M5 12h7m-3-3 3 3-3 3"/>' ),
+	launchStep: svg( '<path d="M4 6v12l9-6Z"/><path d="M17 4v16M21 8v8"/>' ),
 	metronome: svg( '<path d="M9 4h6l4 16H5Z"/><path d="M12 15 18.5 5M7 15h10"/>' ),
 	marker: svg( '<path d="M7 4h10v9l-5 6-5-6Z"/>' ),
 	keyTypeKeyframe: svg( '<path d="m12 5 7 7-7 7-7-7z" fill="#dcdcdc" stroke="#222" stroke-width="1"/>' ),

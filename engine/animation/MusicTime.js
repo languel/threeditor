@@ -94,6 +94,23 @@ export function barTicks( start, end, meter, count = 12 ) {
 
 }
 
+// The steps that starting and stopping can wait for, as in Ableton Live's
+// launch quantization. After ArtistModelStudio's transport.
+export const LAUNCH_STEPS = [ [ 'off', 'Off' ], [ 'half', '½ Beat' ], [ 'beat', 'Beat' ], [ 'bar', 'Bar' ], [ '2bars', '2 Bars' ], [ '4bars', '4 Bars' ], [ '8bars', '8 Bars' ] ];
+
+// The length of a step in seconds; 0 is no waiting.
+export function launchSeconds( step, meter ) {
+
+	if ( step === 'half' ) return beatSeconds( meter ) / 2;
+	if ( step === 'beat' ) return beatSeconds( meter );
+	const bars = { bar: 1, '2bars': 2, '4bars': 4, '8bars': 8 }[ step ];
+	return bars ? bars * barSeconds( meter ) : 0;
+
+}
+
+export const nextLaunch = ( time, seconds ) => ( Math.floor( time / seconds + 1e-6 ) + 1 ) * seconds;
+export const lastLaunch = ( time, seconds ) => Math.floor( time / seconds + 1e-6 ) * seconds;
+
 // Audio runs on a clock of its own. Each frame, a clock that plays along with
 // music moves a little faster or slower until both agree. error is how far the
 // music is ahead, in seconds; undefined when nothing sounds.

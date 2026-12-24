@@ -1,6 +1,6 @@
 import { shadingModes } from './ViewportShading.js?v=overlays';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=glyphs';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=launch';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
@@ -146,7 +146,7 @@ const definitions = [
  ['transportToggle','Play / pause the transport','Transport','end','end'], ['transportToggleAlternate','Play / pause the transport (alternate)','Transport','alt+space','alt+space'],
  ['transportRewind','Rewind to the start','Transport','home','home'],
  ['transportStop','Stop and rewind','Transport','shift+home','shift+home'], ['transportStopAlternate','Stop and rewind (alternate)','Transport','alt+shift+space','alt+shift+space'],
- ['codeRun','Run or update the open code','Transport',control+'+enter',control+'+enter'], ['codeStop','Pause the open code','Transport',control+'+.',control+'+.']
+ ['codeRun','Run or update the open code','Transport',control+'+enter',control+'+enter'], ['codeStop','Pause; again, back to the start','Transport',control+'+.',control+'+.']
 ];
 
 function comboFromEvent( event ) {
@@ -542,7 +542,7 @@ class Keymap {
    case 'transportStop':case 'transportStopAlternate':e.animationCommands?.animationStop();break;
    // Without code to run they start and pause the transport. Pressed twice they do no harm.
    case 'codeRun':if(!e.codePanel?.run()&&!e.timeline?.playing)e.animationCommands?.animationPlay();break;
-   case 'codeStop':if(!e.codePanel?.stop())e.animationCommands?.animationPause();break;
+   case 'codeStop':if(e.timeline?.playing||!e.codePanel?.stop())e.animationCommands?.pauseOrReset();break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
    case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineBoxSelect':case 'timelineShowSeconds':case 'timelineShowBars':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;

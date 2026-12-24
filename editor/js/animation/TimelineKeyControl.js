@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=glyphs';
+import { icon } from '../Glyphs.js?v=launch';
 
 const controls = new WeakMap();
 const fields = new WeakMap();

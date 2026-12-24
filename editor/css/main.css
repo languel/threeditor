@@ -2993,6 +2993,12 @@ dialog.channel-chooser::backdrop { background: transparent; }
 .scene-timeline-ruler > div { cursor: ew-resize; touch-action: none; }
 .scene-timeline-ruler > div > span:not(.scene-timeline-playhead) { position: absolute; top: 3px; pointer-events: none; font-variant-numeric: tabular-nums; }
 .scene-timeline-playhead { position: absolute; inset: 0 auto 0 0; z-index: 1; width: 2px; background: var(--theme-accent); pointer-events: none; }
+.scene-timeline-playhead-label {
+	position: absolute; top: 2px; bottom: 2px; z-index: 2; display: grid; place-items: center; box-sizing: border-box; padding: 0 5px;
+	left: clamp(calc(var(--half)), var(--at), calc(100% - (var(--half)))); transform: translateX(-50%);
+	border-radius: 4px; background: var(--theme-accent); color: var(--theme-background); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; pointer-events: none;
+}
+.scene-timeline-playhead-label[hidden] { display: none; }
 .scene-timeline-clip { position: absolute; top: 2px; bottom: 2px; min-width: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; touch-action: none; padding: 0 4px; }
 #animation .scene-timeline-clip {
 	line-height: 1;
@@ -5354,3 +5360,8 @@ body .editor-2d-header .Button.model-control-button[aria-pressed="true"] {
 }
 .mapping-editor > .editor-2d-header ~ .uv-bake { margin: 0; }
 .node-domain-editor > details { margin-inline-start: 6px; }
+
+/* A start or stop that waits for its beat or bar. */
+#animation .is-waiting { color: var(--theme-accent); animation: launch-waiting .5s ease-in-out infinite alternate; }
+@keyframes launch-waiting { to { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { #animation .is-waiting { animation: none; } }

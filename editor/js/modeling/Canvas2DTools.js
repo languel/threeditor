@@ -1,4 +1,4 @@
-import { modelButton } from './ModelControls.js?v=clean';
+import { modelButton } from './ModelControls.js?v=launch';
 
 export const selectionTools2D = [
 	[ 'select', 'Select', 'toolSelect' ], [ 'box', 'Box Select', 'selectBox' ],

@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=glyphs';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=launch';
 import * as THREE from 'three';
 
 import { UIButton, UIDiv, UIInput, UIPanel, UIRow, UISelect, UISpan, UIText, UITextArea } from './libs/ui.js';
@@ -11,13 +11,13 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-sec
 import { SetMaterialCommand } from './commands/SetMaterialCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 
-import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=glyphs';
-import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=glyphs';
-import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=glyphs';
-import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=glyphs';
-import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=glyphs';
+import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=launch';
+import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=launch';
+import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=launch';
+import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=launch';
+import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=launch';
 import { SidebarMaterialProgram } from './Sidebar.Material.Program.js';
-import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=glyphs';
+import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=launch';
 
 function SidebarMaterial( editor ) {
 

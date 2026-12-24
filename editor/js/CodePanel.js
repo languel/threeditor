@@ -16,8 +16,8 @@ import { SetGeometryValueCommand } from './commands/SetGeometryValueCommand.js?v
 import { codeEditorSettings, setCodeEditorSettings } from './CodeEditorSettings.js';
 import { createCodeLanguageService } from './CodeLanguageService.js';
 import { createLanguageView } from './CodeLanguages.js?v=walzer';
-import { icon } from './Glyphs.js?v=glyphs';
-import { glyphButton, modelButton } from './modeling/ModelControls.js?v=clean';
+import { icon } from './Glyphs.js?v=launch';
+import { glyphButton, modelButton } from './modeling/ModelControls.js?v=launch';
 import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 
 function CodePanel( editor ) {
@@ -990,10 +990,10 @@ function CodePanel( editor ) {
 			e.preventDefault();
 			runDocument();
 
-		} else if ( ( e.metaKey || e.ctrlKey ) && e.key === '.' && language()?.run ) {
+		} else if ( ( e.metaKey || e.ctrlKey ) && e.key === '.' ) {
 
 			e.preventDefault();
-			runLanguage( false );
+			editor.keymap.run( 'codeStop' );
 
 		}
 

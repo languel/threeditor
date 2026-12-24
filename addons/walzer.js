@@ -475,15 +475,18 @@ class Song {
 
 			this.running = true;
 			this.settled = now + 500;
-			this.player.seek( at ).catch( () => {} );
+			this.player.seek( Math.max( 0, at + ( shared.master ? this.lead || 0 : 0 ) ) % seconds ).catch( () => {} );
 			this.player.resume().catch( () => {} );
 			this.deck.changed( this );
 
-		} else if ( now > this.settled && Math.abs( this.gap() ) > .15 ) {
+		} else if ( now > this.settled && ! this.waiting.length && Math.abs( this.gap() ) > ( shared.master ? .04 : .15 ) ) {
 
-			// The playhead jumped, or the sound fell behind.
+			// The playhead jumped, or the sound fell behind. Next to other
+			// instruments that is heard sooner, so what a jump misses by is made up for.
+			const gap = this.gap();
+			if ( shared.master && Math.abs( gap ) < .3 ) this.lead = Math.min( .3, Math.max( - .3, ( this.lead || 0 ) - gap ) );
 			this.settled = now + 500;
-			this.player.seek( at ).catch( () => {} );
+			this.player.seek( Math.max( 0, at + ( shared.master ? this.lead || 0 : 0 ) ) % seconds ).catch( () => {} );
 
 		}
 
@@ -518,7 +521,8 @@ class Song {
 	// For the clock that this song keeps; undefined while there is nothing to go by.
 	drift() {
 
-		if ( ! this.running || shared.context?.state !== 'running' || performance.now() < this.settled - 350 ) return undefined;
+		// A MIDI clock keeps the time instead.
+		if ( shared.master || ! this.running || shared.context?.state !== 'running' || performance.now() < this.settled - 350 ) return undefined;
 		const gap = this.gap();
 		return Math.abs( gap ) < .15 ? gap : undefined;
 
@@ -685,7 +689,7 @@ function songSettings( object ) {
 }
 
 const isSong = script => script?.type === TYPE && ! script.generated && script.enabled !== false && typeof script.source === 'string';
-const timelineTempo = scene => ( { tempo: scene?.userData.timeline?.tempo, signature: scene?.userData.timeline?.signature } );
+const timelineTempo = scene => ( { tempo: shared.tempo ?? scene?.userData.timeline?.tempo, signature: scene?.userData.timeline?.signature } );
 
 // --- Play mode and published pages -------------------------------------------
 
@@ -725,7 +729,9 @@ export function songClock( deck, { duration, now = () => performance.now() / 100
 		get busy() { return deck.busy; },
 		play() { read(); playing = true; },
 		pause() { read(); playing = false; deck.follow( time, false ); },
-		seek( to ) { read(); time = Math.max( 0, to ); deck.follow( time, playing ); }
+		seek( to ) { read(); time = Math.max( 0, to ); deck.follow( time, playing ); },
+		// A little on or back, to keep up with another clock.
+		nudge( by ) { time = Math.max( 0, time + by ); }
 	};
 
 }
@@ -1044,7 +1050,8 @@ function editorHalf( ctx ) {
 
 		for ( const row of rows.values() ) row.remove();
 		deck.dispose();
-		shared.refresh = null;
+		shared.refresh = shared.tempo = null;
+		shared.master = false;
 
 	} );
 	shared.refresh = () => panel?.refresh();
@@ -1063,7 +1070,15 @@ function editorHalf( ctx ) {
 		const facts = JSON.stringify( [ song.name, song.duration, song.compiled.bpm, song.loop ] );
 		if ( ! rows.has( song ) ) rows.set( song, editor.timeline.addMusic( {
 			get name() { return song.name; }, get duration() { return song.duration; }, get loop() { return song.loop; }, get tempo() { return song.compiled.bpm; },
-			follow( time, playing ) { if ( playing ) deck.wake(); song.follow( time, playing, songSettings( song.object ) ); },
+			follow( time, playing ) {
+
+				// What a MIDI clock says goes for the songs here and in Play.
+				const { master, clockTempo } = editor.timeline;
+				shared.master = master;
+				if ( shared.tempo !== clockTempo ) { shared.tempo = clockTempo; queue(); }
+				if ( playing ) deck.wake(); song.follow( time, playing, songSettings( song.object ) );
+
+			},
 			error: () => song.drift(),
 			open() { editor.select( song.object ); signals.editScript.dispatch( song.object, scriptAt( song.key ) ); }
 		} ) );
@@ -1143,7 +1158,7 @@ function editorHalf( ctx ) {
 			if ( ! song.compiled ) return { message: 'Reading the song…' };
 			const { score, bpm, warnings } = song.compiled, notes = [ ...warnings ];
 			if ( song.missing?.length ) notes.unshift( 'Not found: ' + song.missing.join( ', ' ) );
-			const own = timelineTempo( editor.scene ), at = own.tempo ? `${ Number( own.tempo.toFixed( 2 ) ) } BPM from the timeline` : `${ Number( bpm.toFixed( 2 ) ) } BPM`;
+			const own = timelineTempo( editor.scene ), at = own.tempo ? `${ Number( own.tempo.toFixed( 2 ) ) } BPM from the ${ shared.tempo ? 'MIDI clock' : 'timeline' }` : `${ Number( bpm.toFixed( 2 ) ) } BPM`;
 			return { message: song.loading || [ song.name, at, count( score.cycles, 'bar' ), count( score.tracks.length, 'track' ), ...notes ].join( ' · ' ) };
 
 		},

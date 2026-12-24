@@ -186,9 +186,10 @@ class MidiDevice {
 		this.input = next;
 		if ( next ) next.onmidimessage = event => {
 
-			this.bus.publish( 'midi.message', Array.from( event.data ) );
+			// Clock ticks and active sensing come many times a second and say nothing here.
+			if ( event.data[ 0 ] !== 0xf8 && event.data[ 0 ] !== 0xfe ) this.bus.publish( 'midi.message', Array.from( event.data ) );
 			for ( const [ topic, value ] of Object.entries( midiTopics( event.data ) ) ) this.bus.publish( topic, value );
-			this.received( event.data );
+			this.received( event.data, event.timeStamp || performance.now() );
 
 		};
 

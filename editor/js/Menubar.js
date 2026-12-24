@@ -1,13 +1,13 @@
-import { WorkspaceTabs } from './WorkspaceTabs.js?v=glyphs';
+import { WorkspaceTabs } from './WorkspaceTabs.js?v=launch';
 import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=adjust-panel';
-import { MenubarEdit } from './Menubar.Edit.js?v=clean';
-import { MenubarFile } from './Menubar.File.js?v=clean';
+import { MenubarEdit } from './Menubar.Edit.js?v=launch';
+import { MenubarFile } from './Menubar.File.js?v=launch';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
-import { MenubarRender } from './Menubar.Render.js?v=glyphs';
+import { MenubarRender } from './Menubar.Render.js?v=launch';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=clean';
+import { formatCombo } from './Keymap.js?v=launch';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 

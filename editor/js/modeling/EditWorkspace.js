@@ -1,19 +1,19 @@
-import { icon } from '../Glyphs.js?v=glyphs';
+import { icon } from '../Glyphs.js?v=launch';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=glyphs';
+import { editableMesh } from './ModelViewport.js?v=launch';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=clean';
-import { openMaskEditor } from './MaskEditor.js?v=clean';
-import { openUVEditor } from './UVEditor.js?v=clean';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=clean';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=clean';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=clean';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=clean';
+import { modelButton } from './ModelControls.js?v=launch';
+import { openMaskEditor } from './MaskEditor.js?v=launch';
+import { openUVEditor } from './UVEditor.js?v=launch';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=launch';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=launch';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=launch';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=launch';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=clean';
-import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=clean';
-import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=clean';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=launch';
+import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=launch';
+import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=launch';
 
 export function createEditWorkspace( editor ) {
 

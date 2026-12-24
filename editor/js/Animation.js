@@ -1,12 +1,12 @@
 import { createChannelChooser } from './animation/ChannelChooser.js';
 import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=glyphs';
+import { icon } from './Glyphs.js?v=launch';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=drivers-js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
-import { createHeaderPopover } from './HeaderPopover.js?v=glyphs';
+import { createHeaderPopover } from './HeaderPopover.js?v=launch';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
@@ -16,7 +16,7 @@ import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
 import { bringsTransport } from '../../engine/player/Controls.js';
-import { barSeconds, barTicks, beatSeconds, clampTempo, formatBars, formatSignature, parseBars, readSignature, SIGNATURES, steerClock, timelineMeter } from '../../engine/animation/MusicTime.js';
+import { barSeconds, barTicks, beatSeconds, clampTempo, formatBars, formatSignature, lastLaunch, LAUNCH_STEPS, launchSeconds, nextLaunch, parseBars, readSignature, SIGNATURES, steerClock, timelineMeter } from '../../engine/animation/MusicTime.js';
 import { chainStrips } from '../../engine/animation/StripChain.js';
 import { plantStrips } from '../../engine/animation/PlantFeet.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
@@ -26,14 +26,14 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, findKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { pencilBrush } from './modeling/PencilBrush.js?v=clean';
+import { pencilBrush } from './modeling/PencilBrush.js?v=launch';
 import { createCurveEditor } from './animation/CurveEditor.js?v=key-menu';
 import { animationBrushes } from './animation/CurveSculpt.js?v=key-menu';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=glyphs';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=launch';
 
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
@@ -149,7 +149,9 @@ function Animation( editor ) {
 	const markers = () => data().markers || [];
 	let music = null, transportKey, resume = false; // what a playing script plays, such as music, keeps the time
 	const songs = new Set(); // music that plays along with the timeline; see addMusic
-	const meter = () => timelineMeter( data(), [ ...songs ].find( song => song.tempo ) );
+	let clockRan = false, clockTempo, tickedAt = 0; // another machine's MIDI clock; see followClock
+	let waiting = null; // what starts or stops on the next beat or bar; see launch
+	const meter = () => ( { ...timelineMeter( data(), [ ...songs ].find( song => song.tempo ) ), ...( clockTempo && { tempo: clockTempo } ) } );
 	const showsBars = () => setting( 'timelineBars', songs.size > 0 );
 
 	function button( parent, label, action, glyph ) {
@@ -201,7 +203,7 @@ function Animation( editor ) {
 	stageHeight( compactHeight );
 
 	const play = button( bar, 'Play timeline', togglePlayback, 'play' );
-	const stopButton = button( bar, 'Stop timeline', stop, 'stop' );
+	const stopButton = button( bar, 'Stop timeline', () => stopOnStep(), 'stop' );
 	const rec = button( bar, 'Record parameter', toggleRecord, 'record' );
 	const autoKey = button( bar, 'Auto Key', () => {
 
@@ -691,7 +693,39 @@ function Animation( editor ) {
 
 		}
 
+		ui.heading( 'Start and Stop on the Next' );
+		ui.segmented( LAUNCH_STEPS, value => value === setting( 'timelineLaunch', 'off' ), setLaunch, 'Start and stop on the next' );
+		ui.heading( 'MIDI Clock' );
+		const { midi } = editor;
+		if ( ! midi.available ) return ui.note( 'This browser has no MIDI. Chrome, Edge and Firefox do.' );
+		if ( ! midi.connected ) return ui.buttons( [ [ 'Connect MIDI…', () => midi.connect().then( () => ui.redraw(), error => notice( error.message ) ) ] ] );
+		for ( const [ kind, key, label, none ] of [ [ 'input', 'follow', 'Follow Clock', 'No MIDI input is connected' ], [ 'output', 'send', 'Send Clock', 'No MIDI output is connected' ] ] ) {
+
+			const ports = midi.ports( kind );
+			ui.check( label, midi.settings[ key ], on => {
+
+				if ( on && ! midi.device[ kind ] && ports.length === 1 ) midi.choose( kind, ports[ 0 ].id );
+				midi.set( { [ key ]: on } );
+
+			} );
+			if ( ! midi.settings[ key ] ) continue;
+			if ( ! ports.length ) ui.note( none );
+			ui.rows( ports.map( port => [ port.id, port.name || port.id, '' ] ), id => midi.device[ kind ]?.id === id, id => midi.choose( kind, id ) );
+			if ( key === 'follow' ) ui.number( 'Offset', midi.settings.offset, offset => midi.set( { offset } ), { min: - 500, max: 500, unit: 'ms' } );
+
+		}
+
 	}, { glyph: 'down', chevron: false } );
+	const launchToggle = button( musical, 'Start and Stop on the Beat', () => setLaunch( setting( 'timelineLaunch', 'off' ) === 'off' ? setting( 'timelineLaunchStep', 'bar' ) : 'off' ), 'launchStep' );
+
+	function setLaunch( step ) {
+
+		if ( step !== 'off' ) editor.config.setKey( 'settings/timelineLaunchStep', step );
+		waiting = null;
+		set( 'timelineLaunch', step );
+		refreshTransport();
+
+	}
 
 	function showTimeAs( unit ) {
 
@@ -826,6 +860,14 @@ function Animation( editor ) {
 
 	// Back to the start without stopping what plays.
 	function rewind() {
+
+		if ( isPlaying() ) return launch( 'rewind', rewindNow );
+		waiting = null;
+		jumpEndpoint( false );
+
+	}
+
+	function rewindNow() {
 
 		if ( music?.playing ) return music.seek( playBounds().start );
 		const wasPlaying = playing, towards = direction;
@@ -985,8 +1027,14 @@ function Animation( editor ) {
 		const doc = data(), frames = rangeFrames( doc ), bars = showsBars();
 		barsToggle.setAttribute( 'aria-pressed', String( bars ) );
 		position.hidden = tempo.parentElement.hidden = musicMenu.hidden = ! bars;
+		const launchName = LAUNCH_STEPS.find( ( [ value ] ) => value === setting( 'timelineLaunch', 'off' ) )?.[ 1 ] ?? 'Off', launches = launchName !== 'Off';
+		launchToggle.hidden = ! bars && ! launches;
+		launchToggle.setAttribute( 'aria-pressed', String( launches ) );
+		launchToggle.title = launches ? 'Starts and stops on the next ' + launchName.toLowerCase() : 'Start and Stop on the Beat';
 		if ( document.activeElement !== tempo ) tempo.value = Number( meter().tempo.toFixed( 2 ) );
-		tempo.classList.toggle( 'followed', doc.tempo === undefined );
+		tempo.classList.toggle( 'followed', Boolean( clockTempo ) || doc.tempo === undefined );
+		tempo.disabled = Boolean( clockTempo );
+		tempo.parentElement.title = clockTempo ? 'Tempo of the MIDI clock' : 'Tempo, in beats a minute';
 		for ( const [ field, value ] of [ [ startField, frames.start ], [ endField, frames.end ] ] ) if ( document.activeElement !== field ) field.value = value;
 		previewToggle.setAttribute( 'aria-pressed', String( Boolean( doc.usePreview ) ) );
 		range.classList.toggle( 'preview', Boolean( doc.usePreview ) );
@@ -2082,6 +2130,7 @@ function Animation( editor ) {
 	function seek( at ) {
 
 		if ( recording || gesture ) return;
+		waiting = null;
 		if ( music ) music.seek( at );
 		else playing = false;
 		time = at;
@@ -2103,6 +2152,7 @@ function Animation( editor ) {
 
 	function stop() {
 
+		waiting = null;
 		if ( recording ) finishRecord();
 		gesture?.end( true );
 		if ( music ) {
@@ -2122,10 +2172,131 @@ function Animation( editor ) {
 
 	}
 
+	const isPlaying = () => music ? music.playing : playing;
+
+	// Starts and stops can wait for a beat or bar, so that a phrase plays out
+	// and the next begins on time. Asking again while it waits is at once.
+	function launch( kind, run ) {
+
+		const again = waiting?.kind === kind, step = launchSeconds( setting( 'timelineLaunch', 'off' ), meter() );
+		waiting = null;
+		if ( again || ! step || isPlaying() && direction < 0 ) run();
+		else if ( isPlaying() ) waiting = { kind, run, step, at: nextLaunch( time, step ) };
+		else if ( editor.midi.clock.running() ) waiting = { kind, run, step, clock: true, at: nextLaunch( clockSeconds(), step ) };
+		else {
+
+			// Nothing plays that it could wait for, so it starts from the beat or bar it is in.
+			const at = Math.max( playBounds().start, lastLaunch( time, step ) );
+			if ( at < time ) {
+
+				if ( music ) music.seek( at );
+				time = at;
+
+			}
+			run();
+
+		}
+		refreshTransport();
+
+	}
+
+	function checkLaunch( delta ) {
+
+		if ( ! waiting ) return;
+		const { kind, run, step, clock } = waiting;
+		if ( clock ? ! editor.midi.clock.running() : ! isPlaying() ) {
+
+			waiting = null;
+			return refreshTransport();
+
+		}
+		const { start, end } = playBounds(), stops = kind === 'pause' || kind === 'stop';
+		const now = clock ? clockSeconds() : time;
+		// The playhead went back to the start of its loop, or was moved.
+		if ( waiting.at - now > step * 1.01 ) waiting.at = nextLaunch( now, step );
+		const at = ! clock && end > start ? Math.min( waiting.at, end ) : waiting.at;
+		// Sound is stopped just ahead, or the first note of the next bar is heard.
+		if ( now < at - ( stops ? Math.max( .03, delta ) : delta / 2 ) ) return;
+		waiting = null;
+		run();
+		if ( kind === 'pause' ) {
+
+			const place = at >= end - 1e-6 && setting( 'timelineLoop', 'infinite' ) !== 'once' ? start : at;
+			if ( music ) music.seek( place );
+			time = place;
+			pulse();
+
+		}
+		refreshTransport();
+
+	}
+
+	// Where the MIDI clock is, in seconds of this timeline.
+	const clockSeconds = () => editor.midi.clock.quarters() * 60 / meter().tempo;
+
+	// Another machine's MIDI clock starts and stops the timeline, sets its tempo
+	// and keeps its time. Returns how far to go on in this frame.
+	function followClock( delta ) {
+
+		const { clock } = editor.midi, tempo = clock.alive() ? clock.tempo() : undefined;
+		// Clocks waver, so small changes are not a new tempo.
+		if ( Boolean( tempo ) !== Boolean( clockTempo ) || tempo && Math.abs( tempo - clockTempo ) > .15 ) {
+
+			clockTempo = tempo && clampTempo( Math.abs( tempo - Math.round( tempo ) ) < .15 ? Math.round( tempo ) : Number( tempo.toFixed( 1 ) ) );
+			refresh();
+
+		}
+		const runs = clock.running(), started = runs && ! clockRan, ended = ! runs && clockRan;
+		clockRan = runs;
+		if ( recording || gesture ) return delta;
+		if ( ended && isPlaying() ) { waiting = null; pauseNow(); }
+		if ( started && ! isPlaying() ) { waiting = null; toggleNow( 1 ); }
+		if ( ! runs || ! isPlaying() || direction < 0 ) return delta;
+		const { start, end } = playBounds(), length = end - start, loops = length > 0 && setting( 'timelineLoop', 'infinite' ) !== 'once';
+		const at = start + ( loops ? clockSeconds() % length : clockSeconds() );
+		let error = at - time;
+		if ( loops ) error -= Math.round( error / length ) * length;
+		if ( Math.abs( error ) > .1 ) {
+
+			if ( music ) music.seek( at );
+			time = at;
+			return 0;
+
+		}
+		if ( music ) music.nudge?.( error / 10 );
+		return steerClock( delta, error );
+
+	}
+
+	function pauseNow() {
+
+		waiting = null;
+		if ( recording ) finishRecord();
+		music?.pause();
+		playing = false;
+		signals.timelineFrameChanged.dispatch();
+		refreshTransport();
+
+	}
+
+	const pause = () => isPlaying() && ! recording ? launch( 'pause', pauseNow ) : pauseNow();
+	const stopOnStep = () => isPlaying() && ! recording ? launch( 'stop', stop ) : stop();
+	// Once pauses. Again, or when nothing plays, is back at the beginning.
+	const pauseOrReset = () => isPlaying() && ! waiting ? pause() : stop();
+
 	// Play forward (1) or in reverse (-1); the same direction again pauses.
 	function togglePlayback( towards = 1 ) {
 
 		if ( recording ) return finishRecord();
+		const pauses = isPlaying() && ( music || direction === towards );
+		if ( pauses ) launch( 'pause', pauseNow );
+		else if ( towards < 0 || isPlaying() ) toggleNow( towards );
+		else launch( 'play', () => toggleNow( towards ) );
+
+	}
+
+	function toggleNow( towards ) {
+
 		if ( music ) {
 
 			if ( music.playing ) music.pause();
@@ -2401,7 +2572,10 @@ function Animation( editor ) {
 	function tick( delta ) {
 
 		const sounds = () => playing && direction > 0 && ! music && ! editor.streams.playing;
-		if ( sounds() ) for ( const song of songs ) {
+		tickedAt = performance.now();
+		checkLaunch( delta );
+		delta = followClock( delta );
+		if ( sounds() && ! clockRan ) for ( const song of songs ) {
 
 			const error = song.error();
 			if ( error === undefined ) continue;
@@ -2512,6 +2686,7 @@ function Animation( editor ) {
 		if ( showsBars() && document.activeElement !== position ) position.value = formatBars( time, meter() );
 		const forward = playing && direction > 0, backward = playing && direction < 0;
 		showTransport( play, forward ? 'pause' : 'play', forward ? 'Pause timeline' : 'Play timeline' );
+		play.classList.toggle( 'is-waiting', Boolean( waiting ) );
 		showTransport( reverse, backward ? 'pause' : 'playReverse', backward ? 'Pause timeline' : 'Play Reverse' );
 		const recordTitle = recording ? 'Stop recording' : 'Record parameter';
 		if ( rec.title !== recordTitle ) {
@@ -2531,6 +2706,21 @@ function Animation( editor ) {
 
 		}
 		for ( const marker of lanes.querySelectorAll( '.scene-timeline-playhead' ) ) marker.style.left = viewLeft( time );
+		showPlayheadLabel();
+
+	}
+
+	// The frame, seconds or bar and beat at the playhead, in the units of the ruler.
+	function showPlayheadLabel() {
+
+		const label = lanes.querySelector( '.scene-timeline-playhead-label' );
+		if ( ! label ) return;
+		const { start, span } = viewWindow();
+		label.hidden = time < start - 1e-6 || time > start + span + 1e-6;
+		label.textContent = showsBars() ? formatBars( time, meter() ) : setting( 'timelineShowSeconds', false ) ? time.toFixed( 2 ) + 's' : String( Math.round( time * data().fps ) );
+		// It stays whole at the edges of the ruler, where the playhead is not in its middle.
+		label.style.setProperty( '--half', label.textContent.length / 2 + 'ch + 5px' );
+		label.style.setProperty( '--at', viewLeft( time ) );
 
 	}
 
@@ -2636,6 +2826,8 @@ function Animation( editor ) {
 			tick.style.left = left( at );
 
 		}
+		element( 'div', ruler ).className = 'scene-timeline-playhead-label';
+		showPlayheadLabel();
 		const frames = rangeFrames();
 		ruler.parentElement.classList.toggle( 'preview', Boolean( data().usePreview ) );
 		for ( const [ from, to ] of [ [ viewStart, frames.start / fps ], [ Math.max( viewStart, frames.end / fps ), end ] ] ) if ( to > from ) {
@@ -3177,6 +3369,13 @@ function Animation( editor ) {
 		get recording() { return Boolean( recording ); },
 		get playing() { return playing; },
 		get time() { return time; },
+		// Between frames too, for clocks that run apart from them.
+		get timeNow() { return isPlaying() ? time + ( performance.now() - tickedAt ) / 1000 * direction : time; },
+		get forward() { return direction > 0; },
+		get waiting() { return Boolean( waiting ); },
+		// A MIDI clock that keeps the time, and its tempo.
+		get master() { return clockRan; },
+		get clockTempo() { return clockTempo; },
 		get previewing() { return previewing; },
 		get view() { return mode; },
 		attach, seek, setView, editClip, setDriver, driverFor, togglePlayback,
@@ -3254,7 +3453,7 @@ function Animation( editor ) {
 		addImported: ( object, clip ) => modify( 'Add imported animation clip', doc => newClip( doc,
 			{ object: object.uuid, name: clip.name || 'Imported animation', duration: clip.duration, uuid: clip.uuid } ) )
 	};
-	editor.animationCommands = { animationPlay: togglePlayback, animationPause: () => { if ( recording ) finishRecord(); music?.pause(); playing = false; signals.timelineFrameChanged.dispatch(); refreshTransport(); }, animationStop: stop };
+	editor.animationCommands = { animationPlay: togglePlayback, animationPause: pause, pauseOrReset, animationStop: stopOnStep };
 	watchTimelineFields( document );
 	refresh();
 	return container;

@@ -1,9 +1,9 @@
-import { glyphButton } from '../modeling/ModelControls.js?v=clean';
+import { glyphButton } from '../modeling/ModelControls.js?v=launch';
 import { createUVWarpControls, uvWarpOptions } from '../modeling/UVWarpControls.js?v=addons-r1';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { activeCompositorGraph, COMPOSITOR_DOMAIN, COMPOSITOR_VIEWER, compositorClipPaths, compositorImagePaths, createCompositorGraph, isCompositorUVMap, planCompositor } from '../../../engine/nodes/CompositorNodes.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=clean';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=clean';
+import { bindGraphHistory } from './GraphWorkspace.js?v=launch';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=launch';
 import { isImageAsset, storeSourceFiles } from '../ProjectAssets.js';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
 import { moviePlaneOptions } from '../../../engine/animation/MoviePlanes.js';

@@ -1,4 +1,4 @@
-import { parameterAt, parameterInputs } from './animation/TimelineKeyControl.js?v=glyphs';
+import { parameterAt, parameterInputs } from './animation/TimelineKeyControl.js?v=launch';
 import { objectReference, referenceExpression } from './animation/ParameterPaths.js';
 
 // Parameter references in the TouchDesigner style:

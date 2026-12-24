@@ -7,7 +7,7 @@ import { scriptParams } from '../../engine/scripting/ScriptParams.js';
 import { AnimationClip, QuaternionKeyframeTrack } from 'three';
 import { UIPanel } from './libs/ui.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { SerialDevice, MidiDevice, bindDeviceOutputs } from '../../engine/streams/DeviceStreams.js';
+import { SerialDevice, bindDeviceOutputs } from '../../engine/streams/DeviceStreams.js';
 import { MediaStreams } from '../../engine/streams/MediaStreams.js';
 import { objectChannels } from '../../engine/streams/StreamRouter.js';
 
@@ -83,26 +83,27 @@ function SidebarStreams( editor ) {
 	const midiInput = select( midi, 'Input', [] );
 	const midiOutput = select( midi, 'Output', [] );
 	const bytes = input( midi, 'Send hex', 'B0 01 40' );
-	const midiDevice = new MidiDevice( bus, access => {
+	const midiDevice = editor.midi.device;
+	const showPorts = () => {
 
-		for ( const [ control, ports ] of [ [ midiInput, access?.inputs ], [ midiOutput, access?.outputs ] ] ) {
+		for ( const [ control, kind ] of [ [ midiInput, 'input' ], [ midiOutput, 'output' ] ] ) {
 
-			const previous = control.value;
-			control.replaceChildren( new Option( 'None', '' ) );
-			for ( const port of ports?.values() || [] ) if ( port.state === 'connected' ) control.add( new Option( port.name || port.id, port.id ) );
-			control.value = [ ...control.options ].some( option => option.value === previous ) ? previous : '';
+			control.replaceChildren( new Option( 'None', '' ), ...editor.midi.ports( kind ).map( port => new Option( port.name || port.id, port.id ) ) );
+			control.value = midiDevice[ kind ]?.id ?? '';
 
 		}
-		midiDevice.selectInput( midiInput.value );
-		midiDevice.selectOutput( midiOutput.value );
 
-	}, data => {
-		if ( midi.open ) midiStatus.textContent = Array.from( data, n => n.toString( 16 ).padStart( 2, '0' ) ).join( ' ' );
+	};
+	editor.midi.portListeners.add( showPorts );
+	editor.midi.listeners.add( data => {
+
+		if ( midi.open && data[ 0 ] !== 0xf8 && data[ 0 ] !== 0xfe ) midiStatus.textContent = Array.from( data, n => n.toString( 16 ).padStart( 2, '0' ) ).join( ' ' );
+
 	} );
 
 	hardware.onchange = () => { if ( ! hardware.checked ) midiDevice.releaseNotes(); };
-	midiInput.onchange = () => midiDevice.selectInput( midiInput.value );
-	midiOutput.onchange = () => midiDevice.selectOutput( midiOutput.value );
+	midiInput.onchange = () => editor.midi.choose( 'input', midiInput.value );
+	midiOutput.onchange = () => editor.midi.choose( 'output', midiOutput.value );
 	button( midi, 'Connect', async () => {
 
 		await midiDevice.connect();

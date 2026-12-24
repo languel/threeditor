@@ -1,4 +1,5 @@
-import { comboFromEvent, formatCombo } from './Keymap.js?v=clean';
+import { formatControl } from './MidiSync.js?v=launch';
+import { comboFromEvent, formatCombo } from './Keymap.js?v=launch';
 
 // Right-click a button, menu item or command panel entry to keep it in Quick
 // Favorites (Q) or to give it a shortcut, as in Blender.
@@ -198,6 +199,13 @@ export function QuickFavorites( editor ) {
 			entry( combo ? 'Change Shortcut…' : 'Assign Shortcut…', () => record( found, position ), combo ? formatCombo( combo ) : '' )
 		];
 		if ( combo ) entries.push( entry( 'Remove Shortcut', () => { keymap.rebind( action.id, '' ); close(); } ) );
+		if ( editor.midi?.available ) {
+
+			const control = editor.midi.controlFor( action.id );
+			entries.push( entry( control ? 'Change MIDI Control…' : 'Assign MIDI Control…', () => learn( found, position ), control ? formatControl( control ) : '' ) );
+			if ( control ) entries.push( entry( 'Remove MIDI Control', () => { editor.midi.assign( action.id ); close(); } ) );
+
+		}
 		const builtIn = ! combo && BUILT_IN[ nameOf( found.item ) ];
 		if ( builtIn ) {
 
@@ -255,6 +263,55 @@ export function QuickFavorites( editor ) {
 
 		};
 		cancel.focus( { preventScroll: true } );
+
+	}
+
+	// The next pad, key, knob or button that is pressed runs the command from then on.
+	async function learn( found, position ) {
+
+		const { action } = found, { midi } = editor;
+		const note = document.createElement( 'div' );
+		note.className = 'command-popup-note';
+		note.setAttribute( 'role', 'status' );
+		const cancel = entry( 'Cancel', close );
+		fill( 'MIDI control for ' + action.label, note, cancel );
+		place( position );
+		stopRecording?.();
+		stopRecording = () => { stopRecording = midi.learn = null; };
+		cancel.focus( { preventScroll: true } );
+		try {
+
+			await midi.connect();
+			if ( ! midi.device.input && midi.ports( 'input' ).length === 1 ) midi.choose( 'input', midi.ports( 'input' )[ 0 ].id );
+
+		} catch ( error ) { note.textContent = error.message; return; }
+		if ( ! note.isConnected || popup.hidden ) return;
+		if ( ! midi.device.input ) {
+
+			const ports = midi.ports( 'input' );
+			note.textContent = ports.length ? 'Which controller?' : 'No MIDI controller is connected.';
+			cancel.before( ...ports.map( port => entry( port.name || port.id, () => { midi.choose( 'input', port.id ); learn( found, position ); } ) ) );
+			place( position );
+			return;
+
+		}
+		note.textContent = 'Press a pad, key or button on ' + ( midi.device.input.name || 'the controller' ) + '.';
+		let taken = '';
+		midi.learn = control => {
+
+			const other = keymap.actions.find( other => other.id === midi.commands[ control ] && other.id !== action.id );
+			if ( other && taken !== control ) {
+
+				taken = control;
+				note.textContent = formatControl( control ) + ' is used by ' + other.label + '. Press it again to move it here.';
+				return;
+
+			}
+			keep( found );
+			midi.assign( action.id, control );
+			close();
+
+		};
 
 	}
 

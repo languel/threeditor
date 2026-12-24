@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Object3D, Scene } from 'three';
-import { barSeconds, barTicks, beatSeconds, clampTempo, formatBars, formatSignature, parseBars, readSignature, steerClock, timelineMeter } from '../engine/animation/MusicTime.js';
+import { barSeconds, barTicks, beatSeconds, clampTempo, formatBars, formatSignature, lastLaunch, launchSeconds, nextLaunch, parseBars, readSignature, steerClock, timelineMeter } from '../engine/animation/MusicTime.js';
 import { ScriptHost } from '../engine/core/ScriptHost.js';
 import { hasMusic } from '../engine/player/Controls.js';
 
@@ -78,5 +78,19 @@ test( 'a script in another language is left to its add-on, and gives the page a 
 	assert.equal( hasMusic( { [ object.uuid ]: [ song ] } ), true );
 	assert.equal( hasMusic( { [ object.uuid ]: [ { ...song, enabled: false } ] } ), false );
 	assert.equal( hasMusic( { [ object.uuid ]: [ { source: '' } ] } ), false );
+
+} );
+
+test( 'starting and stopping wait for the next beat or bar', () => {
+
+	const meter = { tempo: 120, signature: { numerator: 3, denominator: 4 } };
+	assert.equal( launchSeconds( 'off', meter ), 0 );
+	assert.equal( launchSeconds( 'half', meter ), .25 );
+	assert.equal( launchSeconds( 'beat', meter ), .5 );
+	assert.equal( launchSeconds( '2bars', meter ), 3 );
+	assert.equal( nextLaunch( 1.6, 1.5 ), 3 );
+	assert.equal( nextLaunch( 1.5, 1.5 ), 3 ); // on a bar line, the next one
+	assert.equal( nextLaunch( 1.5 - 1e-9, 1.5 ), 3 );
+	assert.equal( lastLaunch( 1.6, 1.5 ), 1.5 );
 
 } );

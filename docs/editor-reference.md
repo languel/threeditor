@@ -294,6 +294,13 @@ With the Play view or published experience focused, move a stick or press a cont
 
 In **Streams**, connect Web MIDI or Web Serial, or enable MediaPipe tracking on an input. In the Logic Nodes **Streams** category, use **On Stream Sample**, **On Stream Change**, or **Stream Threshold** and click **Browse stream topics**. Read the current event with **Event Value** or **Event Text**. Use **MIDI Control**, **MIDI Note**, **Serial Value**, and **MediaPipe Landmark** to read device data directly. Landmark outputs include X, Y, Z, a vector, and whether coordinates are available.
 
+#### MIDI clock and controllers
+
+- Web MIDI works in Chrome, Edge and Firefox on a computer, and in Chrome on Android. Safari doesn't have it. The browser asks for permission once, and the editor then reconnects by itself.
+- To run any command from a controller, right-click its button or its entry in a command menu and choose **Assign MIDI Control…**, then press a pad, key, knob or button. A knob counts when it passes the middle. The same menu removes it. Assignments are kept in the browser, not in the project.
+- To sync with Ableton Live on a Mac, turn on the **IAC Driver** in Audio MIDI Setup. In Live's MIDI settings turn on **Sync** for the IAC output, then choose that port under **Follow Clock** in the timeline's Tempo menu. For the other direction, turn on **Sync** for the IAC input, use **Send Clock**, and turn on **Ext** in Live. Use one direction at a time.
+- A web page can't join Ableton Link, because Link needs the local network directly. Live can be in a Link session and send its MIDI clock to the editor, which then follows the session.
+
 **Publish Stream Value** shares values through `map.*` topics. In the editor, **Send MIDI Control**, **Send MIDI Note**, and **Send Serial Value** use the existing device connections and the **Arm routed hardware output** switch. Preview samples can animate the scene, and routed hardware output requires a live signal. [Stream-reactive sculpture tutorial](../editor/examples/lessons/README.md#drive-a-sculpture-from-a-stream)
 
 Playable HTML and ZIP exports include a **Live inputs** panel when the scene's Logic Nodes or Streams routes refer to a device. Open the export in a supported browser on HTTPS or localhost and connect MIDI or serial there. For MIDI, select the port. For serial, enter your device's baud rate before connecting. Start the camera or microphone from the panel. For MediaPipe, the player selects a tracker based on the graph, and you can change it before starting the camera. Tracking downloads the model and runtime when first enabled. Device connections and permissions are selected again in the published player. Enable **Arm hardware output** in that player to send MIDI or serial commands. [Web Serial requirements](https://developer.chrome.com/docs/capabilities/serial/) · [Web MIDI specification](https://www.w3.org/TR/webmidi/)
@@ -474,7 +481,7 @@ Code and transport share their keys with Artist Model Studio. They work from any
 | Key | Action |
 | --- | --- |
 | **Ctrl+Enter** | Run or update the open code: apply the scene, play the song, save the script. Without code to run, play the timeline |
-| **Ctrl+.** | Pause the song in the open code, or else the timeline |
+| **Ctrl+.** | Pause. Again, back to the beginning |
 | **End**, **Alt+Space** | Play or pause the timeline |
 | **Home** | Back to the start, without stopping |
 | **Shift+Home**, **Alt+Shift+Space** | Stop and go back to the start |

@@ -288,7 +288,7 @@ Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses.
 
 1. Turn on **Walzer** in **File → Add-on Manager…**.
 2. Select an object, open **Add Component** and pick **New Walzer song** or one of six examples.
-3. Press play in the Script panel, or **Cmd/Ctrl+Enter**. **Cmd/Ctrl+.** pauses.
+3. Press play in the Script panel, or **Cmd/Ctrl+Enter**. **Cmd/Ctrl+.** pauses, and again goes back to the beginning.
 
 - **Editing:** the code has Walzer's colors, with a hue for each track, and notes light up as they sound. An edit takes over at the next bar. While the code has an error, the last good version keeps playing.
 - **Timeline:** a song lies on the timeline as a bar. It plays, pauses, loops and scrubs with everything else, and the timeline shows bars and beats. The timeline takes its tempo from the song until you type one, and then the song follows.
