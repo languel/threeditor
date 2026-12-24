@@ -228,6 +228,8 @@ class Keymap {
   if ( id === 'navigationPie' ) return inViewport && ( ! target || !! this.viewFrame );
   if ( id === 'fly' ) return inViewport;
   if ( [ 'favoriteScriptParameters', 'viewportOverlays' ].includes( id ) && target?.closest( '#player' ) ) return true; // Play covers the viewport
+  // The scene's brush keys and tool menu also work over animation curves.
+  if ( id === 'toolPie' && this.editor.timeline?.overCurves || id.startsWith( 'brush' ) && this.editor.timeline?.sculptsCurves ) return true;
   // Timeline shortcuts work over the timeline; frame stepping also over the 3D view, as in Blender.
   if ( [ 'keysCopy', 'keysPaste' ].includes( id ) && this.editor.timeline?.view === 'drivers' ) return false;
   if ( [ 'timelineSelectAll', 'timelineSelectNone', 'timelineInvertSelection' ].includes( id ) && this.editor.timeline?.view === 'drivers' ) return false;
@@ -309,6 +311,7 @@ class Keymap {
   if ( id === 'toggleXRay' ) return e.viewportShading === 'solid';
   const elementSelect = ['selectVertex','selectEdge','selectFace'].includes(id);
   if(!elementSelect&&!['surfacePaintMode','meshEditMode','meshSculptMode','topologyPen','weldPoints','brushSmaller','brushLarger','brushWeaker','brushStronger'].includes(id))return true;
+  if(id.startsWith('brush')&&e.timeline?.sculptsCurves)return true;
   if(!m||e.editWorkspace?.exclusive||e.streams?.playing||e.flyControls?.active||m.gesture||m.drag||e.viewTools.pointer)return false;
   if(elementSelect)return m.editMode&&m.canEdit()&&!e.viewTools.mode&&(!m.isPencilStroke||id==='selectVertex');
   if(id==='topologyPen')return m.canEdit()&&!!m.data.faces?.length;

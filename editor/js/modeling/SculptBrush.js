@@ -38,11 +38,29 @@ export function sculptOppositeLabel( brush ) {
 
 }
 
-function brushWeight( pixel, cursor, radius, strength ) {
+export function brushWeight( pixel, cursor, radius, strength ) {
 
 	if ( ! pixel ) return 0;
 	const t = Math.max( 0, 1 - Math.hypot( cursor[ 0 ] - pixel[ 0 ], cursor[ 1 ] - pixel[ 1 ] ) / radius );
 	return strength * t * t * ( 3 - 2 * t );
+
+}
+
+// How far a brush moves a point, in pixels, for the brushes that move points on their own (all but Smooth and
+// Relax). The 3D view, outlines and animation curves share it. step is the pointer's movement; invert is -1 for
+// a brush that Cmd runs backwards.
+export function brushOffset( tool, pixel, cursor, step, weight, radius, invert = 1 ) {
+
+	if ( tool === 'pinch' ) return cursor.map( ( value, axis ) => ( value - pixel[ axis ] ) * weight * invert * .18 );
+	if ( tool === 'jitter' ) return [ 0, 0 ].map( () => ( Math.random() - .5 ) * radius * .12 * weight );
+	if ( tool === 'twist' ) {
+
+		const angle = invert * weight * .035 * ( Math.hypot( ...step ) + 2 );
+		const x = pixel[ 0 ] - cursor[ 0 ], y = pixel[ 1 ] - cursor[ 1 ];
+		return [ x * ( Math.cos( angle ) - 1 ) - y * Math.sin( angle ), y * ( Math.cos( angle ) - 1 ) + x * Math.sin( angle ) ];
+
+	}
+	return step.map( value => value * weight );
 
 }
 
@@ -71,8 +89,8 @@ function rdp( indices, pixels, tolerance ) {
 //
 // Simplify: fewer points under the brush, same shape. Where the brush is strong, runs of points are reduced
 // with Ramer–Douglas–Peucker; the tolerance (in pixels) grows with the strength. Points without a pixel (behind
-// the camera) and the ends of an open stroke are kept.
-export function simplifyStations( pixels, cursor, radius, strength, closed ) {
+// the camera) and the ends of an open stroke are kept. near( index ) can say which points the brush is on.
+export function simplifyStations( pixels, cursor, radius, strength, closed, near = index => brushWeight( pixels[ index ], cursor, radius, 1 ) >= .25 ) {
 
 	const tolerance = radius * .12 * strength;
 	const stations = [];
@@ -85,7 +103,7 @@ export function simplifyStations( pixels, cursor, radius, strength, closed ) {
 	};
 	pixels.forEach( ( pixel, index ) => {
 
-		const keep = ! pixel || ! closed && ( index === 0 || index === pixels.length - 1 ) || brushWeight( pixel, cursor, radius, 1 ) < .25;
+		const keep = ! pixel || ! closed && ( index === 0 || index === pixels.length - 1 ) || ! near( index );
 		if ( keep ) { flush(); stations.push( index ); } else run.push( index );
 
 	} );

@@ -1,4 +1,4 @@
-import { curveBrushes, sculptModifiers, sculptOppositeLabel } from './SculptBrush.js?v=resample-curve';
+import { curveBrushes, sculptModifiers, sculptOppositeLabel } from './SculptBrush.js?v=curve-sculpt';
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
@@ -14,7 +14,7 @@ import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-secti
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { sculptMask } from './MaskSculpt.js?v=resample-curve';
+import { sculptMask } from './MaskSculpt.js?v=curve-sculpt';
 import { closestPointOnSegment, fitDrawingContour, insertContourPoint, segmentCount } from './Contour.js';
 
 // Grab needs a 3D view's hit testing; every other curve brush works on 2D outlines.

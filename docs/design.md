@@ -14,7 +14,8 @@ These are the rules the editor's interface follows. Use them when you change the
 4. **One setting, one home, shown where it helps.** A setting has a single source of truth (the config key or `userData` path) and can appear in several places at once: the toolbar, a sidebar panel, Properties. They read and write the same value, so they never disagree. Don't duplicate a control into a second menu when the toolbar or sidebar already has it.
 5. **Everything you can set, you can key.** Numeric and boolean fields on objects and the scene show a key diamond and can be animated or driven. This includes add-on fields.
 6. **Quiet until needed.** Panels for rarely changed settings start collapsed. Options that don't apply to the current selection or tool are hidden, not disabled. Pointer focus doesn't draw rings; keyboard focus does.
-7. **No browser popup windows.** Renders, video renders and projector output open in a full layer over the editor (`OutputLayer.js`), closed with Escape or ×, with double-click for fullscreen. Browsers block or hide popups, and the in-app browser hides them entirely.
+7. **Points, curves and surfaces share their tools.** A tool belongs to a kind of element, not to an editor. A brush that shapes a Pencil stroke shapes an outline in the 2D editors and an animation curve too, with the same name, glyph, radius, strength and modifier keys. Before building a tool for one editor, look for the one that already works on that kind of element. A new kind of curve needs only an adapter that maps its points to pixels and back; `CurveSculpt.js` is an example. Leave out a tool only where it can't mean anything, and say why in the code.
+8. **No browser popup windows.** Renders, video renders and projector output open in a full layer over the editor (`OutputLayer.js`), closed with Escape or ×, with double-click for fullscreen. Browsers block or hide popups, and the in-app browser hides them entirely.
 
 ## Layout
 

@@ -5,7 +5,7 @@ import { elementKey, selectionCandidates, applySelection, connectedSelection, ed
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
 import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
 import { separateMesh } from './MeshSeparation.js';
-import { meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=resample-curve';
+import { brushOffset, meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=curve-sculpt';
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=user-data-section-2';
@@ -2894,16 +2894,7 @@ export class ModelViewport {
 		}
 		const movement = ! [ 'smooth', 'relax' ].includes( tool ) && ( ( point, pixel, weight ) => {
 
-			let offset = step.map( value => value * weight );
-			if ( tool === 'pinch' ) offset = cursor.map( ( value, axis ) => ( value - pixel[ axis ] ) * weight * invert * .18 );
-			if ( tool === 'jitter' ) offset = [ 0, 0 ].map( () => ( Math.random() - .5 ) * this.brushRadius * .12 * weight );
-			if ( tool === 'twist' ) {
-
-				const angle = invert * weight * .035 * ( Math.hypot( ...step ) + 2 );
-				const x = pixel[ 0 ] - cursor[ 0 ], y = pixel[ 1 ] - cursor[ 1 ];
-				offset = [ x * ( Math.cos( angle ) - 1 ) - y * Math.sin( angle ), y * ( Math.cos( angle ) - 1 ) + x * Math.sin( angle ) ];
-
-			}
+			const offset = brushOffset( tool, pixel, cursor, step, weight, this.brushRadius, invert );
 			const a = this.pointerWorld( left + pixel[ 0 ], top + pixel[ 1 ], target.plane );
 			const b = this.pointerWorld( left + pixel[ 0 ] + offset[ 0 ], top + pixel[ 1 ] + offset[ 1 ], target.plane );
 			if ( ! a || ! b ) return point;

@@ -24,7 +24,8 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { createCurveEditor } from './animation/CurveEditor.js';
+import { createCurveEditor } from './animation/CurveEditor.js?v=curve-sculpt';
+import { animationBrushes } from './animation/CurveSculpt.js?v=curve-sculpt';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
@@ -118,6 +119,7 @@ function Animation( editor ) {
 	let view = null, viewFrame = 0; // the zoomed and panned part of the timeline; null fits it all
 	let selection, channel, keyTime, draft, lastFrame;
 	let strips = new Set(); // every clip selected in the Timeline and Nonlinear views; selection is the active one
+	let curves; // the Curve Editor
 	let copiedStrips, trackRows = []; // the Timeline view's channel rows as drawn: { entry, track, lane }
 	let mode = 'timeline';
 	let keySelection = new Map(), copiedKeys, dopeRoot, dopeKey; // the selected keys, and the Dope Sheet's rows
@@ -473,6 +475,74 @@ function Animation( editor ) {
 		}
 
 	}, { chevron: false } );
+	// The scene's sculpt brush, on animation curves. Turning it on or off in the scene, or picking another
+	// brush there, does the same here. This view can also use it alone. Radius and strength are the scene's.
+	let brushOn = false, curveBrush = 'grab', sceneBrush = '';
+	const brushSettings = () => editor.modeling;
+	const sculpting = group( 'scene-timeline-pair' );
+	const sculptToggle = button( sculpting, 'Sculpt brush', () => {
+
+		useBrush( brushOn ? '' : curveBrush );
+		sculptToggle.blur(); // Shift+Space opens the tool menu next
+
+	}, 'sculptTool' );
+	sculptToggle.classList.add( 'scene-timeline-brush' );
+	menuButton( sculpting, 'Sculpt brush settings', ui => {
+
+		const model = brushSettings();
+		ui.rows( animationBrushes, id => brushOn && curveBrush === id, useBrush );
+		ui.number( 'Radius', model.brushRadius, radius => setBrush( 'brushRadius', radius ), { min: 5, max: 250, unit: 'px' } );
+		ui.number( 'Strength', model.brushStrength, strength => setBrush( 'brushStrength', strength ), { min: .01, max: 1, step: .05 } );
+
+	}, { glyph: 'down', chevron: false } );
+
+	function setBrush( key, value ) {
+
+		brushSettings()[ key ] = value;
+		editor.viewTools.refreshWorkspace();
+		editor.updateToolProperties?.( true );
+		syncBrush();
+
+	}
+
+	// No id goes back to selecting keys.
+	function useBrush( id ) {
+
+		const model = brushSettings();
+		brushOn = !! id;
+		if ( id ) {
+
+			curveBrush = id;
+			if ( model.isSculpting && model.sculptBrushes.some( ( [ brush ] ) => brush === id ) ) {
+
+				model.setBrush( id );
+				editor.updateToolProperties?.( true );
+
+			}
+
+		}
+		syncBrush();
+
+	}
+
+	function syncBrush() {
+
+		const model = brushSettings(), scene = model?.isSculpting ? model.brush : '';
+		if ( scene !== sceneBrush ) {
+
+			sceneBrush = scene;
+			brushOn = !! scene;
+			if ( animationBrushes.some( ( [ id ] ) => id === scene ) ) curveBrush = scene;
+			else if ( scene === 'relax' ) curveBrush = 'smooth';
+
+		}
+		sculptToggle.setAttribute( 'aria-pressed', String( brushOn ) );
+		const [ , label ] = animationBrushes.find( ( [ id ] ) => id === curveBrush );
+		sculptToggle.title = `Sculpt brush · ${ label } · Shift smooths, ${ /Mac/.test( navigator.platform ) ? '⌘' : 'Ctrl' } does the opposite`;
+		curves?.drawBrush();
+
+	}
+
 	const keyFilter = element( 'input', bar );
 	keyFilter.type = 'search';
 	keyFilter.placeholder = 'Filter channels';
@@ -551,7 +621,7 @@ function Animation( editor ) {
 	const status = element( 'output', bar );
 	status.className = 'scene-timeline-status';
 	status.setAttribute( 'aria-live', 'polite' );
-	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, modifierMenu, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
+	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, modifierMenu, sculpting, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
 		frame.parentElement, range, fps.parentElement, addClipButton, readout, status );
 
 	function notice( text ) {
@@ -1229,7 +1299,13 @@ function Animation( editor ) {
 		move: edit => editKeys( edit.scale === undefined ? 'Move keyframes' : 'Stretch keyframes', ( doc, keys ) => moveKeys( doc, keys, { ...edit, snap: edit.scale !== undefined } ) )
 	} );
 
-	const curves = createCurveEditor( lanes, {
+	curves = createCurveEditor( lanes, {
+		brush: () => brushOn && { tool: curveBrush, radius: brushSettings().brushRadius, strength: brushSettings().brushStrength },
+		sculpt: edits => modify( 'Sculpt animation curves', doc => {
+
+			for ( const { strip, channel, keys } of edits ) clipTracks( doc, findStrip( doc, strip ) ).find( track => targetId( track.target ) === channel ).keys = keys;
+
+		} ),
 		select: ( groups, how, row ) => {
 
 			selectKeys( groups, how, row );
@@ -1604,7 +1680,8 @@ function Animation( editor ) {
 		keyFilter.hidden = ! showsKeys();
 		keyMenu.hidden = ! showsKeys() && mode !== 'timeline';
 		boxSelect.disarm();
-		modifierMenu.hidden = mode !== 'curves';
+		modifierMenu.hidden = sculpting.hidden = mode !== 'curves';
+		syncBrush();
 		lanes.hidden = headAnchor.hidden = mode === 'drivers';
 		// Drivers has no channel column, so the chooser moves to the bar.
 		if ( mode === 'drivers' ) params.prepend( chooser.button );
@@ -2848,6 +2925,17 @@ function Animation( editor ) {
 		plant: ( ids, options ) => editor.timeline.edit( 'Plant feet', doc => plantStrips( doc, ids, runtime, MathUtils.generateUUID, options ) ),
 		sources: stripSources,
 		get curves() { return curves; },
+		// For the scene's tools: is the pointer over animation curves, and does the brush work there?
+		get overCurves() { return mode === 'curves' && curves.hovered; },
+		get sculptsCurves() { return brushOn && this.overCurves; },
+		syncBrush, useBrush,
+		toolPie() {
+
+			if ( ! this.overCurves ) return;
+			return { label: 'Curve tool', choices: [ [ 'Select', 'toolSelect', () => useBrush( '' ), ! brushOn ],
+				...animationBrushes.map( ( [ id, label, glyph ] ) => [ label, glyph, () => useBrush( id ), brushOn && curveBrush === id ] ) ] };
+
+		},
 		trace, // reads where objects are at other times
 		read: target => timelineBinding( context, target )?.read(), objectOf: uuid => context.object( uuid ),
 		commands: {

@@ -1,4 +1,4 @@
-import { atStations, resampleStations, sculptNeighbors, sculptPoints, simplifyStations } from './SculptBrush.js?v=resample-curve';
+import { atStations, brushOffset, resampleStations, sculptNeighbors, sculptPoints, simplifyStations } from './SculptBrush.js?v=curve-sculpt';
 import { closestPointOnSegment, interpolatePoint, segmentCount } from './Contour.js';
 
 // One pass of a brush over a 2D outline (points in pixels), with the same brushes and modifiers as
@@ -29,16 +29,8 @@ export function sculptMask( points, cursor, delta, radius, tool, strength = 1, c
 	const neighbors = smoothing ? sculptNeighbors( { kind: 'shape', points: refined, closed } ) : null;
 	const move = smoothing ? null : ( point, pixel, weight ) => {
 
-		if ( tool === 'pinch' ) return point.map( ( value, axis ) => value + ( cursor[ axis ] - value ) * .25 * weight * invert );
-		if ( tool === 'jitter' ) return point.map( value => value + ( Math.random() - .5 ) * radius * .12 * weight );
-		if ( tool === 'twist' ) {
-
-			const angle = invert * weight * .035 * ( Math.hypot( ...delta ) + 2 );
-			const x = point[ 0 ] - cursor[ 0 ], y = point[ 1 ] - cursor[ 1 ];
-			return [ cursor[ 0 ] + x * Math.cos( angle ) - y * Math.sin( angle ), cursor[ 1 ] + x * Math.sin( angle ) + y * Math.cos( angle ) ];
-
-		}
-		return point.map( ( value, axis ) => value + delta[ axis ] * weight );
+		const offset = brushOffset( tool, pixel, cursor, delta, weight, radius, invert );
+		return point.map( ( value, axis ) => value + offset[ axis ] );
 
 	};
 	return sculptPoints( refined, refined, cursor, radius, strength * ( smoothing ? .5 : 1 ), { tool, neighbors, move } );

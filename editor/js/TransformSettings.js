@@ -425,6 +425,8 @@ export function addTransformSettings( editor, toolbar ) {
 		}
 		dialog.classList.remove( 'transform-panel-dialog' );
 		redraw = () => {};
+		// Over animation curves the tool pie opens where the pointer is, as in the viewport.
+		const overCurves = kind === 'tool' && editor.timeline?.overCurves && editor.keymap.pointer;
 		const choices = definition.choices( pane );
 		if ( ! choices.length ) return;
 		if ( dropdown ) {
@@ -557,7 +559,7 @@ export function addTransformSettings( editor, toolbar ) {
 			const frame = kind === 'navigation' && layout.frames.find( frame => frame.key === pane );
 			const rect = frame ? layout.clientRect( frame ) : layout.viewport.getBoundingClientRect();
 			const origin = frame && editor.keymap.viewFrame?.key === pane ? editor.keymap.pointer : null;
-			const [ x, y ] = ( frame ? origin && [ origin.x, origin.y ] : pointer ) ||
+			const [ x, y ] = ( frame ? origin && [ origin.x, origin.y ] : overCurves ? [ overCurves.x, overCurves.y ] : pointer ) ||
 				[ rect.left + rect.width / 2, rect.top + rect.height / 2 ];
 			const clamp = ( value, size, half ) => Math.max( Math.min( half, size / 2 ), Math.min( value, size - half ) );
 			dialog.style.left = clamp( x, window.innerWidth, bounds.width / 2 ) + 'px';

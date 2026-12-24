@@ -8,7 +8,7 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=live-simplify';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanView } from '../ViewportShading.js?v=overlays';
-import { formatCombo } from '../Keymap.js?v=timeline-select';
+import { formatCombo } from '../Keymap.js?v=curve-sculpt';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=adjust-panel';
 import * as THREE from 'three';
@@ -20,7 +20,7 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=smooth-simplify';
+import { openMaskEditor } from './MaskEditor.js?v=curve-sculpt';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from '../TransformOptions.js?v=pivots-1';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
@@ -602,6 +602,7 @@ export class ViewportTools {
 		this.sculptButton.disabled = edit ? ! model.canEdit() || ! model.data?.points.length : ! this.editor.selected;
 		this.editor.viewportSidebar?.refresh();
 		this.editor.primitiveAdjustment?.refresh();
+		this.editor.timeline?.syncBrush();
 		this.editor.updateToolProperties?.();
 		if ( ! edit || this.mode ) return;
 		for ( const { label, glyph, run, disabled, pressed } of model.actions() ) {
@@ -641,6 +642,7 @@ export class ViewportTools {
 				field.value = model[ key ] = THREE.MathUtils.clamp( field.valueAsNumber || fallback, minimum, maximum );
 				if ( detail ) this.refreshWorkspace();
 				else this.editor.updateToolProperties?.( true );
+				this.editor.timeline?.syncBrush();
 
 			};
 
@@ -1019,6 +1021,8 @@ export class ViewportTools {
 	toolPie() {
 
 		const editor = this.editor, model = editor.modeling;
+		const curvePie = editor.timeline?.toolPie(); // the pointer is over animation curves
+		if ( curvePie ) return curvePie;
 		const refreshBrush = () => {
 
 			for ( const palette of [ 'quickPencilPalette', 'detailPencilPalette', 'quickPaintPalette', 'detailPaintPalette' ] ) this[ palette ]?.refresh();
@@ -1292,21 +1296,21 @@ export class ViewportTools {
 
 	resizeBrush( factor ) {
 
-		const model = this.editor.modeling;
-		if ( this.mode === 'pencil' ) {
+		const model = this.editor.modeling, curves = this.editor.timeline?.sculptsCurves;
+		if ( ! curves && this.mode === 'pencil' ) {
 
 			const brush = pencilBrush( this.editor );
 			const next = Math.round( brush.size * factor );
 			brush.size = THREE.MathUtils.clamp( next === brush.size ? next + Math.sign( factor - 1 ) : next, 1, 256 );
 			this.buildOptions();
 
-		} else if ( this.mode === 'paint' ) {
+		} else if ( ! curves && this.mode === 'paint' ) {
 
 			const next = Math.round( this.brush.size * factor );
 			this.brush.size = THREE.MathUtils.clamp( next === this.brush.size ? next + Math.sign( factor - 1 ) : next, 1, 256 );
 			this.buildOptions();
 
-		} else if ( ( model.brush && model.brush !== 'freehand' || model.selectionTool === 'circle' ) ) {
+		} else if ( curves || model.brush && model.brush !== 'freehand' || model.selectionTool === 'circle' ) {
 
 			model.brushRadius = THREE.MathUtils.clamp( Math.round( model.brushRadius * factor ), 5, 250 );
 			this.refreshWorkspace();
@@ -1320,19 +1324,19 @@ export class ViewportTools {
 
 	adjustBrushStrength( delta ) {
 
-		const model = this.editor.modeling;
-		if ( this.mode === 'pencil' ) {
+		const model = this.editor.modeling, curves = this.editor.timeline?.sculptsCurves;
+		if ( ! curves && this.mode === 'pencil' ) {
 
 			const brush = pencilBrush( this.editor );
 			brush.strength = Math.round( THREE.MathUtils.clamp( brush.strength + delta, .01, 1 ) * 100 ) / 100;
 			this.buildOptions();
 
-		} else if ( this.mode === 'paint' ) {
+		} else if ( ! curves && this.mode === 'paint' ) {
 
 			this.brush.opacity = Math.round( THREE.MathUtils.clamp( this.brush.opacity + delta, .01, 1 ) * 100 ) / 100;
 			this.buildOptions();
 
-		} else if ( model.brush && model.brush !== 'freehand' ) {
+		} else if ( curves || model.brush && model.brush !== 'freehand' ) {
 
 			model.brushStrength = Math.round( THREE.MathUtils.clamp( model.brushStrength + delta, .01, 1 ) * 100 ) / 100;
 			this.refreshWorkspace();

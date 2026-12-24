@@ -1,5 +1,7 @@
 import { clipScale, clipSourceTime, clipTracks, handleSlope, targetId } from '../../../engine/animation/TimelineData.js';
 import { curveParts, curveUnit, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
+import { sculptModifiers } from '../modeling/SculptBrush.js?v=curve-sculpt';
+import { sculptTrack } from './CurveSculpt.js?v=curve-sculpt';
 import { firstAt, sceneTimes } from './DopeRows.js';
 
 const COLORS = [ '#f0605d', '#7fcb5c', '#5a9cf5', '#e0c050' ];
@@ -26,7 +28,9 @@ function excerpt( doc, rows ) {
 // Press a point to select it, Shift adds, drag moves in time and value (Shift
 // while dragging keeps to one axis), and a drag from empty space selects with
 // a box. Bézier points show handles. Ctrl+click on a curve adds a key.
-export function createCurveEditor( scroller, { select, activate, edit, move, turn, insert, snap, busy } ) {
+// While brush() gives { tool, radius, strength }, a drag sculpts the curves shown
+// instead, with the scene's brushes and modifier keys.
+export function createCurveEditor( scroller, { select, activate, edit, move, turn, insert, snap, busy, brush, sculpt } ) {
 
 	const dom = document.createElement( 'div' );
 	dom.className = 'dope-sheet curve-editor';
@@ -38,7 +42,11 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 	canvas.setAttribute( 'role', 'img' );
 	const playhead = lane.appendChild( document.createElement( 'span' ) );
 	playhead.className = 'scene-timeline-playhead';
+	const ring = lane.appendChild( document.createElement( 'span' ) ); // radius outside, strength inside, as in the scene
+	ring.className = 'curve-editor-brush';
+	ring.appendChild( document.createElement( 'span' ) );
 	const open = new Map(), hidden = new Set();
+	let hover = null; // the pointer over the curves, in client coordinates
 	let state, shown = new Set(), range = null, fitted = { low: - 1, high: 1 }, preview = null, box = null;
 	let points = [], handles = [], curves = [], chosenParts = new Map(), partsOwner;
 
@@ -373,10 +381,96 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 	};
 
+	function drawBrush() {
+
+		const now = hover && state && brush();
+		ring.hidden = ! now;
+		if ( ! now ) return;
+		const rect = canvas.getBoundingClientRect();
+		ring.style.left = hover[ 0 ] - rect.left + 'px';
+		ring.style.top = hover[ 1 ] - rect.top + 'px';
+		ring.style.width = ring.style.height = 2 * now.radius + 'px';
+		ring.firstChild.style.width = ring.firstChild.style.height = 2 * Math.max( 2, now.radius * now.strength ) + 'px';
+
+	}
+
+	function sculptStroke( event ) {
+
+		if ( ! range || range.auto ) range = { ...fitted }; // the view holds still from stroke to stroke
+		const rect = canvas.getBoundingClientRect(), place = event => [ event.clientX - rect.left, event.clientY - rect.top ];
+		// Strips that share an action share its tracks, so each is sculpted once.
+		const rows = shownRows().filter( row => row.track.keys.length ), tracks = new Map( rows.map( row => [ row.track, row.track ] ) );
+		const partsIn = row => curveParts( row.track ).filter( part => ! hidden.has( row.id + '\n' + partIndex( part ) ) );
+		const view = { x: toX, y: toY, time: toTime, value: toValue, fps: state.doc.fps };
+		let last = place( event ), grabbed = null;
+		canvas.setPointerCapture( event.pointerId );
+
+		const step = drag => {
+
+			hover = [ drag.clientX, drag.clientY ];
+			const { tool: chosen, radius, strength } = brush() ?? {}, cursor = place( drag );
+			if ( ! chosen ) return;
+			const { tool, invert } = sculptModifiers( chosen, drag );
+			// Grab carries the points it started on. Other brushes pick up new ones on the way.
+			if ( tool !== 'grab' ) grabbed = null;
+			else grabbed ??= { tracks: new Map( tracks ), cursor: last };
+			const from = grabbed ? grabbed.cursor : last, by = cursor.map( ( value, axis ) => value - from[ axis ] );
+			if ( grabbed ) for ( const [ key, track ] of grabbed.tracks ) tracks.set( key, track );
+			for ( const row of rows ) {
+
+				const track = tracks.get( row.track );
+				const keys = sculptTrack( track, row.clip, partsIn( row ), view, { tool, invert, cursor: grabbed ? from : cursor, step: by, radius, strength: strength * ( drag.pointerType === 'pen' ? drag.pressure || .5 : 1 ) } );
+				if ( keys ) tracks.set( row.track, { ...track, keys } );
+
+			}
+			last = cursor;
+			preview = new Map( rows.filter( row => tracks.get( row.track ) !== row.track ).map( row => {
+
+				const track = tracks.get( row.track );
+				return [ row.id, { clip: row.clip, track, times: sceneTimes( row.clip, track.keys.map( key => key.time ) ), chosen: ( key, part ) => isChosen( row, key.time, part ) } ];
+
+			} ) );
+			drawBrush();
+			draw();
+
+		};
+		const finish = () => {
+
+			canvas.onpointermove = canvas.onpointerup = canvas.onpointercancel = null;
+			window.removeEventListener( 'keydown', cancel, true );
+			preview = null;
+
+		};
+		const cancel = event => {
+
+			if ( event.type === 'keydown' && event.key !== 'Escape' ) return;
+			event.preventDefault();
+			event.stopPropagation();
+			finish();
+			draw();
+
+		};
+		canvas.onpointermove = step;
+		canvas.onpointercancel = cancel;
+		canvas.onpointerup = () => {
+
+			finish();
+			const changed = rows.filter( ( row, i ) => tracks.get( row.track ) !== row.track && rows.findIndex( other => other.track === row.track ) === i );
+			if ( changed.length ) sculpt( changed.map( row => ( { strip: row.clip.id, channel: row.channel, keys: tracks.get( row.track ).keys } ) ) );
+			draw();
+
+		};
+		window.addEventListener( 'keydown', cancel, true );
+		step( event );
+
+	}
+
 	canvas.addEventListener( 'pointerdown', event => {
 
 		if ( event.button !== 0 || busy() || ! state ) return;
 		event.preventDefault();
+		document.activeElement?.blur(); // so that Space and other keys reach the curves
+		if ( brush() ) return sculptStroke( event );
 		const rect = canvas.getBoundingClientRect(), place = event => [ event.clientX - rect.left, event.clientY - rect.top ];
 		const [ x, y ] = place( event ), extend = event.shiftKey, remove = event.ctrlKey || event.metaKey;
 		const handle = nearest( handles, x, y ), found = ! handle && nearest( points, x, y );
@@ -460,15 +554,26 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 	} );
 	canvas.addEventListener( 'pointermove', event => {
 
+		hover = [ event.clientX, event.clientY ];
+		drawBrush();
 		if ( canvas.onpointermove || ! state ) return;
+		if ( brush() ) return canvas.style.cursor = 'crosshair';
 		const rect = canvas.getBoundingClientRect(), at = [ event.clientX - rect.left, event.clientY - rect.top ];
 		canvas.style.cursor = nearest( handles, ...at ) || nearest( points, ...at ) ? 'move' : 'crosshair';
 
 	} );
+	canvas.addEventListener( 'pointerleave', () => {
+
+		hover = null;
+		drawBrush();
+
+	} );
+	drawBrush();
 	new ResizeObserver( () => draw() ).observe( scroller );
 
 	return {
-		dom, draw,
+		dom, draw, drawBrush,
+		get hovered() { return !! hover && dom.isConnected; },
 		list,
 		fit() {
 
