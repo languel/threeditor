@@ -257,7 +257,9 @@ A track can carry `modifiers`, set with `setModifiers( doc, stripId, targetId( t
 
 `plantFeet( doc, rig, runtime, { start, end, id, limit } )` keeps the feet of a two-legged figure from sliding while they are on the floor, and `plantStrips( doc, ids, runtime, makeId )` does it for the time that some strips cover. The corrections go on a combining strip marked `plants: rig uuid`, which another run replaces. `chainStrips` removes it, because moved phrases no longer fit it.
 
-`smoothKeys( doc, keys, { amount, size } )` pulls keys toward the average within `size` seconds on each side, or pushes them away when `amount` is negative. `simplifyKeys( doc, keys, { angle, distance } )` removes keys that straight interpolation recreates.
+`smoothKeys( doc, keys, { amount, size } )` pulls keys toward the average within `size` seconds on each side, or pushes them away when `amount` is negative. `relaxKeys( doc, keys, { amount } )` evens the speed: keys slide along the path they are on, and their times and the ends stay. `simplifyKeys( doc, keys, { angle, distance, round } )` removes keys that straight interpolation recreates, or with `round`, keys that a smooth curve through the others recreates.
+
+`loopStrips( doc, ids, { mode, blend } )` makes strips repeat without a jump, on every keyed channel. `mode` is `end` (the end moves to meet the start), `start`, `middle` or `mirror`, which adds the motion again backwards and doubles the strip. Recorded motion bends over `blend` seconds to match in value and speed. A channel with only a few keys changes just its first or last one. It returns how many channels it changed.
 
 `findKeys( doc, { strips, channels?, from?, to? } )` chooses keys by scene time. Pass what it returns to `moveKeys( doc, keys, { offset, scale, pivot } )`, `setKeyStyle`, `copyKeys` or `deleteKeys`, and paste a copy with `pasteKeys( doc, copied, time )`. To edit captured motion, `bakeAnimation( object, clip, { angle, distance } )` returns keyed tracks without the samples that interpolation recreates, and `bakeStrip( doc, id, tracks )` puts them on the strip.
 

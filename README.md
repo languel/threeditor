@@ -26,7 +26,7 @@ For a smaller example, start with **A spinning cube** under **File → Examples 
 
 - [Editor and modeling reference](docs/editor-reference.md) covers the interface, examples, assets, materials, and modeling tools.
 - [Projection mapping](docs/projection-mapping.md) covers projectors, masks, alignment, and output. See also the [captured spaces examples](editor/examples/gallery/README.md).
-- [Scripting, animation, devices, and publishing](docs/interactive-scenes.md) covers scripts, the timeline, inputs, and export formats.
+- [Scripting, animation, devices, and publishing](docs/interactive-scenes.md) covers scripts, the timeline, editing motion as curves in the scene, seamless loops, inputs, and export formats.
 - [Add-ons and projects](docs/addons.md) covers extending threeditor with add-ons, keeping a project in a folder, and presenting it as an app, installation, or experience. Try the [Shrinkwrap add-on](addons/shrinkwrap.js).
 - [Design principles](docs/design.md) covers how the interface is laid out and why: Blender conventions, the N sidebar, menus, sizes and wording.
 - [Engine](engine/ENGINE.md) covers running, recording, and playing back scenes inside your own three.js app. Try the [embed demo](https://languel.github.io/threeditor/demos/engine-embed/).
