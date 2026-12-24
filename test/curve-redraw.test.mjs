@@ -60,6 +60,51 @@ test( 'On a closed curve the stroke replaces the side it was drawn on', () => {
 
 } );
 
+// Open, with its two ends 20 pixels apart at the right.
+const almost = Array.from( { length: 61 }, ( _, i ) => { const a = .1 + ( 2 * Math.PI - .2 ) * i / 60; return [ 100 * Math.cos( a ), 100 * Math.sin( a ) ]; } );
+const arc = ( from, to, out = 0 ) => Array.from( { length: 31 }, ( _, i ) => { const a = from + ( to - from ) * i / 30, r = 100 + out * Math.sin( Math.PI * i / 30 ); return [ r * Math.cos( a ), r * Math.sin( a ) ]; } );
+
+test( 'Near the gap of an almost closed curve, the stroke stays on the end it began on', () => {
+
+	// From 60 degrees before the last point, up to and past the first point.
+	for ( let end = 5.5; end < 6.8; end += .05 ) for ( const out of [ 0, 25 ] ) {
+
+		const { from, to } = redrawStretch( almost, false, arc( 5.2, end, out ) );
+		assert.ok( from > 45 && to > from, `to ${ end.toFixed( 2 ) }: ${ from } to ${ to }` );
+
+	}
+	// The same from the other side.
+	for ( let end = .8; end > - .5; end -= .05 ) {
+
+		const { from, to } = redrawStretch( almost, false, arc( 1.1, end, 10 ) );
+		assert.ok( from < to && to < 15, `to ${ end.toFixed( 2 ) }: ${ from } to ${ to }` );
+
+	}
+
+} );
+
+test( 'A closed curve has no such place, and a stroke can still redraw almost all of a curve', () => {
+
+	const circle = almost.slice( 0, - 1 );
+	for ( let end = 5.5; end < 6.8; end += .05 ) {
+
+		const { from, to } = redrawStretch( circle, true, arc( 5.2, end, 15 ) );
+		assert.ok( to - from < 20 );
+
+	}
+	const { from, to } = redrawStretch( almost, false, arc( .15, 6.1, 30 ) );
+	assert.ok( from < 2 && to > 58 );
+
+} );
+
+test( 'A line across a bend cuts it off', () => {
+
+	const hairpin = [ ...Array.from( { length: 20 }, ( _, i ) => [ i * 10, 0 ] ), ...Array.from( { length: 20 }, ( _, i ) => [ 190 - i * 10, 60 ] ) ];
+	const { from, to } = redrawStretch( hairpin, false, Array.from( { length: 11 }, ( _, i ) => [ 120, i * 6 ] ) );
+	assert.ok( Math.abs( from - 12 ) < .1 && Math.abs( to - 27 ) < .1 );
+
+} );
+
 // 10 frames a second, 10 pixels a frame and 100 pixels a unit, with y down.
 const view = { x: at => at * 100, y: value => - value * 100, time: x => x / 100, value: y => - y / 100, fps: 10 };
 const clip = { id: 'a', start: 0, duration: 4, tracks: [] };

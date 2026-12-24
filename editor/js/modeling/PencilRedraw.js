@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { segmentCount } from './Contour.js';
-import { pointAt, redrawStretch, spliceStretch, strokeFractions } from './CurveRedraw.js';
+import { pointAt, redrawStretch, spliceStretch, strokeFractions } from './CurveRedraw.js?v=redraw-ends';
 import { outlinePoints, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
 import { modifierStackCommands } from './Modifiers.js?v=user-data-section-2';
 import { simplifyPencilStroke, smoothPencilStroke } from './PencilStroke.js?v=pencil-placement';

@@ -1,6 +1,6 @@
 import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=live-simplify';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js';
+import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=redraw-ends';
 import { modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
@@ -9,7 +9,7 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=live-simplify';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanView } from '../ViewportShading.js?v=overlays';
-import { formatCombo } from '../Keymap.js?v=curve-redraw';
+import { formatCombo } from '../Keymap.js?v=redraw-ends';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
 import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=adjust-panel';
 import * as THREE from 'three';

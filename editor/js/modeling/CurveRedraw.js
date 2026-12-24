@@ -21,6 +21,23 @@ export function nearestPlace( line, closed, pixel ) {
 
 }
 
+// Every place where the curve comes near a pixel and goes away again. Curves
+// that turn back or almost close have several.
+function nearPlaces( line, closed, pixel ) {
+
+	const count = segmentCount( line, closed );
+	const near = Array.from( { length: count }, ( _, i ) => {
+
+		const { fraction, distance } = closestPointOnSegment( pixel, line[ i ], line[ ( i + 1 ) % line.length ] );
+		return { place: closed ? ( i + fraction ) % count : i + fraction, distance };
+
+	} );
+	const away = i => ( closed ? near[ ( i + count ) % count ] : near[ i ] )?.distance ?? Infinity;
+	const places = near.filter( ( { distance }, i ) => distance < away( i - 1 ) && distance <= away( i + 1 ) );
+	return places.length ? places : [ nearestPlace( line, closed, pixel ) ]; // the middle of a circle is near nothing more than the rest
+
+}
+
 export function pointAt( line, closed, place ) {
 
 	const count = segmentCount( line, closed );
@@ -60,42 +77,51 @@ export function meetEnds( points, start, end ) {
 
 }
 
-// The stretch of a curve that a drawn line replaces: from the place nearest its
-// start to the place nearest its end, never more. Past the end of an open curve
-// the line makes it longer. drawn comes back in the curve's direction, and on a
-// closed curve to can pass the last point.
+// The stretch of a curve that a drawn line replaces: the one the line stays
+// closest to from start to end. Being near another part of the curve is not
+// enough, so a line drawn at one end of an almost closed curve doesn't jump to
+// the other end. Past the end of an open curve the line makes it longer. drawn
+// comes back in the curve's direction, and on a closed curve to can pass the
+// last point.
 export function redrawStretch( line, closed, drawn ) {
 
-	const count = segmentCount( line, closed ), backward = drawn.slice().reverse();
-	const first = nearestPlace( line, closed, drawn[ 0 ] ), last = nearestPlace( line, closed, drawn.at( - 1 ) );
-	let from = first.place, to = last.place, reversed = to < from;
-	if ( closed ) {
+	const count = segmentCount( line, closed ), backward = drawn.slice().reverse(), open = place => ! closed && ( place === 0 || place === count );
+	const forwardAt = strokeFractions( drawn ), backwardAt = strokeFractions( backward );
+	// Joining the curve from far away costs. Going past an open end doesn't.
+	const reach = pixel => nearPlaces( line, closed, pixel ).map( ( { place, distance } ) => ( { place, distance, cost: open( place ) ? 0 : 3 * Math.max( 0, distance - JOIN / 2 ) } ) )
+		.sort( ( a, b ) => a.cost - b.cost || a.distance - b.distance ).slice( 0, 8 );
+	const starts = reach( drawn[ 0 ] ), ends = reach( drawn.at( - 1 ) ), near = Math.min( ...starts.map( start => start.distance ) );
+	let best, lowest = Infinity;
+	const consider = ( from, to, reversed, cost ) => {
 
-		// The stroke can go around either way. Take the way it stays closest to.
-		const ahead = ( ( to - from ) % count + count ) % count, turn = count - ahead, near = count * .1, tries = [ [ from, ahead, drawn ], [ to, turn, backward ] ];
-		if ( ahead < near ) tries.push( [ from, count, drawn ] );
-		if ( turn < near ) tries.push( [ to, count, backward ] );
-		const cost = ( [ start, length, points ] ) => {
+		const points = reversed ? backward : drawn, fractions = reversed ? backwardAt : forwardAt;
+		cost += points.reduce( ( sum, point, i ) => {
 
-			const fractions = strokeFractions( points );
-			return points.reduce( ( sum, point, i ) => {
+			const other = pointAt( line, closed, from + ( to - from ) * fractions[ i ] );
+			return sum + Math.hypot( point[ 0 ] - other[ 0 ], point[ 1 ] - other[ 1 ] );
 
-				const other = pointAt( line, closed, start + length * fractions[ i ] );
-				return sum + Math.hypot( point[ 0 ] - other[ 0 ], point[ 1 ] - other[ 1 ] );
+		}, 0 ) / points.length;
+		if ( cost < lowest ) [ lowest, best ] = [ cost, { from, to, points } ];
 
-			}, 0 );
+	};
+	for ( const start of starts ) for ( const end of ends ) {
 
-		};
-		const [ start, length, points ] = tries.map( item => [ cost( item ), item ] ).sort( ( a, b ) => a[ 0 ] - b[ 0 ] )[ 0 ][ 1 ];
-		[ from, to, reversed ] = [ start, start + length, points === backward ];
+		if ( start.distance > near + JOIN ) continue;
+		const { place: a } = start, { place: b } = end, cost = start.cost + end.cost;
+		if ( closed ) {
 
-	} else if ( to - from === 0 && ( from === 0 || from === count ) ) {
+			// Either way around, or all of it.
+			const ahead = ( ( b - a ) % count + count ) % count, turn = count - ahead;
+			consider( a, a + ahead, false, cost );
+			consider( b, b + turn, true, cost );
+			if ( ahead < count * .1 ) consider( a, a + count, false, cost );
+			if ( turn < count * .1 ) consider( b, b + count, true, cost );
 
-		// Beyond an end: the side of the stroke nearer the curve joins it.
-		reversed = ( from === 0 ) === ( first.distance < last.distance );
+		} else if ( a === b && open( a ) ) consider( a, a, ( a === 0 ) === ( start.distance < end.distance ), cost ); // the nearer side joins the end
+		else consider( Math.min( a, b ), Math.max( a, b ), b < a, cost );
 
-	} else if ( reversed ) [ from, to ] = [ to, from ];
-	const points = reversed ? backward : drawn, open = place => ! closed && ( place === 0 || place === count );
+	}
+	const { from, to, points } = best;
 	return { from, to, drawn: meetEnds( points, open( from ) ? undefined : pointAt( line, closed, from ), open( to ) ? undefined : pointAt( line, closed, to ) ) };
 
 }

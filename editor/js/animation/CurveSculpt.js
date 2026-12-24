@@ -1,6 +1,6 @@
 import { clipCycle, clipScale, clipSourceTime, handleSlope, putKey } from '../../../engine/animation/TimelineData.js';
 import { curveParts, fromCurve, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
-import { meetEnds } from '../modeling/CurveRedraw.js';
+import { meetEnds } from '../modeling/CurveRedraw.js?v=redraw-ends';
 import { simplifyPencilStroke, smoothPencilStroke } from '../modeling/PencilStroke.js?v=pencil-placement';
 import { brushOffset, brushWeight, curveBrushes, resampleStations, sculptPoints, simplifyStations } from '../modeling/SculptBrush.js?v=curve-sculpt';
 

@@ -1,9 +1,9 @@
 import { clipScale, clipSourceTime, clipTracks, handleSlope, targetId } from '../../../engine/animation/TimelineData.js';
 import { curveParts, curveUnit, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
 import { sculptModifiers } from '../modeling/SculptBrush.js?v=curve-sculpt';
-import { nearestPlace } from '../modeling/CurveRedraw.js';
+import { nearestPlace } from '../modeling/CurveRedraw.js?v=redraw-ends';
 import { stabilizePointer } from '../modeling/PencilStroke.js?v=pencil-placement';
-import { redrawTrack, sculptTrack } from './CurveSculpt.js?v=curve-redraw';
+import { redrawTrack, sculptTrack } from './CurveSculpt.js?v=redraw-ends';
 import { firstAt, sceneTimes } from './DopeRows.js';
 
 const COLORS = [ '#f0605d', '#7fcb5c', '#5a9cf5', '#e0c050' ];

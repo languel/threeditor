@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=curve-redraw';
+import { comboFromEvent } from '../Keymap.js?v=redraw-ends';
 
 export function bindGraphHistory( editor, panel ) {
 
