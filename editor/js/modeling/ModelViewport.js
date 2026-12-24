@@ -5,7 +5,7 @@ import { elementKey, selectionCandidates, applySelection, connectedSelection, ed
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
 import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
 import { isCurve, pickSculptTarget } from './SculptTarget.js?v=sculpt-nearest';
-import { drawRedraw } from './PencilRedraw.js?v=redraw-ends';
+import { drawRedraw } from './PencilRedraw.js?v=motion-curves';
 import { curveOrigin, looksSmooth } from './CurveSimplify.js?v=round-simplify';
 import { separateMesh } from './MeshSeparation.js';
 import { brushOffset, meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=round-simplify';
@@ -260,6 +260,7 @@ export class ModelViewport {
 				// Escape lets go of a held object first, then leaves the brush.
 				event.preventDefault();
 				event.stopImmediatePropagation();
+				if ( editor.motionCurves?.release() ) return;
 				if ( this.heldTarget ) this.toggleBrushTarget();
 				else this.setBrush( '' );
 				return;
@@ -1059,6 +1060,7 @@ export class ModelViewport {
 	findBrushTarget( event, force = false ) {
 
 		if ( ! this.sculptsUnderPointer || this.heldTarget ) return;
+		if ( this.editor.motionCurves?.target ) { this.setBrushTarget( null ); return; }
 		const inside = event.target === this.editor.renderer?.domElement && this.editor.viewLayout.at( event.clientX, event.clientY ) === this.frame;
 		if ( ! inside ) { this.setBrushTarget( null ); return; }
 		const now = performance.now();

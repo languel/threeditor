@@ -3721,6 +3721,7 @@ dialog.transform-pie .transform-panel-segments > button[aria-pressed="true"] { b
 .node-graph-unlink:hover { color: var(--theme-accent); }
 
 #viewport canvas.pencil-brush-cursor { cursor: none; }
+#viewport canvas.over-motion-curve { cursor: pointer; }
 #viewport:has(.transform-pointer:not([hidden])) canvas[data-engine] { cursor: none; }
 .transform-pointer {
 	position: fixed;

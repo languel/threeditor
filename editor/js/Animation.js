@@ -25,8 +25,8 @@ import { chosenKeys, copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, past
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
 import { pencilBrush } from './modeling/PencilBrush.js?v=live-color';
-import { createCurveEditor } from './animation/CurveEditor.js?v=round-simplify';
-import { animationBrushes } from './animation/CurveSculpt.js?v=round-simplify';
+import { createCurveEditor } from './animation/CurveEditor.js?v=motion-curves';
+import { animationBrushes } from './animation/CurveSculpt.js?v=motion-curves';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
@@ -1328,11 +1328,8 @@ function Animation( editor ) {
 	curves = createCurveEditor( lanes, {
 		brush: () => brushOn && { tool: curveBrush, radius: brushSettings().brushRadius, strength: brushSettings().brushStrength },
 		pencil: () => penOn && pencilBrush( editor ),
-		sculpt: ( name, edits ) => modify( name, doc => {
-
-			for ( const { strip, channel, keys } of edits ) clipTracks( doc, findStrip( doc, strip ) ).find( track => targetId( track.target ) === channel ).keys = keys;
-
-		} ),
+		sculpt: ( name, edits ) => editor.timeline.setKeys( name, edits ),
+		hovering: point => editor.motionCurves?.mark( point ), previewing: tracks => editor.motionCurves?.follow( tracks ),
 		select: ( groups, how, row ) => {
 
 			selectKeys( groups, how, row );
@@ -2969,6 +2966,15 @@ function Animation( editor ) {
 		get overCurves() { return mode === 'curves' && curves.hovered; },
 		get sculptsCurves() { return brushOn && this.overCurves; },
 		get redrawsCurves() { return penOn && this.overCurves; },
+		// The keys and curves that the scene's motion curves share with the timeline's views.
+		get keySelection() { return keySelection; },
+		get activeStrip() { return clip()?.id; },
+		selectKeys, activateKey,
+		setKeys: ( name, edits ) => modify( name, doc => {
+
+			for ( const { strip, channel, keys } of edits ) clipTracks( doc, findStrip( doc, strip ) ).find( track => targetId( track.target ) === channel ).keys = keys;
+
+		} ),
 		syncBrush, useBrush,
 		togglePencil: () => useBrush( penOn ? '' : 'pencil' ),
 		toolPie() {

@@ -1,6 +1,6 @@
 import { clipCycle, clipScale, clipSourceTime, handleSlope, putKey } from '../../../engine/animation/TimelineData.js';
 import { curveParts, fromCurve, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
-import { meetEnds } from '../modeling/CurveRedraw.js?v=redraw-ends';
+import { meetEnds } from '../modeling/CurveRedraw.js?v=motion-curves';
 import { simplifyPencilStroke, smoothPencilStroke } from '../modeling/PencilStroke.js?v=pencil-placement';
 import { brushOffset, brushWeight, curveBrushes, resampleStations, sculptPoints, simplifyStations } from '../modeling/SculptBrush.js?v=round-simplify';
 
@@ -12,7 +12,7 @@ export const animationBrushes = curveBrushes.filter( ( [ id ] ) => id !== 'relax
 
 // When keys show, in scene seconds, in the cycle of the strip under a scene
 // time. Keys that a trim hides give undefined.
-function keyTimes( clip, keys, near ) {
+export function keyTimes( clip, keys, near ) {
 
 	const end = clip.start + clip.duration, at = Math.min( end - 1e-6, Math.max( clip.start, near ) );
 	const direction = clipScale( clip ) * ( clip.reverse ? - 1 : 1 ), source = clipSourceTime( clip, at );
@@ -33,8 +33,8 @@ export function sculptTrack( track, clip, parts, view, { tool, invert = 1, curso
 
 	const { keys, target } = track, values = keyCurves( track ), at = keyTimes( clip, keys, view.time( cursor[ 0 ] ) );
 	const pixelsOf = part => values.map( ( list, i ) => at[ i ] === undefined ? null : [ view.x( at[ i ] ), view.y( list[ part ?? 0 ] ) ] );
-	if ( tool === 'simplify' ) return simplify( track, parts, pixelsOf, cursor, radius, strength );
-	if ( tool === 'resample' ) return resample( track, clip, parts, pixelsOf, at, view.fps, cursor, radius, strength );
+	if ( tool === 'simplify' ) return simplifyKeys( track, pixelsOf, cursor, radius, strength, brushedKeys( parts.map( pixelsOf ), cursor, radius ) );
+	if ( tool === 'resample' ) return resampleKeys( track, clip, parts, pixelsOf, at, view.fps, cursor, radius, strength );
 	const next = values.map( list => list.slice() ), changed = new Set(), smooth = tool === 'smooth';
 	for ( const part of parts.map( part => part ?? 0 ) ) sculptPoints( keys.map( ( _, index ) => index ), pixelsOf( part ), cursor, radius, strength * ( smooth ? .5 : 1 ), { tool, move: ( index, pixel, weight ) => {
 
@@ -68,12 +68,14 @@ export function sculptTrack( track, clip, parts, view, { tool, invert = 1, curso
 
 }
 
+// Which keys a brush is on, by where they show on any of the curves given.
+export const brushedKeys = ( curves, cursor, radius ) => index => curves.some( pixels => brushWeight( pixels[ index ], cursor, radius, 1 ) >= .25 );
+
 // A key goes only when none of its curves needs it, hidden ones included. The
 // keys left beside a gap get handles that keep the direction the curve had there.
-function simplify( track, parts, pixelsOf, cursor, radius, strength ) {
+export function simplifyKeys( track, pixelsOf, cursor, radius, strength, near ) {
 
-	const { keys, target } = track, brushed = parts.map( pixelsOf ), kept = new Set();
-	const near = index => brushed.some( pixels => brushWeight( pixels[ index ], cursor, radius, 1 ) >= .25 );
+	const { keys, target } = track, kept = new Set();
 	for ( const part of curveParts( track ) ) {
 
 		const stations = simplifyStations( pixelsOf( part ), cursor, radius, strength, false, near );
@@ -87,7 +89,7 @@ function simplify( track, parts, pixelsOf, cursor, radius, strength ) {
 	const bends = i => [ 'linear', 'bezier' ].includes( keys[ i ].interpolation );
 	// The slopes at both ends of a gap whose cubic best follows the curve that was there.
 	const gaps = new Map();
-	left.forEach( ( from, n ) => { if ( left[ n + 1 ] > from + 1 && bends( from ) ) gaps.set( from, fitSlopes( plain, keys[ from ].time, keys[ left[ n + 1 ] ].time ) ); } );
+	left.forEach( ( from, n ) => { if ( left[ n + 1 ] > from + 1 && bends( from ) ) gaps.set( from, fitSlopes( time => trackValue( plain, time ), keys[ from ].time, keys[ left[ n + 1 ] ].time ) ); } );
 	return left.map( ( i, n ) => {
 
 		const key = keys[ i ], before = gaps.get( left[ n - 1 ] ), after = gaps.get( i );
@@ -103,9 +105,10 @@ function simplify( track, parts, pixelsOf, cursor, radius, strength ) {
 
 }
 
-function fitSlopes( track, from, to ) {
+// The slopes at two times that make a cubic best follow valueOf( time ) between them.
+export function fitSlopes( valueOf, from, to ) {
 
-	const length = to - from, read = time => [ trackValue( track, time ) ].flat(), first = read( from ), last = read( to );
+	const length = to - from, read = time => [ valueOf( time ) ].flat(), first = read( from ), last = read( to );
 	let aa = 0, ab = 0, bb = 0;
 	const a = first.map( () => 0 ), b = first.map( () => 0 ), count = 24;
 	for ( let n = 1; n < count; n ++ ) {
@@ -127,7 +130,7 @@ function fitSlopes( track, from, to ) {
 }
 
 // New keys land on frames and on the curve as it is.
-function resample( track, clip, parts, pixelsOf, at, fps, cursor, radius, strength ) {
+export function resampleKeys( track, clip, parts, pixelsOf, at, fps, cursor, radius, strength ) {
 
 	const { keys } = track, splits = new Map();
 	for ( const part of parts ) {

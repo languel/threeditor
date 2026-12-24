@@ -1,9 +1,9 @@
 import { clipScale, clipSourceTime, clipTracks, handleSlope, targetId } from '../../../engine/animation/TimelineData.js';
 import { curveParts, curveUnit, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
 import { sculptModifiers } from '../modeling/SculptBrush.js?v=round-simplify';
-import { nearestPlace } from '../modeling/CurveRedraw.js?v=redraw-ends';
+import { nearestPlace } from '../modeling/CurveRedraw.js?v=motion-curves';
 import { stabilizePointer } from '../modeling/PencilStroke.js?v=pencil-placement';
-import { redrawTrack, sculptTrack } from './CurveSculpt.js?v=round-simplify';
+import { redrawTrack, sculptTrack } from './CurveSculpt.js?v=motion-curves';
 import { firstAt, sceneTimes } from './DopeRows.js';
 
 const COLORS = [ '#f0605d', '#7fcb5c', '#5a9cf5', '#e0c050' ];
@@ -36,7 +36,7 @@ function excerpt( doc, rows ) {
 // instead, with the scene's brushes and modifier keys. While pencil() gives the
 // Pencil's settings, a drag redraws the curve nearest the pointer, or the one
 // that toggleReference() holds.
-export function createCurveEditor( scroller, { select, activate, edit, move, turn, insert, snap, busy, notice, brush, pencil, sculpt } ) {
+export function createCurveEditor( scroller, { select, activate, edit, move, turn, insert, snap, busy, notice, brush, pencil, sculpt, hovering = () => {}, previewing = () => {} } ) {
 
 	const dom = document.createElement( 'div' );
 	dom.className = 'dope-sheet curve-editor';
@@ -53,7 +53,9 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 	ring.appendChild( document.createElement( 'span' ) );
 	const open = new Map(), hidden = new Set(), locked = new Set(); // hidden and locked hold curve ids
 	let reference = '', aimed = ''; // the curves that the Pencil holds and points at
+	let marked = null; // a key that the pointer is on in the scene, as { id, time }
 	let hover = null; // the pointer over the curves, in client coordinates
+	let shared = null; // the preview that the scene shows too
 	let state, shown = new Set(), range = null, fitted = { low: - 1, high: 1 }, preview = null, box = null;
 	let points = [], handles = [], curves = [], chosenParts = new Map(), partsOwner;
 
@@ -142,6 +144,7 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 
 	function draw() {
 
+		if ( shared !== preview ) previewing( shared = preview );
 		if ( ! state || ! dom.isConnected ) return;
 		const room = Math.max( 60, scroller.clientHeight - state.header - state.above );
 		dom.style.height = canvas.style.height = list.style.height = room + 'px';
@@ -229,6 +232,16 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 			ctx.beginPath();
 			ctx.arc( toX( at ), toY( value ), chosen ? 4.5 : 3.5, 0, 2 * Math.PI );
 			ctx.fill();
+			ctx.stroke();
+
+		}
+		if ( marked ) for ( const { row, part, key, at, value } of points ) {
+
+			if ( row.id !== marked.id || key.time !== marked.time ) continue;
+			ctx.strokeStyle = color( part );
+			ctx.lineWidth = 2;
+			ctx.beginPath();
+			ctx.arc( toX( at ), toY( value ), 8, 0, 2 * Math.PI );
 			ctx.stroke();
 
 		}
@@ -667,12 +680,15 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 		const rect = canvas.getBoundingClientRect(), at = [ event.clientX - rect.left, event.clientY - rect.top ];
 		if ( pencil() ) aim( ...at );
 		if ( brush() || pencil() ) return canvas.style.cursor = 'crosshair';
-		canvas.style.cursor = nearest( handles, ...at ) || nearest( points, ...at ) ? 'move' : 'crosshair';
+		const point = nearest( points, ...at );
+		hovering( point ? { id: point.row.id, time: point.key.time } : null );
+		canvas.style.cursor = nearest( handles, ...at ) || point ? 'move' : 'crosshair';
 
 	} );
 	canvas.addEventListener( 'pointerleave', () => {
 
 		hover = null;
+		hovering( null );
 		drawBrush();
 		if ( ! aimed || canvas.onpointermove ) return;
 		aimed = '';
@@ -738,6 +754,24 @@ export function createCurveEditor( scroller, { select, activate, edit, move, tur
 			draw();
 
 		},
+		// Ring the key that the pointer is on in the scene.
+		mark( key ) {
+
+			if ( marked?.id === key?.id && marked?.time === key?.time ) return;
+			marked = key;
+			draw();
+
+		},
+		// Show keys as they change in the scene, before they are in the timeline.
+		follow( id, keys ) {
+
+			const row = keys && state && leaves().find( row => row.id === id );
+			const track = row && { ...row.track, keys };
+			preview = track ? shared = new Map( [ [ id, { clip: row.clip, track, times: sceneTimes( row.clip, keys.map( key => key.time ) ), chosen: ( key, part ) => isChosen( row, key.time, part ) } ] ] ) : shared = null;
+			draw();
+
+		},
+		lockedParts: id => lockedParts( id ),
 		get shown() { return state ? shownRows() : []; },
 		all: () => new Map( shownRows().filter( row => freeParts( row ).length ).map( row => [ row.id, { strip: row.clip.id, channel: row.channel, times: new Set( row.track.keys.map( key => key.time ) ) } ] ) ),
 		// Client coordinates of the points and handles in view, for tests and tools.

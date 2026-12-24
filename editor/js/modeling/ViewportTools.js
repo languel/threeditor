@@ -1,7 +1,7 @@
 import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=live-color';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
 import { curveUnder } from './SculptTarget.js?v=sculpt-nearest';
-import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=redraw-ends';
+import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=motion-curves';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
@@ -1311,7 +1311,7 @@ export class ViewportTools {
 
 	togglePencilReference( pointer = this.pencilPointer ) {
 
-		if ( ! this.canLockPencilReference ) return;
+		if ( ! this.canLockPencilReference || this.editor.motionCurves?.toggleHold() ) return;
 		if ( this.editor.modeling.sculptsUnderPointer ) { this.editor.modeling.toggleBrushTarget(); return; }
 		if ( this.pencilReference ) { this.clearPencilReference(); return; }
 		const frame = pointer && this.layout.at( pointer.x, pointer.y );
@@ -2022,6 +2022,7 @@ export class ViewportTools {
 	drawRedraw( ctx, frame ) {
 
 		const cursor = this.brushCursor, stroke = this.stroke?.target && this.stroke;
+		if ( ! stroke && this.editor.motionCurves?.target ) return;
 		if ( stroke ? stroke.frameKey !== frame.key : ! this.pencilReference?.path && cursor?.frame.key !== frame.key ) return;
 		const target = stroke ? stroke.target : this.pickRedraw( frame, cursor?.x, cursor?.y );
 		if ( target ) drawRedraw( ctx, target.object, stroke ? target.data : this.editor.modeling.read( target.object ), point => this.project( point, frame ),

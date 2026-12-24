@@ -1,7 +1,7 @@
 import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=round-simplify';
+import { editableMesh } from './ModelViewport.js?v=motion-curves';
 import { isProjector } from '../../../engine/assets/Projector.js';
 import { modelButton } from './ModelControls.js?v=asset-picker-glyphs';
 import { openMaskEditor } from './MaskEditor.js?v=live-color';

@@ -54,6 +54,8 @@ function Config( persist = true ) {
 		'settings/overlayOutline': true,
 		'settings/overlayAxisX': true,
 		'settings/overlayAxisZ': true,
+		'settings/overlayMotionCurves': true,
+		'settings/motionCurvesOfAll': false,
 		'settings/overlayMotionPaths': false,
 		'settings/motionPathSeconds': 1.5,
 		'settings/overlayGhosts': false,

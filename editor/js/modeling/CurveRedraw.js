@@ -82,7 +82,7 @@ export function meetEnds( points, start, end ) {
 // enough, so a line drawn at one end of an almost closed curve doesn't jump to
 // the other end. Past the end of an open curve the line makes it longer. drawn
 // comes back in the curve's direction, and on a closed curve to can pass the
-// last point.
+// last point. reversed tells that the line was drawn against that direction.
 export function redrawStretch( line, closed, drawn ) {
 
 	const count = segmentCount( line, closed ), backward = drawn.slice().reverse(), open = place => ! closed && ( place === 0 || place === count );
@@ -101,7 +101,7 @@ export function redrawStretch( line, closed, drawn ) {
 			return sum + Math.hypot( point[ 0 ] - other[ 0 ], point[ 1 ] - other[ 1 ] );
 
 		}, 0 ) / points.length;
-		if ( cost < lowest ) [ lowest, best ] = [ cost, { from, to, points } ];
+		if ( cost < lowest ) [ lowest, best ] = [ cost, { from, to, points, reversed } ];
 
 	};
 	for ( const start of starts ) for ( const end of ends ) {
@@ -121,8 +121,8 @@ export function redrawStretch( line, closed, drawn ) {
 		else consider( Math.min( a, b ), Math.max( a, b ), b < a, cost );
 
 	}
-	const { from, to, points } = best;
-	return { from, to, drawn: meetEnds( points, open( from ) ? undefined : pointAt( line, closed, from ), open( to ) ? undefined : pointAt( line, closed, to ) ) };
+	const { from, to, points, reversed } = best;
+	return { from, to, reversed, drawn: meetEnds( points, open( from ) ? undefined : pointAt( line, closed, from ), open( to ) ? undefined : pointAt( line, closed, to ) ) };
 
 }
 

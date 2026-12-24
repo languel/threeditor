@@ -26,6 +26,8 @@ const overlayGroups = [
 		[ 'settings/showTransformGizmo', 'Transform Gizmo', 'showTransformGizmo' ]
 	] ],
 	[ 'Motion', [
+		[ 'settings/overlayMotionCurves', 'Motion Curves' ],
+		[ 'settings/motionCurvesOfAll', 'Motion Curves of All Objects' ],
 		[ 'settings/overlayMotionPaths', 'Motion Paths' ],
 		[ 'settings/motionPathSeconds', 'Seconds Each Way', { min: .1, max: 60, step: .5 } ],
 		[ 'settings/overlayGhosts', 'Ghosts' ],
