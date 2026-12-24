@@ -6,7 +6,9 @@
 // @options tune = ["Ruchenitsa study","Dancing seconds","Kaval, gaida and voices","Women’s horo","Pravo horo","Gankino horo","Paydushko","The wheel","Island syrtos","Black Sea horon","Rhodope lament","Village voices","Oi lele, quiet night","Dusk field","Far kaval","Night on the mountain","Under the mountain","Verse with gusle","Harvest song","Wedding procession","Accordion lesnoto","The wheel and the bow","Five voices","Ten voices","Thirty voices","Hum and bloom","Stone and breath","Mouth of the cave","Scat horo","Echo canon","Calls across the valley","Voices and drums","Voice and gaida","Accordion and voices","Minuet in G","Greensleeves","The Irish Washerwoman","Ode to Joy","Ah! vous dirai-je, maman"]
 // @param look = "Stage"
 // @label look = "Look"
-// @options look = ["Stage","Dust"]
+// @options look = ["Stage","Dust","Instruments"]
+// @param places = false
+// @label places = "Stand at the scene’s Places"
 // @section Look inside
 // @param insides = false
 // @label insides = "Singers in section"
@@ -50,6 +52,15 @@
 // @label mutate = "Sound bends the players"
 // @param lines = 0 (0..1)
 // @label lines = "Line drawings on top"
+// @section Instruments look (closed)
+// @param size = 1 (0.3..2.5)
+// @label size = "Size"
+// @param reach = 1 (0..3)
+// @label reach = "How far the threads swing"
+// @param twist = 1 (0..2.5)
+// @label twist = "Twist"
+// @param spin = 1 (0..4)
+// @label spin = "Turning with the sound"
 // @section Stage (closed)
 // @param autoplay = true
 // @label autoplay = "Start with Play"
@@ -72,7 +83,12 @@
 // @label labels = "Names"
 let band, gone = false, busy = true, sounding = false, asked = 0, from = 0;
 const size = new THREE.Vector2();
-const looks = () => { const { tune, autoplay, look, ...rest } = params; return { ...rest, look: look === 'Dust' ? 'dust' : 'stage' }; };
+const LOOKS = { Stage: 'stage', Dust: 'dust', Instruments: 'forms' };
+const looks = () => { const { tune, autoplay, look, places, ...rest } = params; return { ...rest, look: LOOKS[ look ] ?? 'stage' }; };
+// Each object in Places is where one player is: move, turn, scale or animate it. One named after an instrument is that
+// instrument's; the others are taken in the tune's order. Their markers are for the editor, not the show.
+const places = this.parent?.getObjectByName( 'Places' ), marked = places?.visible;
+const seat = () => band?.place( params.places && places ? [ ...places.children ] : [] );
 
 // The library sits beside the demo, on whichever site the editor or the page is on.
 async function library() {
@@ -124,6 +140,7 @@ async function open() {
 }
 
 async function start() {
+ if ( places ) places.visible = false;
  // A browser lets a page sound only after a click: the editor's Play is one.
  sounding = params.autoplay && Boolean( navigator.userActivation?.hasBeenActive );
  player.setTransport?.( transport );
@@ -131,6 +148,7 @@ async function start() {
   const { at, module } = await library();
   if ( gone ) return;
   band = module.createBand( THREE, this, { engine: new URL( 'engine/gm.js', at ).href, settings: looks() } );
+  seat();
   await open();
   if ( ! gone ) player.streams?.emit( 'band.ready', band );
  } catch ( error ) { failed( error ); }
@@ -139,7 +157,7 @@ async function start() {
 const edge = this.parent?.getObjectByName( 'Stage edge' );
 function draw( delta ) {
  if ( ! band ) return;
- if ( edge ) edge.visible = params.look !== 'Dust' && band.settings.look !== 'dust';
+ if ( edge ) edge.visible = band.settings.look === 'stage';
  renderer.getDrawingBufferSize( size );
  band.update( delta, camera, size.x, size.y, renderer );
 }
@@ -148,6 +166,7 @@ function setParameters( next ) {
  const changed = next.tune !== undefined && next.tune !== params.tune;
  Object.assign( params, next );
  band?.set( looks() );
+ if ( next.places !== undefined ) seat();
  if ( ! changed || ! band ) return;
  if ( ! busy ) sounding = band.player.playing; // a tune that has ended stays ended
  open();
@@ -157,4 +176,5 @@ function stop() {
  band?.dispose();
  band = null;
  if ( edge ) edge.visible = true;
+ if ( places ) places.visible = marked;
 }

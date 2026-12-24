@@ -30,6 +30,8 @@ On the page these are under **View**, and the address keeps them (`&view=insides
 
 **View → Dust** (`&look=dust` in the address, **Look** in the editor's Controls) shows the same band as a sky of dust. Each player is one line that never lifts, drawn as a bundle of threads that takes the colour of the note and swings open as they sound. Standing waves gather the dust, passing waves push it out, and a flow that the dust itself stirs carries it round. In silence it all settles. Liquid waves of sound roll through all of it. **Dust look** in the Controls has a strength for each. It needs a WebGL renderer with floating-point pictures; without one the stage is shown. [How it works](https://github.com/languel/instruments-balkans/blob/main/apps/balkan/docs/DUST-LOOK.md).
 
+**View → Instruments alone** (`&look=forms`, **Look: Instruments** in the editor) leaves the players out of it: each instrument is a construction of straight threads. [Balkan forms](../balkan-forms/README.md) opens this way, and says how to place each instrument in the scene.
+
 Two versions of it are demos of their own: [Balkan skein](../balkan-skein/README.md) (players of thread and paint) and [Balkan one line](../balkan-oneline/README.md).
 
 ## Change it

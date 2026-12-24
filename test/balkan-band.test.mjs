@@ -43,7 +43,7 @@ test( 'The band library and its engine are beside the page', async () => {
 test( 'The band’s other looks are the same scene and script with other settings', async () => {
 
 	const own = Object.values( json.scripts )[ 0 ][ 0 ];
-	for ( const [ id, set ] of [ [ 'balkan-skein', { look: 'Dust', skein: 1, line: 0 } ], [ 'balkan-oneline', { look: 'Dust', skein: 0, line: 1 } ] ] ) {
+	for ( const [ id, set ] of [ [ 'balkan-skein', { look: 'Dust', skein: 1, line: 0 } ], [ 'balkan-oneline', { look: 'Dust', skein: 0, line: 1 } ], [ 'balkan-forms', { look: 'Instruments', places: true, silk: .4 } ] ] ) {
 
 		const other = JSON.parse( await readFile( at( `../${ id }/scene.json` ), 'utf8' ) ), script = Object.values( other.scripts )[ 0 ][ 0 ];
 		assert.equal( script.source, own.source, id );

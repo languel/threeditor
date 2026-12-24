@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { Player } from '../../engine/index.js';
 
-// The page round the scene (balkan-skein and balkan-oneline use it too): which tune, play and pause, and the camera's two views (the band, or one player).
+// The page round the scene (balkan-skein, balkan-oneline and balkan-forms use it too): which tune, play and pause, and the camera's two views (the band, or one player).
 // The band itself is the scene's own script (scene.json, "Band"), which puts its API on the stream bus as "band".
 
 const $ = id => document.getElementById( id );
@@ -31,7 +31,7 @@ try {
 	const asked = new URLSearchParams( location.hash.slice( 1 ) );
 	const script = Object.values( json.scripts ).flat().find( s => s.name === 'Band' );
 	script.parameters.autoplay = false;
-	const usualLook = script.parameters.look === 'Dust' ? 'dust' : 'stage', name = document.title.split( ' · ' ).at( - 1 );
+	const usualLook = { Dust: 'dust', Instruments: 'forms' }[ script.parameters.look ] ?? 'stage', name = document.title.split( ' · ' ).at( - 1 );
 	if ( asked.get( 'tune' ) ) script.parameters.tune = asked.get( 'tune' );
 	await player.load( json );
 	document.body.prepend( player.dom );
@@ -65,12 +65,19 @@ try {
 
 		} else {
 
-			const over = band.settings.closeups;
-			const half = Math.max( ...places.map( p => Math.abs( p.x ) ) ) + ( places.some( p => p.id === 'choir' ) ? 1.15 : .8 );
+			const alone = band.settings.look === 'forms', over = band.settings.closeups && ! alone;
+			const half = Math.max( ...places.map( p => Math.abs( p.x ) ) ) + ( alone || places.some( p => p.id === 'choir' ) ? 1.15 : .8 );
 			const back = Math.min( ...places.map( p => p.z ) ), front = Math.max( ...places.map( p => p.z ) );
 			const far = Math.max( ( over ? ( back < - 1 ? 2.3 : 2.05 ) : 1.65 ) / tan, half / ( tan * aspect ) );
 			at.set( 0, .8 + ( back < - 1 ? .2 : 0 ) + ( over ? ( back < - 1 ? .6 : .4 ) : 0 ), ( back + front ) / 2 );
-			from.set( 0, .75, far + ( front - back ) / 2 ).add( at );
+			if ( alone ) {
+
+				// (nobody stands on the floor: from the lowest to the highest of them)
+				const low = Math.min( ...places.map( p => p.y ) ), high = Math.max( ...places.map( p => p.y ) ) + 1.8;
+				at.y = ( low + high ) / 2;
+				from.set( 0, .5, Math.max( ( ( high - low ) / 2 + .3 ) / tan, half / ( tan * aspect ) ) + ( front - back ) / 4 ).add( at );
+
+			} else from.set( 0, .75, far + ( front - back ) / 2 ).add( at );
 
 		}
 		if ( now ) {
@@ -213,7 +220,7 @@ try {
 
 	}
 	for ( const l of looks ) l.addEventListener( 'change', () => { wear( l.value ); if ( band.opened ) address(); } );
-	wear( [ 'dust', 'stage' ].includes( asked.get( 'look' ) ) ? asked.get( 'look' ) : usualLook );
+	wear( [ 'dust', 'stage', 'forms' ].includes( asked.get( 'look' ) ) ? asked.get( 'look' ) : usualLook );
 	addEventListener( 'pointerdown', e => { if ( ! view.contains( e.target ) ) view.open = false; } );
 
 	// ---- playing

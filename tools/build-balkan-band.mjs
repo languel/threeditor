@@ -47,6 +47,18 @@ scene.add( camera, floor, edge, sky );
 spot( 'Amber spot', 0xffb340, - 3.2, 6, 2.5, - 1.2, - .6, 60 );
 spot( 'Blue spot', 0x4fb6f2, 3.2, 6, 2.5, 1.2, - .6, 60 );
 scene.add( band );
+// Where the instruments can be placed: a marker each, seen in the editor and not in the show (band.editor.js, Places).
+const places = named( new THREE.Group(), 'Places' );
+places.visible = false;
+[ [ - 1.05, 1.5, .5 ], [ 1.0, 1.15, .9 ], [ - 2.75, 1.75, - .6 ], [ 2.7, 1.95, - .7 ], [ .15, 2.3, - 2.1 ], [ - .1, .75, 2.1 ] ].forEach( ( at, i ) => {
+
+	const place = named( new THREE.Mesh( new THREE.OctahedronGeometry( .32, 1 ), new THREE.MeshBasicMaterial( { color: 0xffb340, wireframe: true } ) ), 'Place ' + ( i + 1 ) );
+	place.position.set( ...at );
+	place.rotation.y = - Math.atan2( at[ 0 ], 9 - at[ 2 ] );
+	places.add( place );
+
+} );
+scene.add( places );
 scene.userData = {
 	lesson: {
 		title: 'Balkan band', instructions: 'Press Play to hear the band. Choose a tune and set the stage under Controls. The timeline plays, pauses and scrubs the music. Drag to orbit.',
@@ -79,7 +91,8 @@ console.log( 'wrote demos/balkan-band/scene.json' );
 
 const VARIANTS = [
 	{ id: 'balkan-skein', title: 'Balkan skein', set: { look: 'Dust', line: 0, skein: 1 } },
-	{ id: 'balkan-oneline', title: 'Balkan one line', set: { look: 'Dust', line: 1, skein: 0 } }
+	{ id: 'balkan-oneline', title: 'Balkan one line', set: { look: 'Dust', line: 1, skein: 0 } },
+	{ id: 'balkan-forms', title: 'Balkan forms', set: { look: 'Instruments', places: true, silk: .4 } }
 ];
 const page = await readFile( new URL( 'index.html', output ), 'utf8' );
 for ( const { id, title, set } of VARIANTS ) {
@@ -89,6 +102,7 @@ for ( const { id, title, set } of VARIANTS ) {
 	for ( const key in set ) if ( ! ( key in parameters ) ) throw new Error( `The band has no setting “${ key }”` );
 	// (paramValues is what the editor keeps as set by hand; the page reads the parameters made of them)
 	copy.scripts[ band.uuid ] = [ serializeScript( { name: 'Band', source, enabled: true, paramValues: set } ) ];
+	if ( set.places ) copy.scene.object.children.find( child => child.name === 'Places' ).visible = true;
 	copy.project.title = copy.scene.object.name = copy.scene.object.userData.lesson.title = title;
 	await mkdir( folder, { recursive: true } );
 	await writeFile( new URL( 'scene.json', folder ), JSON.stringify( copy, null, '\t' ) );

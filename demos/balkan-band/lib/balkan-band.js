@@ -1369,84 +1369,84 @@ var u = [
 							staffNum: s.index,
 							index: s.numVoices
 						}, s.numVoices++);
-					}, B = !1, ne = !1, re = !1, V = !1, ie = !1, ae = !1, H = !1, oe, se = function() {
-						if (H = !0, oe) {
+					}, B = !1, ne = !1, re = !1, V = !1, ie = !1, H = !1, U = !1, ae, oe = function() {
+						if (U = !0, ae) {
 							var e = "start";
-							oe.staffNum > 0 && (i.staves[oe.staffNum - 1].connectBarLines === "start" || i.staves[oe.staffNum - 1].connectBarLines === "continue") && (e = "continue"), i.staves[oe.staffNum].connectBarLines = e;
+							ae.staffNum > 0 && (i.staves[ae.staffNum - 1].connectBarLines === "start" || i.staves[ae.staffNum - 1].connectBarLines === "continue") && (e = "continue"), i.staves[ae.staffNum].connectBarLines = e;
 						}
 					}; c.length;) {
-						var ce = c.shift();
-						switch (ce.token) {
+						var se = c.shift();
+						switch (se.token) {
 							case "(":
-								B ? t("Can't nest parenthesis in %%score", s, ce.start) : (B = !0, V = !0);
+								B ? t("Can't nest parenthesis in %%score", s, se.start) : (B = !0, V = !0);
 								break;
 							case ")":
-								!B || V ? t("Unexpected close parenthesis in %%score", s, ce.start) : B = !1;
+								!B || V ? t("Unexpected close parenthesis in %%score", s, se.start) : B = !1;
 								break;
 							case "[":
-								ne ? t("Can't nest brackets in %%score", s, ce.start) : (ne = !0, ie = !0);
+								ne ? t("Can't nest brackets in %%score", s, se.start) : (ne = !0, ie = !0);
 								break;
 							case "]":
-								!ne || ie ? t("Unexpected close bracket in %%score", s, ce.start) : (ne = !1, i.staves[oe.staffNum].bracket = "end");
+								!ne || ie ? t("Unexpected close bracket in %%score", s, se.start) : (ne = !1, i.staves[ae.staffNum].bracket = "end");
 								break;
 							case "{":
-								re ? t("Can't nest braces in %%score", s, ce.start) : (re = !0, ae = !0);
+								re ? t("Can't nest braces in %%score", s, se.start) : (re = !0, H = !0);
 								break;
 							case "}":
-								!re || ae ? t("Unexpected close brace in %%score", s, ce.start) : (re = !1, i.staves[oe.staffNum].brace = "end");
+								!re || H ? t("Unexpected close brace in %%score", s, se.start) : (re = !1, i.staves[ae.staffNum].brace = "end");
 								break;
 							case "|":
-								se();
+								oe();
 								break;
 							default:
-								for (var le = ""; (ce.type === "alpha" || ce.type === "number") && (le += ce.token, ce.continueId);) ce = c.shift();
-								z(le, !B || V, ie ? "start" : ne ? "continue" : void 0, ae ? "start" : re ? "continue" : void 0, H), V = !1, ie = !1, ae = !1, H = !1, oe = i.voices[le], m === "staves" && se();
+								for (var ce = ""; (se.type === "alpha" || se.type === "number") && (ce += se.token, se.continueId);) se = c.shift();
+								z(ce, !B || V, ie ? "start" : ne ? "continue" : void 0, H ? "start" : re ? "continue" : void 0, U), V = !1, ie = !1, H = !1, U = !1, ae = i.voices[ce], m === "staves" && oe();
 						}
 					}
 					break;
 				case "maxstaves":
-					var ue = e.getInt(l);
-					ue.digits === 0 ? t("Expected number of staves in maxstaves") : ue.value > 0 && (a.formatting.maxStaves = ue.value);
+					var le = e.getInt(l);
+					le.digits === 0 ? t("Expected number of staves in maxstaves") : le.value > 0 && (a.formatting.maxStaves = le.value);
 					break;
 				case "newpage":
-					var de = e.getInt(l);
-					o.addNewPage(de.digits === 0 ? -1 : de.value);
+					var ue = e.getInt(l);
+					o.addNewPage(ue.digits === 0 ? -1 : ue.value);
 					break;
 				case "abc":
-					var fe = l.split(" ");
-					switch (fe[0]) {
+					var de = l.split(" ");
+					switch (de[0]) {
 						case "-copyright":
 						case "-creator":
 						case "-edited-by":
 						case "-version":
 						case "-charset":
-							var pe = fe.shift();
-							o.addMetaText(m + pe, fe.join(" "), {
+							var fe = de.shift();
+							o.addMetaText(m + fe, de.join(" "), {
 								startChar: i.iChar,
 								endChar: i.iChar + l.length + 5
 							});
 							break;
-						default: return "Unknown directive: " + m + fe[0];
+						default: return "Unknown directive: " + m + de[0];
 					}
 					break;
 				case "header":
 				case "footer":
-					var U = e.getMeat(l, 0, l.length);
-					U = l.substring(U.start, U.end), U[0] === "\"" && U[U.length - 1] === "\"" && (U = U.substring(1, U.length - 1));
-					var W = U.split("	"), me = {};
-					me = W.length === 1 ? {
+					var W = e.getMeat(l, 0, l.length);
+					W = l.substring(W.start, W.end), W[0] === "\"" && W[W.length - 1] === "\"" && (W = W.substring(1, W.length - 1));
+					var pe = W.split("	"), me = {};
+					me = pe.length === 1 ? {
 						left: "",
-						center: W[0],
+						center: pe[0],
 						right: ""
-					} : W.length === 2 ? {
-						left: W[0],
-						center: W[1],
+					} : pe.length === 2 ? {
+						left: pe[0],
+						center: pe[1],
 						right: ""
 					} : {
-						left: W[0],
-						center: W[1],
-						right: W[2]
-					}, W.length > 3 && t("Too many tabs in " + m + ": " + W.length + " found.", l, 0), o.addMetaTextObj(m, me, {
+						left: pe[0],
+						center: pe[1],
+						right: pe[2]
+					}, pe.length > 3 && t("Too many tabs in " + m + ": " + pe.length + " found.", l, 0), o.addMetaTextObj(m, me, {
 						startChar: i.iChar,
 						endChar: i.iChar + s.length
 					});
@@ -3441,8 +3441,8 @@ var u = [
 								}
 							}
 						} else {
-							var ae = {}, H = I(e, t, ae, !0);
-							ae.endTie !== void 0 && D(o, f, !0), H !== null && (H.pitch === void 0 ? (E.rest = H.rest, H.rest.type === "multimeasure" && R() && (o.currBarNumber += H.rest.text - 1), H.endSlur !== void 0 && (E.endSlur = H.endSlur), H.endTie !== void 0 && (E.rest.endTie = H.endTie), H.startSlur !== void 0 && (E.startSlur = H.startSlur), H.startTie !== void 0 && (E.rest.startTie = H.startTie), E.startTie !== void 0 && (E.rest.startTie = E.startTie)) : (E.pitches = [{}], H.accidental !== void 0 && (E.pitches[0].accidental = H.accidental), E.pitches[0].pitch = H.pitch, E.pitches[0].name = H.name, (H.midipitch || H.midipitch === 0) && (E.pitches[0].midipitch = H.midipitch), H.endSlur !== void 0 && (E.pitches[0].endSlur = H.endSlur), H.endTie !== void 0 && (E.pitches[0].endTie = H.endTie), H.startSlur !== void 0 && (E.pitches[0].startSlur = H.startSlur), E.startSlur !== void 0 && (E.pitches[0].startSlur = E.startSlur), E.dottedSlur !== void 0 && (E.pitches[0].dottedSlur = !0), H.startTie !== void 0 && (E.pitches[0].startTie = H.startTie), E.startTie !== void 0 && (E.pitches[0].startTie = E.startTie)), H.chord !== void 0 && (E.chord = H.chord), H.duration !== void 0 && (E.duration = H.duration), H.decoration !== void 0 && (E.decoration = H.decoration), H.graceNotes !== void 0 && (E.graceNotes = H.graceNotes), delete E.startSlur, delete E.dottedSlur, T(o, f, E) && (E.pitches === void 0 ? E.rest.type !== "spacer" && (E.rest.endTie = !0) : E.pitches[0].endTie = !0, D(o, f, !1)), (H.startTie || E.startTie) && D(o, f, !0), t = H.endChar, u > 0 && !(H.rest && H.rest.type === "spacer") && (u--, u === 0 && (E.endTriplet = !0)), H.end_beam && ee(E), E.rest && E.rest.type === "rest" && E.duration === 1 && j(o) <= 1 && (E.rest.type = "whole", E.duration = j(o)), E.duration < 1 && g.indexOf(E.duration) === -1 && E.duration !== 0 && (E.rest && E.rest.type === "spacer" || a("Duration not representable: " + e.substring(p, t), e, t)), o.addFormattingOptions(E, s.formatting, "note"), c.appendElement("note", n + p, n + t, E) || (this.startNewLine(), c.appendElement("note", n + p, n + t, E)), o.measureNotEmpty = !0, E = {});
+							var H = {}, U = I(e, t, H, !0);
+							H.endTie !== void 0 && D(o, f, !0), U !== null && (U.pitch === void 0 ? (E.rest = U.rest, U.rest.type === "multimeasure" && R() && (o.currBarNumber += U.rest.text - 1), U.endSlur !== void 0 && (E.endSlur = U.endSlur), U.endTie !== void 0 && (E.rest.endTie = U.endTie), U.startSlur !== void 0 && (E.startSlur = U.startSlur), U.startTie !== void 0 && (E.rest.startTie = U.startTie), E.startTie !== void 0 && (E.rest.startTie = E.startTie)) : (E.pitches = [{}], U.accidental !== void 0 && (E.pitches[0].accidental = U.accidental), E.pitches[0].pitch = U.pitch, E.pitches[0].name = U.name, (U.midipitch || U.midipitch === 0) && (E.pitches[0].midipitch = U.midipitch), U.endSlur !== void 0 && (E.pitches[0].endSlur = U.endSlur), U.endTie !== void 0 && (E.pitches[0].endTie = U.endTie), U.startSlur !== void 0 && (E.pitches[0].startSlur = U.startSlur), E.startSlur !== void 0 && (E.pitches[0].startSlur = E.startSlur), E.dottedSlur !== void 0 && (E.pitches[0].dottedSlur = !0), U.startTie !== void 0 && (E.pitches[0].startTie = U.startTie), E.startTie !== void 0 && (E.pitches[0].startTie = E.startTie)), U.chord !== void 0 && (E.chord = U.chord), U.duration !== void 0 && (E.duration = U.duration), U.decoration !== void 0 && (E.decoration = U.decoration), U.graceNotes !== void 0 && (E.graceNotes = U.graceNotes), delete E.startSlur, delete E.dottedSlur, T(o, f, E) && (E.pitches === void 0 ? E.rest.type !== "spacer" && (E.rest.endTie = !0) : E.pitches[0].endTie = !0, D(o, f, !1)), (U.startTie || E.startTie) && D(o, f, !0), t = U.endChar, u > 0 && !(U.rest && U.rest.type === "spacer") && (u--, u === 0 && (E.endTriplet = !0)), U.end_beam && ee(E), E.rest && E.rest.type === "rest" && E.duration === 1 && j(o) <= 1 && (E.rest.type = "whole", E.duration = j(o)), E.duration < 1 && g.indexOf(E.duration) === -1 && E.duration !== 0 && (E.rest && E.rest.type === "spacer" || a("Duration not representable: " + e.substring(p, t), e, t)), o.addFormattingOptions(E, s.formatting, "note"), c.appendElement("note", n + p, n + t, E) || (this.startNewLine(), c.appendElement("note", n + p, n + t, E)), o.measureNotEmpty = !0, E = {});
 						}
 						t === p && (e[t] !== " " && e[t] !== "`" && a("Unknown character ignored", e, t), t++);
 					}
@@ -5290,23 +5290,23 @@ var u = [
 				var ne = z[B];
 				if (ne.staff) {
 					for (var re = ne.staff, V = 0, ie = 0; ie < re.length; ie++) {
-						var ae = re[ie];
-						if (!(ae.clef && ae.clef.type === "TAB")) for (var H = 0; H < ae.voices.length; H++) {
-							var oe = ae.voices[H];
+						var H = re[ie];
+						if (!(H.clef && H.clef.type === "TAB")) for (var U = 0; U < H.voices.length; U++) {
+							var ae = H.voices[U];
 							if (!M[V]) {
 								M[V] = [].concat(JSON.parse(JSON.stringify(A)));
-								var se = c(ne.staff, V);
-								se && M[V].unshift({
+								var oe = c(ne.staff, V);
+								oe && M[V].unshift({
 									el_type: "name",
-									trackName: se
+									trackName: oe
 								}), R[V] = new i(M[V]);
 							}
-							if (_ && ae.clef.type === "perc" && M[V].push({
+							if (_ && H.clef.type === "perc" && M[V].push({
 								el_type: "transpose",
 								transpose: 0
-							}), ae.clef && ae.clef.type === "perc" && !y) for (var ce = 0; ce < M[V].length; ce++) M[V][ce].el_type === "instrument" && (M[V][ce].program = 128);
-							else ae.key && f(M[V], ae.key);
-							ae.meter && p(M[V], ae.meter), !te && C && (M[V].push({
+							}), H.clef && H.clef.type === "perc" && !y) for (var se = 0; se < M[V].length; se++) M[V][se].el_type === "instrument" && (M[V][se].program = 128);
+							else H.key && f(M[V], H.key);
+							H.meter && p(M[V], H.meter), !te && C && (M[V].push({
 								el_type: "drum",
 								params: {
 									pattern: b,
@@ -5314,13 +5314,13 @@ var u = [
 									on: C,
 									intro: S
 								}
-							}), te = !0), ae.clef && ae.clef.type !== "perc" && ae.clef.transpose && (ae.clef.el_type = "clef", M[V].push({
+							}), te = !0), H.clef && H.clef.type !== "perc" && H.clef.transpose && (H.clef.el_type = "clef", M[V].push({
 								el_type: "transpose",
-								transpose: ae.clef.transpose
-							}), N[V] = !1), ae.clef && ae.clef.type && (ae.clef.type.indexOf("-8") >= 0 ? (M[V].push({
+								transpose: H.clef.transpose
+							}), N[V] = !1), H.clef && H.clef.type && (H.clef.type.indexOf("-8") >= 0 ? (M[V].push({
 								el_type: "transpose",
 								transpose: -12
-							}), N[V] = !0) : ae.clef.type.indexOf("+8") >= 0 ? (M[V].push({
+							}), N[V] = !0) : H.clef.type.indexOf("+8") >= 0 ? (M[V].push({
 								el_type: "transpose",
 								transpose: 12
 							}), N[V] = !0) : N[V] && (M[V].push({
@@ -5333,60 +5333,60 @@ var u = [
 									on: !1
 								}
 							}));
-							var le = 0, ue = 0, de = 0, fe = 0;
+							var ce = 0, le = 0, ue = 0, de = 0;
 							L = [
 								105,
 								95,
 								85,
 								1
 							];
-							for (var pe = 0; pe < oe.length; pe++) {
-								var U = oe[pe];
-								switch (U.el_type) {
+							for (var fe = 0; fe < ae.length; fe++) {
+								var W = ae[fe];
+								switch (W.el_type) {
 									case "note":
-										if (P[H] && (L[0] += P[H], L[1] += P[H], L[2] += P[H], M[V].push({
+										if (P[U] && (L[0] += P[U], L[1] += P[U], L[2] += P[U], M[V].push({
 											el_type: "beat",
 											beats: L.slice(0)
-										})), F[H] && (L[0] += F[H], L[1] += F[H], L[2] += F[H], M[V].push({
+										})), F[U] && (L[0] += F[U], L[1] += F[U], L[2] += F[U], M[V].push({
 											el_type: "beat",
 											beats: L.slice(0)
-										})), e(U), !U.rest || U.rest.type !== "spacer") {
-											var W = {
-												elem: U,
+										})), e(W), !W.rest || W.rest.type !== "spacer") {
+											var pe = {
+												elem: W,
 												el_type: "note",
 												timing: ee[V]
 											};
-											if (U.style ? W.style = U.style : T[V] && (W.style = T[V]), W.duration = U.duration === 0 ? .25 : U.duration, U.startTriplet) {
-												if (ue = U.tripletMultiplier, de = U.startTriplet * ue * U.duration, U.startTriplet !== U.tripletR && pe + U.tripletR <= oe.length) {
-													for (var me = 0, he = pe; he < pe + U.tripletR; he++) me += oe[he].duration;
-													de = ue * me;
+											if (W.style ? pe.style = W.style : T[V] && (pe.style = T[V]), pe.duration = W.duration === 0 ? .25 : W.duration, W.startTriplet) {
+												if (le = W.tripletMultiplier, ue = W.startTriplet * le * W.duration, W.startTriplet !== W.tripletR && fe + W.tripletR <= ae.length) {
+													for (var me = 0, he = fe; he < fe + W.tripletR; he++) me += ae[he].duration;
+													ue = le * me;
 												}
-												W.duration *= ue, W.duration = Math.round(W.duration * 1e6) / 1e6, fe = W.duration;
-											} else ue && (U.endTriplet ? (ue = 0, W.duration = Math.round((de - fe) * 1e6) / 1e6) : (W.duration *= ue, W.duration = Math.round(W.duration * 1e6) / 1e6, fe += W.duration));
-											U.rest && (W.rest = U.rest), U.decoration && (W.decoration = U.decoration.slice(0)), U.pitches && (W.pitches = r.cloneArray(U.pitches)), U.gracenotes && (W.gracenotes = r.cloneArray(U.gracenotes)), U.chord && (W.chord = r.cloneArray(U.chord)), M[V].push(W), U.style === "rhythm" && s(M), le++, ee[V] += W.duration;
+												pe.duration *= le, pe.duration = Math.round(pe.duration * 1e6) / 1e6, de = pe.duration;
+											} else le && (W.endTriplet ? (le = 0, pe.duration = Math.round((ue - de) * 1e6) / 1e6) : (pe.duration *= le, pe.duration = Math.round(pe.duration * 1e6) / 1e6, de += pe.duration));
+											W.rest && (pe.rest = W.rest), W.decoration && (pe.decoration = W.decoration.slice(0)), W.pitches && (pe.pitches = r.cloneArray(W.pitches)), W.gracenotes && (pe.gracenotes = r.cloneArray(W.gracenotes)), W.chord && (pe.chord = r.cloneArray(W.chord)), M[V].push(pe), W.style === "rhythm" && s(M), ce++, ee[V] += pe.duration;
 										}
 										break;
 									case "key":
 									case "keySignature":
-										f(M[V], U);
+										f(M[V], W);
 										break;
 									case "meter":
-										p(M[V], U);
+										p(M[V], W);
 										break;
 									case "clef":
-										U.transpose && M[V].push({
+										W.transpose && M[V].push({
 											el_type: "transpose",
-											transpose: U.transpose
-										}), U.type && (U.type.indexOf("-8") >= 0 ? M[V].push({
+											transpose: W.transpose
+										}), W.type && (W.type.indexOf("-8") >= 0 ? M[V].push({
 											el_type: "transpose",
 											transpose: -12
-										}) : U.type.indexOf("+8") >= 0 && M[V].push({
+										}) : W.type.indexOf("+8") >= 0 && M[V].push({
 											el_type: "transpose",
 											transpose: 12
 										}));
 										break;
 									case "tempo":
-										h = l(U, n.getBeatLength()), M[V].push({
+										h = l(W, n.getBeatLength()), M[V].push({
 											el_type: "tempo",
 											qpm: h,
 											timing: ee[V]
@@ -5397,13 +5397,13 @@ var u = [
 										};
 										break;
 									case "bar":
-										le > 0 && M[V].push({ el_type: "bar" }), e(U), le = 0, R[V].addBar(U, V);
+										ce > 0 && M[V].push({ el_type: "bar" }), e(W), ce = 0, R[V].addBar(W, V);
 										break;
 									case "style":
-										T[V] = U.head;
+										T[V] = W.head;
 										break;
 									case "timeSignature":
-										M[V].push(u(U));
+										M[V].push(u(W));
 										break;
 									case "part": break;
 									case "stem":
@@ -5412,7 +5412,7 @@ var u = [
 									case "font": break;
 									case "midi":
 										var ge = !1;
-										switch (U.cmd) {
+										switch (W.cmd) {
 											case "drumon":
 												C = !0, ge = !0;
 												break;
@@ -5420,14 +5420,14 @@ var u = [
 												C = !1, ge = !0;
 												break;
 											case "drum":
-												b = U.params, ge = !0;
+												b = W.params, ge = !0;
 												break;
 											case "drumbars":
-												x = U.params[0], ge = !0;
+												x = W.params[0], ge = !0;
 												break;
 											case "drummap": break;
 											case "channel":
-												U.params[0] === 10 && M[V].push({
+												W.params[0] === 10 && M[V].push({
 													el_type: "instrument",
 													program: 128
 												});
@@ -5435,13 +5435,13 @@ var u = [
 											case "program":
 												m(M[V], {
 													el_type: "instrument",
-													program: U.params[0]
+													program: W.params[0]
 												}), y = !0;
 												break;
 											case "transpose":
 												M[V].push({
 													el_type: "transpose",
-													transpose: U.params[0]
+													transpose: W.params[0]
 												});
 												break;
 											case "gchordoff":
@@ -5459,7 +5459,7 @@ var u = [
 											case "beat":
 												M[V].push({
 													el_type: "beat",
-													beats: U.params
+													beats: W.params
 												});
 												break;
 											case "nobeataccents":
@@ -5477,8 +5477,8 @@ var u = [
 											case "vol":
 											case "volinc":
 												M[V].push({
-													el_type: U.cmd,
-													volume: U.params[0]
+													el_type: W.cmd,
+													volume: W.params[0]
 												});
 												break;
 											case "swing":
@@ -5486,25 +5486,25 @@ var u = [
 											case "bassvol":
 											case "chordvol":
 												M[V].push({
-													el_type: U.cmd,
-													param: U.params[0]
+													el_type: W.cmd,
+													param: W.params[0]
 												});
 												break;
 											case "bassprog":
 											case "chordprog":
 												M[V].push({
-													el_type: U.cmd,
-													value: U.params[0],
-													octaveShift: U.params[1]
+													el_type: W.cmd,
+													value: W.params[0],
+													octaveShift: W.params[1]
 												});
 												break;
 											case "gchordbars":
 												M[V].push({
-													el_type: U.cmd,
-													param: U.params[0]
+													el_type: W.cmd,
+													param: W.params[0]
 												});
 												break;
-											default: console.log("MIDI seq: midi cmd not handled: ", U.cmd, U);
+											default: console.log("MIDI seq: midi cmd not handled: ", W.cmd, W);
 										}
 										ge && (M[0].push({
 											el_type: "drum",
@@ -5516,7 +5516,7 @@ var u = [
 											}
 										}), te = !0);
 										break;
-									default: console.log("MIDI: element type " + U.el_type + " not handled.");
+									default: console.log("MIDI: element type " + W.el_type + " not handled.");
 								}
 							}
 							V++, ee[V] || (ee[V] = 0);
@@ -5595,16 +5595,16 @@ var u = [
 									el_type: "beat",
 									beats: L.slice(0),
 									volumesPerNotePitch: t
-								}), P[H] = !1, F[H] = !1;
+								}), P[U] = !1, F[U] = !1;
 							}
 							if (e.decoration.indexOf("crescendo(") >= 0) {
-								var i = t(oe, pe, "crescendo)"), o = Math.min(127, L[0] + E), s = a(oe, pe + i + 1, Object.keys(n));
-								s && (o = n[s][0]), i > 0 ? P[H] = Math.floor((o - L[0]) / i) : P[H] = !1, F[H] = !1;
-							} else if (e.decoration.indexOf("crescendo)") >= 0) P[H] = !1;
+								var i = t(ae, fe, "crescendo)"), o = Math.min(127, L[0] + E), s = a(ae, fe + i + 1, Object.keys(n));
+								s && (o = n[s][0]), i > 0 ? P[U] = Math.floor((o - L[0]) / i) : P[U] = !1, F[U] = !1;
+							} else if (e.decoration.indexOf("crescendo)") >= 0) P[U] = !1;
 							else if (e.decoration.indexOf("diminuendo(") >= 0) {
-								var c = t(oe, pe, "diminuendo)"), l = Math.max(15, L[0] - E), u = a(oe, pe + c + 1, Object.keys(n));
-								u && (l = n[u][0]), P[H] = !1, c > 0 ? F[H] = Math.floor((l - L[0]) / c) : F[H] = !1;
-							} else e.decoration.indexOf("diminuendo)") >= 0 && (F[H] = !1);
+								var c = t(ae, fe, "diminuendo)"), l = Math.max(15, L[0] - E), u = a(ae, fe + c + 1, Object.keys(n));
+								u && (l = n[u][0]), P[U] = !1, c > 0 ? F[U] = Math.floor((l - L[0]) / c) : F[U] = !1;
+							} else e.decoration.indexOf("diminuendo)") >= 0 && (F[U] = !1);
 						}
 					}
 				}
@@ -8723,10 +8723,10 @@ var u = [
 							V(B, L);
 							break;
 						case "key":
-							t = oe(B);
+							t = ae(B);
 							break;
 						case "meter":
-							c || (c = B), g = B, h.setMeter(g), w = te(g), pe();
+							c || (c = B), g = B, h.setMeter(g), w = te(g), fe();
 							break;
 						case "tempo":
 							s ? l = B.qpm ? s / B.qpm : 1 : s = B.qpm, h.setTempoChangeFactor(l);
@@ -8735,7 +8735,7 @@ var u = [
 							a = B.transpose, h.setTranspose(a);
 							break;
 						case "bar":
-							h.barEnd(B), e = [], P === 0 && U(n.length + 1), h.setRhythmHead(!1), v = I(B.time), h.setLastBarTime(v);
+							h.barEnd(B), e = [], P === 0 && W(n.length + 1), h.setRhythmHead(!1), v = I(B.time), h.setLastBarTime(v);
 							break;
 						case "bagpipes": break;
 						case "instrument":
@@ -8753,7 +8753,7 @@ var u = [
 							ee(B.channel);
 							break;
 						case "drum":
-							k = fe(B.params), pe();
+							k = de(B.params), fe();
 							break;
 						case "gchordOn":
 							h.gChordOn(B);
@@ -8783,7 +8783,7 @@ var u = [
 				}
 				f[0].instrument === void 0 && (f[0].instrument = u || 0), p && f.unshift(p), o.push(f), h.finish(), O.length;
 			}
-			return i.detuneOctave && W(o, parseInt(i.detuneOctave, 10)), h.addTrack(o), O.length > 0 && o.push(O), {
+			return i.detuneOctave && pe(o, parseInt(i.detuneOctave, 10)), h.addTrack(o), O.length > 0 && o.push(O), {
 				tempo: s,
 				instrument: u,
 				tracks: o,
@@ -9009,7 +9009,7 @@ var u = [
 			var n = B(I(e.time), t);
 			h.processChord(e);
 			var r;
-			if (e.gracenotes && e.pitches && e.pitches.length > 0 && e.pitches[0] && (r = se(e.gracenotes, e.pitches[0].duration), e.elem && (e.elem.midiGraceNotePitches = ce(r, I(e.time), n * 2 / 3, d))), e.elem) {
+			if (e.gracenotes && e.pitches && e.pitches.length > 0 && e.pitches[0] && (r = oe(e.gracenotes, e.pitches[0].duration), e.elem && (e.elem.midiGraceNotePitches = se(r, I(e.time), n * 2 / 3, d))), e.elem) {
 				var a = I(e.time), o = a / w / s * 60 * 1e3;
 				if (e.elem.currentTrackMilliseconds === void 0) e.elem.currentTrackMilliseconds = o, e.elem.currentTrackWholeNotes = a;
 				else if (e.elem.currentTrackMilliseconds.length === void 0) e.elem.currentTrackMilliseconds !== o && (e.elem.currentTrackMilliseconds = [e.elem.currentTrackMilliseconds, o], e.elem.currentTrackWholeNotes = [e.elem.currentTrackWholeNotes, a]);
@@ -9029,7 +9029,7 @@ var u = [
 					var y = g[v];
 					if (y) {
 						y.startSlur && (D += y.startSlur.length), y.endSlur && (D -= y.endSlur.length);
-						var b = y.actualPitch ? y.actualPitch : H(y);
+						var b = y.actualPitch ? y.actualPitch : U(y);
 						if (d === _ && M) {
 							var x = i(y);
 							x && M[x] && (b = M[x].sound);
@@ -9044,7 +9044,7 @@ var u = [
 							startChar: e.elem.startChar,
 							endChar: e.elem.endChar
 						};
-						if (S = le(S), e.gracenotes && (S.duration /= 2, S.start += S.duration), e.elem && e.elem.midiPitches.push(S), p.noteModification) re(p.noteModification, S);
+						if (S = ce(S), e.gracenotes && (S.duration /= 2, S.start += S.duration), e.elem && e.elem.midiPitches.push(S), p.noteModification) re(p.noteModification, S);
 						else {
 							switch (D > 0 ? S.endType = "tenuto" : u && (S.endType = u), S.endType) {
 								case "tenuto":
@@ -9068,7 +9068,7 @@ var u = [
 		function ie(e) {
 			return e.pitches && e.pitches.length > 0 && e.pitches[0] ? e.pitches[0].duration : e.elem ? e.elem.duration : e.duration;
 		}
-		var ae = [
+		var H = [
 			0,
 			2,
 			4,
@@ -9077,7 +9077,7 @@ var u = [
 			9,
 			11
 		];
-		function H(n) {
+		function U(n) {
 			if (n.midipitch !== void 0) return n.midipitch;
 			var r = n.pitch;
 			if (n.accidental) switch (n.accidental) {
@@ -9101,10 +9101,10 @@ var u = [
 					break;
 				case "quarterflat": e[r] = -.25;
 			}
-			var i = ue(r) * 12 + ae[de(r)] + 60;
-			return e[r] === void 0 ? i += t[de(r)] : i += e[r], i += a, i;
+			var i = le(r) * 12 + H[ue(r)] + 60;
+			return e[r] === void 0 ? i += t[ue(r)] : i += e[r], i += a, i;
 		}
-		function oe(e) {
+		function ae(e) {
 			var t = [
 				0,
 				0,
@@ -9132,17 +9132,17 @@ var u = [
 						break;
 					default: i = 0;
 				}
-				var a = de(r.note.toLowerCase().charCodeAt(0) - 99);
+				var a = ue(r.note.toLowerCase().charCodeAt(0) - 99);
 				t[a] += i;
 			}
 			return t;
 		}
-		function se(e, t) {
+		function oe(e, t) {
 			for (var n = 0, r = [], a, o = 0; o < e.length; o++) a = e[o], n += a.duration;
 			var s = t / 2 / n;
 			for (o = 0; o < e.length; o++) {
 				a = e[o];
-				var c = H(a);
+				var c = U(a);
 				if (d === _ && M) {
 					var l = i(a);
 					l && M[l] && (c = M[l].sound);
@@ -9151,11 +9151,11 @@ var u = [
 					pitch: c,
 					duration: a.duration * s
 				};
-				u = le(u), r.push(u);
+				u = ce(u), r.push(u);
 			}
 			return r;
 		}
-		function ce(e, t, n, r) {
+		function se(e, t, n, r) {
 			var i = [];
 			n = Math.round(n);
 			for (var a = 0; a < e.length; a++) {
@@ -9178,17 +9178,17 @@ var u = [
 			}
 			return i;
 		}
-		function le(e) {
+		function ce(e) {
 			var t = "" + e.pitch;
 			return t.indexOf(".75") >= 0 ? (e.pitch = Math.round(e.pitch), e.cents = -50) : t.indexOf(".25") >= 0 && (e.pitch = Math.round(e.pitch), e.cents = 50), e;
 		}
-		function ue(e) {
+		function le(e) {
 			return Math.floor(e / 7);
 		}
-		function de(e) {
+		function ue(e) {
 			return e %= 7, e < 0 && (e += 7), e;
 		}
-		function fe(e) {
+		function de(e) {
 			if (e.pattern.length === 0 || e.on === !1) return { on: !1 };
 			for (var t = e.pattern[0], n = [], r = "", i = 0, a = 0; a < t.length; a++) if (t[a] === "d" && i++, t[a] === "d" || t[a] === "z") r.length === 0 ? r += t[a] : (n.push(r), r = t[a]);
 			else {
@@ -9230,7 +9230,7 @@ var u = [
 			}
 			return A = e.bars ? e.bars : 1, o;
 		}
-		function pe() {
+		function fe() {
 			if (k && k.pattern) {
 				for (var e = k, t = 0, n = g.num / g.den, r = 0; r < e.pattern.length; r++) t += e.pattern[r].len;
 				var i = t / A / n;
@@ -9238,7 +9238,7 @@ var u = [
 				k = e;
 			}
 		}
-		function U(e) {
+		function W(e) {
 			if (O.length !== 0 || k.on) {
 				var t = g.num / g.den;
 				if (O.length === 0) {
@@ -9263,7 +9263,7 @@ var u = [
 				}
 			}
 		}
-		function W(e, t) {
+		function pe(e, t) {
 			for (var n = {}, r = 0; r < e.length; r++) for (var i = 0; i < e[r].length; i++) {
 				var a = e[r][i];
 				a.cmd === "note" && (n[a.start] === void 0 && (n[a.start] = []), n[a.start].push({
@@ -10823,7 +10823,7 @@ var u = [
 			}
 		}
 	}, t.exports = u;
-})), ae = /* @__PURE__ */ o(((e, t) => {
+})), H = /* @__PURE__ */ o(((e, t) => {
 	var n = te(), r = ie(), i = O();
 	function a() {
 		return {
@@ -10936,7 +10936,7 @@ var u = [
 		}
 	}
 	t.exports = g;
-})), H = /* @__PURE__ */ o(((e, t) => {
+})), U = /* @__PURE__ */ o(((e, t) => {
 	var n = {
 		__: -2,
 		_: -1,
@@ -10991,8 +10991,8 @@ var u = [
 		noteToMidi: i,
 		midiToNote: a
 	};
-})), oe = /* @__PURE__ */ o(((e, t) => {
-	var { noteToMidi: n, midiToNote: r } = H();
+})), ae = /* @__PURE__ */ o(((e, t) => {
+	var { noteToMidi: n, midiToNote: r } = U();
 	function i(e, t) {
 		var i = n(e);
 		t && (i += t);
@@ -11056,8 +11056,8 @@ var u = [
 		}
 		return e;
 	}, t.exports = i;
-})), se = /* @__PURE__ */ o(((e, t) => {
-	var n = oe(), r = [
+})), oe = /* @__PURE__ */ o(((e, t) => {
+	var n = ae(), r = [
 		"A",
 		"B",
 		"C",
@@ -11078,8 +11078,8 @@ var u = [
 		return s;
 	}
 	t.exports = i;
-})), ce = /* @__PURE__ */ o(((e, t) => {
-	var { noteToMidi: n } = H(), r = oe(), i = se();
+})), se = /* @__PURE__ */ o(((e, t) => {
+	var { noteToMidi: n } = U(), r = ae(), i = oe();
 	function a(e) {
 		var t = null, n = e.tuning;
 		if (e.capo > 0) {
@@ -11217,8 +11217,8 @@ var u = [
 		this.capo > 0 && (this.capoTuning = a(this)), this.strings = o(this), this.strings.error ? (e.setError(this.strings.error), e.inError = !0) : this.secondPos = s(this);
 	}
 	t.exports = p;
-})), le = /* @__PURE__ */ o(((e, t) => {
-	var n = R(), r = ae(), i = ce();
+})), ce = /* @__PURE__ */ o(((e, t) => {
+	var n = R(), r = H(), i = se();
 	a.prototype.init = function(e, t, r, a) {
 		this.tune = e, this.params = r, this.tuneNumber = t, this.inError = !1, this.abcTune = e, this.linePitch = 3, this.nbLines = a.defaultTuning.length, this.isTabBig = a.isTabBig, this.tabSymbolOffset = a.tabSymbolOffset, this.capo = r.capo, this.transpose = r.visualTranspose, this.hideTabSymbol = r.hideTabSymbol, this.tablature = new n(this.nbLines, this.linePitch);
 		var o = r.tuning;
@@ -11235,8 +11235,8 @@ var u = [
 			tablature: a
 		};
 	};
-})), ue = /* @__PURE__ */ o(((e, t) => {
-	var n = le(), r = {
+})), le = /* @__PURE__ */ o(((e, t) => {
+	var n = ce(), r = {
 		violin: {
 			name: "StringTab",
 			defaultTuning: [
@@ -11348,8 +11348,8 @@ var u = [
 			}
 		}
 	};
-})), de = /* @__PURE__ */ o(((e, t) => {
-	var n = I(), r = L(), i = ue(), a = {};
+})), ue = /* @__PURE__ */ o(((e, t) => {
+	var n = I(), r = L(), i = le(), a = {};
 	(function() {
 		a.numberOfTunes = function(e) {
 			var t = e.split("\nX:").length;
@@ -11415,7 +11415,7 @@ var u = [
 			return n;
 		};
 	})(), t.exports = a;
-})), fe = /* @__PURE__ */ o(((e, t) => {
+})), de = /* @__PURE__ */ o(((e, t) => {
 	var n = y(), { relativeMajor: r, transposeKey: i, relativeMode: a, isLegalMode: o } = v(), s = _(), c;
 	(function() {
 		c = function(t, o, c) {
@@ -11686,7 +11686,7 @@ var u = [
 			return 0;
 		}
 	})(), t.exports = c;
-})), pe = /* @__PURE__ */ o(((e, t) => {
+})), fe = /* @__PURE__ */ o(((e, t) => {
 	var n = function(e, t, n, r) {
 		this.type = "BeamElem", this.isflat = !!n, this.isgrace = !!(t && t === "grace"), this.forceup = !!(this.isgrace || t && t === "up"), this.forcedown = !!(t && t === "down"), this.elems = [], this.total = 0, this.average = 6, this.allrests = !0, this.stemHeight = e, this.beams = [], r && r.duration ? (this.duration = r.duration, r.startTriplet && (this.duration *= r.tripletMultiplier), this.duration = Math.round(this.duration * 1e3) / 1e3) : this.duration = 0;
 	};
@@ -11721,7 +11721,7 @@ var u = [
 		return t ? e / t : 0;
 	}
 	t.exports = n;
-})), U = /* @__PURE__ */ o(((e, t) => {
+})), W = /* @__PURE__ */ o(((e, t) => {
 	var n = function(e, t) {
 		this.startVoice = e, this.type = t;
 	};
@@ -11734,7 +11734,7 @@ var u = [
 	}, n.prototype.isStartVoice = function(e) {
 		return !!(this.startVoice && this.startVoice.staff && this.startVoice.staff.voices.length > 0 && this.startVoice.staff.voices[0] === e);
 	}, t.exports = n;
-})), W = /* @__PURE__ */ o(((e, t) => {
+})), pe = /* @__PURE__ */ o(((e, t) => {
 	var n = O(), r = {
 		0: {
 			d: [
@@ -38295,7 +38295,7 @@ var u = [
 		}
 	};
 })), me = /* @__PURE__ */ o(((e, t) => {
-	var n = re(), r = W(), i = V(), a = function(e, t) {
+	var n = re(), r = pe(), i = V(), a = function(e, t) {
 		var a, s = 0;
 		e.el_type = "clef";
 		var c = new n(e, 0, 10, "staff-extra clef", t);
@@ -38371,7 +38371,7 @@ var u = [
 	}
 	t.exports = a;
 })), he = /* @__PURE__ */ o(((e, t) => {
-	var n = re(), r = W(), i = V();
+	var n = re(), r = pe(), i = V();
 	t.exports = function(e, t) {
 		if (e.el_type = "keySignature", !e.accidentals || e.accidentals.length === 0) return null;
 		var a = new n(e, 0, 10, "staff-extra key-signature", t);
@@ -38405,7 +38405,7 @@ var u = [
 		}, this), a;
 	};
 })), ge = /* @__PURE__ */ o(((e, t) => {
-	var n = W(), r = V();
+	var n = pe(), r = V();
 	t.exports = function(e, t, i, a) {
 		a || (a = {});
 		var o = a.dir === void 0 ? null : a.dir, s = a.headx === void 0 ? 0 : a.headx, c = a.extrax === void 0 ? 0 : a.extrax, l = a.flag === void 0 ? null : a.flag, u = a.dot === void 0 ? 0 : a.dot, d = a.dotshiftx === void 0 ? 0 : a.dotshiftx, f = a.scale === void 0 ? 1 : a.scale, p = a.accidentalSlot === void 0 ? [] : a.accidentalSlot, m = a.shouldExtendStem !== void 0 && a.shouldExtendStem, h = a.printAccidentals === void 0 || a.printAccidentals, g = a.chordPos, _ = i.verticalPos, v, y = 0, b = 0, x = 0;
@@ -38484,7 +38484,7 @@ var u = [
 		};
 	};
 })), _e = /* @__PURE__ */ o(((e, t) => {
-	var n = re(), r = W(), i = V();
+	var n = re(), r = pe(), i = V();
 	t.exports = function(e, t) {
 		e.el_type = "timeSignature";
 		var a = new n(e, 0, 10, "staff-extra time-signature", t);
@@ -38570,7 +38570,7 @@ var u = [
 		return this.above ? (r = Math.min(this.startY, this.endY), n = r + 3) : (n = Math.min(this.startY, this.endY), r = n - 3), [n, r];
 	}, t.exports = n;
 })), Se = /* @__PURE__ */ o(((e, t) => {
-	var n = ve(), r = ye(), i = be(), a = W(), o = V(), s = xe(), c = function() {
+	var n = ve(), r = ye(), i = be(), a = pe(), o = V(), s = xe(), c = function() {
 		this.startDiminuendoX = void 0, this.startCrescendoX = void 0, this.minTop = 12, this.minBottom = 0;
 	}, l = function(e, t, n, r, i, c, l, u, d) {
 		for (var f, p = 0; p < t.length; p++) {
@@ -39027,7 +39027,7 @@ var u = [
 	}
 	t.exports = a;
 })), Ae = /* @__PURE__ */ o(((e, t) => {
-	var n = re(), r = pe(), i = U(), a = me(), o = he(), s = ge(), c = _e(), l = Se(), u = Ce(), d = W(), f = V(), p = O(), h = Te(), g = Ee(), _ = xe(), v = De(), y = te(), b = ke(), x = M(), S = m(), C = function(e) {
+	var n = re(), r = fe(), i = W(), a = me(), o = he(), s = ge(), c = _e(), l = Se(), u = Ce(), d = pe(), f = V(), p = O(), h = Te(), g = Ee(), _ = xe(), v = De(), y = te(), b = ke(), x = M(), S = m(), C = function(e) {
 		var t = 0;
 		return e.duration && (t = e.duration), t;
 	}, w = !1, T = {
@@ -41306,7 +41306,7 @@ var u = [
 		return a;
 	}, t.exports = new r();
 })), ut = /* @__PURE__ */ o(((e, t) => {
-	var n = it(), r = W(), i = lt();
+	var n = it(), r = pe(), i = lt();
 	function a(e, t, a, s, c) {
 		var l, u;
 		if (!s) return null;
@@ -42374,7 +42374,7 @@ var u = [
 	}
 	t.exports = r;
 })), Nt = /* @__PURE__ */ o(((e, t) => {
-	var n = O(), r = Ae(), i = Me(), a = Ne(), o = Pe(), s = Fe(), c = Re(), l = ze(), u = Ve(), d = Qe(), f = $e(), p = et(), m = tt(), h = jt(), g = ue(), _ = Mt(), v = function(e, t) {
+	var n = O(), r = Ae(), i = Me(), a = Ne(), o = Pe(), s = Fe(), c = Re(), l = ze(), u = Ve(), d = Qe(), f = $e(), p = et(), m = tt(), h = jt(), g = le(), _ = Mt(), v = function(e, t) {
 		t = t || {}, this.findSelectableElement = _, this.oneSvgPerLine = t.oneSvgPerLine, this.selectionColor = t.selectionColor, this.dragColor = t.dragColor ? t.dragColor : t.selectionColor, this.dragging = !!t.dragging, this.selectTypes = t.selectTypes, this.responsive = t.responsive, this.space = 3 * n.SPACE, this.initialClef = t.initialClef, this.timeBasedLayout = t.timeBasedLayout, this.expandToWidest = !!t.expandToWidest, this.scale = t.scale ? parseFloat(t.scale) : 0, this.classes = new f({ shouldAddClasses: t.add_classes }), this.scale > .1 || (this.scale = void 0), t.staffwidth ? (this.staffwidthScreen = t.staffwidth, this.staffwidthPrint = t.staffwidth) : (this.staffwidthScreen = 740, this.staffwidthPrint = 680), this.listeners = [], t.clickListener && this.addSelectListener(t.clickListener), this.renderer = new i(e), this.renderer.setPaddingOverride(t), t.showDebug && (this.renderer.showDebug = t.showDebug), t.jazzchords && (this.jazzchords = t.jazzchords), t.accentAbove && (this.accentAbove = t.accentAbove), t.germanAlphabet && (this.germanAlphabet = t.germanAlphabet), t.lineThickness && (this.lineThickness = t.lineThickness), t.chordGrid && (this.chordGrid = t.chordGrid), this.renderer.controller = this, this.renderer.foregroundColor = t.foregroundColor ? t.foregroundColor : "currentColor", t.ariaLabel !== void 0 && (this.renderer.ariaLabel = t.ariaLabel), this.renderer.minPadding = t.minPadding ? t.minPadding : 0, this.reset();
 	};
 	v.prototype.reset = function() {
@@ -42503,7 +42503,7 @@ var u = [
 	}
 	t.exports = v;
 })), Pt = /* @__PURE__ */ o(((e, t) => {
-	var n = de();
+	var n = ue();
 	F();
 	var r = Nt(), i = I(), a = E(), o = {};
 	function s() {
@@ -42550,7 +42550,7 @@ var u = [
 	}
 	t.exports = l;
 })), Ft = /* @__PURE__ */ o(((e, t) => {
-	var n = de(), r = Nt();
+	var n = ue(), r = Nt();
 	t.exports = function(e, t) {
 		function i(e, n, i, a) {
 			e = document.createElement("div"), e.setAttribute("style", "visibility: hidden;"), document.body.appendChild(e);
@@ -43561,7 +43561,7 @@ var u = [
 		}
 	})(), t.exports = r;
 })), on = /* @__PURE__ */ o(((e, t) => {
-	var n = de(), r = an(), i = function(e, t) {
+	var n = ue(), r = an(), i = function(e, t) {
 		var i = {};
 		if (t) for (var a in t) t.hasOwnProperty(a) && (i[a] = t[a]);
 		i.generateInline = !1;
@@ -43755,12 +43755,12 @@ var u = [
 		this.midiPause = e, e || this.redrawMidi();
 	}, t.exports = c;
 })), ln = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t) => {
-	var n = d(), r = p(), i = de(), a = A(), o = fe(), s = {};
+	var n = d(), r = p(), i = ue(), a = A(), o = de(), s = {};
 	s.signature = "abcjs-basic v" + n, Object.keys(r).forEach(function(e) {
 		s[e] = r[e];
 	}), Object.keys(i).forEach(function(e) {
 		s[e] = i[e];
-	}), s.renderAbc = Pt(), s.tuneMetrics = Ft(), s.TimingCallbacks = f(), s.setGlyph = W().setSymbol, s.strTranspose = o;
+	}), s.renderAbc = Pt(), s.tuneMetrics = Ft(), s.TimingCallbacks = f(), s.setGlyph = pe().setSymbol, s.strTranspose = o;
 	var c = qt(), l = Rt(), u = Ut(), m = Jt(), h = en(), g = Bt(), _ = Vt(), v = Ht(), y = tn();
 	s.synth = {
 		CreateSynth: c,
@@ -44433,14 +44433,14 @@ function Jn(e, t = {}) {
 				}
 			}
 			re = null;
-		}, ae = /* @__PURE__ */ new Map(), H = (e, t, n, r) => {
-			let i = ae.get(e) ?? [];
+		}, H = /* @__PURE__ */ new Map(), U = (e, t, n, r) => {
+			let i = H.get(e) ?? [];
 			i.push({
 				t,
 				v: n,
 				next: r
-			}), ae.set(e, i);
-		}, oe = [];
+			}), H.set(e, i);
+		}, ae = [];
 		for (let e = 0; e < p.length; e++) {
 			let t = e;
 			for (; t < p.length && p[t].style === "grace";) t++;
@@ -44464,7 +44464,7 @@ function Jn(e, t = {}) {
 				]);
 			}
 			let w = j.find((e) => Math.abs(e.t - y) < 1e-6);
-			if (w) for (let e of oe) e.ev.t >= v(f(w.from)) - v(.15) && (e.ev.t = Math.max(e.ev.t, v(M(y))));
+			if (w) for (let e of ae) e.ev.t >= v(f(w.from)) - v(.15) && (e.ev.t = Math.max(e.ev.t, v(M(y))));
 			let E = o ? 0 : [
 				-a.accent / 2,
 				a.accent,
@@ -44499,7 +44499,7 @@ function Jn(e, t = {}) {
 				if (D && e.style !== "grace") {
 					let e = Math.min(.2, Tn(D.onset));
 					g = Math.max(0, v(m - e));
-					for (let e of oe) e.ev.t > g && (e.ev.t = Math.max(e.on + v(.04), g));
+					for (let e of ae) e.ev.t > g && (e.ev.t = Math.max(e.on + v(.04), g));
 					s.push({
 						t: g,
 						order: 1,
@@ -44547,26 +44547,26 @@ function Jn(e, t = {}) {
 			let k = r.startChar === void 0 ? void 0 : T.get(r.startChar);
 			if (k && O.length) {
 				let e = Math.min(...O.map((e) => e.on)) * (_ / 1e6 / 960), t = Math.max(e, M(b));
-				for (let n of k) n.cc > 127 || (typeof n.to == "number" ? (H(n.cc, e, n.from), H(n.cc, t, n.to), ae.get(n.cc).at(-2).next = !0) : H(n.cc, e, n.from, n.to === "next"));
+				for (let n of k) n.cc > 127 || (typeof n.to == "number" ? (U(n.cc, e, n.from), U(n.cc, t, n.to), H.get(n.cc).at(-2).next = !0) : U(n.cc, e, n.from, n.to === "next"));
 			}
-			O.length && (oe = O, D ? re = {
+			O.length && (ae = O, D ? re = {
 				syl: D,
 				offs: O
 			} : re && (re.offs = O)), e = t;
 		}
 		ie();
 		for (let e of V) e.e.t = e.off.t;
-		for (let e of ae.values()) e.sort((e, t) => e.t - t.t);
-		let se = (e, t) => {
-			let n = ae.get(e);
+		for (let e of H.values()) e.sort((e, t) => e.t - t.t);
+		let oe = (e, t) => {
+			let n = H.get(e);
 			if (!n?.length || t < n[0].t - 1e-9) return;
 			let r = 0;
 			for (; r + 1 < n.length && n[r + 1].t <= t + 1e-9;) r++;
 			let i = n[r], a = n[r + 1];
 			return !i.next || !a || a.t <= i.t ? i.v : i.v + (a.v - i.v) * (t - i.t) / (a.t - i.t);
-		}, ce = c > 0 && N.length > 0;
-		for (let [e, t] of ae) {
-			if (ce && (e === 71 || e === 74)) continue;
+		}, se = c > 0 && N.length > 0;
+		for (let [e, t] of H) {
+			if (se && (e === 71 || e === 74)) continue;
 			let r = NaN, i = (t, i) => {
 				let a = Math.round(i);
 				a !== r && s.push({
@@ -44598,7 +44598,7 @@ function Jn(e, t = {}) {
 					order: 1,
 					data: F(t)
 				}), a = t);
-				let r = Math.round((se(71, e) ?? te(71)) + c * (u ? 12 : 8) * Hn(x, d + 6, e / 2.6)), p = Math.round((se(74, e) ?? te(74)) + c * 8 * Hn(x, d + 7, e / 3.3));
+				let r = Math.round((oe(71, e) ?? te(71)) + c * (u ? 12 : 8) * Hn(x, d + 6, e / 2.6)), p = Math.round((oe(74, e) ?? te(74)) + c * 8 * Hn(x, d + 7, e / 3.3));
 				r !== o && (s.push({
 					t: v(e),
 					order: 1,
@@ -44619,7 +44619,7 @@ function Jn(e, t = {}) {
 			}
 		}
 		for (let e of R) {
-			if (e.from === e.to || !(L > I) || ae.has(e.cc)) {
+			if (e.from === e.to || !(L > I) || H.has(e.cc)) {
 				s.push({
 					t: 0,
 					order: 0,
@@ -45463,8 +45463,8 @@ var kr = Or([
 		this.curve(1, 7, 1, L, R, L + 2 / 3 * (z - L), R + 2 / 3 * (B - R), M + 2 / 3 * (z - M), N + 2 / 3 * (B - N), M, N);
 		let [ne, re] = [this.jx(5.7, 6.15), this.jy(5.7, 6.15)], [V, ie] = [M - .3, N - .6];
 		this.curve(1, 6, 1, M, N, M + 2 / 3 * (V - M), N + 2 / 3 * (ie - N), ne + 2 / 3 * (V - ne), re + 2 / 3 * (ie - re), ne, re), this.inn(this.jx(6.2, 6.25), this.jy(6.2, 6.25)), this.inn(this.jx(6.45, 6.55), this.jy(6.45, 6.55)), this.inn(this.jx(6.72, 7.15), this.jy(6.72, 7.15)), this.inn(this.jx(6.95, 7.75), this.jy(6.95, 7.75));
-		let [ae, H] = [this.jx(7.12, 7.45), this.jy(7.12, 7.45)];
-		this.inn(ae, H), this.curve(1, 7, 1, ae, H, ae + .25 + l * .3, H - .05, this.edgeL - .3, m - .12, this.edgeL, m);
+		let [H, U] = [this.jx(7.12, 7.45), this.jy(7.12, 7.45)];
+		this.inn(H, U), this.curve(1, 7, 1, H, U, H + .25 + l * .3, U - .05, this.edgeL - .3, m - .12, this.edgeL, m);
 	}
 	ray(e, t, n, r, i, a) {
 		let o = Infinity, { ox: s, oy: c, ix: l, iy: u } = this, d = n * (c[0] - t) - r * (s[0] - e);
@@ -47763,12 +47763,12 @@ function va(e, t, n = [
 	].map((e, t) => Y(Y(T(e, t === 3 && w ? 6 : 4), k, w ? -2.2 : -1), M, 6)), P = Y(Y(T(2.5, 4), k, 2), E, -1), F = _a(n, 0, A, r.elbows[0], j, oa(j, N, P, Y(E, k, -.4))), ee = (e) => 2 ** (-e / 12), I = r.left === "keys", L = I ? u : d, R = t.string, te = ee(t.base + .5 * r.span[3]) * i, z = r.neck, B = (e) => {
 		let n = t.press[e] ?? 0, a = ee(t.base + r.span[e]), o = a + (t.stop - a) * n;
 		return I ? Y(m(0, o * i, -1), L, z + 11 - 1.6 * n) : Y(h(R, o), s, 1.7 + 4.2 * (1 - n));
-	}, ne = I ? Y(m(0, te, 2), L, z + 25) : Y(m(0, te, 1), L, z + 9), re = $(I ? Y(Z(L, -1), s, .25) : Y(Z(s, .85), L, -.45)), V = Y(ne, re, -22), ie = ra(V, re, o, I ? s : L), ae = [
+	}, ne = I ? Y(m(0, te, 2), L, z + 25) : Y(m(0, te, 1), L, z + 9), re = $(I ? Y(Z(L, -1), s, .25) : Y(Z(s, .85), L, -.45)), V = Y(ne, re, -22), ie = ra(V, re, o, I ? s : L), H = [
 		0,
 		1,
 		2,
 		3
-	].map(B), H = I ? Y(m(0, te + 6, -6), L, z + 2) : Y(m(0, te + 5, -7), L, -.4 * z), oe = _a(n, 1, V, r.elbows[1], ie, oa(ie, ae, H, I ? s : Y(re, ie.b, .6))), se = t.press.reduce((e, n, r) => n > (t.press[e] ?? 0) ? r : e, 0);
+	].map(B), U = I ? Y(m(0, te + 6, -6), L, z + 2) : Y(m(0, te + 5, -7), L, -.4 * z), ae = _a(n, 1, V, r.elbows[1], ie, oa(ie, H, U, I ? s : Y(re, ie.b, .6))), oe = t.press.reduce((e, n, r) => n > (t.press[e] ?? 0) ? r : e, 0);
 	return {
 		hold: r,
 		t: o,
@@ -47784,9 +47784,9 @@ function va(e, t, n = [
 			tip: C,
 			len: b
 		},
-		finger: t.stop < .995 && t.press[se] > .3 ? h(R, t.stop) : null,
+		finger: t.stop < .995 && t.press[oe] > .3 ? h(R, t.stop) : null,
 		right: F,
-		left: oe
+		left: ae
 	};
 }
 // src/figure/blown.ts
@@ -52839,17 +52839,300 @@ function Fs(e, t, n, r, i, a, o, s, c) {
 	}
 	return N;
 }
-var Is = 2048, Ls = [
+// src/band/forms.ts
+var Is = {
+	violin: [
+		0,
+		.34,
+		.5,
+		1
+	],
+	viola: [
+		0,
+		.37,
+		.55,
+		1
+	],
+	cello: [
+		0,
+		.5,
+		.78,
+		1
+	],
+	bass: [
+		0,
+		.62,
+		.95,
+		1
+	],
+	gadulka: [
+		0,
+		.4,
+		.55,
+		1
+	],
+	lyra: [
+		0,
+		.34,
+		.46,
+		1
+	],
+	kemenche: [
+		0,
+		.24,
+		.56,
+		1
+	],
+	gusle: [
+		0,
+		.42,
+		.62,
+		1
+	],
+	nyckelharpa: [
+		0,
+		.36,
+		.72,
+		1
+	],
+	tambura: [
+		0,
+		.32,
+		.86,
+		0
+	],
+	kaval: [
+		1,
+		.09,
+		.85,
+		0
+	],
+	flute: [
+		1,
+		.09,
+		.7,
+		0
+	],
+	zurna: [
+		1,
+		.13,
+		.5,
+		1
+	],
+	oboe: [
+		1,
+		.09,
+		.6,
+		1
+	],
+	clarinet: [
+		1,
+		.11,
+		.62,
+		1
+	],
+	bassoon: [
+		1,
+		.13,
+		.9,
+		1
+	],
+	gaida: [
+		1,
+		.12,
+		.6,
+		3
+	],
+	"gaida-drone": [
+		1,
+		.12,
+		.8,
+		3
+	],
+	trumpet: [
+		1,
+		.12,
+		.5,
+		2
+	],
+	horn: [
+		1,
+		.16,
+		.5,
+		2
+	],
+	trombone: [
+		1,
+		.14,
+		.6,
+		2
+	],
+	tuba: [
+		1,
+		.2,
+		.7,
+		2
+	],
+	tapan: [
+		2,
+		.52,
+		.34,
+		0
+	],
+	tarabuka: [
+		2,
+		.34,
+		.42,
+		1
+	],
+	daire: [
+		2,
+		.42,
+		.07,
+		2
+	],
+	timpani: [
+		2,
+		.6,
+		.4,
+		1
+	],
+	"hurdy-gurdy": [
+		3,
+		.62,
+		.3,
+		0
+	],
+	choir: [
+		4,
+		.52,
+		.52,
+		3
+	],
+	chant: [
+		4,
+		.62,
+		.5,
+		2
+	],
+	accordion: [
+		5,
+		.36,
+		.55,
+		0
+	],
+	harp: [
+		6,
+		.55,
+		.85,
+		0
+	],
+	piano: [
+		6,
+		.9,
+		.5,
+		0
+	],
+	glockenspiel: [
+		6,
+		.6,
+		.35,
+		0
+	]
+}, Ls = (e) => Is[e] ?? Is.violin, Rs = ([e, t, n, r]) => e === 1 && r === 3 ? 1.1 : e === 0 || e === 1 || e === 6 || e === 2 && r === 1 ? n : 1.12 * t, zs = class {
+	constructor() {
+		G(this, "amps", /* @__PURE__ */ new Float32Array(8)), G(this, "pitch", .4), G(this, "turn", 0), G(this, "bow", 0), G(this, "stop", 1);
+	}
+	hear(e, t, n, r, i) {
+		let a = (t, n, r) => Number.isFinite(n) ? t + (n - t) * (1 - Math.exp(-e / r)) : t, o = n.reduce((e, t) => t.a > .2 && t.f < e ? t.f : e, Infinity), s = r?.focus?.f1 || (o < Infinity ? o : 0), c = /* @__PURE__ */ new Float32Array(8);
+		if (s > 0) for (let e of n) {
+			let t = Math.round(e.f / s);
+			t >= 1 && t <= 8 && (c[t - 1] = Math.max(c[t - 1], e.a));
+		}
+		let l = Math.hypot(...c) || 1;
+		for (let e = 0; e < 8; e++) this.amps[e] = a(this.amps[e], c[e] / l, .09);
+		s > 0 && t > .04 && (this.pitch = a(this.pitch, Es(s), .07));
+		let u = r?.strings?.reduce((e, t) => !e || t.level > e.level ? t : e, null);
+		this.stop = a(this.stop, u ? u.stopNow ?? u.stop : 1 - .72 * this.pitch, .04), this.bow = a(this.bow, r?.bow ? 1 - 2 * r.bow.pos : 0, .03);
+		let d = r?.gurdy;
+		this.turn += e * (d ? 2 * Math.PI * .12 * d.speed : .5 * i * t);
+	}
+}, Bs = (e) => `
+uniform mat4 formAt[${e}]; uniform vec4 formIs[${e}], formGo[${e}], formA[${e}], formB[${e}]; uniform float reach, twist;
+const float TAU = 6.2831853;
+// the harmonics' own shapes over a length, each at its own pace
+float mode(int i, float v, float ph) { vec4 a = formA[i], b = formB[i], n = vec4(1.0, 2.0, 3.0, 4.0); return dot(a, sin(0.5 * TAU * v * n) * cos(ph * n)) + dot(b, sin(0.5 * TAU * v * (n + 4.0)) * cos(ph * (n + 4.0))); }
+vec2 round_(float a) { return vec2(cos(a), sin(a)); }
+float skin(int i, float r, float a, float ph) { vec4 A = formA[i], B = formB[i]; float e = 1.0 - r * r; return e * ((0.5 + A.x) * cos(ph) + (0.35 + A.y) * 2.0 * r * cos(a) * cos(1.59 * ph) + (0.3 + A.z) * 2.2 * r * r * cos(2.0 * a) * cos(2.14 * ph) + (0.3 + A.w + B.x) * cos(4.7 * r) * cos(2.3 * ph) + B.y * 3.0 * r * r * r * cos(3.0 * a) * cos(2.65 * ph)); }
+vec3 form(int i, float u, float v) {
+  vec4 is = formIs[i], go = formGo[i]; float l = sing[i].x, R = is.y, H = is.z, wide = reach * l, ph = clock * 8.0; int kind = int(is.x + 0.5), sort = int(is.w + 0.5); vec3 p = vec3(0.0);
+  if (kind == 0) {
+    float tau = twist * (0.8 + 2.7 * go.x);
+    if (u < 0.78) {
+      float k = u / 0.78, way = k < 0.5 ? 1.0 : -1.0, a = TAU * fract(k * 2.0); bool rim = k > 0.94; if (rim) { a = TAU * v; }
+      vec2 A = round_(a + go.y), B = round_(a + go.y + way * tau); float r = R * (1.0 + 0.20 * cos(2.0 * a)), e = rim ? floor((k - 0.94) / 0.0151) : 0.0;
+      vec3 low = vec3(A.x * r, -H, 0.62 * r * A.y), high = vec3(B.x * 0.42 * R, H, 0.42 * R * B.y);
+      if (rim) p = mod(e, 2.0) < 0.5 ? low * (1.0 + 0.03 * e) : high * vec3(1.0 + 0.05 * e, 1.0, 1.0 + 0.05 * e);
+      else { p = mix(low, high, v); p.xz += normalize(p.xz + 1e-4) * wide * 0.16 * mode(i, v, ph + 2.0 * a); }
+    } else if (u < 0.86 || sort == 0) {
+      float k = floor((u - 0.78) / (sort == 0 ? 0.22 : 0.08) * 5.0), q = v / max(0.12, go.w), on = q < 1.0 ? mode(i, q, ph * 1.3 + k) : 0.0, j = fract((u - 0.78) / (sort == 0 ? 0.22 : 0.08) * 5.0);
+      p = vec3((k - 2.0) * 0.055 * mix(1.0, 0.5, v), mix(-0.9 * H, 1.25 * H, v), 0.0) + vec3(wide * 0.22 * on * (2.0 * j - 1.0), 0.0, wide * 0.10 * on);
+    } else {
+      float k = (u - 0.86) / 0.07 - 1.0, x = 2.0 * v - 1.0;
+      p = vec3(0.78 * x + 0.42 * go.z, -0.38 * H + 0.17 * k * x, 0.10 + 0.05 * k + wide * 0.05 * mode(i, v, ph + 3.0 * k));
+    }
+  } else if (kind == 1) {
+    // (a gaida: its bag a round of threads, and three pipes out of it)
+    bool bag = sort == 3 && u > 0.62; int pipe = sort == 3 ? int(u / 0.62 * 3.0) : 0; float w = sort == 3 ? fract(u / 0.62 * 3.0) : u;
+    if (bag) { float k = (u - 0.62) / 0.38, a = TAU * v, b = 0.5 * TAU * k; p = 0.34 * (1.0 + 0.25 * wide * (1.0 + mode(i, abs(cos(a)), ph))) * vec3(sin(a) * cos(b), 0.72 * cos(a), 0.8 * sin(a) * sin(b)); p.xz = mat2(cos(go.y), sin(go.y), -sin(go.y), cos(go.y)) * p.xz; }
+    else {
+      bool ring = w < 0.55; float t = ring ? w / 0.55 : v, a = ring ? TAU * v : TAU * (w - 0.55) / 0.45 + twist * 2.5 * (go.x - 0.3) * v + go.y, long_ = sort == 3 && pipe > 0 ? 1.0 : clamp(go.w, 0.15, 1.0), q = t / long_;
+      if (ring) t = floor(t * 40.0) / 40.0, q = t / long_;
+      float r = R * (sort == 0 ? 1.0 : sort == 2 ? 0.28 + 2.6 * pow(t, 7.0) : 0.4 + 1.3 * t * t); if (q < 1.0) r += 1.5 * R * wide * abs(mode(i, q, ph)); vec2 c = round_(a);
+      if (sort == 2) { float b = TAU * 1.6 * t; vec3 n = vec3(cos(b), 0.0, sin(b)); p = n * (0.36 + 0.10 * t) + vec3(0.0, (t - 0.5) * 0.7 * H, 0.0) + r * (n * c.x + vec3(0.0, 1.0, 0.0) * c.y); }
+      else if (sort == 3) { vec3 d = normalize(pipe == 0 ? vec3(0.25, -1.0, 0.45) : pipe == 1 ? vec3(-0.75, 0.9, -0.2) : vec3(0.7, 0.75, 0.3)), s = normalize(cross(d, vec3(0.0, 0.0, 1.0))); float far = pipe == 1 ? 1.25 : pipe == 0 ? 0.85 : 0.45; p = d * (0.26 + far * t) + 0.62 * r * (s * c.x + cross(d, s) * c.y); }
+      else p = vec3(r * c.x, H * (1.0 - 2.0 * t), r * c.y);
+    }
+  } else if (kind == 2) {
+    float R2 = sort == 1 ? 0.62 * R : R, side = u < 0.5 ? (fract(u * 20.0) < 0.5 ? 1.0 : -1.0) : 1.0, h = 0.0, a = 0.0, r = 0.0;
+    if (u < 0.34) { r = sqrt(floor(u / 0.34 * 22.0 + 1.0) / 22.0); a = TAU * v; } else if (u < 0.5) { r = v; a = TAU * (u - 0.34) / 0.16; }
+    if (u < 0.5) { if (sort == 1 || sort == 2) side = 1.0; h = side * H + wide * 0.34 * R * skin(i, r, a, ph * 1.4) * (side > 0.0 ? 1.0 : -0.6); r *= R; }
+    else if (u < 0.94) { float k = (u - 0.5) / 0.44, way = k < 0.5 ? 1.0 : -1.0; a = TAU * fract(k * 2.0) + go.y; float b = a + way * twist * (sort == 1 ? 1.9 : 1.1); vec2 q = mix(R * round_(a), R2 * round_(b), v); h = mix(H, -H, v); q *= 1.0 + 0.16 * wide * mode(i, v, ph + a); r = length(q); a = atan(q.y, q.x); }
+    else { float e = floor((u - 0.94) / 0.01); side = mod(e, 2.0) < 0.5 ? 1.0 : -1.0; h = side * (H + 0.008 * e); r = side > 0.0 ? R : R2; a = TAU * v; }
+    vec2 c = r * round_(a); p = sort == 0 ? vec3(h, c.x, c.y) : sort == 1 ? vec3(c.x, h, c.y) : vec3(c.x, c.y, h);
+  } else if (kind == 3) {
+    if (u < 0.86) {
+      bool front = u < 0.52; float k = front ? u / 0.52 : (u - 0.52) / 0.34, n0 = front ? 2.0 + 4.0 * go.x : 3.0 + 2.0 * go.x, n = floor(n0) + smoothstep(0.35, 0.65, fract(n0)), a = TAU * k, s = front ? 1.0 : -0.6, r = front ? R : 0.62 * R;
+      vec2 A = r * round_(a + s * go.y), B = r * round_(a * n + s * go.y), q = mix(A, B, v); p = vec3(q, (front ? 0.0 : -0.32) + wide * 0.22 * mode(i, v, ph + 3.0 * a));
+    } else if (u < 0.92) { float e = floor((u - 0.86) / 0.01); p = vec3((e < 4.0 ? R * (1.0 + 0.012 * e) : 0.62 * R) * round_(TAU * v), e < 4.0 ? 0.0 : -0.32); }
+    else { float k = (u - 0.92) / 0.04 - 1.0; p = vec3(1.5 * R * (2.0 * v - 1.0), 0.12 * k * R, 0.10 + wide * 0.16 * mode(i, v / max(0.15, go.w), ph + k) * step(v, go.w)); }
+  } else if (kind == 4) {
+    float n = max(1.0, float(sort)), k = fract(u * n), j = floor(u * n), size = 1.0 - 0.30 * j, a, b; bool long_ = k < 0.6;
+    if (long_) { a = TAU * v; b = 0.5 * TAU * k / 0.6; } else { a = 0.5 * TAU * (floor((k - 0.6) / 0.4 * 16.0) + 0.5) / 16.0; b = TAU * v; }
+    vec4 A = formA[i], B = formB[i], m = vec4(1.0, 2.0, 3.0, 4.0); float f = ph * 0.55 + 1.3 * j, r = dot(A, cos(a * (m + 1.0)) * cos(f * m)) + dot(B, cos(a * (m + 5.0)) * cos(f * (m + 1.5))) + 0.35 * (A.y + A.z) * sin(a) * cos((2.0 + j) * b) * cos(f);
+    r = R * size * (0.62 + 0.40 * l + 0.55 * wide * r); float s = go.y * (1.0 - 0.8 * j);
+    p = r * vec3(sin(a) * cos(b + s), 1.12 * cos(a), sin(a) * sin(b + s));
+  } else if (kind == 5) {
+    bool loop_ = u < 0.62; float t = loop_ ? floor(u / 0.62 * 46.0) / 45.0 : v, a = loop_ ? TAU * v : TAU * (u - 0.62) / 0.38, out_ = 0.55 + 0.75 * l, fold = 1.0 + 0.13 * cos(TAU * 7.5 * t);
+    vec2 c = round_(a); c *= R * fold / max(abs(c.x), abs(c.y)); c *= 1.0 + 0.30 * wide * mode(i, t, ph); float b = twist * (t - 0.5) * (0.3 + 2.2 * go.x); c = mat2(cos(b), sin(b), -sin(b), cos(b)) * c;
+    p = vec3((2.0 * t - 1.0) * H * out_, c + vec2(0.16 * sin(3.1 * t) - 0.1, 0.0));
+  } else {
+    float k = u, near = exp(-90.0 * (k - go.x) * (k - go.x)); vec3 A = mix(vec3(-R, -0.7 * H, 0.35), vec3(R, -H, -0.35), k), B = mix(vec3(-R, H, -0.35), vec3(R, 0.05 * H, 0.35), k);
+    p = mix(A, B, v); p.z += wide * (0.05 + 0.4 * near) * mode(i, v, ph + 9.0 * k);
+  }
+  return (formAt[i] * vec4(p, 1.0)).xyz;
+}
+`, Vs = 2048, Hs = [
 	96,
 	44,
 	64
-], Rs = [8, 8], zs = [Ls[0] * Rs[0], Ls[1] * Rs[1]], Bs = 128, Vs = [
+], Us = [8, 8], Ws = [Hs[0] * Us[0], Hs[1] * Us[1]], Gs = 128, Ks = [
 	60,
 	28,
 	40
-], Hs = [8, 5], Us = [Vs[0] * Hs[0], Vs[1] * Hs[1]], Ws = 8, Gs = `
-const vec3 LOW = vec3(-6.0, 0.0, -4.6), SIZE = vec3(12.0, 5.6, 8.0), N = vec3(${Vs.map((e) => e.toFixed(1)).join()});
-const vec2 ATLAS = vec2(${Us.map((e) => e.toFixed(1)).join()}), TILES = vec2(${Hs.map((e) => e.toFixed(1)).join()});
+], qs = [8, 5], Js = [Ks[0] * qs[0], Ks[1] * qs[1]], Ys = 8, Xs = `
+const vec3 LOW = vec3(-6.0, 0.0, -4.6), SIZE = vec3(12.0, 5.6, 8.0), N = vec3(${Ks.map((e) => e.toFixed(1)).join()});
+const vec2 ATLAS = vec2(${Js.map((e) => e.toFixed(1)).join()}), TILES = vec2(${qs.map((e) => e.toFixed(1)).join()});
 vec2 tile(float z) { return vec2(mod(z, TILES.x), floor(z / TILES.x)) * N.xy; }
 vec3 cellOf(vec3 p) { return (p - LOW) / SIZE * N; }
 vec4 grid(sampler2D t, vec3 c) {
@@ -52857,7 +53140,7 @@ vec4 grid(sampler2D t, vec3 c) {
   return mix(texture(t, (tile(a) + xy) / ATLAS), texture(t, (tile(b) + xy) / ATLAS), z - a);
 }
 // the sound itself, in finer cells: which way it pushes, and how the air is pressed
-const vec3 M = vec3(${Ls.map((e) => e.toFixed(1)).join()}); const vec2 SHEET = vec2(${zs.map((e) => e.toFixed(1)).join()});
+const vec3 M = vec3(${Hs.map((e) => e.toFixed(1)).join()}); const vec2 SHEET = vec2(${Ws.map((e) => e.toFixed(1)).join()});
 vec3 fineOf(vec3 p) { return (p - LOW) / SIZE * M; }
 vec4 fine(sampler2D t, vec3 c) {
   vec2 xy = clamp(c.xy, vec2(0.5), M.xy - 0.5); float z = clamp(c.z - 0.5, 0.0, M.z - 1.0), a = floor(z), b = min(a + 1.0, M.z - 1.0);
@@ -52867,7 +53150,7 @@ vec4 fine(sampler2D t, vec3 c) {
 #ifdef PIXELS
 vec3 here() { vec2 q = floor(gl_FragCoord.xy), k = floor(q / N.xy); return vec3(q - k * N.xy, k.x + k.y * TILES.x) + 0.5; }
 #endif
-`, Ks = "\nuniform float clock;\n// swirls within swirls: Arnold, Beltrami and Childress's flow, which is all curl, on itself\nvec3 abc(vec3 p) { return vec3(sin(p.z) + cos(p.y), sin(p.x) + cos(p.z), sin(p.y) + cos(p.x)); }\nvec3 curls(vec3 p) { vec3 q = p + 0.35 * abc(p * 0.9 + 0.11 * clock); return 0.6 * abc(q * 1.6 - vec3(0.13, 0.19, 0.07) * clock) + 0.4 * abc(q.yzx * 3.7 + 0.23 * clock) + 0.22 * abc(q.zxy * 8.3 - 0.31 * clock); }\n", qs = `
+`, Zs = "\nuniform float clock;\n// swirls within swirls: Arnold, Beltrami and Childress's flow, which is all curl, on itself\nvec3 abc(vec3 p) { return vec3(sin(p.z) + cos(p.y), sin(p.x) + cos(p.z), sin(p.y) + cos(p.x)); }\nvec3 curls(vec3 p) { vec3 q = p + 0.35 * abc(p * 0.9 + 0.11 * clock); return 0.6 * abc(q * 1.6 - vec3(0.13, 0.19, 0.07) * clock) + 0.4 * abc(q.yzx * 3.7 + 0.23 * clock) + 0.22 * abc(q.zxy * 8.3 - 0.31 * clock); }\n", Qs = `
 uniform sampler2D bones; uniform vec4 sing[16];
 vec4 joint(int who, int slot, int j, int c) { return texelFetch(bones, ivec2(3 * j + c, who * 28 + slot), 0); }
 // on a limb: t along it, round it by an angle, and how far out (1: its skin)
@@ -52876,8 +53159,8 @@ vec4 limb(int who, int slot, float t, float a, float out_) {
   vec4 c = mix(joint(who, slot, j, 0), joint(who, slot, j + 1, 0), f); vec3 u_ = mix(joint(who, slot, j, 1), joint(who, slot, j + 1, 1), f).xyz, w = mix(joint(who, slot, j, 2), joint(who, slot, j + 1, 2), f).xyz;
   return vec4(c.xyz + (u_ * cos(a) + w * sin(a)) * out_, c.w);
 }
-`, Js = `
-uniform vec4 sing[16], waveA[16], waveB[16], shock[${Ws}], shockIs[${Ws}]; uniform float folks[16]; uniform float dt, waves, push, swirl, awake;
+`, $s = `
+uniform vec4 sing[16], waveA[16], waveB[16], shock[${Ys}], shockIs[${Ys}]; uniform float folks[16]; uniform float dt, waves, push, swirl, awake;
 // a standing wave round a player: m planes through the line they face along, shells at every half wave, and its own waist
 float standing(vec3 d, vec4 w) {
   float r = max(length(d), 0.02), s = length(d.xy) / r;
@@ -52901,17 +53184,17 @@ vec3 downhill(vec3 p) {
 vec4 outwards(vec3 p) {
   vec4 o = vec4(0.0);
   for (int i = 0; i < 16; i++) { if (i >= count) break; vec3 d = p - from[i].xyz; float r = max(length(d), 0.06); o.xyz += d / r * heard(i, r) * 1.5; }
-  for (int i = 0; i < ${Ws}; i++) { float age = shock[i].w; if (age > 2.6) continue;
+  for (int i = 0; i < ${Ys}; i++) { float age = shock[i].w; if (age > 2.6) continue;
     vec3 d = p - shock[i].xyz; float r = max(length(d), 0.05), at = 2.9 * (1.0 - exp(-1.5 * age)), w = (r - at) / (0.10 + 0.16 * age), q = shockIs[i].x * exp(-w * w) * exp(-1.3 * age);
     o += vec4(d / r * 5.0 * q, q); }
   return o;
 }
-`, Ys = "\nvec4 hash(uvec2 q, uint s) { uvec4 v = uvec4(q, s, q.x ^ (s * 7919u)); v = v * 1664525u + 1013904223u; v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z; v ^= v >> 16u; v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z; return vec4(v & 0xffffffu) / 16777215.0; }\nvec3 ball(vec4 h) { float z = 2.0 * h.x - 1.0, a = 6.28318 * h.y; return vec3(sqrt(1.0 - z * z) * vec2(cos(a), sin(a)), z) * pow(h.z, 0.3333); }\n", Xs = "\nvec3 star(float t) {\n  t = clamp(t, 0.0, 1.0);\n  vec3 c = mix(vec3(1.0, 0.16, 0.05), vec3(1.0, 0.50, 0.12), smoothstep(0.0, 0.32, t));\n  c = mix(c, vec3(1.0, 0.78, 0.42), smoothstep(0.3, 0.55, t)); c = mix(c, vec3(0.42, 0.66, 1.0), smoothstep(0.55, 0.78, t));\n  return mix(c, vec3(0.42, 0.28, 1.0), smoothstep(0.78, 1.0, t));\n}", Zs = "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }", Qs = (e) => !!(e?.isWebGLRenderer && e.extensions.has("EXT_color_buffer_float"));
-function $s(e, t, n, r, i = !1) {
-	let a = i ? [256, 256] : [512, 512], o = i ? [256, 192] : [512, 288], s = (t) => Array.from({ length: t }, () => new e.Vector4()), c = new Float32Array(4 * Is * 2 * 16), l = new Float32Array(4 * Is * 2 * 16), u = (t) => {
-		let n = new e.DataTexture(t, Is, 32, e.RGBAFormat, e.FloatType);
+`, ec = Bs(16), tc = "\nvec4 hash(uvec2 q, uint s) { uvec4 v = uvec4(q, s, q.x ^ (s * 7919u)); v = v * 1664525u + 1013904223u; v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z; v ^= v >> 16u; v.x += v.y * v.w; v.y += v.z * v.x; v.z += v.x * v.y; v.w += v.y * v.z; return vec4(v & 0xffffffu) / 16777215.0; }\nvec3 ball(vec4 h) { float z = 2.0 * h.x - 1.0, a = 6.28318 * h.y; return vec3(sqrt(1.0 - z * z) * vec2(cos(a), sin(a)), z) * pow(h.z, 0.3333); }\n", nc = "\nvec3 star(float t) {\n  t = clamp(t, 0.0, 1.0);\n  vec3 c = mix(vec3(1.0, 0.16, 0.05), vec3(1.0, 0.50, 0.12), smoothstep(0.0, 0.32, t));\n  c = mix(c, vec3(1.0, 0.78, 0.42), smoothstep(0.3, 0.55, t)); c = mix(c, vec3(0.42, 0.66, 1.0), smoothstep(0.55, 0.78, t));\n  return mix(c, vec3(0.42, 0.28, 1.0), smoothstep(0.78, 1.0, t));\n}", rc = "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }", ic = (e) => !!(e?.isWebGLRenderer && e.extensions.has("EXT_color_buffer_float"));
+function ac(e, t, n, r, i = !1) {
+	let a = i ? [256, 256] : [512, 512], o = i ? [256, 192] : [512, 288], s = (t) => Array.from({ length: t }, () => new e.Vector4()), c = new Float32Array(4 * Vs * 2 * 16), l = new Float32Array(4 * Vs * 2 * 16), u = (t) => {
+		let n = new e.DataTexture(t, Vs, 32, e.RGBAFormat, e.FloatType);
 		return n.needsUpdate = !0, n;
-	}, d = u(c), f = u(l), p = /* @__PURE__ */ new Float32Array(107520), m = /* @__PURE__ */ new Float32Array(16384), h = new Float32Array(4 * Ns * 6 * 16), g = new e.DataTexture(h, Ns, 96, e.RGBAFormat, e.FloatType), _ = new e.DataTexture(p, 60, 448, e.RGBAFormat, e.FloatType), v = new e.DataTexture(m, Bs, 32, e.RGBAFormat, e.FloatType), y = (t, n, r, i, a) => new e.WebGLRenderTarget(t, n, {
+	}, d = u(c), f = u(l), p = /* @__PURE__ */ new Float32Array(107520), m = /* @__PURE__ */ new Float32Array(16384), h = new Float32Array(4 * Ns * 6 * 16), g = new e.DataTexture(h, Ns, 96, e.RGBAFormat, e.FloatType), _ = new e.DataTexture(p, 60, 448, e.RGBAFormat, e.FloatType), v = new e.DataTexture(m, Gs, 32, e.RGBAFormat, e.FloatType), y = (t, n, r, i, a) => new e.WebGLRenderTarget(t, n, {
 		count: r,
 		type: i,
 		format: e.RGBAFormat,
@@ -52926,7 +53209,7 @@ function $s(e, t, n, r, i = !1) {
 		swap() {
 			[this.a, this.b] = [this.b, this.a];
 		}
-	}), x = b(Us[0], Us[1], 1, e.HalfFloatType, e.LinearFilter), S = b(Us[0], Us[1], 1, e.HalfFloatType, e.LinearFilter), C = y(Us[0], Us[1], 1, e.HalfFloatType, e.LinearFilter), w = y(Us[0], Us[1], 1, e.HalfFloatType, e.NearestFilter), T = y(zs[0], zs[1], 1, e.HalfFloatType, e.LinearFilter), E = b(4, 4, 1, e.HalfFloatType, e.LinearFilter), D = new e.WebGLRenderTarget(4, 4, {
+	}), x = b(Js[0], Js[1], 1, e.HalfFloatType, e.LinearFilter), S = b(Js[0], Js[1], 1, e.HalfFloatType, e.LinearFilter), C = y(Js[0], Js[1], 1, e.HalfFloatType, e.LinearFilter), w = y(Js[0], Js[1], 1, e.HalfFloatType, e.NearestFilter), T = y(Ws[0], Ws[1], 1, e.HalfFloatType, e.LinearFilter), E = b(4, 4, 1, e.HalfFloatType, e.LinearFilter), D = new e.WebGLRenderTarget(4, 4, {
 		type: e.HalfFloatType,
 		format: e.RGBAFormat,
 		minFilter: e.LinearMipmapLinearFilter,
@@ -52940,8 +53223,8 @@ function $s(e, t, n, r, i = !1) {
 		sing: { value: s(16) },
 		waveA: { value: s(16) },
 		waveB: { value: s(16) },
-		shock: { value: s(Ws) },
-		shockIs: { value: s(Ws) },
+		shock: { value: s(Ys) },
+		shockIs: { value: s(Ys) },
 		chance: { value: /* @__PURE__ */ new Float32Array(16) },
 		folks: { value: (/* @__PURE__ */ new Float32Array(16)).fill(1) },
 		dt: { value: .016 },
@@ -52956,6 +53239,14 @@ function $s(e, t, n, r, i = !1) {
 		pen: { value: g },
 		texels: { value: 2 },
 		filled: { value: 0 },
+		forms: { value: 0 },
+		reach: { value: 1 },
+		twist: { value: 1 },
+		formAt: { value: Array.from({ length: 16 }, () => new e.Matrix4()) },
+		formIs: { value: s(16) },
+		formGo: { value: s(16) },
+		formA: { value: s(16) },
+		formB: { value: s(16) },
 		air: { value: null },
 		given: { value: C.texture },
 		split: { value: w.texture },
@@ -52971,13 +53262,13 @@ function $s(e, t, n, r, i = !1) {
 	let j = (t, n) => new e.ShaderMaterial({
 		glslVersion: e.GLSL3,
 		uniforms: A,
-		vertexShader: Zs,
+		vertexShader: rc,
 		fragmentShader: `#define PIXELS\nprecision highp float; precision highp sampler2D;\n${t}\n${n}`,
 		depthTest: !1,
 		depthWrite: !1,
 		blending: e.NoBlending,
 		toneMapped: !1
-	}), M = "layout(location = 0) out vec4 o0;", N = `${M} layout(location = 1) out vec4 o1;`, P = j(`${M} uniform sampler2D air, given; ${vs} ${Gs} ${Ks} ${Js}`, "\n  void main() {\n    vec3 c = here(), p = LOW + c / N * SIZE; vec4 was = grid(air, c - grid(air, c).xyz * dt / SIZE * N);\n    vec3 v = was.xyz * exp(-mix(1.5, 0.32, awake) * dt); vec4 g = texelFetch(given, ivec2(gl_FragCoord.xy), 0);\n    // the grains' own motion, handed back\n    if (g.w > 0.5) v = mix(v, g.xyz / g.w, 1.0 - exp(-dt * 2.2 * min(1.0, g.w / 6.0)));\n    float near = 0.0; vec3 f = awake * (0.22 * curls(p) + 0.10 * cross(vec3(0.0, 1.0, 0.0), p - vec3(0.0, 1.4, -0.6)));\n    for (int i = 0; i < 16; i++) { if (i >= count) break; float l = sing[i].x; if (l < 0.02) continue;\n      vec3 d = p - from[i].xyz; float s = mod(float(i), 2.0) < 0.5 ? 1.0 : -1.0, a = 0.17 * clock + 2.4 * float(i); near += l * exp(-dot(d, d) / 4.0);\n      // each winds up a disc of their own, leaning to the hall; neighbours turn as wheels do that touch\n      vec3 axis = normalize(vec3(0.45 * sin(a), 0.75, 0.7 + 0.3 * cos(a))); float up = dot(d, axis), r = length(d - axis * up);\n      f += s * cross(axis, d) / max(r, 0.15) * l * 3.4 * exp(-up * up / 0.5) * r / 0.6 * exp(-r * r / 1.1);\n      f += (vec3(sing[i].z, 0.0, sing[i].w) * 0.8 + axis * s * 0.7) * l * (1.6 + 5.0 * heard(i, 0.05)) * exp(-dot(d, d) / 0.12);\n      if (i + 1 >= count || i == 16 - 1) f += min(near, 1.6) * (1.5 * curls(p * 1.9 + 3.0) + 0.8 * curls(p.zxy * 3.6));\n    }\n    v += f * swirl * dt; v *= min(1.0, 3.5 / max(length(v), 1e-3));\n    vec3 edge = min(c, N - c); v *= mix(0.86, 1.0, smoothstep(0.5, 3.0, min(edge.x, min(edge.y, edge.z))));\n    o0 = vec4(v, mix(was.w, g.w, 1.0 - exp(-dt * 3.0)));\n  }"), F = "float at(sampler2D t, vec3 c, int k) { return grid(t, c)[k]; }", ee = j(`${M} uniform sampler2D air; ${Gs} ${F}`, "void main() { vec3 c = here(); const vec2 e = vec2(1.0, 0.0); o0 = vec4(0.5 * (at(air, c + e.xyy, 0) - at(air, c - e.xyy, 0) + at(air, c + e.yxy, 1) - at(air, c - e.yxy, 1) + at(air, c + e.yyx, 2) - at(air, c - e.yyx, 2)), 0.0, 0.0, 1.0); }"), I = j(`${M} uniform sampler2D press, split; ${Gs} ${F}`, `void main() { vec3 c = here(); const vec2 e = vec2(1.0, 0.0); o0 = vec4((${((e) => `at(${e}, c + e.xyy, 0) + at(${e}, c - e.xyy, 0) + at(${e}, c + e.yxy, 0) + at(${e}, c - e.yxy, 0) + at(${e}, c + e.yyx, 0) + at(${e}, c - e.yyx, 0)`)("press")} - texelFetch(split, ivec2(gl_FragCoord.xy), 0).r) / 6.0, 0.0, 0.0, 1.0); }`), L = j(`${M} uniform sampler2D press, air; ${Gs} ${F}`, "void main() { vec3 c = here(); const vec2 e = vec2(1.0, 0.0); vec4 v = texelFetch(air, ivec2(gl_FragCoord.xy), 0); v.xyz -= 0.5 * vec3(at(press, c + e.xyy, 0) - at(press, c - e.xyy, 0), at(press, c + e.yxy, 0) - at(press, c - e.yxy, 0), at(press, c + e.yyx, 0) - at(press, c - e.yyx, 0)); o0 = v; }"), R = j(`${M} ${vs} ${Gs}`, "\n  void main() { vec2 q = floor(gl_FragCoord.xy), k = floor(q / M.xy); vec3 p = LOW + (vec3(q - k * M.xy, k.x + k.y * 8.0) + 0.5) / M * SIZE; vec4 s = vec4(0.0);\n    // (what is shorter than a cell is left out)\n    for (int i = 0; i < 16; i++) { if (i >= count) break; vec3 d = p - from[i].xyz; float r = max(length(d), 0.05), h = 0.25 * heard(i, max(0.0, r - 0.05)) + 0.5 * heard(i, r) + 0.25 * heard(i, r + 0.05); s += vec4(d / r * h, h); }\n    o0 = s; }"), te = () => ({ value: null }), z = () => ({ value: 1 }), B = {
+	}), M = "layout(location = 0) out vec4 o0;", N = `${M} layout(location = 1) out vec4 o1;`, P = j(`${M} uniform sampler2D air, given; ${vs} ${Xs} ${Zs} ${$s}`, "\n  void main() {\n    vec3 c = here(), p = LOW + c / N * SIZE; vec4 was = grid(air, c - grid(air, c).xyz * dt / SIZE * N);\n    vec3 v = was.xyz * exp(-mix(1.5, 0.32, awake) * dt); vec4 g = texelFetch(given, ivec2(gl_FragCoord.xy), 0);\n    // the grains' own motion, handed back\n    if (g.w > 0.5) v = mix(v, g.xyz / g.w, 1.0 - exp(-dt * 2.2 * min(1.0, g.w / 6.0)));\n    float near = 0.0; vec3 f = awake * (0.22 * curls(p) + 0.10 * cross(vec3(0.0, 1.0, 0.0), p - vec3(0.0, 1.4, -0.6)));\n    for (int i = 0; i < 16; i++) { if (i >= count) break; float l = sing[i].x; if (l < 0.02) continue;\n      vec3 d = p - from[i].xyz; float s = mod(float(i), 2.0) < 0.5 ? 1.0 : -1.0, a = 0.17 * clock + 2.4 * float(i); near += l * exp(-dot(d, d) / 4.0);\n      // each winds up a disc of their own, leaning to the hall; neighbours turn as wheels do that touch\n      vec3 axis = normalize(vec3(0.45 * sin(a), 0.75, 0.7 + 0.3 * cos(a))); float up = dot(d, axis), r = length(d - axis * up);\n      f += s * cross(axis, d) / max(r, 0.15) * l * 3.4 * exp(-up * up / 0.5) * r / 0.6 * exp(-r * r / 1.1);\n      f += (vec3(sing[i].z, 0.0, sing[i].w) * 0.8 + axis * s * 0.7) * l * (1.6 + 5.0 * heard(i, 0.05)) * exp(-dot(d, d) / 0.12);\n      if (i + 1 >= count || i == 16 - 1) f += min(near, 1.6) * (1.5 * curls(p * 1.9 + 3.0) + 0.8 * curls(p.zxy * 3.6));\n    }\n    v += f * swirl * dt; v *= min(1.0, 3.5 / max(length(v), 1e-3));\n    vec3 edge = min(c, N - c); v *= mix(0.86, 1.0, smoothstep(0.5, 3.0, min(edge.x, min(edge.y, edge.z))));\n    o0 = vec4(v, mix(was.w, g.w, 1.0 - exp(-dt * 3.0)));\n  }"), F = "float at(sampler2D t, vec3 c, int k) { return grid(t, c)[k]; }", ee = j(`${M} uniform sampler2D air; ${Xs} ${F}`, "void main() { vec3 c = here(); const vec2 e = vec2(1.0, 0.0); o0 = vec4(0.5 * (at(air, c + e.xyy, 0) - at(air, c - e.xyy, 0) + at(air, c + e.yxy, 1) - at(air, c - e.yxy, 1) + at(air, c + e.yyx, 2) - at(air, c - e.yyx, 2)), 0.0, 0.0, 1.0); }"), I = j(`${M} uniform sampler2D press, split; ${Xs} ${F}`, `void main() { vec3 c = here(); const vec2 e = vec2(1.0, 0.0); o0 = vec4((${((e) => `at(${e}, c + e.xyy, 0) + at(${e}, c - e.xyy, 0) + at(${e}, c + e.yxy, 0) + at(${e}, c - e.yxy, 0) + at(${e}, c + e.yyx, 0) + at(${e}, c - e.yyx, 0)`)("press")} - texelFetch(split, ivec2(gl_FragCoord.xy), 0).r) / 6.0, 0.0, 0.0, 1.0); }`), L = j(`${M} uniform sampler2D press, air; ${Xs} ${F}`, "void main() { vec3 c = here(); const vec2 e = vec2(1.0, 0.0); vec4 v = texelFetch(air, ivec2(gl_FragCoord.xy), 0); v.xyz -= 0.5 * vec3(at(press, c + e.xyy, 0) - at(press, c - e.xyy, 0), at(press, c + e.yxy, 0) - at(press, c - e.yxy, 0), at(press, c + e.yyx, 0) - at(press, c - e.yyx, 0)); o0 = v; }"), R = j(`${M} ${vs} ${Xs}`, "\n  void main() { vec2 q = floor(gl_FragCoord.xy), k = floor(q / M.xy); vec3 p = LOW + (vec3(q - k * M.xy, k.x + k.y * 8.0) + 0.5) / M * SIZE; vec4 s = vec4(0.0);\n    // (what is shorter than a cell is left out)\n    for (int i = 0; i < 16; i++) { if (i >= count) break; vec3 d = p - from[i].xyz; float r = max(length(d), 0.05), h = 0.25 * heard(i, max(0.0, r - 0.05)) + 0.5 * heard(i, r) + 0.25 * heard(i, r + 0.05); s += vec4(d / r * h, h); }\n    o0 = s; }"), te = () => ({ value: null }), z = () => ({ value: 1 }), B = {
 		skyAt: te(),
 		skyGo: te(),
 		folkAt: te(),
@@ -52995,6 +53286,14 @@ function $s(e, t, n, r, i = !1) {
 		pen: A.pen,
 		texels: A.texels,
 		filled: A.filled,
+		forms: A.forms,
+		reach: A.reach,
+		twist: A.twist,
+		formAt: A.formAt,
+		formIs: A.formIs,
+		formGo: A.formGo,
+		formA: A.formA,
+		formB: A.formB,
 		awake: A.awake,
 		waveA: A.waveA,
 		ghosts: z(),
@@ -53025,7 +53324,7 @@ function $s(e, t, n, r, i = !1) {
 		blending: e.NoBlending,
 		toneMapped: !1,
 		vertexShader: "uniform mat4 look, unlook; out vec3 vFar; void main() { vec4 p = unlook * vec4(position.xy, 0.5, 1.0); vFar = (look * vec4(p.xyz / p.w, 1.0)).xyz; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-		fragmentShader: `precision highp float; precision highp sampler2D; uniform sampler2D dens, water, before; uniform vec3 eye; uniform float nebula, power, liquid, keep, turnof; in vec3 vFar; ${M} ${Gs} ${Ks}
+		fragmentShader: `precision highp float; precision highp sampler2D; uniform sampler2D dens, water, before; uniform vec3 eye; uniform float nebula, power, liquid, keep, turnof; in vec3 vFar; ${M} ${Xs} ${Zs}
     float pressed(vec3 p) { return fine(water, fineOf(p)).w; }
     void main() { vec3 ray = normalize(vFar - eye), a = (LOW - eye) / ray, b = (LOW + SIZE - eye) / ray, lo = min(a, b), hi = max(a, b); float t0 = max(0.0, max(lo.x, max(lo.y, lo.z))), t1 = min(hi.x, min(hi.y, hi.z)), h = (t1 - t0) / 56.0, j = fract(52.98 * fract(dot(gl_FragCoord.xy + 5.588 * turnof, vec2(0.06711056, 0.00583715)))); vec3 sum = vec3(0.0); float was = 0.0;
       if (h > 0.0) for (int i = 0; i < 56; i++) { vec3 p = eye + ray * (t0 + (float(i) + j) * h), c = cellOf(p), e = min(c, N - c); float k = smoothstep(0.0, 7.0, min(e.x, min(e.y + 5.0, e.z)));
@@ -53046,23 +53345,25 @@ function $s(e, t, n, r, i = !1) {
         }
         was = f; }
       // (a few pictures run into one another, as the eye's do: no grain, and the waters flow)
-      o0 = vec4(mix(sum, texelFetch(before, ivec2(gl_FragCoord.xy), 0).rgb, keep), 1.0); }`.replace("DENSE", (a[0] * a[1] / (Vs[0] * Vs[1] * Vs[2])).toFixed(3))
-	}), re = `${N} uniform sampler2D at, going, air; uniform float fresh, tick; ${vs} ${Gs} ${Ks} ${Js} ${Ys}`, V = j(`${re} uniform float chance[16], sounding;`, "\n  void main() {\n    ivec2 q = ivec2(gl_FragCoord.xy); vec4 P = texelFetch(at, q, 0), V = texelFetch(going, q, 0), h = hash(uvec2(q), 1u), n = hash(uvec2(q), uint(tick) + 17u);\n    vec3 p = P.xyz, far = abs((p - LOW) / SIZE - 0.5);\n    float age = P.w + dt * mix(0.12, 1.0, awake) / (5.0 + 10.0 * h.x);\n    if (fresh > 0.5 || age > 1.0 || max(far.x, max(far.y, far.z)) > 0.5) {\n      // let out where a sound is made, the more the louder; the rest of the sky is always there\n      vec4 a = hash(uvec2(q), uint(tick) + 91u); int who = -1; vec3 to = vec3(0.0); float t = 0.36 + 0.16 * a.z;\n      if (n.w < sounding && fresh < 0.5) { for (int i = 0; i < 16; i++) { if (i >= count) break; who = i; if (n.x <= chance[i]) break; } }\n      if (who >= 0) { p = from[who].xyz + 0.16 * ball(a); to = 0.7 * ball(a.wzyx) + vec3(sing[who].z, 0.1, sing[who].w) * 0.7; t = sing[who].y + 0.10 * (a.w - 0.5); }\n      else p = LOW + SIZE * vec3(0.5 + (a.x - 0.5) * 0.92, 0.02 + 0.8 * a.y * a.y, 0.12 + 0.76 * a.w);\n      o0 = vec4(p, fresh > 0.5 ? h.y : 0.0); o1 = vec4(to, clamp(t, 0.0, 1.0)); return;\n    }\n    vec4 out_ = outwards(p); vec3 flow = grid(air, cellOf(p)).xyz;\n    vec3 want = flow * 1.25 + awake * swirl * 0.13 * curls(p * 1.3) + waves * 1.15 * downhill(p) + push * out_.xyz;\n    // the bodies of sound draw it in again, or the sky would empty\n    for (int i = 0; i < 16; i++) { if (i >= count) break; vec3 d = from[i].xyz - p; float r2 = dot(d, d); want += d * 0.42 * sing[i].x * exp(-r2 / 5.0); }\n    // (no sound, no wind: they sink)\n    want += (1.0 - awake) * vec3(0.0, -0.035 - 0.05 * h.y, 0.0) * step(0.02, p.y);\n    vec3 v = mix(V.xyz, want, 1.0 - exp(-dt * (3.2 + 2.5 * h.z)));\n    v *= min(1.0, 6.0 / max(length(v), 1e-3)); p += v * dt + (n.xyz - 0.5) * 0.006 * awake * sqrt(dt * 60.0);\n    if (p.y < 0.015) { p.y = 0.015; v.y = abs(v.y) * 0.3; }\n    o0 = vec4(p, age); o1 = vec4(v, V.w);\n  }"), ie = j(`${re} uniform sampler2D home, pen; uniform int texels; uniform float mutate, filled; ${qs.replace(/uniform vec4 sing[^;]*;/, "")}`, `
+      o0 = vec4(mix(sum, texelFetch(before, ivec2(gl_FragCoord.xy), 0).rgb, keep), 1.0); }`.replace("DENSE", (a[0] * a[1] / (Ks[0] * Ks[1] * Ks[2])).toFixed(3))
+	}), re = `${N} uniform sampler2D at, going, air; uniform float fresh, tick; ${vs} ${Xs} ${Zs} ${$s} ${tc}`, V = j(`${re} uniform float chance[16], sounding;`, "\n  void main() {\n    ivec2 q = ivec2(gl_FragCoord.xy); vec4 P = texelFetch(at, q, 0), V = texelFetch(going, q, 0), h = hash(uvec2(q), 1u), n = hash(uvec2(q), uint(tick) + 17u);\n    vec3 p = P.xyz, far = abs((p - LOW) / SIZE - 0.5);\n    float age = P.w + dt * mix(0.12, 1.0, awake) / (5.0 + 10.0 * h.x);\n    if (fresh > 0.5 || age > 1.0 || max(far.x, max(far.y, far.z)) > 0.5) {\n      // let out where a sound is made, the more the louder; the rest of the sky is always there\n      vec4 a = hash(uvec2(q), uint(tick) + 91u); int who = -1; vec3 to = vec3(0.0); float t = 0.36 + 0.16 * a.z;\n      if (n.w < sounding && fresh < 0.5) { for (int i = 0; i < 16; i++) { if (i >= count) break; who = i; if (n.x <= chance[i]) break; } }\n      if (who >= 0) { p = from[who].xyz + 0.16 * ball(a); to = 0.7 * ball(a.wzyx) + vec3(sing[who].z, 0.1, sing[who].w) * 0.7; t = sing[who].y + 0.10 * (a.w - 0.5); }\n      else p = LOW + SIZE * vec3(0.5 + (a.x - 0.5) * 0.92, 0.02 + 0.8 * a.y * a.y, 0.12 + 0.76 * a.w);\n      o0 = vec4(p, fresh > 0.5 ? h.y : 0.0); o1 = vec4(to, clamp(t, 0.0, 1.0)); return;\n    }\n    vec4 out_ = outwards(p); vec3 flow = grid(air, cellOf(p)).xyz;\n    vec3 want = flow * 1.25 + awake * swirl * 0.13 * curls(p * 1.3) + waves * 1.15 * downhill(p) + push * out_.xyz;\n    // the bodies of sound draw it in again, or the sky would empty\n    for (int i = 0; i < 16; i++) { if (i >= count) break; vec3 d = from[i].xyz - p; float r2 = dot(d, d); want += d * 0.42 * sing[i].x * exp(-r2 / 5.0); }\n    // (no sound, no wind: they sink)\n    want += (1.0 - awake) * vec3(0.0, -0.035 - 0.05 * h.y, 0.0) * step(0.02, p.y);\n    vec3 v = mix(V.xyz, want, 1.0 - exp(-dt * (3.2 + 2.5 * h.z)));\n    v *= min(1.0, 6.0 / max(length(v), 1e-3)); p += v * dt + (n.xyz - 0.5) * 0.006 * awake * sqrt(dt * 60.0);\n    if (p.y < 0.015) { p.y = 0.015; v.y = abs(v.y) * 0.3; }\n    o0 = vec4(p, age); o1 = vec4(v, V.w);\n  }"), ie = j(`${re} uniform sampler2D home, pen; uniform int texels; uniform float mutate, filled, forms; ${Qs.replace(/uniform vec4 sing[^;]*;/, "")} ${ec}`, `
   void main() {
     ivec2 q = ivec2(gl_FragCoord.xy); vec4 P = texelFetch(at, q, 0), V = texelFetch(going, q, 0), h = hash(uvec2(q), 5u), g = hash(uvec2(q), 6u), n = hash(uvec2(q), uint(tick) + 33u);
     int id = q.y * ${o[0]} + q.x, who = count > 0 ? id % count : 0; float l = sing[who].x;
-    vec4 mine = texelFetch(home, ivec2(int(h.x * ${Is}.0), who * 2 + int(h.y * 2.0)), 0);
+    vec4 mine = texelFetch(home, ivec2(int(h.x * ${Vs}.0), who * 2 + int(h.y * 2.0)), 0);
     // some are what they play, some lie along the line that they are (or fill the body, where they are thread and paint)
     if (h.z > 0.62 && filled > 0.5) { float w = fract(h.x * 7.0 + h.y); int part = w < 0.42 ? 0 : w < 0.56 ? 1 : w < 0.68 ? 2 : w < 0.80 ? 3 : w < 0.90 ? 4 : 5; mine = limb(who, part + 6 * (id / count % max(1, int(folks[who]))), h.x, 6.28318 * g.z, 1.05 * sqrt(g.w)); }
     else if (h.z > 0.62) mine = texelFetch(pen, ivec2(int(h.x * float(texels)), 2 * (3 * who + id / count % max(1, int(folks[who])))), 0);
-    vec3 to = mine.xyz + ball(g) * (h.z > 0.62 ? mix(0.006, 0.02, filled) : h.z > 0.56 ? 0.04 : 0.0045), d = to - from[who].xyz; float r = max(length(d), 0.05);
+    // (with no players all of them are the instrument's)
+    if (forms > 0.0) mine = count > 0 ? vec4(form(who, h.x, h.y), 1.0) : vec4(0.0);
+    vec3 to = mine.xyz + ball(g) * (forms > 0.0 ? 0.005 + 0.03 * step(0.9, h.z) : h.z > 0.62 ? mix(0.006, 0.02, filled) : h.z > 0.56 ? 0.04 : 0.0045), d = to - from[who].xyz; float r = max(length(d), 0.05);
     // the note's own standing wave runs through them, and the wave they send out
     vec3 e = turned(d, sing[who]);
     to += d / r * mutate * l * (0.085 * waveA[who].w * standing(e, waveA[who]) + 0.05 * waveB[who].w * standing(e, waveB[who])) + d / r * mutate * 0.06 * heard(who, r) + curls(to * 3.0) * 0.022 * mutate * l;
     // so many of them the sound has loosened just now, each in its turn
     float loose = smoothstep(0.0, 0.10, l * 0.42 * mutate - fract(h.w + clock * (0.10 + 0.12 * g.w)));
     // (what they play holds together, or no one could see them play it)
-    if (h.z <= 0.56) loose *= step(0.86, g.x);
+    if (h.z <= 0.56 && forms <= 0.0) loose *= step(0.86, g.x);
     if (mine.w < 0.01 || count == 0) loose = 1.0;
     if (fresh > 0.5) { o0 = vec4(LOW + SIZE * vec3(n.x, 0.7 * n.y, n.z), 1.0); o1 = vec4(0.0); return; }
     vec3 p = P.xyz; vec4 out_ = outwards(p); vec3 flow = grid(air, cellOf(p)).xyz;
@@ -53071,7 +53372,7 @@ function $s(e, t, n, r, i = !1) {
     vec3 v = mix(V.xyz, want, 1.0 - exp(-dt * mix(26.0, 5.0, loose)));
     p += v * dt; p.y = max(p.y, 0.01);
     o0 = vec4(p, mix(P.w, loose, 1.0 - exp(-dt * 5.0))); o1 = vec4(v, out_.w);
-  }`), ae = (t, n, r = 1) => {
+  }`), H = (t, n, r = 1) => {
 		let i = new e.BufferGeometry(), a = new Float32Array(3 * t * n * r);
 		for (let e = 0; e < t * n; e++) for (let n = 0; n < r; n++) a.set([
 			e % t,
@@ -53079,7 +53380,7 @@ function $s(e, t, n, r, i = !1) {
 			n
 		], 3 * (e * r + n));
 		return i.setAttribute("position", new e.BufferAttribute(a, 3)), i;
-	}, H = ae(a[0], a[1]), oe = ae(o[0], o[1]), se = new e.ShaderMaterial({
+	}, U = H(a[0], a[1]), ae = H(o[0], o[1]), oe = new e.ShaderMaterial({
 		glslVersion: e.GLSL3,
 		uniforms: A,
 		depthTest: !1,
@@ -53090,10 +53391,10 @@ function $s(e, t, n, r, i = !1) {
 		blendEquation: e.AddEquation,
 		blendSrc: e.OneFactor,
 		blendDst: e.OneFactor,
-		vertexShader: `uniform sampler2D at, going; ${Gs} out vec4 v; void main() { ivec2 q = ivec2(position.xy); vec3 c = cellOf(texelFetch(at, q, 0).xyz); bool in_ = all(greaterThan(c, vec3(0.0))) && all(lessThan(c, N)); v = vec4(texelFetch(going, q, 0).xyz, 1.0); gl_PointSize = 1.0; gl_Position = in_ ? vec4((tile(floor(c.z)) + floor(c.xy) + 0.5) / ATLAS * 2.0 - 1.0, 0.0, 1.0) : vec4(2.0, 2.0, 0.0, 1.0); }`,
+		vertexShader: `uniform sampler2D at, going; ${Xs} out vec4 v; void main() { ivec2 q = ivec2(position.xy); vec3 c = cellOf(texelFetch(at, q, 0).xyz); bool in_ = all(greaterThan(c, vec3(0.0))) && all(lessThan(c, N)); v = vec4(texelFetch(going, q, 0).xyz, 1.0); gl_PointSize = 1.0; gl_Position = in_ ? vec4((tile(floor(c.z)) + floor(c.xy) + 0.5) / ATLAS * 2.0 - 1.0, 0.0, 1.0) : vec4(2.0, 2.0, 0.0, 1.0); }`,
 		fragmentShader: `${M} in vec4 v; void main() { o0 = v; }`
-	}), ce = new e.BufferGeometry();
-	ce.setAttribute("position", new e.Float32BufferAttribute([
+	}), se = new e.BufferGeometry();
+	se.setAttribute("position", new e.Float32BufferAttribute([
 		-1,
 		-1,
 		0,
@@ -53104,12 +53405,12 @@ function $s(e, t, n, r, i = !1) {
 		3,
 		0
 	], 3));
-	let le = new e.OrthographicCamera(-1, 1, 1, -1, 0, 1), ue = new e.Mesh(ce, P), de = new e.Points(H, se), fe = new e.Scene(), pe = new e.Scene();
-	ue.frustumCulled = de.frustumCulled = !1, fe.add(ue), pe.add(de);
-	let U = (e, t) => {
-		ue.material = e, n.setRenderTarget(t), n.render(fe, le);
-	}, W = new e.Group();
-	W.name = "Dust", t.add(W);
+	let ce = new e.OrthographicCamera(-1, 1, 1, -1, 0, 1), le = new e.Mesh(se, P), ue = new e.Points(U, oe), de = new e.Scene(), fe = new e.Scene();
+	le.frustumCulled = ue.frustumCulled = !1, de.add(le), fe.add(ue);
+	let W = (e, t) => {
+		le.material = e, n.setRenderTarget(t), n.render(de, ce);
+	}, pe = new e.Group();
+	pe.name = "Dust", t.add(pe);
 	let me = new e.Scene();
 	me.matrixAutoUpdate = !1;
 	let he = (t) => new e.ShaderMaterial({
@@ -53121,8 +53422,8 @@ function $s(e, t, n, r, i = !1) {
 		toneMapped: !1,
 		blending: e.AdditiveBlending,
 		...t
-	}), ge = "precision highp float; in vec4 vInk; out vec4 o; void main() { float d = 2.0 * length(gl_PointCoord - 0.5), a = exp(-3.2 * d * d) * (1.0 - smoothstep(0.8, 1.0, d)); o = vec4(vInk.rgb * a, 1.0); }", _e = "float metre(float w) { return projectionMatrix[1][1] * tall * 0.5 / max(0.1, w); }", ve = new e.Points(H, he({
-		vertexShader: `precision highp float; uniform sampler2D skyAt, skyGo; uniform float tall, stars, awake; out vec4 vInk; ${Ys} ${Xs} ${_e}
+	}), ge = "precision highp float; in vec4 vInk; out vec4 o; void main() { float d = 2.0 * length(gl_PointCoord - 0.5), a = exp(-3.2 * d * d) * (1.0 - smoothstep(0.8, 1.0, d)); o = vec4(vInk.rgb * a, 1.0); }", _e = "float metre(float w) { return projectionMatrix[1][1] * tall * 0.5 / max(0.1, w); }", ve = new e.Points(U, he({
+		vertexShader: `precision highp float; uniform sampler2D skyAt, skyGo; uniform float tall, stars, awake; out vec4 vInk; ${tc} ${nc} ${_e}
     void main() { ivec2 q = ivec2(position.xy); vec4 p = texelFetch(skyAt, q, 0), v = texelFetch(skyGo, q, 0), h = hash(uvec2(q), 3u);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p.xyz, 1.0);
       float s = length(v.xyz), life = smoothstep(0.0, 0.05, p.w) * (1.0 - smoothstep(0.7, 1.0, p.w)), big = h.x > 0.985 ? 1.0 : 0.0;
@@ -53140,21 +53441,21 @@ function $s(e, t, n, r, i = !1) {
 		be.setAttribute("position", new e.BufferAttribute(r, 3));
 	}
 	let xe = new e.LineSegments(be, he({
-		vertexShader: `precision highp float; uniform sampler2D skyAt, skyGo, dens; uniform float silk, awake; out vec4 vInk; ${Gs} ${Xs}
+		vertexShader: `precision highp float; uniform sampler2D skyAt, skyGo, dens; uniform float silk, awake; out vec4 vInk; ${Xs} ${nc}
     void main() { ivec2 q = ivec2(position.xy); vec4 a = texelFetch(skyAt, q, 0), v = texelFetch(skyGo, q, 0); vec3 p = a.xyz; int n = int(position.z); float s = 0.0;
       for (int i = 0; i < 22; i++) { if (i >= n) break; vec3 f = grid(dens, cellOf(p)).xyz; f = mix(v.xyz * 0.5, f, min(1.0, float(i) / 5.0)); p -= f * 0.055; s += length(f); }
       float u_ = position.z / 22.0, life = smoothstep(0.0, 0.06, a.w) * (1.0 - smoothstep(0.7, 1.0, a.w));
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       vInk = vec4(star(v.w) * awake * silk * life * 0.20 * (1.0 - u_) * smoothstep(0.0, 0.2, u_ + 0.05) * smoothstep(0.15, 1.1, s / max(1.0, float(n))), 1.0); }`,
 		fragmentShader: "precision highp float; in vec4 vInk; out vec4 o; void main() { o = vec4(vInk.rgb, 1.0); }"
-	})), Se = new e.Mesh(ce, he({
+	})), Se = new e.Mesh(se, he({
 		vertexShader: "out vec2 vUv; void main() { vUv = 0.5 * position.xy + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }",
 		fragmentShader: "precision highp float; uniform sampler2D veil; in vec2 vUv; out vec4 o; void main() { o = vec4(texture(veil, vUv).rgb, 1.0); }"
 	})), Ce = i ? 70 : 150, we = i ? 420 : 1500, Te = i ? 1200 : 4200, Ee = (t, n) => {
 		let r = new e.InstancedBufferGeometry(), i = [], a = [];
 		for (let e = 0; e <= t; e++) i.push(e / t, -1, 0, e / t, 1, 0), e < t && a.push(2 * e, 2 * e + 1, 2 * e + 2, 2 * e + 1, 2 * e + 3, 2 * e + 2);
 		return r.setAttribute("position", new e.Float32BufferAttribute(i, 3)), r.setIndex(a), r.instanceCount = n, r;
-	}, De = `precision highp float; precision highp sampler2D; uniform sampler2D dens, water; uniform float tall, mutate, skein, folks[16]; uniform vec3 eye; uniform int count; ${Gs} ${Ks} ${qs} ${Ys} ${Xs} ${_e}
+	}, De = `precision highp float; precision highp sampler2D; uniform sampler2D dens, water; uniform float tall, mutate, skein, folks[16]; uniform vec3 eye; uniform int count; ${Xs} ${Zs} ${Qs} ${tc} ${nc} ${_e}
   // whose this one is: everyone who stands there has as many (a choir's three are three)
   ivec2 whose(int id) { int all = 0; for (int i = 0; i < count; i++) all += int(folks[i]); int k = id % max(1, all); for (int i = 0; i < count; i++) { int n = int(folks[i]); if (k < n) return ivec2(i, k); k -= n; } return ivec2(0); }
   // all that the sound does to a place on a player: the waves that pass, the flow they stand in
@@ -53242,6 +53543,18 @@ function $s(e, t, n, r, i = !1) {
       vInk = vec4(ink * line * close * (1.0 + 2.2 * power) * (px / k) * (lead ? 0.95 + 0.9 * l : 0.34 + 0.42 * l + 0.4 * min(1.0, abs(wet) * 1.4)) * smoothstep(0.0, 0.5, press) * (1.0 - u_) * (more > 0 ? 0.6 * smoothstep(0.02, 0.2, l) : 1.0), h.w);
       vAt = vec3(s * 34.0, position.y, 100.0 * g.w + (lead ? 0.0 : 500.0)); }`,
 		fragmentShader: Oe.material.fragmentShader
+	})), Ne = i ? 130 : 320, Pe = new e.Mesh(Ee(72, Ne), he({
+		side: e.DoubleSide,
+		vertexShader: `${De} ${ec} uniform float forms, power; out vec4 vInk; out vec3 vAt;
+    void main() {
+      int who = gl_InstanceID / ${Ne}, k = gl_InstanceID % ${Ne}; vec4 h = hash(uvec2(k, who), 41u); float l = sing[who].x, u_ = (float(k) + 0.5) / ${Ne}.0, v = position.x, give = h.x > 0.86 ? h.y : 0.10 * h.y;
+      vec3 a = form(who, u_, v), b = form(who, u_, v + 0.006), p = bent(a, give * l, l * give), q = p + b - a, to = eye - p, side = cross(q - p, to); side /= max(length(side), 1e-6);
+      bool lead = k % 16 == 0; float wide = lead ? 0.0030 : 0.0012, px = metre(-(modelViewMatrix * vec4(p, 1.0)).z) * wide, n = max(px, 0.6), wet = fine(water, fineOf(p)).w;
+      gl_Position = who < count ? projectionMatrix * modelViewMatrix * vec4(p + side * position.y * wide * n / max(px, 1e-4), 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+      vec3 ink = mix(mix(vec3(0.20, 0.34, 0.66), vec3(0.80, 0.56, 0.34), 0.5 + 0.5 * sin(6.28318 * (u_ * 2.0 + 0.3 * v))), star(sing[who].y + 0.30 * (u_ - 0.5) + 0.10 * v), smoothstep(0.02, 0.35, l));
+      ink = mix(ink, vec3(1.0, 0.90, 0.68), 0.6 * smoothstep(0.10, 0.6, abs(wet)));
+      vInk = vec4(ink * forms * (1.0 + 1.6 * power) * (px / n) * (lead ? 0.85 : 0.26) * (0.8 + 0.7 * l + 0.9 * min(1.0, abs(wet) * 1.4)), 1.0); vAt = vec3(0.0, position.y, 0.0); }`,
+		fragmentShader: "precision highp float; in vec4 vInk; in vec3 vAt; out vec4 o; void main() { o = vec4(vInk.rgb * (1.0 - smoothstep(0.5, 1.0, abs(vAt.y))), 1.0); }"
 	}));
 	Me.geometry.dispose();
 	{
@@ -53249,20 +53562,20 @@ function $s(e, t, n, r, i = !1) {
 		for (let e = 0; e < 2 * Ae; e++) t[3 * e] = e >> 1;
 		Me.geometry = e;
 	}
-	let Ne = new e.Mesh(Ee(125, 32), he({
+	let Fe = new e.Mesh(Ee(125, 32), he({
 		side: e.DoubleSide,
 		vertexShader: `${De} uniform sampler2D trail; uniform int newest; uniform float ghosts; out vec4 vInk; out vec3 vAt;
-    vec4 was(int j) { return texelFetch(trail, ivec2((newest - j + 256) % ${Bs}, gl_InstanceID), 0); }
+    vec4 was(int j) { return texelFetch(trail, ivec2((newest - j + 256) % ${Gs}, gl_InstanceID), 0); }
     vec3 at_(int j) { float age = float(j) / 30.0; vec3 p = was(j).xyz; for (int i = 0; i < 4; i++) p += grid(dens, cellOf(p)).xyz * age * 0.10; return p + fine(water, fineOf(p)).xyz * 0.12 * min(1.0, age); }
     void main() { int j = int(position.x * ${125 .toFixed(1)} + 0.5), who = gl_InstanceID / 2; vec4 a = was(j), b = was(j + 1); vec3 p = at_(j), q = at_(j + 1), side = cross(q - p, eye - p); side /= max(length(side), 1e-6);
       float quick = distance(a.xyz, b.xyz) * 30.0, u_ = position.x, wide = (0.004 + 0.016 / (1.0 + 2.0 * quick)) * (1.0 - 0.6 * u_);
       gl_Position = who < count && a.w > 0.0 && b.w > 0.0 && distance(a.xyz, b.xyz) < 0.4 ? projectionMatrix * modelViewMatrix * vec4(p + side * position.y * wide, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
       vInk = vec4(star(sing[min(who, 15)].y + (gl_InstanceID % 2 == 0 ? -0.08 : 0.12)) * ghosts * max(0.0, a.w - 0.05) * smoothstep(0.03, 0.5, quick) * pow(1.0 - u_, 1.6) * 0.75, 1.0); vAt = vec3(float(newest - j) * 0.9, position.y, float(gl_InstanceID) * 7.0); }`,
 		fragmentShader: Oe.material.fragmentShader
-	})), Pe = new e.Points(oe, he({
-		vertexShader: `precision highp float; uniform sampler2D folkAt, folkGo, dye, home; uniform float tall, filled; uniform int count; out vec4 vInk; ${Ys} ${Xs} ${_e}
+	})), Ie = new e.Points(ae, he({
+		vertexShader: `precision highp float; uniform sampler2D folkAt, folkGo, dye, home; uniform float tall, filled; uniform int count; out vec4 vInk; ${tc} ${nc} ${_e}
     void main() { ivec2 q = ivec2(position.xy); vec4 p = texelFetch(folkAt, q, 0), v = texelFetch(folkGo, q, 0), h = hash(uvec2(q), 5u);
-      int id = q.y * ${o[0]} + q.x, who = count > 0 ? id % count : 0; ivec2 mine = ivec2(int(h.x * ${Is}.0), who * 2 + int(h.y * 2.0));
+      int id = q.y * ${o[0]} + q.x, who = count > 0 ? id % count : 0; ivec2 mine = ivec2(int(h.x * ${Vs}.0), who * 2 + int(h.y * 2.0));
       vec4 e = modelViewMatrix * vec4(p.xyz, 1.0); gl_Position = projectionMatrix * e; 
       float s = length(v.xyz), px = metre(gl_Position.w) * (0.0062 + 0.003 * h.w), size = clamp(px, 1.5, 14.0), dim = min(1.0, px * px / (size * size)), aura = h.z > 0.88 ? 0.35 : 1.0;
       gl_PointSize = size;
@@ -53270,25 +53583,26 @@ function $s(e, t, n, r, i = !1) {
       vInk = vec4(ink * texelFetch(home, mine, 0).w * dim * aura * (h.z > 0.62 ? mix(0.20, 0.32, filled) : 0.7) * mix(1.0, 0.55, p.w), 1.0); }`,
 		fragmentShader: ge
 	}));
-	Se.renderOrder = .4, xe.renderOrder = .5, ve.renderOrder = .6, ke.renderOrder = 2.05, Pe.renderOrder = 2.1, Oe.renderOrder = 2.2, Me.renderOrder = 2.25, Ne.renderOrder = 2.3, Se.name = "Nebula", xe.name = "Threads of the flow", ve.name = "Sky", Pe.name = "Players in grains", Oe.name = "Skeins", Me.name = "One line each", ke.name = "Splats", Ne.name = "Ghosts of the hands";
+	Se.renderOrder = .4, xe.renderOrder = .5, ve.renderOrder = .6, ke.renderOrder = 2.05, Ie.renderOrder = 2.1, Oe.renderOrder = 2.2, Me.renderOrder = 2.25, Pe.renderOrder = 2.26, Fe.renderOrder = 2.3, Se.name = "Nebula", xe.name = "Threads of the flow", ve.name = "Sky", Ie.name = "Players in grains", Oe.name = "Skeins", Me.name = "One line each", Pe.name = "Constructions", ke.name = "Splats", Fe.name = "Ghosts of the hands";
 	for (let e of [
 		Se,
 		xe,
 		ve,
-		Pe,
+		Ie,
 		Oe,
 		ke,
 		Me,
-		Ne
+		Pe,
+		Fe
 	]) e.frustumCulled = !1, me.add(e);
-	let Fe = new e.Mesh(ce, he({
+	let Le = new e.Mesh(se, he({
 		vertexShader: "out vec2 vUv; void main() { vUv = 0.5 * position.xy + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }",
 		fragmentShader: "precision highp float; uniform sampler2D film; in vec2 vUv; out vec4 o;\n    vec3 soft(float l) { vec2 e = 0.5 * exp2(l) / vec2(textureSize(film, 0)); return 0.25 * (textureLod(film, vUv + e, l).rgb + textureLod(film, vUv - e, l).rgb + textureLod(film, vUv + vec2(e.x, -e.y), l).rgb + textureLod(film, vUv - vec2(e.x, -e.y), l).rgb); }\n    void main() { vec3 x = textureLod(film, vUv, 0.0).rgb + 0.07 * soft(2.0) + 0.06 * soft(4.0) + 0.06 * soft(6.0);\n      // (the eye narrows as the whole sky fills with light)\n      vec3 all = textureLod(film, vec2(0.5), 20.0).rgb; x *= 1.5 / (1.0 + 4.0 * max(all.r, max(all.g, all.b))); float m = max(x.r, max(x.g, x.b)), lit = 1.0 - exp(-1.25 * m * m / (m + 0.16));\n      // (the hue is kept as it brightens; only the very hottest goes towards white)\n      o = vec4(mix(x / max(m, 1e-5), vec3(1.0, 0.96, 0.90), 0.55 * smoothstep(1.2, 9.0, m)) * lit, 1.0); }"
 	}));
-	Fe.name = "Exposed", Fe.frustumCulled = !1, Fe.renderOrder = 2, W.add(Fe);
-	let Ie = 0, Le = 0, Re = 0, ze = new e.Vector2(), Be = new e.Matrix4(), Ve = new e.Matrix4();
+	Le.name = "Exposed", Le.frustumCulled = !1, Le.renderOrder = 2, pe.add(Le);
+	let Re = 0, ze = 0, Be = 0, Ve = new e.Vector2(), He = new e.Matrix4(), Ue = new e.Matrix4();
 	return {
-		group: W,
+		group: pe,
 		places: c,
 		inks: l,
 		skeleton: p,
@@ -53297,10 +53611,10 @@ function $s(e, t, n, r, i = !1) {
 			A.texels.value = e;
 		},
 		strike(e, t, n, r, i) {
-			A.shock.value[Ie].set(e, t, n, 0), A.shockIs.value[Ie].set(r, i, 0, 0), Ie = (Ie + 1) % Ws;
+			A.shock.value[Re].set(e, t, n, 0), A.shockIs.value[Re].set(r, i, 0, 0), Re = (Re + 1) % Ys;
 		},
 		update(r, a, o, s) {
-			let c = o.skein > 0 || o.line > 0, l = Math.min(r, 1 / 30);
+			let c = o.skein > 0 || o.line > 0 || o.forms > 0, l = Math.min(r, 1 / 30);
 			if (!(l > 0)) return;
 			let u = 0, h = 0;
 			a.slice(0, 16).forEach((e, t) => {
@@ -53310,7 +53624,9 @@ function $s(e, t, n, r, i = !1) {
 			for (let e of A.shock.value) e.w += l;
 			A.sounding.value = u > .004 ? .78 * Math.min(1, 2.5 * h) : 0;
 			let y = Math.min(1, 2.2 * h);
-			A.awake.value += (y - A.awake.value) * (1 - Math.exp(-l / (y > A.awake.value ? .25 : 1.6))), A.dt.value = l, A.waves.value = o.waves, A.push.value = o.push, A.swirl.value = o.swirl, A.mutate.value = o.mutate, A.filled.value = o.line > 0 ? 0 : 1, A.tick.value = ++Le % 8388607;
+			A.awake.value += (y - A.awake.value) * (1 - Math.exp(-l / (y > A.awake.value ? .25 : 1.6))), A.dt.value = l, A.waves.value = o.waves, A.push.value = o.push, A.swirl.value = o.swirl, A.mutate.value = o.mutate, A.filled.value = o.line > 0 ? 0 : 1, A.forms.value = o.forms, A.reach.value = o.reach, A.twist.value = o.twist, a.slice(0, 16).forEach(({ form: e }, t) => {
+				e && (A.formAt.value[t].copy(e.at), A.formIs.value[t].fromArray(e.is), A.formGo.value[t].fromArray(e.go), A.formA.value[t].fromArray(e.amps, 0), A.formB.value[t].fromArray(e.amps, 4));
+			}), A.tick.value = ++ze % 8388607;
 			for (let e of [
 				"stars",
 				"silk",
@@ -53321,13 +53637,13 @@ function $s(e, t, n, r, i = !1) {
 				"bundle",
 				"ghosts"
 			]) B[e].value = o[e];
-			B.liquid.value *= Math.min(1, 1.6 * A.awake.value) ** 1.5, B.power.value += (h - B.power.value) * (1 - Math.exp(-l / .4)), xe.visible = o.silk > 0, ve.visible = o.stars > 0, Se.visible = o.nebula > 0 || o.liquid > 0, Pe.visible = c, Oe.visible = ke.visible = o.skein > 0, Me.visible = o.line > 0, Ne.visible = o.ghosts > 0;
+			B.liquid.value *= Math.min(1, 1.6 * A.awake.value) ** 1.5, B.power.value += (h - B.power.value) * (1 - Math.exp(-l / .4)), xe.visible = o.silk > 0, ve.visible = o.stars > 0, Se.visible = o.nebula > 0 || o.liquid > 0, Ie.visible = c, Oe.visible = ke.visible = o.skein > 0, Me.visible = o.line > 0, Pe.visible = o.forms > 0, Pe.geometry.instanceCount = Ne * Math.min(16, a.length), Fe.visible = o.ghosts > 0;
 			let b = a.reduce((e, t) => e + Math.max(1, t.bodies), 0);
-			if (Oe.geometry.instanceCount = Math.min(we, Ce * b), ke.geometry.instanceCount = Math.min(Te, 3 * Ce * b), Me.geometry.instanceCount = b * Math.max(i ? 5 : 9, Math.min(je, Math.floor((i ? 40 : 140) / Math.max(1, b)))), d.needsUpdate = f.needsUpdate = _.needsUpdate = g.needsUpdate = !0, (Re += l) >= 1 / 30) {
-				Re %= 1 / 30;
-				let e = B.newest.value = (B.newest.value + 1) % Bs;
+			if (Oe.geometry.instanceCount = Math.min(we, Ce * b), ke.geometry.instanceCount = Math.min(Te, 3 * Ce * b), Me.geometry.instanceCount = b * Math.max(i ? 5 : 9, Math.min(je, Math.floor((i ? 40 : 140) / Math.max(1, b)))), d.needsUpdate = f.needsUpdate = _.needsUpdate = g.needsUpdate = !0, (Be += l) >= 1 / 30) {
+				Be %= 1 / 30;
+				let e = B.newest.value = (B.newest.value + 1) % Gs;
 				for (let t = 0; t < 32; t++) {
-					let n = 4 * (60 * ((t >> 1) * 28 + 4 + (t & 1)) + 57), r = 4 * (t * Bs + e), i = t >> 1 < a.length && p[n + 3] > 0;
+					let n = 4 * (60 * ((t >> 1) * 28 + 4 + (t & 1)) + 57), r = 4 * (t * Gs + e), i = t >> 1 < a.length && p[n + 3] > 0;
 					for (let e = 0; e < 3; e++) m[r + e] = p[n + e];
 					m[r + 3] = i ? .05 + .95 * a[t >> 1].level : 0;
 				}
@@ -53338,21 +53654,21 @@ function $s(e, t, n, r, i = !1) {
 			try {
 				A.at.value = O.a.textures[0], A.going.value = O.a.textures[1];
 				let r = n.getClearColor(new e.Color()), i = n.getClearAlpha();
-				if (n.setClearColor(0, 0), n.setRenderTarget(C), n.clear(!0, !1, !1), Le === 1) for (let e of [
+				if (n.setClearColor(0, 0), n.setRenderTarget(C), n.clear(!0, !1, !1), ze === 1) for (let e of [
 					x.a,
 					x.b,
 					S.a,
 					S.b
 				]) n.setRenderTarget(e), n.clear(!0, !1, !1);
-				n.setClearColor(r, i), Le > 1 && (n.setRenderTarget(C), n.render(pe, le)), A.air.value = x.a.texture, U(P, x.b), x.swap(), A.air.value = x.a.texture, U(ee, w);
-				for (let e = 0; e < 12; e++) A.press.value = S.a.texture, U(I, S.b), S.swap();
-				if (A.press.value = S.a.texture, U(L, x.b), x.swap(), A.air.value = x.a.texture, U(R, T), A.fresh.value = +(Le === 1), U(V, O.b), O.swap(), c && (A.at.value = k.a.textures[0], A.going.value = k.a.textures[1], U(ie, k.b), k.swap()), B.dens.value = x.a.texture, B.skyAt.value = O.a.textures[0], B.skyGo.value = O.a.textures[1], B.folkAt.value = k.a.textures[0], B.folkGo.value = k.a.textures[1], n.getDrawingBufferSize(ze), (D.width !== ze.x || D.height !== ze.y) && D.setSize(Math.max(2, ze.x), Math.max(2, ze.y)), Se.visible) {
-					let e = Math.max(2, ze.x >> 1), n = Math.max(2, ze.y >> 1), r = E.a.width !== e || E.a.height !== n;
-					r && (E.a.setSize(e, n), E.b.setSize(e, n)), t.updateWorldMatrix(!0, !1), s.updateWorldMatrix(!0, !1), B.look.value.multiplyMatrices(Be.copy(t.matrixWorld).invert(), s.matrixWorld), B.unlook.value.copy(s.projectionMatrixInverse);
+				n.setClearColor(r, i), ze > 1 && (n.setRenderTarget(C), n.render(fe, ce)), A.air.value = x.a.texture, W(P, x.b), x.swap(), A.air.value = x.a.texture, W(ee, w);
+				for (let e = 0; e < 12; e++) A.press.value = S.a.texture, W(I, S.b), S.swap();
+				if (A.press.value = S.a.texture, W(L, x.b), x.swap(), A.air.value = x.a.texture, W(R, T), A.fresh.value = +(ze === 1), W(V, O.b), O.swap(), c && (A.at.value = k.a.textures[0], A.going.value = k.a.textures[1], W(ie, k.b), k.swap()), B.dens.value = x.a.texture, B.skyAt.value = O.a.textures[0], B.skyGo.value = O.a.textures[1], B.folkAt.value = k.a.textures[0], B.folkGo.value = k.a.textures[1], n.getDrawingBufferSize(Ve), (D.width !== Ve.x || D.height !== Ve.y) && D.setSize(Math.max(2, Ve.x), Math.max(2, Ve.y)), Se.visible) {
+					let e = Math.max(2, Ve.x >> 1), n = Math.max(2, Ve.y >> 1), r = E.a.width !== e || E.a.height !== n;
+					r && (E.a.setSize(e, n), E.b.setSize(e, n)), t.updateWorldMatrix(!0, !1), s.updateWorldMatrix(!0, !1), B.look.value.multiplyMatrices(He.copy(t.matrixWorld).invert(), s.matrixWorld), B.unlook.value.copy(s.projectionMatrixInverse);
 					let i = 0;
 					B.look.value.elements.forEach((e, t) => {
-						i += Math.abs(e - Ve.elements[t]);
-					}), Ve.copy(B.look.value), B.keep.value = r ? 0 : .72 * Math.exp(-14 * i), B.turnof.value = Le % 64, B.before.value = E.a.texture, U(ne, E.b), E.swap(), B.veil.value = E.a.texture;
+						i += Math.abs(e - Ue.elements[t]);
+					}), Ue.copy(B.look.value), B.keep.value = r ? 0 : .72 * Math.exp(-14 * i), B.turnof.value = ze % 64, B.before.value = E.a.texture, W(ne, E.b), E.swap(), B.veil.value = E.a.texture;
 				}
 				t.updateWorldMatrix(!0, !1), me.matrix.copy(t.matrixWorld), me.matrixWorldNeedsUpdate = !0, n.setClearColor(0, 0), n.setRenderTarget(D), n.clear(!0, !1, !1), n.render(me, s), n.setClearColor(r, i);
 			} finally {
@@ -53377,14 +53693,15 @@ function $s(e, t, n, r, i = !1) {
 				_,
 				g,
 				v,
-				ce,
+				se,
 				Me.geometry,
-				H,
-				oe,
+				Pe.geometry,
+				U,
+				ae,
 				be,
 				Oe.geometry,
 				ke.geometry,
-				Ne.geometry,
+				Fe.geometry,
 				R,
 				ne,
 				P,
@@ -53393,25 +53710,25 @@ function $s(e, t, n, r, i = !1) {
 				L,
 				V,
 				ie,
-				se
+				oe
 			]) e.dispose();
 			for (let e of [
 				Se,
 				xe,
 				ve,
-				Pe,
+				Ie,
 				Oe,
 				ke,
-				Ne,
-				Fe
+				Fe,
+				Le
 			]) e.material.dispose();
-			W.removeFromParent();
+			pe.removeFromParent();
 		}
 	};
 }
 // src/band/lines3d.ts
-var ec = "\nattribute vec3 a; attribute vec3 b; attribute vec4 ink; attribute float wide;\nuniform vec2 screen; uniform float width, glow, least;\nvarying vec4 vInk; varying vec2 vAt; varying float vLong, vHalf, vSoft;\nvoid main() {\n  vec4 p = projectionMatrix * modelViewMatrix * vec4(a, 1.0), q = projectionMatrix * modelViewMatrix * vec4(b, 1.0);\n  vec2 P = p.xy / p.w * screen * 0.5, Q = q.xy / q.w * screen * 0.5, d = Q - P;\n  float l = length(d); vec2 u = l > 1e-3 ? d / l : vec2(1.0, 0.0), n = vec2(-u.y, u.x);\n  vec4 c = position.x < 0.5 ? p : q;\n  // (pixels to a metre here)\n  float k = projectionMatrix[1][1] * screen.y * 0.5 / c.w;\n  // (come closer and the lines grow less than the picture: fingers and strings come apart)\n  float near = k / (1.0 + k / 900.0);\n  vHalf = max(0.5 * wide * width * near, 0.5 * least);\n  // (a string's glow is as fine as the string: its neighbours stay apart)\n  vSoft = vHalf + min(0.012, 3.5 * wide * width) * glow * near + 1.5;\n  vec2 off = u * (position.x < 0.5 ? -vSoft : vSoft) + n * position.y * vSoft;\n  vAt = vec2(position.x < 0.5 ? -vSoft : l + vSoft, position.y * vSoft);\n  vLong = l; vInk = ink;\n  // (a line lies flat to the screen, what it bounds does not: it stands before its own body by what it is wide)\n  vec4 e = modelViewMatrix * vec4(position.x < 0.5 ? a : b, 1.0);\n  e.z += 0.5 * vSoft / k;\n  vec4 front = projectionMatrix * e;\n  gl_Position = p.w < 0.05 || q.w < 0.05 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(c.xy + off * 2.0 / screen * c.w, front.z / front.w * c.w, c.w);\n}", tc = "\nuniform float glow, fade;\nvarying vec4 vInk; varying vec2 vAt; varying float vLong, vHalf, vSoft;\nvoid main() {\n  float d = length(vec2(vAt.x - clamp(vAt.x, 0.0, vLong), vAt.y));\n  float core = 1.0 - smoothstep(vHalf - 0.5, vHalf + 0.7, d), t = clamp((d - vHalf) / max(vSoft - vHalf, 1e-3), 0.0, 1.0);\n  float halo = 0.16 * min(glow, 1.0) * (1.0 - t) * (1.0 - t);\n  gl_FragColor = vec4(vInk.rgb * vInk.a * fade * max(core, halo), 1.0);\n  #include <colorspace_fragment>\n}";
-function nc(e) {
+var oc = "\nattribute vec3 a; attribute vec3 b; attribute vec4 ink; attribute float wide;\nuniform vec2 screen; uniform float width, glow, least;\nvarying vec4 vInk; varying vec2 vAt; varying float vLong, vHalf, vSoft;\nvoid main() {\n  vec4 p = projectionMatrix * modelViewMatrix * vec4(a, 1.0), q = projectionMatrix * modelViewMatrix * vec4(b, 1.0);\n  vec2 P = p.xy / p.w * screen * 0.5, Q = q.xy / q.w * screen * 0.5, d = Q - P;\n  float l = length(d); vec2 u = l > 1e-3 ? d / l : vec2(1.0, 0.0), n = vec2(-u.y, u.x);\n  vec4 c = position.x < 0.5 ? p : q;\n  // (pixels to a metre here)\n  float k = projectionMatrix[1][1] * screen.y * 0.5 / c.w;\n  // (come closer and the lines grow less than the picture: fingers and strings come apart)\n  float near = k / (1.0 + k / 900.0);\n  vHalf = max(0.5 * wide * width * near, 0.5 * least);\n  // (a string's glow is as fine as the string: its neighbours stay apart)\n  vSoft = vHalf + min(0.012, 3.5 * wide * width) * glow * near + 1.5;\n  vec2 off = u * (position.x < 0.5 ? -vSoft : vSoft) + n * position.y * vSoft;\n  vAt = vec2(position.x < 0.5 ? -vSoft : l + vSoft, position.y * vSoft);\n  vLong = l; vInk = ink;\n  // (a line lies flat to the screen, what it bounds does not: it stands before its own body by what it is wide)\n  vec4 e = modelViewMatrix * vec4(position.x < 0.5 ? a : b, 1.0);\n  e.z += 0.5 * vSoft / k;\n  vec4 front = projectionMatrix * e;\n  gl_Position = p.w < 0.05 || q.w < 0.05 ? vec4(2.0, 2.0, 2.0, 1.0) : vec4(c.xy + off * 2.0 / screen * c.w, front.z / front.w * c.w, c.w);\n}", sc = "\nuniform float glow, fade;\nvarying vec4 vInk; varying vec2 vAt; varying float vLong, vHalf, vSoft;\nvoid main() {\n  float d = length(vec2(vAt.x - clamp(vAt.x, 0.0, vLong), vAt.y));\n  float core = 1.0 - smoothstep(vHalf - 0.5, vHalf + 0.7, d), t = clamp((d - vHalf) / max(vSoft - vHalf, 1e-3), 0.0, 1.0);\n  float halo = 0.16 * min(glow, 1.0) * (1.0 - t) * (1.0 - t);\n  gl_FragColor = vec4(vInk.rgb * vInk.a * fade * max(core, halo), 1.0);\n  #include <colorspace_fragment>\n}";
+function cc(e) {
 	return new e.ShaderMaterial({
 		uniforms: {
 			screen: { value: new e.Vector2(1, 1) },
@@ -53420,8 +53737,8 @@ function nc(e) {
 			least: { value: 1.2 },
 			fade: { value: 1 }
 		},
-		vertexShader: ec,
-		fragmentShader: tc,
+		vertexShader: oc,
+		fragmentShader: sc,
 		transparent: !0,
 		depthWrite: !1,
 		toneMapped: !1,
@@ -53431,7 +53748,7 @@ function nc(e) {
 		blendDst: e.OneFactor
 	});
 }
-var rc = class {
+var lc = class {
 	constructor(e, t, n) {
 		G(this, "T", void 0), G(this, "mesh", void 0), G(this, "shade", void 0), G(this, "data", void 0), G(this, "room", 0), this.T = e, this.mesh = new e.Mesh(new e.InstancedBufferGeometry(), t), this.shade = new e.Mesh(new e.BufferGeometry(), n), this.mesh.frustumCulled = this.shade.frustumCulled = !1, this.mesh.renderOrder = 2, this.shade.renderOrder = 1, this.grow(4096);
 	}
@@ -53522,11 +53839,11 @@ var rc = class {
 	dispose() {
 		this.mesh.geometry.dispose(), this.shade.geometry.dispose(), this.mesh.removeFromParent(), this.shade.removeFromParent();
 	}
-}, ic = {
+}, uc = {
 	spacing: 1.45,
 	depth: 1.9,
 	riser: .4
-}, ac = /* @__PURE__ */ new Set([
+}, dc = /* @__PURE__ */ new Set([
 	"tapan",
 	"tarabuka",
 	"daire",
@@ -53537,8 +53854,8 @@ var rc = class {
 	"piano",
 	"glockenspiel"
 ]);
-function oc(e, t = ic) {
-	let n = e.length > 4 ? e.filter((e) => ac.has(e.id)) : [], r = e.filter((e) => !n.includes(e)), i = /* @__PURE__ */ new Map();
+function fc(e, t = uc) {
+	let n = e.length > 4 ? e.filter((e) => dc.has(e.id)) : [], r = e.filter((e) => !n.includes(e)), i = /* @__PURE__ */ new Map();
 	return (r.length ? [r, n] : [n, []]).forEach((e, n) => {
 		let r = [...e].sort((e, t) => e.pan - t.pan || e.channel - t.channel), a = t.spacing * (n ? 1.15 : 1);
 		r.forEach((e, o) => {
@@ -53554,7 +53871,7 @@ function oc(e, t = ic) {
 	}), i;
 }
 // src/band/band.ts
-var sc = /* @__PURE__ */ new Set([
+var pc = /* @__PURE__ */ new Set([
 	"chant",
 	"tambura",
 	"hurdy-gurdy",
@@ -53565,7 +53882,7 @@ var sc = /* @__PURE__ */ new Set([
 	"gusle",
 	"cello",
 	"bass"
-]), cc = 1.75 / 578, lc = 234.36, uc = {
+]), mc = 1.75 / 578, hc = 234.36, gc = {
 	tapan: [.98, .2],
 	tarabuka: [.85, .2],
 	daire: [1.2, .15],
@@ -53578,8 +53895,8 @@ var sc = /* @__PURE__ */ new Set([
 	trombone: [1.3, .5],
 	cello: [.7, .2],
 	bass: [.75, .2]
-}, dc = {
-	...ic,
+}, _c = {
+	...uc,
 	width: 1.5,
 	glow: 1,
 	relief: 1,
@@ -53602,11 +53919,16 @@ var sc = /* @__PURE__ */ new Set([
 	nebula: 1,
 	stars: 1,
 	liquid: 1,
+	forms: 1,
+	reach: 1,
+	twist: 1,
+	size: 1,
+	spin: 1,
 	line: 1,
 	bundle: 1,
 	skein: 0,
 	ghosts: 1
-}, fc = [
+}, vc = [
 	[-6.9, -4.6],
 	[-6.6, 0],
 	[-6.8, 4.8],
@@ -53627,9 +53949,9 @@ var sc = /* @__PURE__ */ new Set([
 	[2.8, .4],
 	[2.4, -4.6]
 ];
-function pc(e, t, n, r) {
+function yc(e, t, n, r) {
 	let i = t.frame?.voice, a = n + 5, o = t.ease("load", i ? q(i.lungs === void 0 ? r : i.lungs / 2200) : 0, .06), s = e.at(a, 116, 4.3, 0, !0), c = .5 + .5 * Math.sin(t.t * 14), l = i ? (.15 + .85 * c) * (.4 + .6 * r) : .9;
-	s.mask(fc), ti(s, Qr(t.frame), t, {
+	s.mask(vc), ti(s, Qr(t.frame), t, {
 		open: l,
 		openV: i?.grip === void 0 ? .95 : q(1 - i.grip * (1 - .6 * c)),
 		load: o,
@@ -53647,7 +53969,7 @@ function pc(e, t, n, r) {
 		[n + t * 15, 178]
 	], 5), K.mid, 1);
 }
-function mc(e, t, n, r) {
+function bc(e, t, n, r) {
 	let i = t.frame?.voice, a = t.ease("sound", i ? q(Math.sqrt(i.level * 6)) : 0, .05), o = t.ease("open", $r(t.frame), .04) * (.35 + .65 * a), s = 2.5 * Math.sin(t.t * .9 + (t.instrument === "chant" ? 0 : 1)), c = e.at(6, 6, 1.32), l = 173 + s * .4, u = 214 - 5 * a, d = {
 		head: [l, 62],
 		tilt: .01 * s,
@@ -53669,7 +53991,7 @@ function mc(e, t, n, r) {
 		[l + e * 30, 214],
 		[l + e * 9, 204]
 	], 5, !0), K.red, 1.2, { a: .12 + .7 * a });
-	r ? pc(c, t, l, a) : c.ring(l, 116, 5, K.pink, 1.6, {
+	r ? yc(c, t, l, a) : c.ring(l, 116, 5, K.pink, 1.6, {
 		ry: 1 + 3 * a,
 		a: .4 + .6 * a
 	});
@@ -53685,13 +54007,13 @@ function mc(e, t, n, r) {
 	}
 	$i(c, d, f);
 }
-var hc = (e) => {
+var xc = (e) => {
 	let t = e.trim().toLowerCase();
 	return ss.find((e) => e === t) ?? (t === "double bass" || t === "contrabass" ? "bass" : void 0);
 };
-function gc(e, t, n) {
+function Sc(e, t, n) {
 	let r = {
-		...dc,
+		..._c,
 		...n.settings
 	}, i = n.player ?? cr({ engine: n.engine }), a = new e.Group(), o = /* @__PURE__ */ new Map();
 	a.name = "The band", t.add(a);
@@ -53706,13 +54028,13 @@ function gc(e, t, n) {
 			]);
 		}
 		return n;
-	}, c = nc(e), l = new e.MeshBasicMaterial({
+	}, c = cc(e), l = new e.MeshBasicMaterial({
 		color: 0,
 		side: e.DoubleSide
-	}), d = nc(e), f = l.clone(), p = null, m = !1, h = () => r.look === "dust" && p !== null, g = xs(e, a), _ = new Ss(s), v = new Ss(s), y = new hr(v), b = new hr(_), x = new e.Vector3(), S = /* @__PURE__ */ new Float32Array(1024), C = /* @__PURE__ */ new Float32Array(2048), w = /* @__PURE__ */ new Set(), T = [], E = null, D = 0, O = 0, k = null, A = !1, j = "", M = 0, N = (e) => {
+	}), d = cc(e), f = l.clone(), p = null, m = !1, h = () => r.look !== "stage" && p !== null, g = () => r.look === "forms" && h(), _ = [], v = 1.15, y = new e.Matrix4(), b = new e.Vector3(), x = new e.Quaternion(), S = new e.Vector3(), C = new e.Vector3(), w = xs(e, a), T = new Ss(s), E = new Ss(s), D = new hr(E), O = new hr(T), k = new e.Vector3(), A = /* @__PURE__ */ new Float32Array(1024), j = /* @__PURE__ */ new Float32Array(2048), M = /* @__PURE__ */ new Set(), N = [], P = null, F = 0, ee = 0, I = null, L = !1, R = "", te = 0, z = (e) => {
 		e.live.close(), e.lines.dispose(), e.near?.dispose(), e.label?.material.map.dispose(), e.label?.material.dispose(), e.label?.geometry.dispose(), e.group.removeFromParent();
 	};
-	function P(t) {
+	function B(t) {
 		let n = document.createElement("canvas");
 		n.width = 512, n.height = 64;
 		let r = n.getContext("2d");
@@ -53728,8 +54050,8 @@ function gc(e, t, n) {
 		}));
 		return a.rotation.x = -.7, a.position.set(0, .075, .56), a;
 	}
-	function F() {
-		let e = (e) => k?.folkByName(e)?.voices[0] ?? hc(e) ?? "piano";
+	function ne() {
+		let e = (e) => I?.folkByName(e)?.voices[0] ?? xc(e) ?? "piano";
 		return i.gm ? i.state().channels.filter((e) => e.voice && i.controls(e.channel).length).map((t) => {
 			let n = i.gm.enginesOf(t.channel).find((e) => e.voice !== "gaida-drone")?.engine.instrument ?? e(t.voice || t.name);
 			return {
@@ -53743,8 +54065,8 @@ function gc(e, t, n) {
 			name: t.name
 		}));
 	}
-	function ee() {
-		let t = F(), n = i.gm?.studio?.state.strips, o = [
+	function re() {
+		let t = ne(), n = i.gm?.studio?.state.strips, o = [
 			0,
 			.38,
 			-.38,
@@ -53762,17 +54084,17 @@ function gc(e, t, n) {
 				"tuba",
 				"timpani"
 			].includes(e.id) ? 0 : o[s++] ?? 0)
-		})), l = oc(c, r), u = T;
-		T = c.map((t) => {
+		})), l = fc(c, r), u = N;
+		N = c.map((t) => {
 			let n = u.find((e) => e.channel === t.channel && e.id === t.id && e.name === t.name), r = l.get(t.channel);
 			if (n) return Object.assign(n, {
 				seat: r,
 				pan: t.pan
 			});
-			let o = new e.Group(), s = new rc(e, d, f), c = P(t.name);
+			let o = new e.Group(), s = new lc(e, d, f), c = B(t.name);
 			o.name = t.name, o.add(s.shade, s.mesh, c), a.add(o);
 			let p = cs(t.id);
-			return p.t = D + t.channel * 1.7, {
+			return p.t = F + t.channel * 1.7, {
 				...t,
 				scene: p,
 				lines: s,
@@ -53791,6 +54113,10 @@ function gc(e, t, n) {
 					[0, 0],
 					[0, 0]
 				],
+				shape: new zs(),
+				at: new e.Matrix4(),
+				spot: null,
+				pan0: NaN,
 				label: c,
 				foot: 0,
 				seat: r,
@@ -53800,11 +54126,21 @@ function gc(e, t, n) {
 				turn: r.turn,
 				drawn: !1
 			};
-		}), u.filter((e) => !T.includes(e)).forEach(N), w.forEach((e) => e());
+		}), u.filter((e) => !N.includes(e)).forEach(z);
+		let p = [..._], m = (e) => e.toLowerCase().replace(/[^a-z]+/g, " ").trim();
+		for (let e of N) {
+			let t = p.findIndex((t) => {
+				let n = m(t.name), r = m(e.name);
+				return r && n.includes(r) || n.includes(m(e.id));
+			});
+			e.spot = t < 0 ? null : p.splice(t, 1)[0];
+		}
+		for (let e of N) e.spot ?? (e.spot = p.splice(Math.max(0, p.findIndex((e) => /^place\s*\d*$/i.test(e.name))), 1)[0] ?? null);
+		a.updateWorldMatrix(!0, !1), y.copy(a.matrixWorld).invert(), N.forEach(H), M.forEach((e) => e());
 	}
-	function I(t, n) {
+	function V(t, n) {
 		let i = 0;
-		v.clear(), hr.apart = () => {
+		E.clear(), hr.apart = () => {
 			let e = [
 				[0, 0],
 				[0, 218],
@@ -53812,30 +54148,30 @@ function gc(e, t, n) {
 				[262, 0],
 				null
 			][i++];
-			return e ? y.at(e[0], e[1]) : null;
+			return e ? D.at(e[0], e[1]) : null;
 		};
 		try {
 			n();
 		} finally {
 			hr.apart = null;
 		}
-		t.near || (t.near = new rc(e, c, l), t.group.add(t.near.shade, t.near.mesh), t.near.mesh.name = "Close-ups");
-		let a = as(t.id) && t.id !== "chant" || !sc.has(t.id) ? 1.98 : 1.9, o = t.seat.row ? .55 : 0;
-		t.near.set(v, .62 * cc, 254, 368, r.relief);
+		t.near || (t.near = new lc(e, c, l), t.group.add(t.near.shade, t.near.mesh), t.near.mesh.name = "Close-ups");
+		let a = as(t.id) && t.id !== "chant" || !pc.has(t.id) ? 1.98 : 1.9, o = t.seat.row ? .55 : 0;
+		t.near.set(E, .62 * mc, 254, 368, r.relief);
 		for (let e of [t.near.mesh, t.near.shade]) e.position.set(0, a + o, 0);
 	}
-	function L(e) {
+	function ie(e) {
 		let t = e.scene;
-		if (_.clear(), ki.bones = h() ? [] : null, ki.body = 0, zi(e.people[0]), hr.weight = 1, hr.solid = !0, hr.words = !1, as(e.id) ? (e.id === "choir" && [-120, 120].forEach((n, i) => {
+		if (T.clear(), ki.bones = h() ? [] : null, ki.body = 0, zi(e.people[0]), hr.weight = 1, hr.solid = !0, hr.words = !1, as(e.id) ? (e.id === "choir" && [-120, 120].forEach((n, i) => {
 			let a = e.people[i + 1], o = a.tall / e.people[0].tall;
-			zi(a), ki.body = i + 1, mc(b.at(n, 590 * (1 - o) - 26, o), t, !1, r.insides);
-		}), zi(e.people[0]), ki.body = 0, mc(b, t, e.id === "chant", r.insides), r.closeups && I(e, () => ai(hr.mute, t, "all"))) : r.closeups ? I(e, () => os(b, t, "all")) : os(b, t, "side"), e.near && (e.near.mesh.visible = e.near.shade.visible = r.closeups), !e.drawn) {
+			zi(a), ki.body = i + 1, bc(O.at(n, 590 * (1 - o) - 26, o), t, !1, r.insides);
+		}), zi(e.people[0]), ki.body = 0, bc(O, t, e.id === "chant", r.insides), r.closeups && V(e, () => ai(hr.mute, t, "all"))) : r.closeups ? V(e, () => os(O, t, "all")) : os(O, t, "side"), e.near && (e.near.mesh.visible = e.near.shade.visible = r.closeups), !e.drawn) {
 			let t = 0;
-			for (let e = 0; e < _.count; e++) t = Math.max(t, _.seg[e * 12 + 1], _.seg[e * 12 + 3]);
+			for (let e = 0; e < T.count; e++) t = Math.max(t, T.seg[e * 12 + 1], T.seg[e * 12 + 3]);
 			e.foot = q(t, 520, 620), e.drawn = !0;
 		}
-		zi(), e.lines.mesh.scale.setScalar(e.people[0].tall), e.lines.shade.scale.setScalar(e.people[0].tall), e.lines.set(_, cc, lc, e.foot, r.relief, so(e.id) ? t.view : void 0);
-		let n = T.indexOf(e), i = ki.bones;
+		zi(), e.lines.mesh.scale.setScalar(e.people[0].tall), e.lines.shade.scale.setScalar(e.people[0].tall), e.lines.set(T, mc, hc, e.foot, r.relief, so(e.id) ? t.view : void 0);
+		let n = N.indexOf(e), i = ki.bones;
 		if (ki.bones = null, !p || !i || n >= 16) return;
 		let a = {
 			x: e.seat.x,
@@ -53844,118 +54180,162 @@ function gc(e, t, n) {
 			turn: e.turn,
 			tall: e.people[0].tall
 		};
-		if (Cs(_, Is * 2, cc, lc, e.foot, r.relief, so(e.id), a, p.places, p.inks, n * Is * 2), e.bodies = ws(i, cc, lc, e.foot, r.relief, a, p.skeleton, n * 28), r.line > 0) for (let t = 0; t < e.bodies; t++) p.texels = Fs(p.skeleton, n * 28, t, [
-			x.x,
-			x.y,
-			x.z
+		if (Cs(T, Vs * 2, mc, hc, e.foot, r.relief, so(e.id), a, p.places, p.inks, n * Vs * 2), e.bodies = ws(i, mc, hc, e.foot, r.relief, a, p.skeleton, n * 28), r.line > 0) for (let t = 0; t < e.bodies; t++) p.texels = Fs(p.skeleton, n * 28, t, [
+			k.x,
+			k.y,
+			k.z
 		], e.people[t].hair, as(e.id) ? e.level : 0, e.ways[t], p.pens, 2 * Ns * (3 * n + t));
 	}
-	let R = s(K.dim), te = s(K.amber);
-	function z() {
-		E ?? (E = (() => {
-			let t = new rc(e, c, l);
+	function H(e) {
+		if (e.spot) {
+			e.spot.updateWorldMatrix(!0, !1), e.at.multiplyMatrices(y, e.spot.matrixWorld).decompose(b, x, S), C.set(0, 0, 1).applyQuaternion(x), Object.assign(e.seat, {
+				x: b.x,
+				y: Math.max(0, b.y - v),
+				z: b.z,
+				turn: Math.atan2(C.x, C.z),
+				row: 0
+			});
+			let t = q(b.x / 3.6, -1, 1) * .85, n = i.gm?.studio;
+			n && !(Math.abs(t - e.pan0) < .03) && (e.pan0 = t, n.set({ strips: { [e.channel]: { pan: t } } }));
+		} else {
+			let t = e.seat;
+			e.at.compose(b.set(t.x, t.y + v, t.z), x.setFromAxisAngle(C.set(0, 1, 0), t.turn), S.set(1, 1, 1));
+		}
+	}
+	let U = s(K.dim), ae = s(K.amber);
+	function oe() {
+		P ?? (P = (() => {
+			let t = new lc(e, c, l);
 			return t.mesh.rotation.x = -Math.PI / 2, t.mesh.position.y = .006, t.mesh.name = "Floor lines", a.add(t.mesh), t;
-		})()), _.clear();
+		})()), T.clear();
 		let t = (e, t, n, r, i, a) => {
 			if (!(i < .02)) {
-				_.strokeStyle = r === R ? K.dim : K.amber, _.globalAlpha = Math.min(1, i), _.lineWidth = a, _.beginPath();
-				for (let r = 0; r <= 48; r++) _.lineTo(e + n * Math.cos(r * Math.PI / 24), t + n * Math.sin(r * Math.PI / 24));
-				_.stroke();
+				T.strokeStyle = r === U ? K.dim : K.amber, T.globalAlpha = Math.min(1, i), T.lineWidth = a, T.beginPath();
+				for (let r = 0; r <= 48; r++) T.lineTo(e + n * Math.cos(r * Math.PI / 24), t + n * Math.sin(r * Math.PI / 24));
+				T.stroke();
 			}
 		};
-		for (let e of T) if (!e.seat.y && (h() || t(e.seat.x, e.seat.z, .42, R, .8, .005), !h())) for (let n = 1; n <= 7; n++) t(e.seat.x, e.seat.z, .42 + .17 * n, te, r.rings * e.past[n * 5 % 48] * .75 * (1 - n / 8), .006);
-		let n = T.filter((e) => e.seat.y);
-		_.strokeStyle = K.mid, _.globalAlpha = .8, _.lineWidth = .006, E.set(_, 1, 0, 0, 0), ne(n);
+		for (let e of N) if (!e.seat.y && (h() || t(e.seat.x, e.seat.z, .42, U, .8, .005), !h())) for (let n = 1; n <= 7; n++) t(e.seat.x, e.seat.z, .42 + .17 * n, ae, r.rings * e.past[n * 5 % 48] * .75 * (1 - n / 8), .006);
+		let n = N.filter((e) => e.seat.y);
+		T.strokeStyle = K.mid, T.globalAlpha = .8, T.lineWidth = .006, P.set(T, 1, 0, 0, 0), le(n);
 	}
-	let B = /* @__PURE__ */ new Map();
-	function ne(t) {
-		for (let [e, n] of B) t.some((t) => t.channel === e) || (n.removeFromParent(), n.children[0].geometry.dispose(), n.geometry.dispose(), B.delete(e));
+	function se(e) {
+		let t = 4 * e * Vs * 2, n = t + 4 * Vs * 2;
+		if (p.inks[t] !== .55 || p.places[t + 3] !== 1) {
+			for (let e = t; e < n; e += 4) p.inks.set([
+				.55,
+				.6,
+				.75,
+				1
+			], e), p.places[e + 3] = 1;
+			p.skeleton.fill(0);
+		}
+	}
+	let ce = /* @__PURE__ */ new Map();
+	function le(t) {
+		for (let [e, n] of ce) t.some((t) => t.channel === e) || (n.removeFromParent(), n.children[0].geometry.dispose(), n.geometry.dispose(), ce.delete(e));
 		for (let n of t) {
-			let t = B.get(n.channel);
+			let t = ce.get(n.channel);
 			if (!t) {
 				let r = new e.BoxGeometry(n.id === "choir" ? 1.9 : 1.35, 1, 1.1);
-				t = new e.Mesh(r, l), t.add(new e.LineSegments(new e.EdgesGeometry(r), new e.LineBasicMaterial({ color: K.dim }))), t.name = "Riser", a.add(t), B.set(n.channel, t);
+				t = new e.Mesh(r, l), t.add(new e.LineSegments(new e.EdgesGeometry(r), new e.LineBasicMaterial({ color: K.dim }))), t.name = "Riser", a.add(t), ce.set(n.channel, t);
 			}
 			t.visible = !h(), t.scale.y = Math.max(.01, n.seat.y - .01), t.position.set(n.seat.x, n.seat.y / 2, n.seat.z), t.rotation.y = n.seat.turn, t.children[0].material.color.set(K.dim).lerp(new e.Color(K.amber), .8 * n.level);
 		}
 	}
-	let re = [i.on("state", () => ee()), i.on("ready", () => ee())], V = 0;
+	let ue = [i.on("state", () => re()), i.on("ready", () => re())], de = 0;
 	return {
 		player: i,
 		group: a,
 		settings: r,
 		tunes: u,
 		get opened() {
-			return j;
+			return R;
 		},
 		get duration() {
-			return i.duration || M;
+			return i.duration || te;
 		},
-		places: () => T.map((e) => ({
+		places: () => N.map((e) => ({
 			channel: e.channel,
 			id: e.id,
 			name: e.name,
 			x: e.seat.x,
-			y: e.seat.y,
+			y: r.look === "forms" && !m ? b.setFromMatrixPosition(e.at).y - .9 : e.seat.y,
 			z: e.seat.z,
 			level: e.level,
 			row: e.seat.row
 		})),
+		place(e) {
+			_ = [...e], N.length && re();
+		},
 		onChange(e) {
-			return w.add(e), () => w.delete(e);
+			return M.add(e), () => M.delete(e);
 		},
 		async open(e) {
 			let t = u.find((t) => t.id === e);
 			if (!t) throw Error(`There is no tune called “${e}”`);
-			await this.abc(t.abc), j = e;
+			await this.abc(t.abc), R = e;
 		},
 		async abc(e) {
-			k ?? (k = await import(
+			I ?? (I = await import(
 				/* @vite-ignore */
 				n.engine
-)), A || (j = "", M = k.parseSmf((await i.loadAbc(e)).midi).duration, ee());
+)), L || (R = "", te = I.parseSmf((await i.loadAbc(e)).midi).duration, re());
 		},
 		play: (e) => i.play(e),
 		pause: () => i.pause(),
 		stop: () => i.stop(),
 		set(e) {
-			Object.assign(r, e), T.length && ee();
+			Object.assign(r, e), N.length && re();
 		},
 		update(t, n, o, s, l) {
-			D += t, r.look === "dust" && !p && !m && (Qs(l) ? p = $s(e, a, l, g.heard, typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches) : l && (m = !0, console.warn("The dust needs WebGL with floating-point pictures: the stage is shown instead."))), O ^= 1;
+			F += t, r.look !== "stage" && !p && !m && (ic(l) ? p = ac(e, a, l, w.heard, typeof matchMedia == "function" && matchMedia("(pointer: coarse)").matches) : l && (m = !0, console.warn("The dust needs WebGL with floating-point pictures: the stage is shown instead."))), ee ^= 1;
 			let u = h();
 			for (let { uniforms: e } of [c, d]) e.screen.value.set(o, s), e.width.value = r.width, e.glow.value = r.glow;
-			d.uniforms.fade.value = u ? r.lines : 1, d.visible = !u || r.lines > 0, f.visible = !u, p && (p.group.visible = u), n.getWorldPosition(x), a.worldToLocal(x), V += t;
-			let _ = V > 1 / 40;
-			_ && (V = 0), T.forEach((e, n) => {
+			d.uniforms.fade.value = u ? r.lines : 1, d.visible = !u || r.lines > 0 && r.look !== "forms", f.visible = !u, p && (p.group.visible = u), n.getWorldPosition(k), a.worldToLocal(k), de += t;
+			let _ = de > 1 / 40;
+			_ && (de = 0);
+			let v = g();
+			a.updateWorldMatrix(!0, !1), y.copy(a.matrixWorld).invert(), N.forEach((e, n) => {
+				H(e);
 				let a = e.scene, o = e.live.of(e.channel);
 				a.t += t;
 				let s = 0;
 				if (o && i.playing) {
 					if (a.instrument = o.instrument, a.frame = o.frame, a.drone = o.drone, o.scope) {
-						o.scope.getFloatTimeDomainData(S);
+						o.scope.getFloatTimeDomainData(A);
 						let t = 0;
-						for (let e of S) t += e * e;
-						if (s = q((20 * Math.log10(Math.sqrt(t / S.length) + 1e-6) + 48) / 36), s > .02 && (n + O) % 2 == 0) {
-							o.scope.getFloatFrequencyData(C);
-							let t = Yo(C, o.scope.context.sampleRate / 2);
+						for (let e of A) t += e * e;
+						if (s = q((20 * Math.log10(Math.sqrt(t / A.length) + 1e-6) + 48) / 36), s > .02 && (n + ee) % 2 == 0) {
+							o.scope.getFloatFrequencyData(j);
+							let t = Yo(j, o.scope.context.sampleRate / 2);
 							t.length && (e.tones = t);
 						}
 					}
 				} else o && (a.frame = o.frame, a.drone = o.drone);
 				e.level += (s - e.level) * (1 - Math.exp(-t / (s > e.level ? .03 : .25))), _ && (e.past.copyWithin(1, 0), e.past[0] = e.level);
-				let c = e.seat, l = Math.atan2(x.x - c.x, x.z - c.z), u = c.turn + r.turn * q((l - c.turn + 3 * Math.PI) % (2 * Math.PI) - Math.PI, -1.25, 1.25);
+				let c = e.seat, l = Math.atan2(k.x - c.x, k.z - c.z), u = c.turn + (v ? 0 : r.turn) * q((l - c.turn + 3 * Math.PI) % (2 * Math.PI) - Math.PI, -1.25, 1.25);
 				e.turn += (u - e.turn) * (1 - Math.exp(-t / .35)), e.group.position.set(c.x, c.y, c.z), e.group.rotation.y = e.turn;
-				let d = x.x - c.x, f = x.z - c.z, p = Math.cos(e.turn), m = Math.sin(e.turn), h = x.y - c.y - 1.1, g = Math.hypot(d, h, f) || 1;
+				let d = k.x - c.x, f = k.z - c.z, m = Math.cos(e.turn), h = Math.sin(e.turn), g = k.y - c.y - 1.1, y = Math.hypot(d, g, f) || 1;
 				so(e.id) && (a.view = [
-					(d * p - f * m) / g,
-					-h / g,
-					(d * m + f * p) / g
-				]), e.label && (e.label.visible = r.labels, e.label.material.opacity = .7 + .3 * e.level), e.drawn && (n & 1) !== O || (a.dt = 2 * t, L(e));
-			}), z();
-			let v = T.map((e) => {
-				let [t, n] = uc[e.id] ?? (as(e.id) ? [1.48, .1] : [1.05, .12]);
-				return {
+					(d * m - f * h) / y,
+					-g / y,
+					(d * h + f * m) / y
+				]), e.label && (e.label.visible = r.labels, e.label.material.opacity = .7 + .3 * e.level, v && (e.group.position.y = e.at.elements[13] - Rs(Ls(e.id)) * r.size * Math.hypot(e.at.elements[4], e.at.elements[5], e.at.elements[6]) - .12 - e.label.position.y)), v ? (e.shape.hear(t, e.level, e.tones, a.frame, r.spin), e.bodies = 1, p && n < 16 && se(n)) : e.drawn && (n & 1) !== ee || (a.dt = 2 * t, ie(e));
+			}), oe();
+			let x = N.map((e) => {
+				let [t, n] = gc[e.id] ?? (as(e.id) ? [1.48, .1] : [1.05, .12]);
+				return v ? (b.setFromMatrixPosition(e.at), {
+					channel: e.channel,
+					x: b.x,
+					y: b.y,
+					z: b.z,
+					foot: 0,
+					turn: e.turn,
+					wide: 1,
+					level: e.level,
+					partials: e.tones
+				}) : {
 					channel: e.channel,
 					x: e.seat.x + n * Math.sin(e.turn),
 					y: e.seat.y + t,
@@ -53967,17 +54347,28 @@ function gc(e, t, n) {
 					partials: e.tones
 				};
 			});
-			g.update(t, v, x, s, u ? {
+			w.update(t, x, k, s, u ? {
 				halo: 0,
 				light: 0,
 				dust: 0,
 				sand: .45 * r.sand
-			} : r), u && (T.forEach((e, n) => {
-				let r = e.onset.hear(e.level, t), i = v[n];
+			} : r), u && (N.forEach((e, n) => {
+				let r = e.onset.hear(e.level, t), i = x[n];
 				r && n < 16 && p.strike(i.x, i.y, i.z, r, Es(e.tones[0]?.f ?? 220));
-			}), p.update(t, T.map((e) => {
+			}), p.update(t, N.map((e) => {
 				let [t, n] = Ds(e.tones);
 				return {
+					form: v ? {
+						at: e.at.scale(S.setScalar(r.size)),
+						is: Ls(e.id),
+						go: [
+							e.shape.pitch,
+							e.shape.turn,
+							e.shape.bow,
+							e.shape.stop
+						],
+						amps: e.shape.amps
+					} : void 0,
 					level: e.level,
 					warm: Es(e.tones[0]?.f ?? 220),
 					turn: e.turn,
@@ -53985,11 +54376,19 @@ function gc(e, t, n) {
 					a: t,
 					b: n
 				};
-			}), r, n));
+			}), v ? {
+				...r,
+				line: 0,
+				skein: 0,
+				ghosts: 0
+			} : {
+				...r,
+				forms: 0
+			}, n));
 		},
 		dispose() {
-			A = !0, re.forEach((e) => e()), i.stop(), i.dispose(), T.forEach(N), T = [], E?.dispose(), p?.dispose(), g.dispose(), d.dispose(), f.dispose(), ne([]), c.dispose(), l.dispose(), a.removeFromParent();
+			L = !0, ue.forEach((e) => e()), i.stop(), i.dispose(), N.forEach(z), N = [], P?.dispose(), p?.dispose(), w.dispose(), d.dispose(), f.dispose(), le([]), c.dispose(), l.dispose(), a.removeFromParent();
 		}
 	};
 }
-export { u as EXAMPLES, dc as SETTINGS, dc as defaults, gc as createBand, mc as drawSinger, hc as ownName };
+export { u as EXAMPLES, _c as SETTINGS, _c as defaults, Sc as createBand, bc as drawSinger, xc as ownName };
