@@ -95,7 +95,7 @@ The script player binds `this` to the script's object. It provides `THREE`, `sce
 
 The **bottom timeline** arranges parameter clips and imported animation clips on a shared clock. The **Search** field at the head of the channel column opens the channels for the selection. Type a few letters to find one (`posx` finds `position x`), or fold and unfold the groups; several selected objects are grouped by name. The **‹** tab beside it folds the whole column away, and **›** brings it back. Channels include transforms, camera and light settings, materials, texture settings, morph weights, shader uniforms, and declared Script parameters. Scene channels include background, fog, Bloom, and Focus.
 
-Use the animation view menu to switch between **Timeline**, **Dope Sheet**, **Curve Editor**, **Nonlinear Animation**, and **Drivers**. They use the same clips and playhead. The Dope Sheet shows every key, as described below. The Curve Editor shows how values change between keys, also described below.
+Click the glyph at the start of the timeline's header to switch between **Timeline**, **Dope Sheet**, **Curve Editor**, **Nonlinear Animation**, and **Drivers**. They use the same clips and playhead. The Dope Sheet shows every key, as described below. The Curve Editor shows how values change between keys, also described below.
 
 The **Dope Sheet** lists strips, objects, bones and channels under a summary row. Click a triangle to open a row, and click a name to select all its keys. **Filter channels** and **View → Only Show Selected** narrow the list.
 

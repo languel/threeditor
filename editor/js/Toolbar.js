@@ -1,5 +1,5 @@
-import { icon } from './Glyphs.js?v=walzer';
-import { addTransformSettings } from './TransformSettings.js?v=walzer';
+import { icon } from './Glyphs.js?v=glyphs';
+import { addTransformSettings } from './TransformSettings.js?v=glyphs';
 import { UIPanel, UIButton } from './libs/ui.js';
 
 function Toolbar( editor ) {

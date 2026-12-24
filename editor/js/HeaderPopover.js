@@ -1,7 +1,7 @@
 // Blender-style header popovers and menus in our panel style: one dialog
 // that opens under (or above) the button that asked for it.
 
-import { icon } from './Glyphs.js?v=walzer';
+import { icon } from './Glyphs.js?v=glyphs';
 
 function make( tag, className, text ) {
 

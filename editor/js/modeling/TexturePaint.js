@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { brushDab, brushGrainFill, drawBrushTip } from './PencilBrush.js?v=walzer';
+import { brushDab, brushGrainFill, drawBrushTip } from './PencilBrush.js?v=glyphs';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { SetMaterialCommand } from '../commands/SetMaterialCommand.js';
 

@@ -1,21 +1,21 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=walzer';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=glyphs';
 import { canModify } from './modeling/Modifiers.js?v=user-data-section-2';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=walzer';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=walzer';
-import { SidebarMaterial } from './Sidebar.Material.js?v=walzer';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=walzer';
-import { editableMesh } from './modeling/ModelViewport.js?v=walzer';
+import { SidebarObject } from './Sidebar.Object.js?v=glyphs';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=glyphs';
+import { SidebarMaterial } from './Sidebar.Material.js?v=glyphs';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=glyphs';
+import { editableMesh } from './modeling/ModelViewport.js?v=glyphs';
 import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=walzer';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=walzer';
+import { SidebarScript } from './Sidebar.Script.js?v=glyphs';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=glyphs';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=walzer';
-import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=walzer';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=glyphs';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=glyphs';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;

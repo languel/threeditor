@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { modelButton, modelField } from '../modeling/ModelControls.js?v=walzer';
+import { modelButton, modelField } from '../modeling/ModelControls.js?v=glyphs';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones } from '../../../engine/rigging/Armature.js';
 import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';

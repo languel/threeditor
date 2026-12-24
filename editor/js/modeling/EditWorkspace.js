@@ -1,17 +1,17 @@
-import { icon } from '../Glyphs.js?v=walzer';
+import { icon } from '../Glyphs.js?v=glyphs';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=walzer';
+import { editableMesh } from './ModelViewport.js?v=glyphs';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=walzer';
-import { openMaskEditor } from './MaskEditor.js?v=walzer';
-import { openUVEditor } from './UVEditor.js?v=walzer';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=walzer';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=walzer';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=walzer';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=walzer';
+import { modelButton } from './ModelControls.js?v=glyphs';
+import { openMaskEditor } from './MaskEditor.js?v=glyphs';
+import { openUVEditor } from './UVEditor.js?v=glyphs';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=glyphs';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=glyphs';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=glyphs';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=glyphs';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=walzer';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=glyphs';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 
@@ -82,11 +82,11 @@ export function createEditWorkspace( editor ) {
 	const nodesButton = modelButton( modes, 'Geometry Nodes', 'editorNodes', () => openGeometryNodes( editor ) );
 	const shaderButton = modelButton( modes, 'Shader & Texture Nodes', 'editorShaderGraph', () => openShaderGraph( editor ) );
 	const logicButton = modelButton( modes, 'Logic Nodes', 'editorLogicNodes', () => openLogicNodes( editor ) );
-	const compositorButton = modelButton( modes, 'Compositor', 'editorNodes', () => openCompositor( editor ) );
-	const consoleButton = modelButton( modes, 'Console', 'editorScript', () => openEditorConsole( editor ) );
-	const movieButton = modelButton( modes, 'Movie Editor', 'editorTimeline', () => openMovieEditor( editor ) );
+	const compositorButton = modelButton( modes, 'Compositor', 'editorCompositor', () => openCompositor( editor ) );
+	const consoleButton = modelButton( modes, 'Console', 'editorConsole', () => openEditorConsole( editor ) );
+	const movieButton = modelButton( modes, 'Movie Editor', 'editorMovie', () => openMovieEditor( editor ) );
 	const tableButton = modelButton( modes, 'Spreadsheet', 'editorProperties', () => openGeometrySpreadsheet( editor ) );
-	const filesButton = modelButton( modes, 'Project Files', 'editorAssets', () => openProjectFileBrowser( editor ) );
+	const filesButton = modelButton( modes, 'Project Files', 'editorFiles', () => openProjectFileBrowser( editor ) );
 	const buttons = {
 		mask: maskButton, image: imageButton, uv: uvButton, warp: warpButton, script: scriptButton,
 		nodes: nodesButton, shader: shaderButton, logic: logicButton, compositor: compositorButton, console: consoleButton,

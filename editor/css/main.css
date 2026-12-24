@@ -3058,6 +3058,7 @@ dialog.channel-chooser::backdrop { background: transparent; }
 .scene-timeline-playhead { position: absolute; inset: 0 auto 0 0; z-index: 1; width: 2px; background: var(--theme-accent); pointer-events: none; }
 .scene-timeline-clip { position: absolute; top: 2px; bottom: 2px; min-width: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; touch-action: none; padding: 0 4px; }
 #animation .scene-timeline-clip {
+	line-height: 1;
 	--clip-color: #509bc9;
 	border: 1px solid color-mix(in srgb, var(--clip-color) 68%, transparent);
 	background: color-mix(in srgb, var(--clip-color) 24%, var(--theme-background));
@@ -3176,7 +3177,7 @@ body:not([data-ui-style="compact"]) .scene-timeline-group label > .scene-timelin
 #animation > .scene-timeline-bar:first-child .scene-timeline-position { width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
 .scene-timeline-music input.followed:not(:focus) { opacity: .65; }
 .scene-timeline-ruler > div > .scene-timeline-beat { opacity: .5; }
-#animation .scene-timeline-clip.song-clip { pointer-events: auto; cursor: pointer; text-align: left; line-height: 1; }
+#animation .scene-timeline-clip.song-clip { pointer-events: auto; cursor: pointer; text-align: left; }
 #animation .scene-timeline-clip.song-clip.repeat { opacity: .4; }
 .scene-timeline-range.preview input { color: #e6a25a; }
 .scene-timeline-range.preview button[aria-pressed="true"] { color: #e6a25a; }
@@ -4154,6 +4155,7 @@ body[data-maximized-area="timeline"] #workspace-timeline {
 	background: color-mix(in srgb, var(--theme-accent) 25%, var(--theme-surface));
 }
 #workspace-viewport > .workspace-editor-trigger { inset-block-start: 6px; }
+#workspace-timeline > .workspace-editor-trigger { inset-block-start: 7px; }
 body.translucent-panels:not(.workspace-split) #workspace-viewport[data-editor="viewport"]:not([data-pane-editor]) > .workspace-editor-trigger {
 	inset-block-start: calc(var(--menubar-height) + 6px);
 }

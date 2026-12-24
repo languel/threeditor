@@ -1,12 +1,12 @@
 import { createChannelChooser } from './animation/ChannelChooser.js';
 import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=walzer';
+import { icon } from './Glyphs.js?v=glyphs';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=drivers-js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
-import { createHeaderPopover } from './HeaderPopover.js?v=walzer';
+import { createHeaderPopover } from './HeaderPopover.js?v=glyphs';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
@@ -26,14 +26,14 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, findKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { pencilBrush } from './modeling/PencilBrush.js?v=walzer';
+import { pencilBrush } from './modeling/PencilBrush.js?v=glyphs';
 import { createCurveEditor } from './animation/CurveEditor.js?v=key-menu';
 import { animationBrushes } from './animation/CurveSculpt.js?v=key-menu';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=walzer';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=glyphs';
 
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
@@ -103,10 +103,8 @@ function Animation( editor ) {
 	bar.className = 'scene-timeline-bar';
 	const params = element( 'div', panel );
 	params.className = 'scene-timeline-bar';
-	const viewSelect = element( 'select', bar );
-	viewSelect.setAttribute( 'aria-label', 'Animation editor view' );
-	viewSelect.replaceChildren( new Option( 'Timeline', 'timeline' ), new Option( 'Dope Sheet', 'dope' ),
-		new Option( 'Curve Editor', 'curves' ), new Option( 'Nonlinear Animation', 'nla' ), new Option( 'Drivers', 'drivers' ) );
+	// The editor type glyph at the start of the header shows and changes the view.
+	const views = [ 'timeline', 'dope', 'curves', 'nla', 'drivers' ];
 	// The head of the channel column lies over the ruler's left cell, as in Blender.
 	const headAnchor = element( 'div', panel );
 	headAnchor.className = 'scene-timeline-head-anchor';
@@ -131,7 +129,6 @@ function Animation( editor ) {
 	drivers.className = 'animation-driver-list';
 	const driverStatus = element( 'output', drivers );
 	driverStatus.setAttribute( 'role', 'status' );
-	viewSelect.onchange = () => setView( viewSelect.value );
 	const armed = new Map();
 	let choices = [];
 	const data = () => draft || timelineData( editor.scene );
@@ -726,7 +723,7 @@ function Animation( editor ) {
 	const status = element( 'output', bar );
 	status.className = 'scene-timeline-status';
 	status.setAttribute( 'aria-live', 'polite' );
-	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, modifierMenu, sculpting, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
+	bar.append( viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, modifierMenu, sculpting, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
 		musical, frame.parentElement, range, fps.parentElement, addClipButton, readout, status );
 
 	function notice( text ) {
@@ -1749,8 +1746,8 @@ function Animation( editor ) {
 
 	function setView( view ) {
 
-		if ( ! [ ...viewSelect.options ].some( option => option.value === view ) ) return;
-		mode = viewSelect.value = view;
+		if ( ! views.includes( view ) ) return;
+		mode = view;
 		if ( view !== 'timeline' ) stageHeight( Math.max( 240, panel.clientHeight ) );
 		refresh();
 		signals.windowResize.dispatch();

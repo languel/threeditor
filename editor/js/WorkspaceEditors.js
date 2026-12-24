@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=walzer';
+import { icon } from './Glyphs.js?v=glyphs';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 
 const groups = [
@@ -11,25 +11,25 @@ const groups = [
 	] ],
 	[ 'Nodes', [
 		[ 'nodes', 'Geometry Nodes', 'editorNodes', 'editor' ],
-		[ 'compositor', 'Compositor', 'editorNodes', 'editor' ],
+		[ 'compositor', 'Compositor', 'editorCompositor', 'editor' ],
 		[ 'shader', 'Shader & Texture Nodes', 'editorShaderGraph', 'editor' ],
 		[ 'logic', 'Logic Nodes', 'editorLogicNodes', 'editor' ]
 	] ],
 	[ 'Animation', [
 		[ 'timeline', 'Timeline', 'editorTimeline' ],
-		[ 'dope', 'Dope Sheet', 'keyframe', 'timeline' ],
-		[ 'curves', 'Curve Editor', 'editorTimeline', 'timeline' ],
-		[ 'nla', 'Nonlinear Animation', 'editorTimeline', 'timeline' ],
-		[ 'drivers', 'Drivers', 'editorTimeline', 'timeline' ],
-		[ 'movie', 'Movie Editor', 'editorTimeline', 'editor' ]
+		[ 'dope', 'Dope Sheet', 'editorDopeSheet', 'timeline' ],
+		[ 'curves', 'Curve Editor', 'editorCurves', 'timeline' ],
+		[ 'nla', 'Nonlinear Animation', 'editorNonlinear', 'timeline' ],
+		[ 'drivers', 'Drivers', 'editorDrivers', 'timeline' ],
+		[ 'movie', 'Movie Editor', 'editorMovie', 'editor' ]
 	] ],
-	[ 'Scripting', [ [ 'script', 'Script Window', 'editorScript', 'editor' ], [ 'console', 'Console', 'editorScript', 'editor' ] ] ],
+	[ 'Scripting', [ [ 'script', 'Script Window', 'editorScript', 'editor' ], [ 'console', 'Console', 'editorConsole', 'editor' ] ] ],
 	[ 'Data', [
 		[ 'outliner', 'Outliner', 'editorOutliner' ],
 		[ 'properties', 'Properties', 'editorProperties' ],
-		[ 'files', 'Project Files', 'editorAssets', 'editor' ],
+		[ 'files', 'Project Files', 'editorFiles', 'editor' ],
 		[ 'assets', 'Asset Browser', 'editorAssets', 'properties' ],
-		[ 'spreadsheet', 'Spreadsheet', 'editorProperties', 'editor' ],
+		[ 'spreadsheet', 'Spreadsheet', 'editorSpreadsheet', 'editor' ],
 		[ 'streams', 'Streams', 'streams', 'properties' ],
 		[ 'project', 'Project', 'editorProject', 'properties' ],
 		[ 'settings', 'Settings', 'settings', 'properties' ]

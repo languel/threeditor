@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=walzer';
+import { icon } from '../Glyphs.js?v=glyphs';
 
 function labelContent( node, label, glyph ) {
 

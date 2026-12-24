@@ -16,8 +16,8 @@ import { SetGeometryValueCommand } from './commands/SetGeometryValueCommand.js?v
 import { codeEditorSettings, setCodeEditorSettings } from './CodeEditorSettings.js';
 import { createCodeLanguageService } from './CodeLanguageService.js';
 import { createLanguageView } from './CodeLanguages.js?v=walzer';
-import { icon } from './Glyphs.js?v=walzer';
-import { modelButton } from './modeling/ModelControls.js?v=walzer';
+import { icon } from './Glyphs.js?v=glyphs';
+import { modelButton } from './modeling/ModelControls.js?v=glyphs';
 import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 
 function CodePanel( editor ) {

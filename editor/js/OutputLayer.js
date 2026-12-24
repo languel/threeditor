@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=walzer';
+import { icon } from './Glyphs.js?v=glyphs';
 
 // Renders and projector output show in a layer over the editor, never in a popup window.
 // It offers the parts of a window the outputs used: a body to add to, `closed`, unload listeners and close().
