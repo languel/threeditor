@@ -1,0 +1,79 @@
+// What the costumes are made of. Each is a physical material with a little unevenness worked in by the shader (weave,
+// papier-mache, brushed metal, hand-laid gold), because perfectly even surfaces are what makes a picture look computed.
+
+import { Color, DoubleSide, MeshPhysicalMaterial } from 'three';
+
+const NOISE = /* glsl */`
+varying vec3 vGrain;
+float hash31( vec3 p ) { p = fract( p * vec3( .1031, .1030, .0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.x + p.y ) * p.z ); }
+float grainNoise( vec3 p ) {
+	vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f );
+	return mix( mix( mix( hash31( i ), hash31( i + vec3( 1, 0, 0 ) ), f.x ), mix( hash31( i + vec3( 0, 1, 0 ) ), hash31( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+		mix( mix( hash31( i + vec3( 0, 0, 1 ) ), hash31( i + vec3( 1, 0, 1 ) ), f.x ), mix( hash31( i + vec3( 0, 1, 1 ) ), hash31( i + 1. ), f.x ), f.y ), f.z );
+}
+// Fades out where the grain is finer than a pixel, so that it never crawls.
+float grainAt( vec3 p, vec3 scale ) {
+	vec3 q = p * scale; float w = length( fwidth( q ) );
+	return ( grainNoise( q ) - .5 ) * clamp( 1.6 - w * 1.4, 0., 1. );
+}`;
+
+// grain: size of the unevenness in metres (or [ x, y, z ] for brushed and woven surfaces), bump: its depth in metres,
+// stain: how much the colour varies, wear: how much the shine varies.
+export function surface( parameters, { grain = .003, bump = 0, wave = .05, waves = 0, stain = .04, wear = .08 } = {} ) {
+
+	const material = new MeshPhysicalMaterial( parameters );
+	const fine = ( Array.isArray( grain ) ? grain : [ grain, grain, grain ] ).map( size => ( 1 / size ).toFixed( 3 ) ).join();
+	const [ BUMP, WAVE, WAVES, STAIN, WEAR ] = [ bump, 1 / wave, waves, stain, wear ].map( value => value.toFixed( 6 ) );
+	material.onBeforeCompile = shader => {
+
+		shader.vertexShader = shader.vertexShader
+			.replace( '#include <common>', '#include <common>\nvarying vec3 vGrain;\n#ifdef GRAIN_ATTRIBUTE\nattribute vec3 grain;\n#endif' )
+			.replace( '#include <begin_vertex>', `#include <begin_vertex>
+#ifdef GRAIN_ATTRIBUTE
+vGrain = grain;
+#else
+vGrain = position;
+#endif` );
+		shader.fragmentShader = shader.fragmentShader
+			.replace( '#include <common>', '#include <common>\n' + NOISE )
+			.replace( '#include <color_fragment>', `#include <color_fragment>
+float grainFine = grainAt( vGrain, vec3( ${ fine } ) ), grainWide = grainNoise( vGrain * ${ WAVE } ) - .5, grainMid = grainNoise( vGrain * ${ WAVE } * 4.3 + 7. ) - .5;
+diffuseColor.rgb *= 1. + ${ STAIN } * ( grainWide * 1.4 + grainMid * .9 + grainFine * 1.2 );` )
+			.replace( '#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor = clamp( roughnessFactor + ${ WEAR } * ( grainMid * 1.6 + grainFine ), .03, 1. );` )
+			.replace( '#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+	float high = grainFine * ${ BUMP } + ( grainWide + grainMid * .35 ) * ${ WAVES };
+	vec3 sx = dFdx( - vViewPosition ), sy = dFdy( - vViewPosition );
+	vec3 r1 = cross( sy, normal ), r2 = cross( normal, sx );
+	float det = dot( sx, r1 );
+	vec3 slope = sign( det ) * ( dFdx( high ) * r1 + dFdy( high ) * r2 );
+	normal = normalize( abs( det ) * normal - slope );
+}` );
+
+	};
+	material.customProgramCacheKey = () => [ 'triadic', fine, BUMP, WAVE, WAVES, STAIN, WEAR ].join( '|' );
+	return material;
+
+}
+const hex = value => value instanceof Color ? value : new Color( value );
+// Vertex colours say what colour a part is when none is given.
+const ink = colour => colour === undefined ? { vertexColors: true } : { color: hex( colour ) };
+const limb = material => { ( material.defines ??= {} ).GRAIN_ATTRIBUTE = ''; return material; };
+
+export const materials = {
+	// Tricot over padding, felt and tights: no shine of its own, a soft edge against the light.
+	cloth: ( colour, more ) => surface( { ...ink( colour ), roughness: .92, sheen: .5, sheenRoughness: .6, sheenColor: new Color( .32, .32, .32 ), side: DoubleSide, ...more }, { grain: [ .0016, .0022, .0016 ], bump: .00022, waves: .0014, stain: .05 } ),
+	// The same for soft limbs, whose grain has to stay with the cloth.
+	sleeve: ( colour, more ) => limb( materials.cloth( colour, more ) ),
+	// Painted papier-mache and wood: satin, with the hand of the maker in it.
+	painted: ( colour, more ) => surface( { ...ink( colour ), roughness: .5, clearcoat: .15, clearcoatRoughness: .4, side: DoubleSide, ...more }, { grain: .006, bump: .0001, waves: .0008, stain: .035, wear: .12 } ),
+	// Lacquer over a hard form: colour under a clear, slightly wavy skin.
+	lacquer: ( colour, more ) => surface( { ...ink( colour ), roughness: .34, clearcoat: 1, clearcoatRoughness: .07, side: DoubleSide, ...more }, { grain: .01, bump: 0, waves: .0004, stain: .025, wear: .05 } ),
+	// Bronzed or silvered papier-mache and beaten metal.
+	metal: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .33, side: DoubleSide, ...more }, { grain: .008, bump: .00005, wave: .03, waves: .0007, stain: .1, wear: .22 } ),
+	wire: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .28, ...more }, { grain: .02, stain: .06, wear: .1 } ),
+	leather: ( colour, more ) => surface( { ...ink( colour ), roughness: .6, sheen: .2, side: DoubleSide, ...more }, { grain: .004, bump: .0001, waves: .0006, stain: .06 } ),
+	skin: more => surface( { roughness: .55, sheen: .25, sheenRoughness: .5, sheenColor: new Color( .4, .3, .28 ), ...more }, { grain: .002, bump: .00003, stain: .03, wear: .1 } ),
+	glass: colour => surface( { color: hex( colour ), roughness: .1, metalness: .15, clearcoat: 1, clearcoatRoughness: .03 }, { grain: .05, stain: .12, wear: .04 } )
+};
