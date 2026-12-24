@@ -555,6 +555,7 @@ function ContextMenu( editor, viewport ) {
 			if ( editor.viewportSplit ) actions.push( { label: 'Close Area', section, run: () => editor.viewLayout.closeArea( areaPointer ) } );
 
 		}
+		actions.push( ...editor.help?.paletteActions() ?? [] );
 		show( 'Command palette', actions, { x: rect.left + rect.width / 2 - 115, y: rect.top + Math.min( 90, rect.height / 4 ) } );
 
 	}

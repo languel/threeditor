@@ -24,6 +24,7 @@ For a smaller example, start with **A spinning cube** under **File → Examples 
 
 ## Guides
 
+- [Getting started](docs/start.md) has first steps. All of these guides are also in the editor: press **F1** over anything.
 - [Editor and modeling reference](docs/editor-reference.md) covers the interface, examples, assets, materials, and modeling tools.
 - [Projection mapping](docs/projection-mapping.md) covers projectors, masks, alignment, and output. See also the [captured spaces examples](editor/examples/gallery/README.md).
 - [Scripting, animation, devices, and publishing](docs/interactive-scenes.md) covers scripts, the timeline, editing motion as curves in the scene, seamless loops, inputs, and export formats.

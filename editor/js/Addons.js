@@ -57,7 +57,7 @@ export class AddonHost {
 
 		return {
 			id: entry.id, name: definition?.name ?? entry.name, version: definition?.version ?? entry.version,
-			description: definition?.description ?? '', scope, status, error: error || '',
+			description: definition?.description ?? '', help: typeof definition?.help === 'string' ? definition.help : '', scope, status, error: error || '',
 			enabled: entry.enabled, url: entry.url || '', folder: folder || '', watching: !! watch,
 			editor: typeof definition?.editor === 'function', runtime: typeof definition?.runtime === 'function',
 			options: entry.options, optionSpecs: definition?.options ?? {}

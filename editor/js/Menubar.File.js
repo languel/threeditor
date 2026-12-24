@@ -1,6 +1,6 @@
 import { UIPanel, UIRow, UIHorizontalRule } from './libs/ui.js';
 import { PropertyBinding } from 'three';
-import { createExampleLibrary } from './ExampleLibrary.js?v=glyphs';
+import { createExampleLibrary } from './ExampleLibrary.js?v=help';
 import { openAssetBrowser } from './AssetBrowser.js';
 import { appAlert, appConfirm } from './AppDialog.js?v=app-dialogs-2';
 import { openAddonManager } from './AddonManager.js?v=launch';
@@ -43,6 +43,7 @@ function MenubarFile( editor ) {
 
 	const exampleLibrary = createExampleLibrary( editor );
 	editor.saveProject = exampleLibrary.save;
+	editor.exampleLibrary = exampleLibrary;
 	const examplesTitle = new UIRow().setTextContent( 'Examples' ).addClass( 'option' ).addClass( 'submenu-title' );
 	const examplesPanel = new UIPanel().setPosition( 'fixed' ).addClass( 'options' ).addClass( 'examples-panel' ).setDisplay( 'none' );
 	examplesPanel.dom.appendChild( exampleLibrary.dom );
@@ -532,7 +533,7 @@ function MenubarFile( editor ) {
 	publishOption( 'Editable HTML (esbuild)', async function () {
 
 		const html = editor.portable ? await editor.portable.save( editor ) :
-			await ( await import( './EditorHtml.js?v=launch' ) ).exportEditorHtml( editor );
+			await ( await import( './EditorHtml.js?v=help' ) ).exportEditorHtml( editor );
 		editor.utils.save( html, 'three-scene-editable.html' );
 
 	} );

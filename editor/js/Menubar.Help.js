@@ -1,4 +1,4 @@
-import { UIPanel, UIRow } from './libs/ui.js';
+import { UIHorizontalRule, UIPanel, UIRow } from './libs/ui.js';
 
 function MenubarHelp( editor ) {
 
@@ -6,6 +6,7 @@ function MenubarHelp( editor ) {
 
 	const container = new UIPanel();
 	container.setClass( 'menu' );
+	container.dom.setAttribute( 'data-help-menu', '' );
 
 	const title = new UIPanel();
 	title.setClass( 'title' );
@@ -17,55 +18,24 @@ function MenubarHelp( editor ) {
 	options.setClass( 'options' );
 	container.add( options );
 
-	// Source code
+	const web = address => () => window.open( address, '_blank', 'noopener' );
 
-	let option = new UIRow();
-	option.setClass( 'option' );
-	option.setTextContent( strings.getKey( 'menubar/help/source_code' ) );
-	option.onClick( function () {
+	for ( const entry of [
+		[ 'Getting Started', () => editor.help.open( 'start.md#what-threeditor-is' ) ],
+		[ 'Quick Tour', () => editor.help.tour() ],
+		[ 'Browse Help', () => editor.help.start() ],
+		[ 'Commands and Shortcuts', () => editor.help.open( 'commands' ) ],
+		[ 'Examples and Lessons', () => editor.help.open( 'examples' ) ],
+		null,
+		[ 'three.js Reference', web( 'https://threejs.org/docs/' ) ],
+		[ strings.getKey( 'menubar/help/source_code' ), web( 'https://github.com/languel/threeditor' ) ]
+	] ) {
 
-		window.open( 'https://github.com/mrdoob/three.js/tree/master/editor', '_blank' );
+		if ( ! entry ) { options.add( new UIHorizontalRule() ); continue; }
+		const [ label, run ] = entry;
+		options.add( new UIRow().setClass( 'option' ).setTextContent( label ).onClick( run ) );
 
-	} );
-	options.add( option );
-
-	/*
-	// Icon
-
-	let option = new UIRow();
-	option.setClass( 'option' );
-	option.setTextContent( strings.getKey( 'menubar/help/icons' ) );
-	option.onClick( function () {
-
-		window.open( 'https://www.flaticon.com/packs/interface-44', '_blank' );
-
-	} );
-	options.add( option );
-	*/
-
-	// About
-
-	option = new UIRow();
-	option.setClass( 'option' );
-	option.setTextContent( strings.getKey( 'menubar/help/about' ) );
-	option.onClick( function () {
-
-		window.open( 'https://threejs.org', '_blank' );
-
-	} );
-	options.add( option );
-
-	// Manual
-
-	option = new UIRow();
-	option.setClass( 'option' );
-	option.setTextContent( strings.getKey( 'menubar/help/manual' ) );
-	option.onClick( function () {
-
-		window.open( 'https://github.com/mrdoob/three.js/wiki/Editor-Manual', '_blank' );
-
-	} );
-	options.add( option );
+	}
 
 	return container;
 

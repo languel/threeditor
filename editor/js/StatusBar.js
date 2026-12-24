@@ -17,7 +17,7 @@ function StatusBar( editor ) {
 	dom.append( hints, info );
 
 	const idle = [
-		[ 'palette', 'Commands' ], [ 'focus', 'Frame' ], [ 'duplicate', 'Duplicate' ], [ 'delete', 'Delete' ],
+		[ 'help', 'Help' ], [ 'palette', 'Commands' ], [ 'focus', 'Frame' ], [ 'duplicate', 'Duplicate' ], [ 'delete', 'Delete' ],
 		[ 'renameObject', 'Rename' ], [ 'groupObjects', 'Group' ], [ 'parentObject', 'Parent' ]
 	];
 

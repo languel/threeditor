@@ -173,11 +173,13 @@ export function QuickFavorites( editor ) {
 
 	}
 
-	function menu( found, position ) {
+	// first: entries to put before the others, as [ label, run, key ].
+	function menu( found, position, first = [] ) {
 
 		const { action } = found;
 		const index = favoriteIndex( action ), combo = keymap.combo( action.id );
 		const entries = [
+			...first.map( ( [ label, run, key ] ) => entry( label, () => { close(); run(); }, key ) ),
 			entry( index < 0 ? 'Add to Quick Favorites' : 'Remove from Quick Favorites', () => {
 
 				const favorites = [ ...list( FAVORITES_KEY ) ];
@@ -325,7 +327,8 @@ export function QuickFavorites( editor ) {
 		event.preventDefault();
 		close();
 		previousFocus = found.item.closest( '.context-menu' )?.querySelector( '.context-menu-search' ) ?? document.activeElement;
-		menu( found, { x: event.clientX, y: event.clientY } );
+		const { item } = found;
+		menu( found, { x: event.clientX, y: event.clientY }, [ [ 'Help', () => editor.help.about( item ), formatCombo( keymap.combo( 'help' ) ) ] ] );
 
 	} );
 	document.addEventListener( 'pointerdown', event => {
@@ -345,6 +348,6 @@ export function QuickFavorites( editor ) {
 	} );
 
 	keymap.changed();
-	return { open, close };
+	return { open, close, menu, target };
 
 }

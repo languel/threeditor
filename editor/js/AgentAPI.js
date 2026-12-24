@@ -15,7 +15,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=walzer';
-import { exportEditorHtml } from './EditorHtml.js?v=launch';
+import { exportEditorHtml } from './EditorHtml.js?v=help';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=user-data-section-2';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from '../../engine/rigging/ArmatureConstraints.js';
@@ -87,6 +87,22 @@ function AgentAPI( editor ) {
   };
 
  }
+ add( 'help_search', 'Search the built-in help: guides, node pages, commands with their shortcuts, and examples. Read a topic by its id with help_read.', { query: str }, [ 'query' ], async ( { query } ) => {
+
+  await editor.help.preload();
+  const { commands, examples, topics } = editor.help.search( query, 12 );
+  return { topics: topics.map( ( { id, title, section } ) => ( { id, title, section } ) ), commands: commands.map( ( { id, label, category } ) => ( { id, label, category, shortcut: editor.keymap.combo( id ) } ) ), examples: examples.map( ( { title, path } ) => [ ...path, title ].join( '/' ) ) };
+
+ }, true );
+ add( 'help_read', 'Read a topic of the built-in help as Markdown. show also opens it for the person.', { id: str, show: { type: 'boolean' } }, [ 'id' ], async ( { id, show } ) => {
+
+  await editor.help.preload();
+  const topic = editor.help.topic( id );
+  if ( ! topic ) throw new Error( 'No help topic ' + id );
+  if ( show ) await editor.help.open( id );
+  return { id, title: topic.title, section: topic.section, body: topic.body };
+
+ } );
  add( 'console_get', 'Read recent editor and Play Scene console messages.', {
   level: { type: 'string', enum: [ 'all', 'errors', 'error', 'warn', 'info', 'log', 'debug' ] },
   limit: { type: 'integer', minimum: 1, maximum: 500 }

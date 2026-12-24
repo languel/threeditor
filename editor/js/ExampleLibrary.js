@@ -275,7 +275,7 @@ function createExampleLibrary( editor ) {
 
 	}
 
-	return { dom: container, refresh, save };
+	return { dom: container, refresh, save, open };
 
 }
 
