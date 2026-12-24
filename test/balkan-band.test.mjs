@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { bringsTransport, parseProject } from '../engine/index.js';
-import { scriptControls } from '../engine/scripting/ScriptParams.js';
+import { scriptControls, serializeScript } from '../engine/scripting/ScriptParams.js';
 
 const at = path => new URL( `../demos/balkan-band/${ path }`, import.meta.url );
 const json = JSON.parse( await readFile( at( 'scene.json' ), 'utf8' ) );
@@ -48,6 +48,7 @@ test( 'The band’s other looks are the same scene and script with other setting
 		const other = JSON.parse( await readFile( at( `../${ id }/scene.json` ), 'utf8' ) ), script = Object.values( other.scripts )[ 0 ][ 0 ];
 		assert.equal( script.source, own.source, id );
 		assert.deepEqual( script.parameters, { ...own.parameters, ...set }, id );
+		assert.deepEqual( serializeScript( script ).parameters, script.parameters, `${ id } keeps its settings in the editor` );
 		const page = await readFile( at( `../${ id }/index.html` ), 'utf8' );
 		assert.ok( page.includes( '../balkan-band/main.js' ) && page.includes( `demos/${ id }/scene.json` ), id );
 

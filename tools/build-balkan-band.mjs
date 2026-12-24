@@ -85,9 +85,10 @@ const page = await readFile( new URL( 'index.html', output ), 'utf8' );
 for ( const { id, title, set } of VARIANTS ) {
 
 	const folder = new URL( `../demos/${ id }/`, import.meta.url ), copy = structuredClone( app );
-	const [ script ] = Object.values( copy.scripts )[ 0 ];
-	for ( const key in set ) if ( ! ( key in script.parameters ) ) throw new Error( `The band has no setting “${ key }”` );
-	Object.assign( script.parameters, set );
+	const { parameters } = app.scripts[ band.uuid ][ 0 ];
+	for ( const key in set ) if ( ! ( key in parameters ) ) throw new Error( `The band has no setting “${ key }”` );
+	// (paramValues is what the editor keeps as set by hand; the page reads the parameters made of them)
+	copy.scripts[ band.uuid ] = [ serializeScript( { name: 'Band', source, enabled: true, paramValues: set } ) ];
 	copy.project.title = copy.scene.object.name = copy.scene.object.userData.lesson.title = title;
 	await mkdir( folder, { recursive: true } );
 	await writeFile( new URL( 'scene.json', folder ), JSON.stringify( copy, null, '\t' ) );
