@@ -3,7 +3,7 @@ import { clipTracks, targetId } from '../../../engine/animation/TimelineData.js'
 import { moveMatrix } from '../../../engine/animation/StripMove.js';
 import { isVisible, hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { nearestPlace } from '../modeling/CurveRedraw.js?v=motion-curves';
-import { pencilBrush } from '../modeling/PencilBrush.js?v=live-color';
+import { pencilBrush } from '../modeling/PencilBrush.js?v=walzer';
 import { stabilizePointer } from '../modeling/PencilStroke.js?v=pencil-placement';
 import { sculptModifiers } from '../modeling/SculptBrush.js?v=round-simplify';
 import { rayToView } from '../modeling/SurfacePicking.js?v=pivots-1';

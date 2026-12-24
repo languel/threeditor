@@ -15,7 +15,9 @@ import { SetValueCommand } from './commands/SetValueCommand.js';
 import { SetGeometryValueCommand } from './commands/SetGeometryValueCommand.js?v=user-data-section-2';
 import { codeEditorSettings, setCodeEditorSettings } from './CodeEditorSettings.js';
 import { createCodeLanguageService } from './CodeLanguageService.js';
-import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
+import { createLanguageView } from './CodeLanguages.js?v=walzer';
+import { icon } from './Glyphs.js?v=walzer';
+import { modelButton } from './modeling/ModelControls.js?v=walzer';
 import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 
 function CodePanel( editor ) {
@@ -53,7 +55,11 @@ function CodePanel( editor ) {
 	label.className = 'code-document-label';
 	const select = document.createElement( 'select' );
 	select.setAttribute( 'aria-label', 'Object script' );
-	head.append( backBtn, label, select );
+	// Plays the document, for scripts in a language that can (see ctx.addScriptLanguage).
+	const run = modelButton( head, 'Play', 'play', () => runLanguage() );
+	run.classList.add( 'code-run' );
+	run.hidden = true;
+	head.append( backBtn, label, select, run );
 	dom.append( bar, head, host, status );
 
 	const button = ( label, id, title, fn ) => {
@@ -124,7 +130,74 @@ function CodePanel( editor ) {
 
 	}
 
+	// Scripts of a type that an add-on knows are shown and checked in its language.
+	const languageOf = script => script && ! script.generated ? editor.addons?.scriptLanguage( script.type ) : undefined;
+	const language = () => target.kind === 'script' ? languageOf( target.script ) : undefined;
+	const languageView = cm && createLanguageView( cm, source => parse( source, parseOptions( true ) ), () => {
+
+		const shown = language();
+		return shown ? { language: shown, object: target.object, script: target.script } : null;
+
+	} );
+	const parseOptions = module => ( { ecmaVersion: 'latest', ...( module ? { sourceType: 'module' } : { allowReturnOutsideFunction: true } ) } );
+	let shownLanguage, languageName = '', runGlyph;
+
+	function syncLanguage() {
+
+		const next = isOpen() ? language() : undefined;
+		if ( next !== shownLanguage ) {
+
+			shownLanguage = next;
+			if ( languageName ) host.classList.remove( languageName );
+			languageName = next?.className || '';
+			if ( languageName ) host.classList.add( languageName );
+			if ( target.kind === 'script' ) setMode( 'javascript' );
+			if ( next ) languageView?.start();
+			else languageView?.stop();
+			scheduleLint();
+
+		}
+		languageView?.clear();
+		run.hidden = ! next?.run;
+		showLanguageStatus();
+
+	}
+
+	function showLanguageStatus() {
+
+		const shown = language();
+		if ( ! shown ) return;
+		const playing = Boolean( shown.playing?.( target.object, target.script ) ), glyph = playing ? 'pause' : 'play';
+		if ( runGlyph !== glyph ) {
+
+			runGlyph = glyph;
+			run.innerHTML = icon( glyph );
+			run.title = ( playing ? 'Pause' : 'Play' ) + ( playing ? ' (Ctrl/Cmd+.)' : ' (Ctrl/Cmd+Enter)' );
+			run.setAttribute( 'aria-label', playing ? 'Pause' : 'Play' );
+
+		}
+		if ( targetDirty ) return;
+		const { errors = [], message = '' } = shown.status?.( target.object, target.script ) || {};
+		clearErrors();
+		showErrors( errors.map( error => ( { lineNumber: ( error.line || 1 ) - 1, message: error.message } ) ) );
+		if ( errors.length ) setStatus( errors[ 0 ].message, true );
+		else if ( message ) setStatus( message );
+
+	}
+
+	// Toggles, or with play set, only starts or only pauses.
+	function runLanguage( play ) {
+
+		flushTarget( true );
+		const shown = language();
+		if ( targetDirty || ! shown?.run ) return;
+		if ( play === undefined || play !== Boolean( shown.playing?.( target.object, target.script ) ) ) shown.run( target.object, target.script );
+
+	}
+
 	const getCode = () => cm ? cm.getValue() : textarea.value;
+
+	if ( cm ) window.CodeMirror.defineMode( 'threeditor-language', ( config, options ) => options.language.mode( window.CodeMirror, config ) );
 
 	function refreshCodeSettings() {
 
@@ -266,7 +339,9 @@ function CodePanel( editor ) {
 
 	function setMode( mode ) {
 
-		if ( cm ) cm.setOption( 'mode', mode === 'json' ? { name: 'javascript', json: true } : mode );
+		const shown = mode === 'javascript' && language();
+		if ( cm && shown?.mode ) cm.setOption( 'mode', { name: 'threeditor-language', language: shown } );
+		else if ( cm ) cm.setOption( 'mode', mode === 'json' ? { name: 'javascript', json: true } : mode );
 
 	}
 
@@ -408,6 +483,7 @@ function CodePanel( editor ) {
 			setCode( sceneText );
 			restoreView( sceneView );
 			setStatus( dirty ? 'Edited.' : 'In sync with the scene.' );
+			syncLanguage();
 			scheduleAutoApply();
 			scheduleLint();
 
@@ -446,6 +522,7 @@ function CodePanel( editor ) {
 		else if ( targetDirty ) setStatus( stored.status || 'Unapplied draft.', stored.error );
 		else setStatus( message );
 		scheduleLint();
+		syncLanguage();
 
 	}
 
@@ -575,6 +652,22 @@ function CodePanel( editor ) {
 	const errorLines = [];
 	const widgets = [];
 
+	function showErrors( errors ) {
+
+		if ( cm ) for ( const error of errors ) {
+
+			const message = document.createElement( 'div' );
+			message.className = 'esprima-error';
+			message.textContent = error.message;
+			const line = Math.max( 0, Math.min( cm.lastLine(), error.lineNumber ) );
+			errorLines.push( line );
+			cm.addLineClass( line, 'background', 'errorLine' );
+			widgets.push( cm.addLineWidget( line, message ) );
+
+		}
+
+	}
+
 	function shaderDiagnostics( object, material, key, source ) {
 
 		if ( ! viewportRenderer?.isWebGLRenderer || ! object.isMesh ) return null;
@@ -614,7 +707,7 @@ function CodePanel( editor ) {
 				try {
 
 					if ( target.kind !== 'script' ) JSON.parse( string );
-					else parse( string, { ecmaVersion: 'latest', allowReturnOutsideFunction: true } );
+					else parse( string, parseOptions( Boolean( language() ) ) );
 
 				} catch ( error ) {
 
@@ -653,17 +746,7 @@ function CodePanel( editor ) {
 
 			}
 
-			if ( cm ) for ( const error of errors ) {
-
-				const message = document.createElement( 'div' );
-				message.className = 'esprima-error';
-				message.textContent = error.message;
-				const line = Math.max( 0, Math.min( cm.lastLine(), error.lineNumber ) );
-				errorLines.push( line );
-				cm.addLineClass( line, 'background', 'errorLine' );
-				widgets.push( cm.addLineWidget( line, message ) );
-
-			}
+			showErrors( errors );
 			if ( errors.length > 0 ) setStatus( errors[ 0 ].message + ( errors.length > 1 ? ` (+${ errors.length - 1 } more)` : '' ), true );
 			return valid;
 
@@ -736,6 +819,7 @@ function CodePanel( editor ) {
 
 		targetDirty = false;
 		setStatus( 'Saved ✓ ' + new Date().toLocaleTimeString() );
+		showLanguageStatus();
 
 	}
 
@@ -769,6 +853,15 @@ function CodePanel( editor ) {
 
 		const cursor = c.getCursor(), source = c.getValue(), position = c.indexFromPos( cursor );
 		const token = c.getTokenAt( cursor );
+		const own = language();
+		if ( own ) {
+
+			if ( ! own.words ) return null;
+			const typed = /[\w$]*$/.exec( source.slice( 0, position ) )[ 0 ], start = position - typed.length;
+			if ( ! typed && source[ position - 1 ] !== '.' ) return null;
+			return { from: c.posFromIndex( start ), to: cursor, list: own.words( source, start ).filter( word => word.startsWith( typed ) && word !== typed ) };
+
+		}
 		if ( /comment|string/.test( token.type || '' ) ) return null;
 		const match = /[\w$]*$/.exec( source.slice( 0, position ) );
 		const from = position - match[ 0 ].length;
@@ -791,7 +884,7 @@ function CodePanel( editor ) {
 		clearTimeout( lintTimer );
 		for ( const mark of lintMarks ) mark.clear();
 		lintMarks = [];
-		if ( ! cm || ! codeEditorSettings( editor ).lint || ! [ 'scene', 'script' ].includes( target.kind ) ) return;
+		if ( ! cm || ! codeEditorSettings( editor ).lint || ! [ 'scene', 'script' ].includes( target.kind ) || language() ) return;
 		const source = getCode(), currentTarget = target;
 		lintTimer = setTimeout( async () => {
 
@@ -842,7 +935,13 @@ function CodePanel( editor ) {
 
 			e.preventDefault();
 			if ( target.kind === 'scene' ) apply();
+			else if ( language()?.run ) runLanguage( true );
 			else flushTarget( true );
+
+		} else if ( ( e.metaKey || e.ctrlKey ) && e.key === '.' && language()?.run ) {
+
+			e.preventDefault();
+			runLanguage( false );
 
 		}
 
@@ -859,6 +958,7 @@ function CodePanel( editor ) {
 		if ( target.kind !== 'scene' ) {
 
 			targetDirty = true;
+			if ( language() ) languageView?.redraw();
 			clearTimeout( saveTimer );
 			saveTimer = setTimeout( flushTarget, 300 );
 			return;
@@ -1112,6 +1212,7 @@ function CodePanel( editor ) {
 
 			clearTimeout( applyTimer );
 			flushTarget();
+			setTimeout( syncLanguage );
 
 		} );
 		if ( followSelection ) {
@@ -1121,6 +1222,7 @@ function CodePanel( editor ) {
 
 		}
 		cm?.refresh();
+		syncLanguage();
 		scheduleAutoApply();
 
 	}
@@ -1227,6 +1329,7 @@ function CodePanel( editor ) {
 		restoreView( view );
 		setStatus( 'Source updated.' );
 		scheduleLint();
+		if ( language() ) languageView?.redraw();
 
 	}
 	signals.scriptChanged.add( ( script, attribute ) => {
@@ -1251,6 +1354,9 @@ function CodePanel( editor ) {
 	} );
 
 	for ( const s of [ 'objectChanged', 'scriptChanged', 'materialChanged' ] ) signals[ s ].add( () => { if ( isOpen() ) refreshHead(); } );
+
+	// An add-on was turned on or off, or has news about the script shown.
+	editor.addons?.listeners.add( () => { if ( isOpen() && language() !== shownLanguage ) syncLanguage(); } );
 
 	setTimeout( syncClosed, 0 );
 
@@ -1285,7 +1391,7 @@ function CodePanel( editor ) {
 
 	}
 
-	return { dom, open, close, getPublishInputs, toggleScript, apply, applySceneSource, regenerate, isOpen, getSceneSource: sceneCode };
+	return { dom, open, close, getPublishInputs, toggleScript, apply, applySceneSource, regenerate, isOpen, showLanguageStatus, getSceneSource: sceneCode };
 
 }
 

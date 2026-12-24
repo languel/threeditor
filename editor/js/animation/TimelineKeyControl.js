@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
+import { icon } from '../Glyphs.js?v=walzer';
 
 const controls = new WeakMap();
 const fields = new WeakMap();

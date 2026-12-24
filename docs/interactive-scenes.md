@@ -73,6 +73,8 @@ function start() {
 
 `update()` runs while the music plays. Add `still( delta )` to keep drawing while it rests. In such a scene the timeline's play button also starts Play. **File → Examples → Music → Balkan band** works this way.
 
+To write music as code, turn on the [Walzer add-on](addons.md#walzer). Its songs lie on the timeline and play while you edit.
+
 What you set during Play stays in the project. Visitors to a published page change only what they see.
 
 Audio and video expose playback, mute, loop, volume, seek, and speed in the Script panel. Favorite the controls you want to use during playback.
@@ -168,10 +170,11 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
 **Movie Landmark** reads a reconstructed Empty in Geometry Nodes, Logic Nodes, and the Compositor. It outputs position, inlier sample count, reprojection error, and **Found**. Geometry Nodes returns the point in the graph host’s local space. Logic Nodes and the Compositor use world space.
 
 - The timeline header follows Blender's:
-  - **View**, **Marker** and **Playback** menus on the left.
+  - **View**, **Marker** and **Playback** menus on the left. In the Compact interface style they are glyphs.
   - **Auto Keying** and the **Keyframing** popover. The popover holds the Keying Set (our armed parameters), the **New Keyframes** type, and the Auto Keying mode: **Replace** keys only properties that are already animated.
   - The transport: jump to start, step back, previous keyframe, play reverse, play, next keyframe, step forward, jump to end. Its menu sets the step unit (frames or seconds), the step size and **Wrap Timeline Navigation**.
   - **Snap** and its menu: snap distance and targets (frames, seconds, markers, keyframes, clips) for dragged keys, clips and markers.
+  - Music: the metronome turns on **Bars and Beats**, which counts the ruler and the playhead in bars. The position reads bar.beat.quarter, and you can type one, such as `3.2`. **Tempo** and its menu set the beats a minute and the time signature. They follow the first song on the timeline until you set them; **Follow the Song's Tempo** goes back. Snap and Jump can use beats and bars too.
   - The current frame, the **Use Preview Range** stopwatch, and **Start** and **End**. Without an End frame, the range ends with the last clip. While the preview range is on, Start and End edit it in orange, and playback stays inside it.
 - Navigate the timeline, Dope Sheet and Nonlinear Animation like the node editors: the mouse wheel, a trackpad pinch or Ctrl/⌘+wheel zooms at the pointer; a two-finger swipe or Shift+wheel pans; the middle button drags (Ctrl+middle drag zooms). **View → Frame All** (**Home** over the timeline) fits everything again. A pinch anywhere in the editor zooms the panel under it, never the page.
 - **Playback** sets the sync (**Play Every Frame**, or **Frame Dropping** to keep real time), **Limit to Frame Range** for scrubbing, and the loop: **Infinite**, **Ping-Pong** or **Once**. **Set Start Frame** and **Set End Frame** use the playhead.

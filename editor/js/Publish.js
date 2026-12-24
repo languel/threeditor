@@ -1,5 +1,6 @@
 import { parse } from '../../engine/vendor/acorn/acorn.mjs';
 import { zipSync, strToU8 } from 'three/addons/libs/fflate.module.js';
+import { runsScript } from '../../engine/core/ScriptHost.js';
 import { usesArmaturePhysics } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { activeCompositorGraph, compositorAssetURL, compositorClipPaths, compositorImagePaths, planCompositor } from '../../engine/nodes/CompositorNodes.js';
 
@@ -392,7 +393,7 @@ async function collectPlayableProject( editor ) {
 
 		for ( const script of objectScripts ) {
 
-			if ( script.generated || script.enabled === false ) continue;
+			if ( script.generated || script.enabled === false || ! runsScript( script ) ) continue;
 			const dependencies = await project.inspect( script.source, script.name || 'Object script', { script: true } );
 			scripts.push( { script, ...dependencies } );
 

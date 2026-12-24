@@ -1,12 +1,12 @@
 import { createChannelChooser } from './animation/ChannelChooser.js';
 import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=asset-picker-glyphs';
+import { icon } from './Glyphs.js?v=walzer';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=drivers-js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
-import { createHeaderPopover } from './HeaderPopover.js?v=asset-picker-glyphs';
+import { createHeaderPopover } from './HeaderPopover.js?v=walzer';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
@@ -16,6 +16,7 @@ import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
 import { bringsTransport } from '../../engine/player/Controls.js';
+import { barSeconds, barTicks, beatSeconds, clampTempo, formatBars, formatSignature, parseBars, readSignature, SIGNATURES, steerClock, timelineMeter } from '../../engine/animation/MusicTime.js';
 import { chainStrips } from '../../engine/animation/StripChain.js';
 import { plantStrips } from '../../engine/animation/PlantFeet.js';
 import { bakeAnimation, bakeStrip } from '../../engine/animation/KeyBake.js';
@@ -25,14 +26,14 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, findKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { pencilBrush } from './modeling/PencilBrush.js?v=live-color';
+import { pencilBrush } from './modeling/PencilBrush.js?v=walzer';
 import { createCurveEditor } from './animation/CurveEditor.js?v=key-menu';
 import { animationBrushes } from './animation/CurveSculpt.js?v=key-menu';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=param-links';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=walzer';
 
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
@@ -150,6 +151,9 @@ function Animation( editor ) {
 	const setting = ( key, fallback ) => editor.config.getKey( 'settings/' + key ) ?? fallback;
 	const markers = () => data().markers || [];
 	let music = null, transportKey, resume = false; // what a playing script plays, such as music, keeps the time
+	const songs = new Set(); // music that plays along with the timeline; see addMusic
+	const meter = () => timelineMeter( data(), [ ...songs ].find( song => song.tempo ) );
+	const showsBars = () => setting( 'timelineBars', songs.size > 0 );
 
 	function button( parent, label, action, glyph ) {
 
@@ -278,9 +282,13 @@ function Animation( editor ) {
 		[ 'jitter', 'Jitter', 'keyTypeJitter' ], [ 'generated', 'Generated', 'keyTypeGenerated' ]
 	];
 
-	function menuButton( parent, label, build, { glyph, text = ! glyph, chevron = true } = {} ) {
+	function menuButton( parent, label, build, { glyph, compact, text = ! glyph, chevron = true } = {} ) {
 
-		const node = element( 'button', parent, text ? label : '' );
+		const node = element( 'button', parent );
+		// A menu with a compact glyph shows its name, or only the glyph in the compact interface.
+		if ( compact ) node.insertAdjacentHTML( 'beforeend', icon( compact ) );
+		if ( text ) element( 'span', node, label ).className = compact ? 'scene-timeline-label' : '';
+		if ( compact ) node.classList.add( 'scene-timeline-compact-menu' );
 		node.type = 'button';
 		node.className = 'Button scene-timeline-menu';
 		node.title = label;
@@ -313,13 +321,14 @@ function Animation( editor ) {
 	const shortcut = id => editor.keymap?.combo( id ) || '';
 	const viewMenu = menuButton( bar, 'View', ui => {
 
-		ui.check( 'Show Seconds', setting( 'timelineShowSeconds', false ), value => set( 'timelineShowSeconds', value ) );
+		ui.segmented( [ [ 'frames', 'Frames' ], [ 'seconds', 'Seconds' ], [ 'bars', 'Bars' ] ],
+			value => value === ( showsBars() ? 'bars' : setting( 'timelineShowSeconds', false ) ? 'seconds' : 'frames' ), showTimeAs, 'Show time as' );
 		ui.check( 'Show Markers', setting( 'timelineShowMarkers', true ), value => set( 'timelineShowMarkers', value ) );
 		if ( showsKeys() ) ui.check( 'Only Show Selected', setting( 'timelineOnlySelected', false ), value => set( 'timelineOnlySelected', value ) );
 		ui.divider();
 		ui.rows( [ [ 'all', 'Frame All', 'fit', shortcut( 'frameAll' ) ] ], null, () => { ui.close(); frameAll(); }, { menu: true } );
 
-	}, { chevron: false } );
+	}, { compact: 'preview', chevron: false } );
 	const markerMenu = menuButton( bar, 'Marker', ui => {
 
 		const locked = setting( 'timelineLockMarkers', false ), any = markers().length > 0, chosen = markerSelection.size > 0;
@@ -341,7 +350,7 @@ function Animation( editor ) {
 			[ 'add', 'Add Marker', 'marker', shortcut( 'markerAdd' ) ]
 		], null, value => ( { rename: renameMarker, delete: deleteMarkers, duplicate: duplicateMarkers, add: addMarker } )[ value ](), { menu: true } );
 
-	}, { chevron: false } );
+	}, { compact: 'marker', chevron: false } );
 	const stripMenu = menuButton( bar, 'Strip', ui => {
 
 		const entry = clip();
@@ -389,7 +398,7 @@ function Animation( editor ) {
 			action: () => modify( 'Store as action', doc => makeAction( doc, entry.id, MathUtils.generateUUID() ) )
 		} )[ value ](), { menu: true } );
 
-	}, { chevron: false } );
+	}, { compact: 'film', chevron: false } );
 	const addStripMenu = menuButton( bar, 'Add Strip', ui => {
 
 		const { actions, captured } = stripSources();
@@ -407,7 +416,7 @@ function Animation( editor ) {
 
 		}
 
-	}, { chevron: false } );
+	}, { compact: 'add', chevron: false } );
 	const keyMenu = menuButton( bar, 'Key', ui => {
 
 		const none = ! keySelection.size;
@@ -446,7 +455,7 @@ function Animation( editor ) {
 		ui.divider();
 		ui.number( 'Scale from Playhead', 1, scale => editKeys( 'Scale keyframes', ( doc, keys ) => moveKeys( doc, keys, { scale, pivot: time, snap: true } ) ), { min: 0, step: .1 } );
 
-	}, { chevron: false } );
+	}, { compact: 'keyMenu', chevron: false } );
 	// Modifiers act on every channel shown in the Curve Editor.
 	const modifierMenu = menuButton( bar, 'Modifiers', ui => {
 
@@ -485,7 +494,7 @@ function Animation( editor ) {
 
 		}
 
-	}, { chevron: false } );
+	}, { compact: 'curveModifiers', chevron: false } );
 	// The scene's sculpt brush and Pencil, on animation curves. Turning one on or off in the scene, or picking
 	// another brush there, does the same here. This view can also use it alone. Their settings are the scene's.
 	let brushOn = false, penOn = false, curveBrush = 'grab', sceneBrush = '';
@@ -596,7 +605,7 @@ function Animation( editor ) {
 		ui.divider();
 		ui.buttons( [ [ 'Set Start Frame', () => setRange( 'start', frameNow() ) ], [ 'Set End Frame', () => setRange( 'end', frameNow() ) ] ] );
 
-	} );
+	}, { compact: 'playback' } );
 
 	const keying = group( 'scene-timeline-pair' );
 	keying.append( autoKey );
@@ -631,7 +640,7 @@ function Animation( editor ) {
 
 		ui.check( 'Wrap Timeline Navigation', setting( 'timelineWrap', false ), value => set( 'timelineWrap', value ) );
 		ui.heading( 'Jump Unit' );
-		ui.segmented( [ [ 'frame', 'Frame' ], [ 'second', 'Second' ] ],
+		ui.segmented( [ [ 'frame', 'Frame' ], [ 'second', 'Second' ], [ 'beat', 'Beat' ], [ 'bar', 'Bar' ] ],
 			value => setting( 'timelineJumpUnit', 'frame' ) === value, value => set( 'timelineJumpUnit', value ), 'Jump unit' );
 		ui.number( 'Delta', setting( 'timelineJumpDelta', 1 ), value => set( 'timelineJumpDelta', value ), { min: .001, step: 1 } );
 
@@ -644,21 +653,81 @@ function Animation( editor ) {
 		ui.number( 'Snap Distance', setting( 'timelineSnapDistance', 20 ), value => set( 'timelineSnapDistance', value ), { min: 1, max: 200, unit: 'px' } );
 		ui.heading( 'Snap Target' );
 		const targets = setting( 'timelineSnapTargets', [ 'frames' ] );
-		ui.rows( [ [ 'frames', 'Frames' ], [ 'seconds', 'Seconds' ], [ 'markers', 'Markers' ], [ 'keyframes', 'Keyframes' ], [ 'strips', 'Clips' ] ],
+		ui.rows( [ [ 'frames', 'Frames' ], [ 'seconds', 'Seconds' ], [ 'beats', 'Beats' ], [ 'bars', 'Bars' ], [ 'markers', 'Markers' ], [ 'keyframes', 'Keyframes' ], [ 'strips', 'Clips' ] ],
 			value => targets.includes( value ),
 			value => set( 'timelineSnapTargets', targets.includes( value ) ? targets.filter( item => item !== value ) : [ ...targets, value ] ) );
 
 	}, { glyph: 'down', chevron: false } );
 
+	// Tempo and meter. The position in bars and the tempo show with the bars ruler.
+	const musical = group( 'scene-timeline-music' );
+	const barsToggle = button( musical, 'Bars and Beats', () => showTimeAs( showsBars() ? 'frames' : 'bars' ), 'metronome' );
+	const position = element( 'input', musical );
+	position.type = 'text';
+	position.className = 'scene-timeline-position';
+	position.title = 'Position: bar.beat.quarter of a beat';
+	position.setAttribute( 'aria-label', 'Position in bars and beats' );
+	position.onfocus = () => position.select();
+	position.onchange = () => {
+
+		const at = parseBars( position.value, meter() );
+		position.blur();
+		if ( at === undefined ) notice( 'Write a position as bar.beat, such as 3.2' );
+		else seek( clampRange( at ) );
+		refreshTransport();
+
+	};
+	const tempo = number( musical, 'Tempo', 120, value => setMeter( { tempo: value } ), 'any', 'tempo' );
+	tempo.min = 20;
+	tempo.max = 400;
+	tempo.parentElement.title = 'Tempo, in beats a minute';
+	const musicMenu = menuButton( musical, 'Tempo and Meter', ui => {
+
+		const song = [ ...songs ].find( item => item.tempo ), doc = data();
+		ui.heading( 'Meter' );
+		ui.segmented( SIGNATURES.map( value => [ value, value ] ), value => value === formatSignature( meter().signature ), signature => setMeter( { signature } ), 'Time signature' );
+		if ( song ) {
+
+			ui.divider();
+			ui.check( 'Follow the Song’s Tempo', doc.tempo === undefined && doc.signature === undefined,
+				follows => setMeter( follows ? { tempo: undefined, signature: undefined } : { tempo: meter().tempo } ) );
+
+		}
+
+	}, { glyph: 'down', chevron: false } );
+
+	function showTimeAs( unit ) {
+
+		editor.config.setKey( 'settings/timelineShowSeconds', unit === 'seconds' );
+		set( 'timelineBars', unit === 'bars' );
+
+	}
+
+	// tempo or signature undefined leaves it to the song that plays.
+	function setMeter( patch ) {
+
+		modify( 'tempo' in patch ? 'Set tempo' : 'Set time signature', doc => {
+
+			for ( const [ key, value ] of Object.entries( patch ) ) {
+
+				if ( value === undefined ) delete doc[ key ];
+				else doc[ key ] = key === 'tempo' ? clampTempo( value ) : readSignature( value );
+
+			}
+
+		} );
+
+	}
+
 	const range = group( 'scene-timeline-range' );
 	const previewToggle = button( range, 'Use Preview Range', togglePreview, 'previewRange' );
-	const startField = number( range, 'Start', 0, value => setRange( 'start', value ) );
-	const endField = number( range, 'End', 0, value => setRange( 'end', value ) );
+	const startField = number( range, 'Start', 0, value => setRange( 'start', value ), '1', 'rangeStart' );
+	const endField = number( range, 'End', 0, value => setRange( 'end', value ), '1', 'rangeEnd' );
 	const status = element( 'output', bar );
 	status.className = 'scene-timeline-status';
 	status.setAttribute( 'aria-live', 'polite' );
 	bar.append( viewSelect, viewMenu, markerMenu, addStripMenu, stripMenu, keyMenu, modifierMenu, sculpting, keyFilter, playbackMenu, spacer(), keying, transport, stopButton, rec, snapping, spacer(),
-		frame.parentElement, range, fps.parentElement, addClipButton, readout, status );
+		musical, frame.parentElement, range, fps.parentElement, addClipButton, readout, status );
 
 	function notice( text ) {
 
@@ -738,7 +807,8 @@ function Animation( editor ) {
 	function stepFrame( sign ) {
 
 		const delta = Number( setting( 'timelineJumpDelta', 1 ) ) || 1;
-		let at = time + sign * delta * ( setting( 'timelineJumpUnit', 'frame' ) === 'second' ? 1 : 1 / data().fps );
+		const unit = { second: 1, beat: beatSeconds( meter() ), bar: barSeconds( meter() ) }[ setting( 'timelineJumpUnit', 'frame' ) ] ?? 1 / data().fps;
+		let at = time + sign * delta * unit;
 		const { start, end } = playBounds();
 		if ( setting( 'timelineWrap', false ) && end > start ) {
 
@@ -883,6 +953,7 @@ function Animation( editor ) {
 			}
 
 		};
+		for ( const [ name, size ] of [ [ 'beats', beatSeconds( meter() ) ], [ 'bars', barSeconds( meter() ) ] ] ) if ( targets.has( name ) ) consider( Math.round( value / size ) * size );
 		if ( targets.has( 'markers' ) ) for ( const marker of markers() ) if ( marker !== exclude ) consider( marker.frame / fps );
 		for ( const entry of data().clips ) {
 
@@ -904,7 +975,11 @@ function Animation( editor ) {
 
 	function syncHeader() {
 
-		const doc = data(), frames = rangeFrames( doc );
+		const doc = data(), frames = rangeFrames( doc ), bars = showsBars();
+		barsToggle.setAttribute( 'aria-pressed', String( bars ) );
+		position.hidden = tempo.parentElement.hidden = musicMenu.hidden = ! bars;
+		if ( document.activeElement !== tempo ) tempo.value = Number( meter().tempo.toFixed( 2 ) );
+		tempo.classList.toggle( 'followed', doc.tempo === undefined );
 		for ( const [ field, value ] of [ [ startField, frames.start ], [ endField, frames.end ] ] ) if ( document.activeElement !== field ) field.value = value;
 		previewToggle.setAttribute( 'aria-pressed', String( Boolean( doc.usePreview ) ) );
 		range.classList.toggle( 'preview', Boolean( doc.usePreview ) );
@@ -1817,7 +1892,7 @@ function Animation( editor ) {
 	function playbackEnd() {
 
 		if ( music ) return music.duration || timelineEnd( data() );
-		return Math.max( timelineEnd( data() ), movieEnd( movieSequence( editor.scene ) ) ) || ( data().drivers?.length ? 10 : 0 );
+		return Math.max( timelineEnd( data() ), ...[ ...songs ].map( song => song.duration ), movieEnd( movieSequence( editor.scene ) ) ) || ( data().drivers?.length ? 10 : 0 );
 
 	}
 
@@ -2314,7 +2389,26 @@ function Animation( editor ) {
 
 	}
 
+	// Songs sound while the timeline plays forward, and it keeps their time. In
+	// Play they are part of what plays there.
 	function tick( delta ) {
+
+		const sounds = () => playing && direction > 0 && ! music && ! editor.streams.playing;
+		if ( sounds() ) for ( const song of songs ) {
+
+			const error = song.error();
+			if ( error === undefined ) continue;
+			delta = steerClock( delta, error );
+			break;
+
+		}
+		const changed = advance( delta );
+		for ( const song of songs ) song.follow( time, sounds() );
+		return changed;
+
+	}
+
+	function advance( delta ) {
 
 		if ( music && ! recording ) return followTransport();
 		if ( ! playing ) return evaluateDrivers();
@@ -2408,6 +2502,7 @@ function Animation( editor ) {
 	function refreshTransport() {
 
 		if ( document.activeElement !== frame ) frame.value = Math.round( time * data().fps );
+		if ( showsBars() && document.activeElement !== position ) position.value = formatBars( time, meter() );
 		const forward = playing && direction > 0, backward = playing && direction < 0;
 		showTransport( play, forward ? 'pause' : 'play', forward ? 'Pause timeline' : 'Play timeline' );
 		showTransport( reverse, backward ? 'pause' : 'playReverse', backward ? 'Pause timeline' : 'Play Reverse' );
@@ -2520,15 +2615,18 @@ function Animation( editor ) {
 		const ruler = row( 'Time', 'scene-timeline-ruler' );
 		// Frames, or seconds with View › Show Seconds, at Blender-like round steps.
 		const fps = data().fps, seconds = setting( 'timelineShowSeconds', false );
+		const bars = showsBars() && barTicks( viewStart, end, meter() );
 		const unit = seconds ? 1 : 1 / fps;
 		const step = [ 1, 2, 5, 10, 20, 25, 50, 100, 250, 500, 1000, 2500, 5000 ].find( size => size >= span / unit / 10 ) || 10000;
-		const first = Math.ceil( viewStart / unit / step - 1e-9 ) * step;
-		lanes.style.setProperty( '--timeline-tick', ( step * unit / span * 100 ) + '%' );
-		lanes.style.setProperty( '--timeline-tick-offset', ( first * unit - viewStart ) / span * ruler.getBoundingClientRect().width + 'px' );
-		for ( let value = first; value * unit <= end + 1e-9; value += step ) {
+		const first = Math.ceil( viewStart / unit / step - 1e-9 ) * step, ticks = bars ? bars.ticks : [];
+		if ( ! bars ) for ( let value = first; value * unit <= end + 1e-9; value += step ) ticks.push( { time: value * unit, label: seconds ? value + 's' : String( value ) } );
+		lanes.style.setProperty( '--timeline-tick', ( bars ? bars.step : step * unit ) / span * 100 + '%' );
+		lanes.style.setProperty( '--timeline-tick-offset', ( ( ticks[ 0 ]?.time ?? viewStart ) - viewStart ) / span * ruler.getBoundingClientRect().width + 'px' );
+		for ( const { time: at, label, bar } of ticks ) {
 
-			const tick = element( 'span', ruler, seconds ? value + 's' : String( value ) );
-			tick.style.left = left( value * unit );
+			const tick = element( 'span', ruler, label );
+			tick.className = bars && ! bar ? 'scene-timeline-beat' : '';
+			tick.style.left = left( at );
 
 		}
 		const frames = rangeFrames();
@@ -2699,6 +2797,26 @@ function Animation( editor ) {
 			bar.className = 'scene-timeline-clip transport-clip';
 			bar.style.left = left( 0 );
 			bar.style.width = music.duration / span * 100 + '%';
+
+		}
+		// A song repeats for as long as the timeline runs.
+		if ( ! music && ( mode === 'timeline' || mode === 'nla' ) ) for ( const song of songs ) {
+
+			if ( ! ( song.duration > 0 ) ) continue;
+			const lane = row( song.name, 'scene-timeline-song' );
+			const until = song.loop ? Math.max( song.duration, playbackEnd() ) : song.duration;
+			for ( let at = 0; at < until - 1e-6 && lane.childElementCount < 200; at += song.duration ) {
+
+				const bar = element( 'button', lane, at ? '' : song.name );
+				bar.type = 'button';
+				bar.className = 'scene-timeline-clip transport-clip song-clip';
+				bar.classList.toggle( 'repeat', at > 0 );
+				bar.title = song.name + ' · ' + Number( ( song.duration / barSeconds( meter() ) ).toFixed( 2 ) ) + ' bars. Click to open its code.';
+				bar.style.left = left( at );
+				bar.style.width = Math.min( song.duration, until - at ) / span * 100 + '%';
+				bar.onclick = () => song.open?.();
+
+			}
 
 		}
 		if ( mode === 'nla' ) drawStrips( {
@@ -3054,7 +3172,21 @@ function Animation( editor ) {
 		get time() { return time; },
 		get previewing() { return previewing; },
 		get view() { return mode; },
-		attach, seek, setView, editClip, setDriver, driverFor,
+		attach, seek, setView, editClip, setDriver, driverFor, togglePlayback,
+		// Music that plays along with the timeline and lies on it from its start.
+		// song: { name, duration, loop, tempo?, signature?, open?(), follow( time, playing ), error() },
+		// read each time. error is how far its sound is ahead, in seconds, or undefined.
+		// Returns { changed, remove }; call changed when the name, length or tempo did.
+		addMusic( song ) {
+
+			songs.add( song );
+			refresh();
+			return { changed: refresh, remove() { song.follow( time, false ); songs.delete( song ); refresh(); } };
+
+		},
+		get meter() { return meter(); },
+		setMeter,
+		get end() { return playbackEnd(); },
 		// Edit the timeline document as one undo step, for agent tools and add-ons.
 		edit: ( name, change ) => {
 
@@ -3107,7 +3239,8 @@ function Animation( editor ) {
 			stripDuplicateLinked: () => { if ( mode === 'nla' ) duplicateStrips( true ); },
 			stripSplit: () => { if ( mode === 'nla' ) splitStrips(); },
 			stripMute: () => { if ( mode === 'nla' ) toggleMute(); },
-			markerBindCamera: bindCamera, timelineFrameAll: frameAll, timelineShowSeconds: () => set( 'timelineShowSeconds', ! setting( 'timelineShowSeconds', false ) ),
+			markerBindCamera: bindCamera, timelineFrameAll: frameAll, timelineShowSeconds: () => showTimeAs( setting( 'timelineShowSeconds', false ) && ! showsBars() ? 'frames' : 'seconds' ),
+			timelineShowBars: () => showTimeAs( showsBars() ? 'frames' : 'bars' ),
 			frameSetStart: () => setRange( 'start', frameNow() ), frameSetEnd: () => setRange( 'end', frameNow() )
 		},
 		withBase: callback => runtime.withBase( callback ),

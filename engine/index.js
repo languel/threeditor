@@ -53,4 +53,4 @@ export { FaceCapture } from './capture/FaceCapture.js';
 
 // Scripts
 export { scriptControls, scriptParams } from './scripting/ScriptParams.js';
-export { bringsTransport, mountControls } from './player/Controls.js';
+export { bringsTransport, hasMusic, mountControls } from './player/Controls.js';

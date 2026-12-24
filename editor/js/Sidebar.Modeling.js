@@ -1,13 +1,13 @@
-import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=live-color';
+import { addProjectorTargetControl, openUVEditor } from './modeling/UVEditor.js?v=walzer';
 import { UIPanel } from './libs/ui.js';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { canEditLightMask } from './modeling/LightMask.js?v=user-data-section-2';
-import { openMaskEditor } from './modeling/MaskEditor.js?v=live-color';
+import { openMaskEditor } from './modeling/MaskEditor.js?v=walzer';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { isClosedOutline } from './modeling/ModelGeometry.js?v=smooth-simplify';
-import { editableMesh } from './modeling/ModelViewport.js?v=motion-curves';
-import { modelButton, modelField } from './modeling/ModelControls.js?v=asset-picker-glyphs';
-import { addElementProperties, addPointProperties } from './modeling/ElementProperties.js?v=live-color';
+import { editableMesh } from './modeling/ModelViewport.js?v=walzer';
+import { modelButton, modelField } from './modeling/ModelControls.js?v=walzer';
+import { addElementProperties, addPointProperties } from './modeling/ElementProperties.js?v=walzer';
 
 function element( tag, text, parent ) {
 

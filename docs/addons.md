@@ -61,6 +61,7 @@ The module can import `three` and `three/addons/…` through the page's import m
 | `addToolbarButton( { id?, title, glyph, run, visible?(), pressed?() } )` | A button at the end of the viewport's tool strip. `visible` and `pressed` are checked again whenever the add-on calls `refresh()`. |
 | `refresh()` | Redraw the add-on's sections, badges and buttons after its own state changed. Edits to `userData` through `execute` already redraw them. |
 | `addTool( { name, description, inputSchema, run, readOnly? } )` | A tool for `window.threeditor` and WebMCP, named `threeditor_addon_<id>_<name>`. |
+| `addScriptLanguage( language )` | A language for scripts of one type, such as songs. See [Script languages](#script-languages). |
 | `on( signalName, handler )` | Listen to an editor signal until the add-on turns off. |
 | `notify( message )` | A short message at the bottom of the window. |
 | `onCleanup( fn )` | Run `fn` when the add-on turns off. |
@@ -87,6 +88,26 @@ Follow this pattern so an add-on looks and behaves like the rest of the editor. 
 4. **Show what is what.** `addBadge` marks the objects your add-on uses in the Outliner. `addContextMenuItem` adds and removes the behaviour from the right-click menus. `addToolbarButton` is for one action people repeat, like play/stop.
 5. **Lay out the sidebar tab like a Blender add-on.** One panel per concern: the selected object first, then the actions that aren't about one object (Simulate, Bake, Stop), then scene-wide settings, with rarely changed ones collapsed (`open: false`). Reuse your section's fields with `ui.field` so the sidebar and Properties stay in step.
 6. **Read the settings in `runtime()`.** Read them every frame, so keyed and driven values play in Play mode and published pages.
+
+## Script languages
+
+`ctx.addScriptLanguage( language )` teaches the Script panel a language. A script with `type: language.type` is edited in it, and threeditor doesn't run that script: your runtime half does, from `engine.scriptSources`. Give the script `transport: true` if it plays music, so that published pages get a play button.
+
+| In `language` | What it is |
+| --- | --- |
+| `type`, `label` | The script type it is for, and its name. |
+| `className` | A class on the panel while such a script shows, for your own colors. |
+| `mode( CodeMirror, config )` | A CodeMirror 5 mode that colors the text. |
+| `marks( source, { parse, object, script } )` | Ranges to style that follow from the text: `[ { from, to, className, css } ]`. `parse` reads JavaScript. |
+| `live( object, script )` | What to light up now, asked on every frame: `{ source, spans: [ { from, to, className, css } ] }`. `source` is the text the ranges belong to, so they keep their place while someone types. |
+| `run( object, script )`, `playing( object, script )` | Make the panel's play button and **Cmd/Ctrl+Enter** work. |
+| `status( object, script )` | `{ message }` or `{ errors: [ { line, message } ] }` for the panel. |
+| `words( source, from )` | The words to offer at that place in the text. |
+| `templates` | `[ { label, section, script } ]` for **Add Component**. `script()` returns the new script. |
+
+The result has `refresh()`, for when the status or marks changed, and `remove()`.
+
+`editor.timeline.addMusic( song )` puts music on the timeline, which then plays, loops and scrubs it. `song` has `name`, `duration`, `loop`, `tempo`, `follow( time, playing )`, called on every frame, and `error()`, the seconds its sound is ahead, or `undefined`. The timeline steers by it so that picture and sound stay together. `editor.timeline.meter` is the tempo and time signature in use.
 
 ## Runtime API
 
@@ -260,6 +281,24 @@ Make the character on a computer and open the saved project on a phone. The mode
 - **Limits:** the identity is fixed when the character is made. Each vertex follows its four strongest joints. GNM Body's extra twist joints are folded into the main ones, so forearms and thighs pinch in strong twists. Lighting on the skin does not follow the face shapes' folds. There is no hair, clothing or skin texture, because GNM has none.
 
 Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses. `test/gnm-character.test.mjs` compares the add-on with GNM's own evaluator on made-up models in the same file format.
+
+## Walzer
+
+[`addons/walzer.js`](../addons/walzer.js) plays songs written as code with [Walzer](https://github.com/DominikScholz/walzer), Dominik Scholz's music language and sound engine.
+
+1. Turn on **Walzer** in **File → Add-on Manager…**.
+2. Select an object, open **Add Component** and pick **New Walzer song** or one of six examples.
+3. Press play in the Script panel, or **Cmd/Ctrl+Enter**. **Cmd/Ctrl+.** pauses.
+
+- **Editing:** the code has Walzer's colors, with a hue for each track, and notes light up as they sound. An edit takes over at the next bar. While the code has an error, the last good version keeps playing.
+- **Timeline:** a song lies on the timeline as a bar. It plays, pauses, loops and scrubs with everything else, and the timeline shows bars and beats. The timeline takes its tempo from the song until you type one, and then the song follows.
+- **Properties → Add-ons → Walzer:** **Intensity** brings in the layers that a song sets for it, and **Volume** sets the level. Both can be keyed.
+- **Play and published pages:** songs play there too, with a play button in the control stack. Browsers allow sound only after a click or a key press.
+- **Safety:** a song is JavaScript, so it is compiled in a sandbox without access to the page. Only the score comes back.
+- **Sounds:** they are fetched from Walzer's repository when a song first uses them, so that needs a connection.
+- **Limits:** Walzer's own visualizations are not part of the add-on. A song always starts at the beginning of the timeline.
+
+`test/walzer.test.mjs` compiles every example and checks which code lights up.
 
 ## Example: Shrinkwrap
 

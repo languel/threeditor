@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=live-color';
+import { pencilBrush } from './PencilBrush.js?v=walzer';
 
 export function createBrushColorSampler( editor ) {
 

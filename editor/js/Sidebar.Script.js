@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=param-links';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=walzer';
 import { UIPanel, UIButton, UIRow, UIInput, UICheckbox, UIText } from './libs/ui.js';
 import { MathUtils } from 'three';
 
@@ -9,10 +9,10 @@ import { P5_TEMPLATE } from '../../engine/scripting/P5Sketch.js';
 import { scriptControls, scriptParamValue } from '../../engine/scripting/ScriptParams.js';
 import { starredControls } from '../../engine/player/Controls.js';
 import { scriptParameterControl } from './ScriptParameterControl.js?v=overlays';
-import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
+import { modelButton } from './modeling/ModelControls.js?v=walzer';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=smooth-simplify';
+import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=walzer';
 import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
 import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';
@@ -77,6 +77,13 @@ function SidebarScript( editor ) {
 		const actions = [
 			{ label: strings.getKey( 'sidebar/script/new' ), section: 'New', run: () => attach( { name: 'Script', source: 'function update( event ) {\n\n}' }, true ) },
 			{ label: 'New p5 sketch', section: 'New', run: () => attach( { name: 'sketch', type: 'p5', source: P5_TEMPLATE, preview: true } ) },
+			...( editor.addons?.scriptLanguages() ?? [] ).flatMap( language => ( language.templates || [] ).map( ( { label, section, script } ) => ( {
+				label, section: section || 'New', run: async () => {
+
+					try { attach( await script(), true ); } catch ( error ) { editor.addons.notify( error.message ); }
+
+				}
+			} ) ) ),
 			{ label: 'Spin', section: 'Behaviors', run: () => attach( { name: 'Spin', source: spinSource } ) },
 			{ label: 'Controls', section: 'Behaviors', run: () => attach( { name: 'Controls', source: controlsSource }, true ) }
 		];

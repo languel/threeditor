@@ -1,17 +1,17 @@
-import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
+import { icon } from '../Glyphs.js?v=walzer';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=motion-curves';
+import { editableMesh } from './ModelViewport.js?v=walzer';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=asset-picker-glyphs';
-import { openMaskEditor } from './MaskEditor.js?v=live-color';
-import { openUVEditor } from './UVEditor.js?v=live-color';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=smooth-simplify';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=smooth-simplify';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=smooth-simplify';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=smooth-simplify';
+import { modelButton } from './ModelControls.js?v=walzer';
+import { openMaskEditor } from './MaskEditor.js?v=walzer';
+import { openUVEditor } from './UVEditor.js?v=walzer';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=walzer';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=walzer';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=walzer';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=walzer';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=smooth-simplify';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=walzer';
 import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=editor-baseline';
 import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=editor-baseline';
 

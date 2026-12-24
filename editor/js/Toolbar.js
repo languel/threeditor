@@ -1,5 +1,5 @@
-import { icon } from './Glyphs.js?v=asset-picker-glyphs';
-import { addTransformSettings } from './TransformSettings.js?v=live-color';
+import { icon } from './Glyphs.js?v=walzer';
+import { addTransformSettings } from './TransformSettings.js?v=walzer';
 import { UIPanel, UIButton } from './libs/ui.js';
 
 function Toolbar( editor ) {

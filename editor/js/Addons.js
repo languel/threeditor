@@ -3,7 +3,7 @@ import * as Commands from './commands/Commands.js?v=user-data-section-2';
 import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
 import { currentAddonURL, defaultOptions, importAddon, addonEntry, ADDON_API_VERSION } from '../../engine/core/Addons.js';
 import { registerUserDataTargets } from '../../engine/animation/TimelineBindings.js';
-import { fieldDefault, keyableField, addonFieldRow } from './AddonFields.js?v=live-addon-sliders';
+import { fieldDefault, keyableField, addonFieldRow } from './AddonFields.js?v=walzer';
 
 // Editor add-ons. An add-on is one ES module (see docs/addons.md):
 //
@@ -450,6 +450,16 @@ export class AddonHost {
 			addToolbarButton: ( { id = 'button', title, glyph, run, visible = () => true, pressed } ) =>
 				contribute( { kind: 'toolbar', id: `${ entry.id }.${ id }`, label: title || entry.name, glyph, run, visible, pressed } ),
 
+			// A script language: scripts whose type is language.type are edited in the
+			// Script panel in it, and left to the add-on to run. See docs/addons.md.
+			// refresh() on the result shows the script's status and marks again.
+			addScriptLanguage: language => {
+
+				const remove = contribute( { kind: 'language', label: language.label, language } );
+				return { refresh: () => editor.codePanel?.showLanguageStatus(), remove };
+
+			},
+
 			// Redraw the add-on's sections, badges and buttons after its state changed.
 			refresh: () => host.changed(),
 
@@ -464,6 +474,19 @@ export class AddonHost {
 			}
 		};
 		return ctx;
+
+	}
+
+	// The languages that add-ons brought, and the one for a script type.
+	scriptLanguages() {
+
+		return [ ...this.contributions ].filter( item => item.kind === 'language' ).map( item => item.language );
+
+	}
+
+	scriptLanguage( type ) {
+
+		return type ? this.scriptLanguages().find( language => language.type === type ) : undefined;
 
 	}
 

@@ -4,8 +4,8 @@ import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-se
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelGeometry, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
 import { pencilGrainTexture } from './PencilGrain.js?v=texture-projection';
-import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
-import { pencilBrush } from './PencilBrush.js?v=live-color';
+import { modelButton, modelField } from './ModelControls.js?v=walzer';
+import { pencilBrush } from './PencilBrush.js?v=walzer';
 
 // The settings an element was created with stay editable afterwards, as in
 // Blender's data properties: in Object mode for every selected element of the

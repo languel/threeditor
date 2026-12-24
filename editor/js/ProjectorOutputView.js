@@ -1,5 +1,5 @@
 import { drawProjectorOutput } from '../../engine/modeling/ProjectorOutput.js';
-import { openOutputLayer } from './OutputLayer.js?v=asset-picker-glyphs';
+import { openOutputLayer } from './OutputLayer.js?v=walzer';
 
 // A projector's masked texture output, filling a layer over the editor rather than a popup window.
 // To feed a physical projector, move the editor window to its display and double-click for fullscreen.

@@ -190,6 +190,14 @@ export function addTimelineTools( editor, add ) {
 		} );
 
 	}, true );
+	add( 'timeline_set_tempo', 'Set the timeline\'s tempo and time signature, for its bars ruler, snapping and the songs that play with it. null leaves one to the song. Supports undo.', {
+		tempo: { type: [ 'number', 'null' ], minimum: 20, maximum: 400, description: 'Quarter notes a minute' }, signature: { type: [ 'string', 'null' ], description: 'Such as 4/4 or 6/8' }
+	}, [], patch => {
+
+		editor.timeline.setMeter( Object.fromEntries( [ 'tempo', 'signature' ].filter( key => key in patch ).map( key => [ key, patch[ key ] ?? undefined ] ) ) );
+		return editor.timeline.meter;
+
+	} );
 	add( 'timeline_seek', 'Move the playhead to a time in seconds and show the scene there.', { time: number( 'Scene seconds', { minimum: 0 } ) }, [ 'time' ], ( { time } ) => {
 
 		editor.timeline.seek( time );

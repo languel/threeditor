@@ -4,8 +4,8 @@ import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetScaleCommand } from './commands/SetScaleCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { ObjectTransformControls, TransformAxis } from './ObjectTransformControls.js?v=param-links';
-import { modelButton } from './modeling/ModelControls.js?v=asset-picker-glyphs';
+import { ObjectTransformControls, TransformAxis } from './ObjectTransformControls.js?v=walzer';
+import { modelButton } from './modeling/ModelControls.js?v=walzer';
 
 // The viewport's N sidebar, as in Blender: tabs down its right edge, each a
 // stack of collapsible panels. Item, Tool and View come first; add-ons add

@@ -6,6 +6,13 @@ import { createP5Sketch } from '../scripting/P5Sketch.js';
 // Lifecycle events a script may return. Hosts add their own with on().
 export const SCRIPT_EVENTS = [ 'init', 'start', 'stop', 'keydown', 'keyup', 'pointerdown', 'pointerup', 'pointermove', 'update' ];
 
+// Scripts of any other type, such as a song, belong to the add-on that knows the language.
+export function runsScript( { type } ) {
+
+	return ! type || type === 'p5';
+
+}
+
 // Body for p5 sketch scripts: runs the global-mode source in a p5 instance and
 // projects its canvas onto the host mesh as a live texture. Loading is async,
 // so update() no-ops until the texture exists.
@@ -99,7 +106,7 @@ export class ScriptHost {
 			}
 			scripts[ uuid ].forEach( ( script, index ) => {
 
-				if ( script.generated || script.enabled === false || hasRestriction( object, 'disabled' ) ) return;
+				if ( script.generated || script.enabled === false || hasRestriction( object, 'disabled' ) || ! runsScript( script ) ) return;
 				try {
 
 					this.compile( object, uuid, index, script, names, values, returned );

@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=param-links';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=walzer';
 import * as THREE from 'three';
 
 import { UIButton, UIDiv, UIInput, UIPanel, UIRow, UISelect, UISpan, UIText, UITextArea } from './libs/ui.js';
@@ -11,13 +11,13 @@ import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-sec
 import { SetMaterialCommand } from './commands/SetMaterialCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 
-import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=param-links';
-import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=param-links';
-import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=param-links';
-import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=param-links';
-import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=param-links';
+import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=walzer';
+import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=walzer';
+import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=walzer';
+import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=walzer';
+import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=walzer';
 import { SidebarMaterialProgram } from './Sidebar.Material.Program.js';
-import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=param-links';
+import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=walzer';
 
 function SidebarMaterial( editor ) {
 

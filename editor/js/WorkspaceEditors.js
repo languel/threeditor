@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=asset-picker-glyphs';
+import { icon } from './Glyphs.js?v=walzer';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 
 const groups = [

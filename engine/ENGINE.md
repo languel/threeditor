@@ -208,7 +208,7 @@ player.play();
 
 `player.follow( () => ( { time, playing, changed? } ) )` hands playback to another clock, such as a scrubbed timeline: small steps forward update as usual, and anything else calls `engine.seek( time )`. `player.follow( null )` returns to its own clock.
 
-A script that plays music hands its transport over with `player.setTransport?.( { name, time, duration, playing, busy, play, pause, seek, still? } )`, with getters for the values. Without a followed clock, playback keeps the transport's time. `player.transport` is the current one or `null`, `player.onTransport` hears it change, and `mountControls` and `playApp` show a play button and slider for it unless you pass `transport: false`. `bringsTransport( scripts )` tells whether a project has one before it runs.
+A script that plays music hands its transport over with `player.setTransport?.( { name, time, duration, playing, busy, play, pause, seek, still? } )`, with getters for the values. Without a followed clock, playback keeps the transport's time. `player.transport` is the current one or `null`, `player.onTransport` hears it change, and `mountControls` and `playApp` show a play button and slider for it unless you pass `transport: false`. A script marked `transport: true` in the project says so ahead of time, and `hasMusic( scripts )` finds those. `bringsTransport( scripts )` tells whether a project has one before it runs.
 
 `player.look( element )` gives the viewer an orbiting camera of their own while the piece keeps its camera, its cuts and its pointer input. `element` receives the gestures, so lay it over the canvas. `player.look( null )` returns to the piece's camera. `player.viewCamera` is the camera in use, or `null`.
 

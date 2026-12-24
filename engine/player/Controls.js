@@ -76,6 +76,13 @@ export function bringsTransport( scripts = {} ) {
 
 }
 
+// Whether a script is played by an add-on that brings the transport for it, such as a song.
+export function hasMusic( scripts = {} ) {
+
+	return Object.values( scripts ).flat().some( script => script.enabled !== false && ! script.generated && script.transport === true );
+
+}
+
 const minutes = seconds => Math.floor( seconds / 60 ) + ':' + String( Math.floor( seconds % 60 ) ).padStart( 2, '0' );
 
 // Play, pause and scrub what a script plays. Returns what to call on every frame.
@@ -189,7 +196,7 @@ function watchRow( parent, { kind, name, label, min, max }, read ) {
 export function mountControls( container, player, scripts, { onChange = () => {}, onShow = () => {}, hidden = false, shortcut = true, transport = true, folds } = {} ) {
 
 	const shown = stackControls( scripts );
-	const plays = transport && bringsTransport( scripts );
+	const plays = transport && ( bringsTransport( scripts ) || hasMusic( scripts ) );
 	if ( ! shown.length && ! plays ) return null;
 	const style = document.createElement( 'style' );
 	style.textContent = css;

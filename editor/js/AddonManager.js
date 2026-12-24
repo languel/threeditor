@@ -1,6 +1,6 @@
 import { appAlert, appConfirm, appPrompt } from './AppDialog.js?v=app-dialogs-2';
 import { addonTemplate } from './AddonTemplate.js?v=addons-r1';
-import { icon } from './Glyphs.js?v=asset-picker-glyphs';
+import { icon } from './Glyphs.js?v=walzer';
 
 // File → Add-on Manager, laid out like Blender's Add-ons preferences: a
 // search bar, then one collapsible line per add-on with its checkbox. The
@@ -13,7 +13,8 @@ export const BUNDLED_ADDONS = [
 	{ id: 'threeditor.gnm-character', name: 'GNM Character', url: 'addons/gnm-character.js' },
 	{ id: 'threeditor.motion-director', name: 'Motion Director', url: 'addons/motion-director.js' },
 	{ id: 'threeditor.painterly-splat', name: 'Painterly Splat', url: 'addons/painterly-splat.js' },
-	{ id: 'example.shrinkwrap', name: 'Shrinkwrap', url: 'addons/shrinkwrap.js' }
+	{ id: 'example.shrinkwrap', name: 'Shrinkwrap', url: 'addons/shrinkwrap.js' },
+	{ id: 'threeditor.walzer', name: 'Walzer', url: 'addons/walzer.js' }
 ];
 const bundledUrl = addon => new URL( '../../' + addon.url, import.meta.url ).href;
 const SCOPE_KEY = 'settings/addonScope';

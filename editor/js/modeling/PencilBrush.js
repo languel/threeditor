@@ -1,7 +1,7 @@
-import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
+import { modelButton, modelField } from './ModelControls.js?v=walzer';
 import { grainOpacity, grainTileSize } from './PencilGrain.js?v=texture-projection';
 import { StrokeSampler } from './StrokeSampler.js';
-import { icon } from '../Glyphs.js?v=asset-picker-glyphs';
+import { icon } from '../Glyphs.js?v=walzer';
 
 // Size, strength and tip hardness from ThreeGrease's natural-media set.
 const tips = [
