@@ -6,8 +6,9 @@ import { elementKey, selectionCandidates, applySelection, connectedSelection, ed
 import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
 import { isCurve, pickSculptTarget } from './SculptTarget.js?v=sculpt-nearest';
 import { drawRedraw } from './PencilRedraw.js?v=redraw-ends';
+import { curveOrigin, looksSmooth } from './CurveSimplify.js?v=round-simplify';
 import { separateMesh } from './MeshSeparation.js';
-import { brushOffset, meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=curve-sculpt';
+import { brushOffset, meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=round-simplify';
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=user-data-section-2';
@@ -1226,6 +1227,7 @@ export class ModelViewport {
 		const source = state.data || this.data;
 		const draft = { ...source, points };
 		if ( pencilBrush ) draft.pencilBrush = pencilBrush;
+		if ( state.smooth ) draft.smooth = true;
 		let geometry;
 		try { geometry = this.buildGeometry( draft, state.geometry, state.object || this.object, source ); }
 		catch { return; }
@@ -2945,11 +2947,20 @@ export class ModelViewport {
 			// Curves only: meshes keep their topology.
 			if ( data.faces || data.vertices ) return;
 			const closed = isClosedOutline( data );
-			const stations = tool === 'simplify' ? simplifyStations( pixels, cursor, this.brushRadius, strength, closed ) :
+			// Pencil strokes, and curves with no corners, become smooth when points go, so they stay round.
+			// Every pass compares with the curve as it was, so the error doesn't add up during a stroke.
+			const wasSmooth = target.smooth || data.smooth;
+			const smooth = wasSmooth || tool === 'simplify' && pixels.every( Boolean ) && ( !! data.pencilBrush || looksSmooth( pixels, closed ) );
+			if ( tool === 'simplify' && smooth && pixels.every( Boolean ) ) target.origin ||= curveOrigin( pixels, closed, true );
+			else target.origin = null;
+			const { origin } = target;
+			const stations = tool === 'simplify' ? simplifyStations( pixels, cursor, this.brushRadius, strength, closed, undefined, origin ) :
 				resampleStations( pixels, cursor, this.brushRadius, strength, closed );
 			if ( ! stations ) return;
+			if ( origin ) origin.at = stations.map( ( { index } ) => origin.at[ index ] );
+			target.smooth = smooth;
 			const brush = target.draft?.pencilBrush || data.pencilBrush;
-			const next = atStations( points, stations, brush && pencilSamples( { points, pencilBrush: brush } ), data.smooth && { closed } );
+			const next = atStations( points, stations, brush && pencilSamples( { points, pencilBrush: brush } ), wasSmooth && { closed } );
 			this.preview( target, next.points, brush && { ...brush, samples: next.samples } );
 			target.neighbors = sculptNeighbors( target.draft, target.source );
 			target.normals = this.sculptNormals( target.draft, target.source );
@@ -2957,6 +2968,7 @@ export class ModelViewport {
 			return;
 
 		}
+		target.origin = null;
 		if ( tool === 'thickness' || tool === 'opacity' ) {
 
 			const draft = target.draft || data;

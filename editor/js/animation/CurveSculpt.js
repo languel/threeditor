@@ -2,7 +2,7 @@ import { clipCycle, clipScale, clipSourceTime, handleSlope, putKey } from '../..
 import { curveParts, fromCurve, keyCurves, toCurve, trackValue } from '../../../engine/animation/TimelineCurves.js';
 import { meetEnds } from '../modeling/CurveRedraw.js?v=redraw-ends';
 import { simplifyPencilStroke, smoothPencilStroke } from '../modeling/PencilStroke.js?v=pencil-placement';
-import { brushOffset, brushWeight, curveBrushes, resampleStations, sculptPoints, simplifyStations } from '../modeling/SculptBrush.js?v=curve-sculpt';
+import { brushOffset, brushWeight, curveBrushes, resampleStations, sculptPoints, simplifyStations } from '../modeling/SculptBrush.js?v=round-simplify';
 
 // The scene's curve brushes on animation curves. A curve here is a value over
 // time, and the parts of a key (X, Y, Z) share its time, so brushes that move
@@ -69,7 +69,7 @@ export function sculptTrack( track, clip, parts, view, { tool, invert = 1, curso
 }
 
 // A key goes only when none of its curves needs it, hidden ones included. The
-// keys left beside a gap become smooth, as a simplified stroke does.
+// keys left beside a gap get handles that keep the direction the curve had there.
 function simplify( track, parts, pixelsOf, cursor, radius, strength ) {
 
 	const { keys, target } = track, brushed = parts.map( pixelsOf ), kept = new Set();
@@ -82,14 +82,47 @@ function simplify( track, parts, pixelsOf, cursor, radius, strength ) {
 
 	}
 	if ( kept.size === keys.length ) return;
-	const curved = target.property !== 'quaternion';
-	return keys.flatMap( ( key, i ) => {
+	if ( target.property === 'quaternion' ) return keys.filter( ( _, i ) => kept.has( i ) );
+	const plain = { ...track, modifiers: undefined }, single = Number.isFinite( keys[ 0 ].value ), left = [ ...kept ].sort( ( a, b ) => a - b );
+	const bends = i => [ 'linear', 'bezier' ].includes( keys[ i ].interpolation );
+	// The slopes at both ends of a gap whose cubic best follows the curve that was there.
+	const gaps = new Map();
+	left.forEach( ( from, n ) => { if ( left[ n + 1 ] > from + 1 && bends( from ) ) gaps.set( from, fitSlopes( plain, keys[ from ].time, keys[ left[ n + 1 ] ].time ) ); } );
+	return left.map( ( i, n ) => {
 
-		if ( ! kept.has( i ) ) return [];
-		const beside = i > 0 && ! kept.has( i - 1 ) || i < keys.length - 1 && ! kept.has( i + 1 );
-		return beside && curved && key.interpolation === 'linear' ? { ...key, interpolation: 'bezier', handles: 'auto' } : key;
+		const key = keys[ i ], before = gaps.get( left[ n - 1 ] ), after = gaps.get( i );
+		if ( ! before && ! after ) return key;
+		const own = side => ( single ? [ undefined ] : key.value.map( ( _, part ) => part ) ).map( part => handleSlope( keys, i, side, part ) );
+		let incoming = before?.[ 1 ] ?? own( 'in' ), outgoing = after?.[ 0 ] ?? own( 'out' );
+		// Handles that were there already stay as they are.
+		if ( key.interpolation === 'bezier' ) [ incoming, outgoing ] = [ own( 'in' ), own( 'out' ) ];
+		else if ( before && after ) incoming = outgoing = incoming.map( ( slope, part ) => ( slope + outgoing[ part ] ) / 2 );
+		return { ...key, interpolation: after ? 'bezier' : key.interpolation, handles: 'free', inTangent: single ? incoming[ 0 ] : incoming, outTangent: single ? outgoing[ 0 ] : outgoing };
 
 	} );
+
+}
+
+function fitSlopes( track, from, to ) {
+
+	const length = to - from, read = time => [ trackValue( track, time ) ].flat(), first = read( from ), last = read( to );
+	let aa = 0, ab = 0, bb = 0;
+	const a = first.map( () => 0 ), b = first.map( () => 0 ), count = 24;
+	for ( let n = 1; n < count; n ++ ) {
+
+		const u = n / count, out = u * ( 1 - u ) ** 2 * length, into = u * u * ( u - 1 ) * length, ease = u * u * ( 3 - 2 * u );
+		aa += out * out; ab += out * into; bb += into * into;
+		read( from + u * length ).forEach( ( value, part ) => {
+
+			const rest = value - first[ part ] - ( last[ part ] - first[ part ] ) * ease;
+			a[ part ] += out * rest;
+			b[ part ] += into * rest;
+
+		} );
+
+	}
+	const size = aa * bb - ab * ab;
+	return [ a.map( ( value, part ) => ( value * bb - b[ part ] * ab ) / size ), b.map( ( value, part ) => ( value * aa - a[ part ] * ab ) / size ) ];
 
 }
 

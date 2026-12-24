@@ -25,8 +25,8 @@ import { chosenKeys, copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, past
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
 import { pencilBrush } from './modeling/PencilBrush.js?v=live-simplify';
-import { createCurveEditor } from './animation/CurveEditor.js?v=redraw-ends';
-import { animationBrushes } from './animation/CurveSculpt.js?v=redraw-ends';
+import { createCurveEditor } from './animation/CurveEditor.js?v=round-simplify';
+import { animationBrushes } from './animation/CurveSculpt.js?v=round-simplify';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';

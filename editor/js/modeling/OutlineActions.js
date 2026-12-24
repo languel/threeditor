@@ -6,6 +6,7 @@ import { simplifyPencilStroke } from './PencilStroke.js?v=pencil-placement';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { canEditLightMask, addLightMaskShape } from './LightMask.js?v=user-data-section-2';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
+import { curveOrigin, simplifyCurve } from './CurveSimplify.js?v=round-simplify';
 import { isClosedOutline, meshFromOutline, faceNormal, modelGeometry, modelObject, outlinePoints, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
 import { maskFromOutline } from '../../../engine/modeling/ProjectionMask.js';
 
@@ -33,7 +34,9 @@ export function simplifyOutlines( editor, objects, tolerance, frame ) {
 		const data = object.geometry.userData.modeling;
 		object.updateWorldMatrix( true, false );
 		const project = point => editor.viewTools.project( object.localToWorld( new THREE.Vector3( ...point ) ), frame );
-		const points = simplifyPencilStroke( data.points, project, tolerance, isClosedOutline( data ) );
+		const closed = isClosedOutline( data ), pixels = data.points.map( project ), smooth = data.smooth || !! data.pencilBrush;
+		const points = smooth && pixels.every( Boolean ) ? simplifyCurve( pixels, { tolerance, closed, origin: curveOrigin( pixels, closed, true ) } ).map( i => data.points[ i ] ) :
+			simplifyPencilStroke( data.points, project, tolerance, closed );
 		before += data.points.length;
 		after += points.length;
 		if ( points.length === data.points.length ) continue;

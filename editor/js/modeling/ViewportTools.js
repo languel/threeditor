@@ -22,7 +22,7 @@ import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=curve-sculpt';
+import { openMaskEditor } from './MaskEditor.js?v=round-simplify';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from '../TransformOptions.js?v=pivots-1';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';

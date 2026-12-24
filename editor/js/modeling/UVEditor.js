@@ -20,7 +20,7 @@ import { createBrushColorSampler } from './BrushColorSampler.js?v=live-simplify'
 import { TexturePaintStroke } from './TexturePaint.js?v=live-simplify';
 import { closestPointOnSegment } from './Contour.js';
 import { linkedUVVertices, uvComponents, uvCornerTopology, uvFaceAt } from './UVIslands.js?v=uv-pack';
-import { sculptNeighbors, sculptPoints } from './SculptBrush.js?v=curve-sculpt';
+import { sculptNeighbors, sculptPoints } from './SculptBrush.js?v=round-simplify';
 import { uvSelectionCorrespondence } from './UVSelectionSync.js';
 import { packExistingUVs } from './UVPack.js';
 import { layoutUV } from './UVLayout.js?v=uv-sculpt';

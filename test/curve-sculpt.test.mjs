@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { trackValue } from '../engine/animation/TimelineCurves.js';
 import { sculptTrack } from '../editor/js/animation/CurveSculpt.js';
 
 // 10 frames a second, 10 pixels a frame and 100 pixels a unit, with y down.
@@ -37,9 +38,20 @@ test( 'Simplify drops keys no curve needs, hidden ones too, and smooths beside t
 
 	const keys = sculptTrack( track( () => [ 0, 9, 0 ] ), clip, [ 0 ], view, brush( 'simplify', [ 100, 0 ] ) );
 	assert.ok( keys.length < 21 );
-	assert.equal( keys.find( key => key.interpolation === 'bezier' ).handles, 'auto' );
+	assert.deepEqual( keys.find( key => key.interpolation === 'bezier' ).outTangent.map( slope => Math.round( slope * 1e6 ) + 0 ), [ 0, 0, 0 ] );
 	const busy = track( i => [ 0, i % 2 * 5, 0 ] );
 	assert.equal( sculptTrack( busy, clip, [ 0 ], view, brush( 'simplify', [ 100, 0 ] ) ), undefined );
+
+} );
+
+test( 'Simplify keeps the direction a curve had at the keys that stay', () => {
+
+	const wave = track( i => Math.sin( i / 3 ) );
+	let keys = wave.keys;
+	for ( let pass = 0; pass < 6; pass ++ ) for ( let x = 0; x <= 200; x += 10 ) keys = sculptTrack( { ...wave, keys }, clip, [ undefined ], view, brush( 'simplify', [ x, - 100 * trackValue( wave, x / 100 ) ], { radius: 70 } ) ) ?? keys;
+	assert.ok( keys.length < 11 );
+	for ( let time = 0; time <= 2; time += .02 ) assert.ok( Math.abs( trackValue( { ...wave, keys }, time ) - trackValue( wave, time ) ) < .05 );
+	for ( const key of keys.slice( 1, - 1 ) ) if ( key.handles ) assert.ok( Math.abs( key.outTangent - Math.cos( key.time * 10 / 3 ) * 10 / 3 ) < .5 );
 
 } );
 
