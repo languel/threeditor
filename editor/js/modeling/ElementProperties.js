@@ -5,7 +5,7 @@ import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelGeometry, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
 import { pencilGrainTexture } from './PencilGrain.js?v=texture-projection';
 import { modelButton, modelField } from './ModelControls.js?v=asset-picker-glyphs';
-import { pencilBrush } from './PencilBrush.js?v=live-simplify';
+import { pencilBrush } from './PencilBrush.js?v=live-color';
 
 // The settings an element was created with stay editable afterwards, as in
 // Blender's data properties: in Object mode for every selected element of the

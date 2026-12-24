@@ -24,7 +24,7 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { pencilBrush } from './modeling/PencilBrush.js?v=live-simplify';
+import { pencilBrush } from './modeling/PencilBrush.js?v=live-color';
 import { createCurveEditor } from './animation/CurveEditor.js?v=round-simplify';
 import { animationBrushes } from './animation/CurveSculpt.js?v=round-simplify';
 import { buildRows, groupId } from './animation/DopeRows.js';

@@ -582,6 +582,9 @@ export function brushPalette( editor, host, changed = () => {}, {
 			refresh(); changed();
 
 		};
+		// A color picker reports its change only once it closes, and a press in the view closes it too late for
+		// the stroke that starts there. So the brush follows the picker while it is open.
+		if ( type === 'color' ) input.oninput = () => { brush.color = input.value; refresh(); };
 		return [ key, input ];
 
 	} );

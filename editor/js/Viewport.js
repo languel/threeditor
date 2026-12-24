@@ -1,7 +1,7 @@
 import { isCurve } from './modeling/SculptTarget.js?v=sculpt-nearest';
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=round-simplify';
-import { transformSnapStep } from './TransformSettings.js?v=curve-sculpt';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=live-color';
+import { transformSnapStep } from './TransformSettings.js?v=live-color';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import { snapOptions } from './modeling/TransformGesture.js?v=asset-picker-glyphs';
 import { writeSceneDepth } from './SceneHelpers.js';
@@ -42,7 +42,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=round-simplify';
+import { ViewportTools } from './modeling/ViewportTools.js?v=live-color';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=asset-picker-glyphs';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
