@@ -69,7 +69,8 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 		figure.traverse( part => {
 
 			if ( ! part.material ) return;
-			part.castShadow = plain && ( part.userData.casts ??= part.castShadow );
+			part.userData.casts ??= part.castShadow;
+			part.castShadow = plain && part.userData.casts;
 			part.renderOrder = plain ? 0 : 1;
 			for ( const one of [ part.material ].flat() ) one.opacity = seen;
 

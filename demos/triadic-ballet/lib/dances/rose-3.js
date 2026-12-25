@@ -26,7 +26,7 @@ const leap = ( a, b, high = .16 ) => [ [ a - .18, a, { plie: .22 } ], [ a, ( a +
 const patter = ( from, to, beat = .96 ) => Array.from( { length: Math.floor( ( to - from ) / beat ) }, ( _, i ) => { const side = i % 2 ? 'L' : 'R', t = from + i * beat; return [ ...out( side, i % 4 < 2 ? CROSS : SIDE, t, t + beat * .5, .2 ), [ t, t + .3, { tilt: i % 2 ? - 3 : 3, lean: i % 2 ? - 2 : 2 } ] ]; } ).flat();
 
 const OPEN = { ur: 50, us: 6, fr: 56, fs: 10, hr: 72, hs: 10, palm: 0 }, SPREAD = { ur: 64, us: 6, fr: 72, fs: 10, hr: 84, hs: 10, palm: 0 }, DOWN = { ur: 28, us: 6, fr: 32, fs: 22, hr: 40, hs: 26, palm: 0 };
-const PLATES = { ur: 48, us: 4, fr: 44, fs: 12, hr: 44, hs: 12, palm: 78 }, PLATES_WIDE = { ur: 60, us: 4, fr: 70, fs: 14, hr: 80, hs: 16, palm: - 65 }, PLATES_UP = { ur: 58, us: 26, fr: 118, fs: 44, hr: 132, hs: 48, palm: - 62 };
+const PLATES = { ur: 45, us: 6, fr: 37, fs: 16, hr: 37, hs: 16, palm: 78 }, PLATES_WIDE = { ur: 60, us: 4, fr: 70, fs: 14, hr: 80, hs: 16, palm: - 65 }, PLATES_UP = { ur: 58, us: 26, fr: 118, fs: 44, hr: 132, hs: 48, palm: - 62 };
 // The clubs stand up from the fists: apart, before him, crossed.
 const CLUBS = { ur: 44, us: 12, fr: 72, fs: 22, hr: 84, hs: 22, palm: - 74 }, CLUBS_UP = { ur: 48, us: 26, fr: 112, fs: 44, hr: 112, hs: 48, palm: - 80 }, CLUBS_FRONT = { ur: 34, us: 50, fr: 82, fs: 84, hr: 86, hs: 84, palm: - 92 }, BEAT = { ur: 30, us: 48, fr: 104, fs: 82, hr: 112, hs: 82, palm: - 84 };
 // Crossed before him, one behind the other.

@@ -796,7 +796,7 @@ function fringe( c, m ) {
 		// down at the top of a rise and sinks under them;
 		// and they trail behind the turn.
 		const flown = Math.max( 0, swing( push, time, { frequency: 1.5, damping: .35 } ) ), trail = swing( speed, time, { frequency: 1.4, damping: .2 } ) - speed( time );
-		const out = Math.atan( .5 * flown ), drag = Math.max( - .5, Math.min( .5, trail * .09 ) );
+		const out = Math.atan( .8 * flown ), drag = Math.max( - .5, Math.min( .5, trail * .09 ) );
 		for ( let i = 0; i < n; i ++ ) {
 
 			const a = i / n * TAU, uneven = Math.sin( i * 12.9898 ) * 43758.5453 % 1, k = .88 + .24 * Math.abs( uneven );

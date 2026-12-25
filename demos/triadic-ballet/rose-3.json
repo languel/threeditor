@@ -1182,12 +1182,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
@@ -1312,12 +1312,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
@@ -1681,12 +1681,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
@@ -1811,12 +1811,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
@@ -2180,12 +2180,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -2310,12 +2310,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -2679,12 +2679,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
@@ -2809,12 +2809,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
@@ -3178,12 +3178,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -3308,12 +3308,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -3677,12 +3677,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
@@ -3807,12 +3807,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
@@ -4640,12 +4640,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
@@ -4780,12 +4780,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 48,
+											"value": 45,
 											"interpolation": "sine"
 										},
 										{
@@ -5149,12 +5149,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
@@ -5289,12 +5289,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 4,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
@@ -5658,12 +5658,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -5798,12 +5798,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -6167,12 +6167,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
@@ -6307,12 +6307,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
@@ -6676,12 +6676,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -6816,12 +6816,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 44,
+											"value": 37,
 											"interpolation": "sine"
 										},
 										{
@@ -7185,12 +7185,12 @@
 										},
 										{
 											"time": 5.92,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
@@ -7325,12 +7325,12 @@
 										},
 										{
 											"time": 23.02,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{
 											"time": 23.32,
-											"value": 12,
+											"value": 16,
 											"interpolation": "sine"
 										},
 										{

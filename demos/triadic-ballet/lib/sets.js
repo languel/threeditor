@@ -429,9 +429,9 @@ SETS.climb = {
 SETS.halves = {
 	...SETS.night, build() {},
 	light: {
-		key: { at: [ - 4.8, 2.1, .75 ], to: [ .15, 1.15, 0 ], power: 130, angle: .4, colour: '#f3f1dc' },
-		fill: { at: [ 4.8, 2.1, .9 ], to: [ .15, 1.15, 0 ], power: 125, angle: .4, colour: '#fff0dc' },
-		rim: { at: [ - 1.2, 3.4, 5 ], to: [ .15, 1.2, 0 ], power: 9, angle: .4, colour: '#e8ecff' },
+		key: { at: [ - 4.8, 2.1, .75 ], to: [ .15, 1.15, 0 ], power: 130, angle: .4, colour: '#f3f1dc', shadow: 0 },
+		fill: { at: [ 4.8, 2.1, .9 ], to: [ .15, 1.15, 0 ], power: 125, angle: .4, colour: '#fff0dc', shadow: 0 },
+		rim: { at: [ - 1.2, 3.4, 5 ], to: [ .15, 1.2, 0 ], power: 9, angle: .4, colour: '#e8ecff', shadow: 0 },
 		hemisphere: [ '#3a3a48', '#0a0506', .04 ], environment: .22
 	}
 };
@@ -551,12 +551,13 @@ export class Lights extends Group {
 		const { light } = set;
 		for ( const lamp of [ 'key', 'fill', 'rim' ] ) {
 
-			const { at, to, power, angle, colour, soft = 5 } = light[ lamp ], spot = this.lamps[ lamp ];
+			const { at, to, power, angle, colour, soft = 5, shadow = 1 } = light[ lamp ], spot = this.lamps[ lamp ];
 			spot.position.set( ...at );
 			spot.target.position.set( ...to );
 			spot.intensity = this.power[ lamp ] = power;
 			spot.angle = angle;
 			spot.shadow.radius = soft;
+			spot.shadow.intensity = shadow;
 			spot.color.set( colour );
 
 		}
