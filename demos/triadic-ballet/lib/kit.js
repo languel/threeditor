@@ -1,9 +1,7 @@
 // The workshop: ways of making costume parts and hanging them on a figure. Every measurement is in metres.
 
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DataTexture, Group, LatheGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
-import { materials as M } from './materials.js';
-import { facePaint, handGeometry, headGeometry, shoeGeometry } from './people.js';
-import { Dancer } from './dancer.js';
+import { Dancer, dressed } from './dancer.js';
 import { Tube, profile } from './tube.js';
 
 export { profile };
@@ -104,75 +102,8 @@ export class Costume extends Group {
 
 	}
 
-	head( { paint, scale = 1, hidden = false, skin } = {} ) {
-
-		const head = this.on( 'head', new Mesh( headGeometry(), M.skin( { map: facePaint( { ...paint, ...( skin ? { skin } : {} ) } ) } ) ) );
-		head.scale.setScalar( scale );
-		head.visible = ! hidden;
-		return head;
-
-	}
-
-	hands( kind, material, sides = [ 'L', 'R' ], scale = 1 ) {
-
-		return sides.map( side => {
-
-			const hand = this.on( side + 'wrist', new Mesh( handGeometry( kind, side ), material ) );
-			hand.scale.setScalar( scale );
-			return hand;
-
-		} );
-
-	}
-
-	shoes( kind, left, right = left ) {
-
-		const { ankle, foot } = this.figure.size;
-		return [ [ 'L', left ], [ 'R', right ] ].map( ( [ side, material ] ) => this.on( side + 'ankle', new Mesh( shoeGeometry( kind, ankle, foot ), material ) ) );
-
-	}
-
-	// Tights: hip to ankle, with the shape of a dancer's leg.
-	legs( material, { full = 1, start, end = .985, thigh = .078, knee = .053, calf = .053, ankle = .034, colour } = {} ) {
-
-		const shape = profile( [ [ 0, thigh * 1.06 ], [ .12, thigh * 1.04 ], [ .3, thigh * .86 ], [ .5, knee ], [ .57, knee * .93 ], [ .68, calf ], [ .8, calf * .82 ], [ .93, ankle ], [ 1, ankle * 1.04 ] ].map( ( [ s, r ] ) => [ s, r * full ] ) );
-		const { size } = this.figure, top = start ?? - thigh * .8 / ( size.thigh + size.shin );
-		return [ 'L', 'R' ].map( side => this.tube( [ side + 'hip', side + 'knee', side + 'ankle' ], {
-			material, start: top, end, colour, rings: 52, fillet: .06, dome: top < 0,
-			shape: ( s, a ) => { const r = domed( shape, s, top ), back = Math.max( 0, - Math.sin( a ) ); return [ r * .97, r * ( 1 + ( s > .55 ? .16 * back * Math.exp( - ( ( ( s - .68 ) / .1 ) ** 2 ) ) : 0 ) ), s > .55 ? - .004 : 0 ]; }
-		} ) );
-
-	}
-
-	arms( material, { upper = .046, elbow = .036, fore = .037, wrist = .0245, end = 1.0, colour, fillet = .05, rings = 44, shape, yoke = false } = {} ) {
-
-		const { size } = this.figure, start = - upper / ( size.upperArm + size.foreArm );
-		const along = shape ?? profile( [ [ 0, upper ], [ .1, upper * 1.08 ], [ .3, upper ], [ .53, elbow ], [ .66, fore ], [ .85, ( fore + wrist ) / 2 ], [ 1, wrist ] ] );
-		// In a leotard the shoulder slopes from the neck into the arm without a seam; a number for yoke says how far out it begins, for an open neck.
-		if ( yoke ) for ( const side of [ 'L', 'R' ] ) this.tube( [ 'neck', side + 'shoulder', side + 'elbow' ], { material, start: yoke === true ? .04 : yoke, end: .8, rings: 34, fillet: .085, dome: true,
-			shape: profile( [ [ 0, upper * .62 ], [ .2, upper * .86 ], [ .38, upper * 1.05 ], [ .55, upper * 1.05 ], [ .7, upper * 1.0 ], [ .8, upper * .8 ] ] ) } );
-		// The top of the sleeve closes over the shoulder in a dome.
-		const round = s => domed( along, s, start );
-		return [ 'L', 'R' ].map( side => this.tube( [ side + 'shoulder', side + 'elbow', side + 'wrist' ], { material, start, end, colour, rings, fillet, dome: true, shape: round } ) );
-
-	}
-
-	// The trunk in a leotard, from the crotch to the neck: [ place, across, deep, forward ] rows.
-	trunk( material, { rows, colour, start = 0, end = 1, rings = 48 } = {} ) {
-
-		const [ across, deep, forward ] = [ 1, 2, 3 ].map( k => profile( rows.map( row => [ row[ 0 ], row[ k ] ?? 0 ] ) ) );
-		return this.tube( [ 'neck', 'chest', 'waist', 'hips', 'crotch' ], { material, colour, start, end, rings, sides: 40, fillet: .07, shape: s => [ across( s ), deep( s ), forward( s ) ] } );
-
-	}
-
-	// The neck, between the head and whatever the trunk wears.
-	throat( material, radius = .052, end = .85 ) {
-
-		// Above, it starts inside the neck of the head, whose line it follows down and back into the trunk.
-		const back = profile( [ [ 0, - .034 ], [ .3, - .026 ], [ .55, - .012 ], [ 1, 0 ] ] ), wide = profile( [ [ 0, .042 ], [ .16, .046 ], [ .34, radius ], [ 1, radius * 1.12 ] ] );
-		return this.tube( [ 'head', 'neck', 'chest' ], { material: typeof material === 'string' ? M.skin( { color: material } ) : material, start: 0, end, rings: 24, sides: 32, fillet: .04, shape: s => [ wide( s ), wide( s ), back( s ) ] } );
-
-	}
+	// The same in the usual garments; see dressed.
+	dress( who, outfit, options ) { return this.dancer( { who, garments: dressed( who, outfit ), ...options } ); }
 
 	update( time, state ) {
 

@@ -19,12 +19,13 @@ float grainAt( vec3 p, vec3 scale ) {
 
 // grain: size of the unevenness in metres (or [ x, y, z ] for brushed and woven surfaces), bump: its depth in metres,
 // stain: how much the colour varies, wear: how much the shine varies. pencil: how far a form darkens where it turns away from
-// the eye, with the grain of a soft pencil, as Schlemmer shades every figure on his plan of 1926.
-export function surface( parameters, { grain = .003, bump = 0, wave = .05, waves = 0, stain = .04, wear = .08, pencil = .4 } = {} ) {
+// the eye, with the grain of a soft pencil, as Schlemmer shades every figure on his plan of 1926. wash: how much water is in
+// the colour, so that it stays as quiet under the lamps as his watercolours are.
+export function surface( parameters, { grain = .003, bump = 0, wave = .05, waves = 0, stain = .04, wear = .08, pencil = .4, wash = 0 } = {} ) {
 
 	const material = new MeshPhysicalMaterial( parameters );
 	const fine = ( Array.isArray( grain ) ? grain : [ grain, grain, grain ] ).map( size => ( 1 / size ).toFixed( 3 ) ).join();
-	const [ BUMP, WAVE, WAVES, STAIN, WEAR, PENCIL ] = [ bump, 1 / wave, waves, stain, wear, pencil ].map( value => value.toFixed( 6 ) );
+	const [ BUMP, WAVE, WAVES, STAIN, WEAR, PENCIL, WASH ] = [ bump, 1 / wave, waves, stain, wear, pencil, wash ].map( value => value.toFixed( 6 ) );
 	material.onBeforeCompile = shader => {
 
 		shader.vertexShader = shader.vertexShader
@@ -39,6 +40,7 @@ vGrain = position;
 			.replace( '#include <common>', '#include <common>\n' + NOISE )
 			.replace( '#include <color_fragment>', `#include <color_fragment>
 float grainFine = grainAt( vGrain, vec3( ${ fine } ) ), grainWide = grainNoise( vGrain * ${ WAVE } ) - .5, grainMid = grainNoise( vGrain * ${ WAVE } * 4.3 + 7. ) - .5;
+diffuseColor.rgb = mix( diffuseColor.rgb, vec3( dot( diffuseColor.rgb, vec3( .3, .55, .15 ) ) ) * vec3( 1.06, 1., .9 ), ${ WASH } );
 diffuseColor.rgb *= 1. + ${ STAIN } * ( grainWide * 1.4 + grainMid * .9 + grainFine * 1.2 );` )
 			.replace( '#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 roughnessFactor = clamp( roughnessFactor + ${ WEAR } * ( grainMid * 1.6 + grainFine ), .03, 1. );` )
@@ -58,7 +60,7 @@ roughnessFactor = clamp( roughnessFactor + ${ WEAR } * ( grainMid * 1.6 + grainF
 #include <opaque_fragment>` );
 
 	};
-	material.customProgramCacheKey = () => [ 'triadic', fine, BUMP, WAVE, WAVES, STAIN, WEAR, PENCIL ].join( '|' );
+	material.customProgramCacheKey = () => [ 'triadic', fine, BUMP, WAVE, WAVES, STAIN, WEAR, PENCIL, WASH ].join( '|' );
 	return material;
 
 }
@@ -69,15 +71,15 @@ const limb = material => { ( material.defines ??= {} ).GRAIN_ATTRIBUTE = ''; ret
 
 export const materials = {
 	// Tricot over padding, felt and tights: no shine of its own, a soft edge against the light.
-	cloth: ( colour, more ) => surface( { ...ink( colour ), roughness: .92, sheen: .5, sheenRoughness: .6, sheenColor: new Color( .32, .32, .32 ), side: DoubleSide, ...more }, { grain: [ .0016, .0022, .0016 ], bump: .00022, waves: .0014, stain: .05 } ),
+	cloth: ( colour, more ) => surface( { ...ink( colour ), roughness: .92, sheen: .5, sheenRoughness: .6, sheenColor: new Color( .32, .32, .32 ), side: DoubleSide, ...more }, { grain: [ .0013, .0019, .0013 ], bump: .00014, waves: .0009, stain: .09, wear: .1, pencil: .62, wash: .24 } ),
 	// The same for soft limbs, whose grain has to stay with the cloth.
 	sleeve: ( colour, more ) => limb( materials.cloth( colour, more ) ),
 	// Painted papier-mache and wood: satin, with the hand of the maker in it.
-	painted: ( colour, more ) => surface( { ...ink( colour ), roughness: .5, clearcoat: .15, clearcoatRoughness: .4, side: DoubleSide, ...more }, { grain: .006, bump: .0001, waves: .0008, stain: .035, wear: .12 } ),
-	// Lacquer over a hard form: colour under a clear, slightly wavy skin.
-	lacquer: ( colour, more ) => surface( { ...ink( colour ), roughness: .34, clearcoat: 1, clearcoatRoughness: .07, side: DoubleSide, ...more }, { grain: .01, bump: 0, waves: .0004, stain: .025, wear: .05 } ),
+	painted: ( colour, more ) => surface( { ...ink( colour ), roughness: .6, sheen: .2, sheenRoughness: .5, side: DoubleSide, ...more }, { grain: .006, bump: .00012, waves: .0007, stain: .1, wear: .16, pencil: .62, wash: .24 } ),
+	// Papier-mache painted and waxed: a broad soft shine, never the hard dot of light that plastic has.
+	lacquer: ( colour, more ) => surface( { ...ink( colour ), roughness: .5, clearcoat: .22, clearcoatRoughness: .42, side: DoubleSide, ...more }, { grain: .005, bump: .00008, waves: .0006, stain: .1, wear: .16, pencil: .66, wash: .2 } ),
 	// Bronzed or silvered papier-mache and beaten metal.
-	metal: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .33, side: DoubleSide, ...more }, { grain: .02, bump: 0, wave: .07, waves: .00035, stain: .04, wear: .06 } ),
+	metal: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .42, side: DoubleSide, ...more }, { grain: .006, bump: .00005, wave: .06, waves: .0005, stain: .07, wear: .07, pencil: .5 } ),
 	wire: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .28, ...more }, { grain: .02, stain: .06, wear: .1 } ),
 	leather: ( colour, more ) => surface( { ...ink( colour ), roughness: .6, sheen: .2, side: DoubleSide, ...more }, { grain: .004, bump: .0001, waves: .0006, stain: .06 } ),
 	skin: more => surface( { roughness: .55, sheen: .25, sheenRoughness: .5, sheenColor: new Color( .4, .3, .28 ), ...more }, { grain: .002, bump: .00003, stain: .03, wear: .1 } ),

@@ -84,6 +84,8 @@ The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, f
 | Golden Spheres | One is in the [gallery photograph](https://commons.wikimedia.org/wiki/File:Triadisches_Ballett_by_Oskar_Schlemmer_-_Staatsgalerie_-_Stuttgart_-_Germany_2017.jpg) | Golden ball for a trunk, no arms, brim with cords, tall hat | What the legs look like under the cords |
 | The Abstract One | Black, white and red with a metallic disc on the 1926 plan. In the gallery photograph | Split head, half a silver chest, one great white leg, bell with dagger, club | The back |
 
+The middle column describes the film. Where ours follows the plan of 1926 instead, [section 5](#5-where-the-reel-differs-from-the-film) says so.
+
 The bodies underneath, the joint limits each costume imposes, and all surface finishes are inferred.
 
 **Where they come from and what survives.** Schlemmer made them with his brother Carl, called Casca. He describes [padded cloth and stiff papier-mâché](https://www.bauhaus-bookshelf.org/bauhaus-book-4-oskar-schlemmer-theater-at-the-bauhaus-pdf-1926.html) with coloured or metallic coating (documented). [Theater Fuchs](https://theaterfuchs.de/ueber-die-figuren-des-triadischen-balletts/) reports that six costumes stayed with Schlemmer when they were divided in 1923 and that he rebuilt six more. The Burgers' share is reported [destroyed in 1944](https://www.seeingdance.com/the-triadic-ballet-220928/). Seven costumes and two head masks are in Stuttgart. The museum sizes do not say whether stands are included.
@@ -128,7 +130,18 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
 - The six costumes of dances 3, 5, 6 and 7 are only as good as one soft film allows: we found no museum picture of any of them.
 - Skin, cloth and paint are cleaner and more even than on film. There is no grain, fading or lens softness.
 - Faces are masks or simplified faces, not likenesses of the dancers.
-- **The Dancer in White is the first figure with a whole dancer's body**, made from a statistical body model and nobody's likeness. Her face is painted as Schlemmer draws faces on the 1926 plan: white, thin straight brows, one running on into the line of the nose, a small mouth. She also follows the plan where the film's costume differs. The other sixteen designs still have the older, simpler bodies.
+- **All dancers have whole bodies**, made from a statistical body model and nobody's likeness. Faces are painted as Schlemmer draws them on the 1926 plan: white (ochre for the Cylinder Man and the Golden Spheres, silver for the Disc Dancers), thin straight brows, one running on into the line of the nose, a small mouth.
+- **The costumes follow Schlemmer's coloured plan of 1926** (Harvard Art Museums, BR50.428) wherever it differs from the film, and the movement follows the film. From the plan, and not in the film:
+  - Round Skirt: grey bodice, bare arms, cream, ochre and rose rings, blue cap with an orange brim and a red ball.
+  - Cylinder Man: ochre head with a red ball, orange trousers. Ball Skirt: cream instead of pink, cap with a bow, ribbon at the neck.
+  - Ball Hands: matt grey mask with outlined eyes, dark and rust-coloured dots. On the plan the small balls stand above the great ones; ours keep the film's place.
+  - Patchwork Dancer: red, white and blue, a heart for a breast, a jester's cap with two horns, yellow hands.
+  - The duet: a bodice of scales, a headdress like a star and a skirt of long pointed folds for her; a wrapped suit, a snail-shell turban and discs over the ears for him. The plan leaves both nearly uncoloured. The pale green is the film's.
+  - Clubs and Cymbals: rings in blue, red, yellow, orange and cream; a flat black hat stacked with rings.
+  - Spiral: short sleeves, striped cuffs, light rings. Wire Figure: a painted face instead of an egg mask. Golden Spheres: white collar, pale dome under the ball. Their hands, which the plan shows at the sides of the ball, are missing.
+  - The Abstract One: a silver disc with a spiral on the breast, black dots on the white leg, a blue and white bell.
+  - The Diver keeps the film's form.
+- Hidden or unclear on the plan, so invented: all backs, the order of most stripes and panels, hair under the small hats, and how a flat drawing turns into a form.
 - Her breath, the moment by which hand follows arm, the eyes that go ahead of the head and the weight that moves over the standing leg are ours. The film is too soft to read them from (invented).
 - The duet's figures and the Golden Spheres' hats and trousers are approximations. So is which foot the Round Skirt steps on in her turns.
 - Hands are simple. Fingers do not move separately; the Dancer in White holds hers in one soft shape.

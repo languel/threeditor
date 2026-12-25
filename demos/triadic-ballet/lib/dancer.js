@@ -5,7 +5,7 @@
 //
 // A garment is only a line on the body: cover( point ) says how far a place is from its edge in metres, less than 0 inside.
 
-import { Bone, BufferAttribute, BufferGeometry, Group, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
+import { Color, Bone, BufferAttribute, BufferGeometry, Group, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import { dancerMaterials } from './paint.js';
 
 const RAD = Math.PI / 180, FORWARD = new Vector3( 0, 0, 1 ), DOWN = new Vector3( 0, - 1, 0 );
@@ -177,8 +177,9 @@ const twistOf = ( q, axis ) => { let a = 2 * Math.atan2( q.x * axis.x + q.y * ax
 
 export class Dancer extends Group {
 
-	// garments: up to four of { cover, colour, rough, thick }, each over the last one. paint: see paint.js.
-	constructor( figure, { who = 'woman', garments = [], hands = 'soft', skin, paint, hide } = {} ) {
+	// garments: up to eight of { cover, colour or [ left, right ], rough, thick }, each over the last one; dressed( ) makes the usual ones.
+	// headless: a mask stands in place of the head. paint: see paint.js.
+	constructor( figure, { who = 'woman', garments = [], hands = 'soft', skin, paint, hide, headless = false } = {} ) {
 
 		super();
 		this.name = 'Dancer';
@@ -192,7 +193,7 @@ export class Dancer extends Group {
 		this.places = NAMES.map( () => new Vector3() );
 		this.measure();
 
-		const { position, normal } = body, placed = position.slice(), edge = new Float32Array( COUNT * 4 ).fill( 1 ), point = {};
+		const { position, normal } = body, placed = position.slice(), edges = [ 0, 1 ].map( () => new Float32Array( COUNT * 4 ).fill( 1 ) ), point = {};
 		const { left_arm: S, left_elbow: E, left_hand: H, left_foot: A, left_toe_base: T } = body.joints, upper = S.distanceTo( E ), fore = E.distanceTo( H );
 		for ( let i = 0; i < COUNT; i ++ ) {
 
@@ -203,11 +204,11 @@ export class Dancer extends Group {
 			const first = _b.copy( _a ).sub( S ).dot( _c.copy( E ).sub( S ).normalize() ), second = upper + _b.copy( _a ).sub( E ).dot( _c.copy( H ).sub( E ).normalize() ), third = upper + fore + _b.copy( _a ).sub( H ).dot( _c.copy( H ).sub( E ).normalize() );
 			Object.assign( point, { x, y, z, side: x > 0 ? 'L' : 'R', along: second > upper + fore ? third : second > upper ? second : first, sole: ( Math.abs( x ) - A.x ) * ( T.x - A.x ) / Math.hypot( T.x - A.x, T.z - A.z ) + ( z - A.z ) * ( T.z - A.z ) / Math.hypot( T.x - A.x, T.z - A.z ), normal: _c.fromArray( normal, i * 3 ), body } );
 			let out = 0;
-			garments.forEach( ( { cover, thick = 0 }, k ) => { const d = edge[ i * 4 + k ] = clamp( cover( point ), - .2, .2 ); out = Math.max( out, thick * ramp( .0005, - .0035, d ) ); } );
+			garments.forEach( ( { cover, thick = 0 }, k ) => { const d = edges[ k >> 2 ][ i * 4 + k % 4 ] = clamp( cover( point ), - .2, .2 ); out = Math.max( out, thick * ramp( .0005, - .0035, d ) ); } );
 			for ( let k = 0; k < 3; k ++ ) placed[ i * 3 + k ] += normal[ i * 3 + k ] * out;
 
 		}
-		const attributes = { position: [ placed, 3 ], normal: [ garments.some( one => one.thick ) ? normals( placed, FACES[ 0 ] ) : normal, 3 ], grain: [ position, 3 ], edge: [ edge, 4 ], skinIndex: [ JOINTS, 4 ], skinWeight: [ WEIGHTS, 4, true ] };
+		const attributes = { position: [ placed, 3 ], normal: [ garments.some( one => one.thick ) ? normals( placed, FACES[ 0 ] ) : normal, 3 ], grain: [ position, 3 ], edge: [ edges[ 0 ], 4 ], edge2: [ edges[ 1 ], 4 ], skinIndex: [ JOINTS, 4 ], skinWeight: [ WEIGHTS, 4, true ] };
 		const materials = dancerMaterials( body, garments, { skin, paint } );
 		this.meshes = [ 'skin', 'eye', 'cornea' ].map( ( name, k ) => {
 
@@ -215,7 +216,7 @@ export class Dancer extends Group {
 			for ( const key in attributes ) geometry.setAttribute( key, new BufferAttribute( ...attributes[ key ] ) );
 			let faces = FACES[ k ];
 			// What a costume hides altogether needs not be drawn.
-			if ( hide && ! k ) faces = faces.filter( ( _, n ) => { const t = n - n % 3; return ! [ 0, 1, 2 ].every( m => { const i = faces[ t + m ]; return hide( { x: position[ i * 3 ], y: position[ i * 3 + 1 ], z: position[ i * 3 + 2 ], arm: share.arm[ i ], leg: share.leg[ i ], head: share.head[ i ] } ); } ); } );
+			if ( ( hide || headless ) && ! k ) faces = faces.filter( ( _, n ) => { const t = n - n % 3; return ! [ 0, 1, 2 ].every( m => { const i = faces[ t + m ]; return headless && ( position[ i * 3 + 1 ] > body.joints.head.y - .055 && share.arm[ i ] < .1 || position[ i * 3 + 1 ] > body.joints.neck.y + .03 && position[ i * 3 + 2 ] > .062 ) || hide?.( { x: position[ i * 3 ], y: position[ i * 3 + 1 ], z: position[ i * 3 + 2 ], arm: share.arm[ i ], leg: share.leg[ i ], head: share.head[ i ], neck: share.neck[ i ] } ); } ); } );
 			geometry.setIndex( new BufferAttribute( faces, 1 ) );
 			if ( k ) geometry.setAttribute( 'normal', new BufferAttribute( normals( position, faces ), 3 ) );
 			if ( ! k ) { geometry.morphAttributes = { position: body.lifted.map( one => new BufferAttribute( one.shape, 3 ) ), normal: body.lifted.map( one => new BufferAttribute( one.light, 3 ) ) }; geometry.morphTargetsRelative = true; }
@@ -223,6 +224,7 @@ export class Dancer extends Group {
 			mesh.name = 'Body · ' + name;
 			mesh.castShadow = k === 0;
 			mesh.receiveShadow = k < 2;
+			if ( headless && k ) mesh.visible = false;
 			return mesh;
 
 		} );
@@ -426,5 +428,44 @@ export class Dancer extends Group {
 		}
 
 	}
+
+}
+
+// --- The wardrobe ----------------------------------------------------------
+
+// The usual garments, cut on the body: what they cover is said in metres on the body as it stands in the file.
+//   leotard: { colour, neck, to }  trunk and arms: neck is how wide the opening is, to where the sleeve ends, along the arm
+//   sleeves: { colour, from, to }  arms alone      tights: { colour, top }     gloves: { colour, from }
+//   slippers: a colour or [ left, right ]          hood: { colour, cheeks, neck, brow }: with cheeks it frames the face, with hair it covers the ears
+export function dressed( who, { leotard, sleeves, tights, gloves, slippers, hood } = {} ) {
+
+	const { marks: { eye: { centre: [ , ey, ez ] } }, joints: J } = person( who ), out = [], reach = J.left_arm.distanceTo( J.left_elbow ) + J.left_elbow.distanceTo( J.left_hand ), neckAt = J.neck.y + .035;
+	const line = points => x => { let i = 1; while ( i < points.length - 1 && x > points[ i ][ 0 ] ) i ++; const [ x0, y0 ] = points[ i - 1 ], [ x1, y1 ] = points[ i ], t = clamp( ( x - x0 ) / ( x1 - x0 ) ); return y0 + ( y1 - y0 ) * t; };
+	const throat = line( [ [ - .06, .066 ], [ - .02, .046 ], [ .035, .029 ], [ .075, .034 ], [ .105, .046 ], [ .125, .07 ] ] ), cap = line( [ [ - .06, - .112 ], [ - .03, - .1 ], [ - .012, - .06 ], [ .004, .016 ], [ .03, .028 ], [ .06, .046 ], [ .12, .07 ] ] );
+	// Hair combed over the ears, for those whose hat is small.
+	const locks = line( [ [ - .06, - .112 ], [ - .03, - .1 ], [ .0, - .082 ], [ .03, - .05 ], [ .046, - .012 ], [ .062, .03 ], [ .12, .05 ] ] );
+	const arm = ( from, to ) => p => p.arm > .25 ? Math.max( from - p.along, p.along - to ) : from < 0 ? .06 - p.arm * .24 : .2;
+	if ( tights ) out.push( { cover: p => p.arm < .5 ? p.y - ( tights.top ?? 1.0 ) : .2, colour: tights.colour, rough: tights.rough ?? .84 } );
+	if ( leotard ) { const { neck = .085, to = reach } = leotard, sleeve = arm( - 1, to ); out.push( { cover: p => p.head > .3 ? .2 : p.leg > .85 && ! leotard.legs ? .2 : Math.max( neck - Math.hypot( p.x, ( p.y - neckAt ) * 1.05, p.z + .012 ), p.y - neckAt, p.arm > .25 ? sleeve( p ) : - 1 ), colour: leotard.colour, rough: leotard.rough ?? .86 } ); }
+	if ( sleeves ) out.push( { cover: arm( sleeves.from ?? 0, sleeves.to ?? reach ), colour: sleeves.colour, rough: .84 } );
+	if ( gloves ) { const from = gloves.from ?? reach - .02; out.push( { cover: p => p.arm > .5 ? from - p.along : .2, colour: gloves.colour, rough: .72, thick: .0008 } ); }
+	if ( slippers ) out.push( { cover: p => p.foot > .02 ? p.y - throat( p.sole ) : .2, colour: slippers, rough: .55, thick: .0016 } );
+	if ( hood ) {
+
+		const { cheeks = false, neck = false, brow = 0, hair = false } = hood;
+		out.push( { cover: p => {
+
+			if ( p.head + p.neck < .4 ) return .2;
+			const up = p.y - ey, low = neck ? - 1 : ( - .118 - up ) * .9;
+			const face = cheeks ? Math.min( ( 1 - Math.hypot( p.x / .058, ( up + .022 - brow / 2 ) / ( .078 + brow / 2 ) ) ) * .058, p.z - ez + .052 ) : ( ( hair ? locks : cap )( p.z ) + brow - up ) * .8;
+			return Math.max( face, low );
+
+		}, colour: hood.colour, rough: hood.rough ?? .8, thick: .0016 } );
+
+	}
+	// The same water in the colour as in the rest of the costume; see surface.
+	const washed = colour => { const c = new Color( colour ), grey = c.r * .3 + c.g * .55 + c.b * .15; return c.lerp( new Color( grey * 1.06, grey, grey * .9 ), .24 ); };
+	for ( const one of out ) one.colour = Array.isArray( one.colour ) ? one.colour.map( washed ) : washed( one.colour );
+	return out;
 
 }

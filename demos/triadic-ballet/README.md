@@ -25,8 +25,9 @@ From the repository root, run `python3 -m http.server 5300` and open `http://loc
 | A whole dance | Its file in `lib/dances/`. The highlights show an excerpt of the same notation, so a change appears in both |
 | Arm positions the dances share | `lib/arms.js` |
 | Which pieces there are | `lib/pieces.js` |
-| A costume | `lib/costumes.js`. `measure` holds its sizes in metres |
-| The Dancer in White | `lib/figurines/white.js`. The other figures will move to files of their own like this one |
+| A costume | `lib/costumes.js`; the Dancer in White has a file of her own, `lib/figurines/white.js`. `measure` holds the sizes in metres |
+| How bodices, quilted pads and sewn-on balls are cut to the body | `lib/tailor.js` |
+| The usual garments: leotard, tights, gloves, slippers, hood or hair | `dressed` in `lib/dancer.js` |
 | What a body can do | `lib/figure.js` |
 | The dancer's body inside a costume, hands, tights and slippers | `lib/dancer.js`; stage paint in `lib/paint.js`; the shape itself comes from `tools/triadic-dancers.py` |
 | A stage or its light | `lib/sets.js` |

@@ -83,8 +83,6 @@ export const white = {
 	measure: { disc: .485, high: .1, tilt: 63, roll: - 11, pleats: 54, fold: .0105, petals: 16 },
 	figure: m => ( {
 		proportions: { ...body.proportions, height: 1.7 }, pointe: true, bodied: true, hipShare: .85,
-		// A hand is wider than a line: it keeps clear of the folds.
-		probes: [ [ 'wrist', 'fingers', 1.05, .03 ], [ 'wrist', 'fingers', .5, .045 ], [ 'wrist', 'fingers', 0, .036 ], [ 'elbow', 'wrist', .5, .044 ], [ 'elbow', 'wrist', 0, .05 ] ],
 		limits: { bend: [ - 10, 14 ], lean: [ - 10, 10 ] },
 		// The skirt is one stiff plate that stands up behind her: the arms stay before it.
 		colliders: [ { joint: 'hips', tilt: [ m.tilt, m.roll ], at: m.high, outline: [ [ 0, .02 ], [ m.disc, .02 ], [ m.disc, - .6 ], [ 0, - .6 ] ] }, { joint: 'chest', outline: [ [ 0, .17 ], [ .12, .165 ], [ .165, .08 ], [ .15, - .02 ], [ .115, - .14 ], [ 0, - .16 ] ] },

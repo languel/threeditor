@@ -18,9 +18,9 @@ export const FACE = { white: '#efeadf', lips: '#8e3b32', line: '#2a211e', shade:
 export function dancerMaterials( body, garments, { skin = '#d9b9a2', paint = {} } = {} ) {
 
 	const { eye } = body.marks, mark = paint === null ? null : { ...FACE, ...paint };
-	const map = mark && facePicture( body, mark ), inks = [ 0, 1, 2, 3 ].map( k => hex( garments[ k ]?.colour ?? '#000' ) ), count = garments.length;
+	const map = mark && facePicture( body, mark ), KINDS = [ 0, 1, 2, 3, 4, 5, 6, 7 ], tone = ( k, side ) => { const c = garments[ k ]?.colour ?? '#000'; return hex( Array.isArray( c ) ? c[ side ] : c ); }, inks = KINDS.flatMap( k => [ tone( k, 0 ), tone( k, 1 ) ] ), count = garments.length;
 	const main = surface( { color: '#ffffff', roughness: .58, sheen: .3, sheenRoughness: .5, sheenColor: hex( '#6b5f58' ) }, { grain: .0022, bump: .00004, stain: .03, wear: .08, pencil: .55 } ), before = main.onBeforeCompile;
-	const uniforms = { bodyInk: { value: hex( skin ) }, whiteness: { value: hex( mark?.white ?? '#fff' ) }, inks: { value: inks }, gloss: { value: [ 0, 1, 2, 3 ].map( k => garments[ k ]?.rough ?? .8 ) }, face: { value: map?.texture ?? null }, frame: { value: map ? new Vector3( map.left, map.low, map.size ) : new Vector3() }, eyeAt: { value: new Vector3( ...eye.centre ) }, line: { value: hex( mark?.line ?? '#000' ) } };
+	const uniforms = { bodyInk: { value: hex( skin ) }, whiteness: { value: hex( mark?.white ?? '#fff' ) }, inks: { value: inks }, gloss: { value: KINDS.map( k => garments[ k ]?.rough ?? .8 ) }, face: { value: map?.texture ?? null }, frame: { value: map ? new Vector3( map.left, map.low, map.size ) : new Vector3() }, eyeAt: { value: new Vector3( ...eye.centre ) }, line: { value: hex( mark?.line ?? '#000' ) } };
 	main.side = DoubleSide;
 	main.shadowSide = BackSide; // the lit side must not shade itself
 	main.userData.ownTextures = map ? [ map.texture ] : [];
@@ -28,8 +28,8 @@ export function dancerMaterials( body, garments, { skin = '#d9b9a2', paint = {} 
 
 		before( shader );
 		Object.assign( shader.uniforms, uniforms );
-		shader.vertexShader = shader.vertexShader.replace( '#include <common>', '#include <common>\nattribute vec4 edge; varying vec4 vEdge;' ).replace( '#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge;' );
-		shader.fragmentShader = shader.fragmentShader.replace( '#include <common>', '#include <common>\nvarying vec4 vEdge; uniform vec3 bodyInk, whiteness, inks[ 4 ], eyeAt, line, frame; uniform float gloss[ 4 ]; uniform sampler2D face; float bodyGloss = .58;' )
+		shader.vertexShader = shader.vertexShader.replace( '#include <common>', '#include <common>\nattribute vec4 edge, edge2; varying vec4 vEdge, vEdge2;' ).replace( '#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge; vEdge2 = edge2;' );
+		shader.fragmentShader = shader.fragmentShader.replace( '#include <common>', '#include <common>\nvarying vec4 vEdge, vEdge2; uniform vec3 bodyInk, whiteness, inks[ 16 ], eyeAt, line, frame; uniform float gloss[ 8 ]; uniform sampler2D face; float bodyGloss = .58;' )
 			.replace( '#include <color_fragment>', `#include <color_fragment>
 {
 	vec3 ink = bodyInk;
@@ -45,9 +45,9 @@ export function dancerMaterials( body, garments, { skin = '#d9b9a2', paint = {} 
 	// The rim of the lids, wherever they touch the eye.
 	float lid = length( vec3( abs( vGrain.x ), vGrain.yz ) - eyeAt ) - ${ eye.radius.toFixed( 5 ) }, high = smoothstep( - .004, .002, vGrain.y - eyeAt.y );
 	ink = mix( ink, line, smoothstep( mix( .0014, .0030, high ), mix( .0007, .0016, high ), lid ) * smoothstep( .0, .004, vGrain.z - eyeAt.z ) * mix( .5, .92, high ) );` : '' }
-	${ garments.map( ( _, k ) => `{ float d = vEdge[ ${ k } ], w = max( fwidth( d ), .00012 ), a = smoothstep( w * .7, - w * .7, d );
+	${ garments.map( ( _, k ) => `{ float d = vEdge${ k > 3 ? 2 : '' }[ ${ k % 4 } ], w = max( fwidth( d ), .00012 ), a = smoothstep( w * .7, - w * .7, d );
 		ink *= 1. - .30 * ( 1. - a ) * exp( - max( d, 0. ) / .0016 ); // the little shadow beside its edge
-		ink = mix( ink, inks[ ${ k } ] * ( 1. - .16 * exp( min( d, 0. ) / .0012 ) ), a ); bodyGloss = mix( bodyGloss, gloss[ ${ k } ], a ); }` ).join( '\n' ) }
+		ink = mix( ink, ( vGrain.x > 0. ? inks[ ${ k * 2 } ] : inks[ ${ k * 2 + 1 } ] ) * ( 1. - .16 * exp( min( d, 0. ) / .0012 ) ), a ); bodyGloss = mix( bodyGloss, gloss[ ${ k } ], a ); }` ).join( '\n' ) }
 	// Seen from inside, as the nostrils are, it is dark.
 	if ( ! gl_FrontFacing ) ink *= .06;
 	diffuseColor.rgb = ink;

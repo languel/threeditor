@@ -89,12 +89,14 @@ function basis( x, y, z, out ) {
 }
 
 // The balls that stand for the arm when it meets the costume: between two joints, at a place 0..1, with a radius.
+// A hand and forearm with flesh on them: they keep clear of folds and edges.
+const HAND = [ [ 'wrist', 'fingers', 1.05, .03 ], [ 'wrist', 'fingers', .5, .045 ], [ 'wrist', 'fingers', 0, .036 ], [ 'elbow', 'wrist', .5, .044 ], [ 'elbow', 'wrist', 0, .05 ] ];
 const PROBES = [ [ 'wrist', 'fingers', 1, .016 ], [ 'wrist', 'fingers', .45, .026 ], [ 'wrist', 'fingers', 0, .03 ], [ 'elbow', 'wrist', .5, .036 ], [ 'elbow', 'wrist', 0, .044 ] ];
 
 export class Figure extends Object3D {
 
 	// score: { start, end, sample( time ) => { x, z, turn, ...channels } }, turn in degrees and never wrapped.
-	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, bodied = false, colliders = [], probes = PROBES, ground = () => 0 } = {} ) {
+	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, bodied = false, colliders = [], probes = bodied ? HAND : PROBES, ground = () => 0 } = {} ) {
 
 		super();
 		const p = { ...PROPORTIONS, ...proportions }, H = p.height;

@@ -19,10 +19,12 @@ function cloud( meshes, each ) {
 	for ( const mesh of meshes ) {
 
 		mesh.updateWorldMatrix( true, false );
+		const seen = shown( mesh );
 		const { array, count } = mesh.geometry.attributes.position, copies = mesh.isInstancedMesh ? mesh.count : 1;
 		const stride = Math.max( 1, Math.floor( count * copies / 9000 ) );
 		for ( let k = 0; k < copies; k ++ ) for ( let i = 0; i < count; i += stride ) {
 
+			if ( seen && ! seen[ i ] ) continue;
 			v.fromArray( array, i * 3 );
 			if ( mesh.isSkinnedMesh ) mesh.applyBoneTransform( i, v );
 			if ( mesh.isInstancedMesh ) v.applyMatrix4( matrixAt( mesh, k ) );
@@ -31,6 +33,16 @@ function cloud( meshes, each ) {
 		}
 
 	}
+
+}
+// What a costume hides of the dancer's body has points, but no surface.
+const surfaces = new WeakMap();
+function shown( mesh ) {
+
+	const { geometry } = mesh;
+	if ( ! mesh.isSkinnedMesh || ! geometry.index ) return null;
+	if ( ! surfaces.has( geometry ) ) { const used = new Uint8Array( geometry.attributes.position.count ); for ( const i of geometry.index.array ) used[ i ] = 1; surfaces.set( geometry, used ); }
+	return surfaces.get( geometry );
 
 }
 const matrices = new WeakMap();
