@@ -117,6 +117,8 @@ export default {
 | `words( source, from )` | The words to offer at that place in the text. |
 | `templates` | `[ { label, section, script } ]` for **Add Component**. `script()` returns the new script. |
 
+In both halves, `ctx.scriptText( script, values )` gives the text of a script with the values that its fields have now: `{ source, values, place }`. `place( position )` finds a position of that text in the script as written.
+
 The result has `refresh()`, for when the status or marks changed, and `remove()`.
 
 `editor.timeline.addMusic( song )` puts music on the timeline, which then plays, loops and scrubs it. `song` has `name`, `duration`, `loop`, `tempo`, `follow( time, playing )`, called on every frame, and `error()`, the seconds its sound is ahead, or `undefined`. The timeline steers by it so that picture and sound stay together. `editor.timeline.meter` is the tempo and time signature in use.
@@ -305,6 +307,7 @@ Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses,
 3. Press play in the Script panel, or **Cmd/Ctrl+Enter**. **Cmd/Ctrl+.** pauses, and again goes back to the beginning.
 
 - **Editing:** the code has Walzer's colors, with a hue for each track, and notes light up as they sound. An edit takes over at the next bar. While the code has an error, the last good version keeps playing.
+- **Controls:** a constant with a range in a comment, such as `const gain = .6; /* 0..1 */`, gets a field in Properties. Changing it takes over at the next bar. Right-click it for **Assign MIDI Control…**.
 - **Timeline:** a song lies on the timeline as a bar. It plays, pauses, loops and scrubs with everything else, and the timeline shows bars and beats. The timeline takes its tempo from the song until you type one, and then the song follows.
 - **Properties → Add-ons → Walzer:** **Intensity** brings in the layers that a song sets for it, and **Volume** sets the level. Both can be keyed.
 - **Play and published pages:** songs play there too, with a play button in the control stack. Browsers allow sound only after a click or a key press.

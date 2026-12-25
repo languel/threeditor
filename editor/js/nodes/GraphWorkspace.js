@@ -1,4 +1,4 @@
-import { comboFromEvent } from '../Keymap.js?v=launch';
+import { comboFromEvent } from '../Keymap.js?v=midiparams';
 
 export function bindGraphHistory( editor, panel ) {
 

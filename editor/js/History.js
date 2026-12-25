@@ -1,4 +1,4 @@
-import * as Commands from './commands/Commands.js?v=user-data-section-2';
+import * as Commands from './commands/Commands.js?v=midiparams';
 import { appAlert } from './AppDialog.js?v=app-dialogs-2';
 
 class History {

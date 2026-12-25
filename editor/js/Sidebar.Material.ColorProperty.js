@@ -1,8 +1,8 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=launch';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
 import { UIColor, UINumber, UIRow, UIText } from './libs/ui.js';
 import { SetMaterialColorCommand } from './commands/SetMaterialColorCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 
 function SidebarMaterialColorProperty( editor, property, name ) {
 

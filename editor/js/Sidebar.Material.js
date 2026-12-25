@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=launch';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
 import * as THREE from 'three';
 
 import { UIButton, UIDiv, UIInput, UIPanel, UIRow, UISelect, UISpan, UIText, UITextArea } from './libs/ui.js';
@@ -7,17 +7,17 @@ import { createUserDataSection } from './UserDataSection.js';
 import { createCustomShaderMaterial, createStockMaterialLook, groupLookSlots, loadStockLookBase,
 	stockMaterialLooks, upgradeStockMaterialLook } from './StockMaterialLooks.js?v=look-controls';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { SetMaterialCommand } from './commands/SetMaterialCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 
-import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=launch';
-import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=launch';
-import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=launch';
-import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=launch';
-import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=launch';
+import { SidebarMaterialBooleanProperty } from './Sidebar.Material.BooleanProperty.js?v=midiparams';
+import { SidebarMaterialColorProperty } from './Sidebar.Material.ColorProperty.js?v=midiparams';
+import { SidebarMaterialConstantProperty } from './Sidebar.Material.ConstantProperty.js?v=midiparams';
+import { SidebarMaterialMapProperty } from './Sidebar.Material.MapProperty.js?v=midiparams';
+import { SidebarMaterialNumberProperty } from './Sidebar.Material.NumberProperty.js?v=midiparams';
 import { SidebarMaterialProgram } from './Sidebar.Material.Program.js';
-import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=launch';
+import { SidebarMaterialUniforms } from './Sidebar.Material.Uniforms.js?v=midiparams';
 
 function SidebarMaterial( editor ) {
 

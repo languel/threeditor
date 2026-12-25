@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { parameterBinding } from '../streams/ParameterRoutes.js';
 import { TimelineRuntime } from '../animation/TimelineRuntime.js';
 import { timelineData, timelineEnd } from '../animation/TimelineData.js';
 import { createCameraController } from '../camera/CameraController.js';
@@ -216,7 +217,7 @@ export class Engine {
 			console.error( error.message || error, error.stack || '' );
 
 		}
-		this.streams.tick( this.scene );
+		this.streams.tick( this.scene, target => parameterBinding( this.timeline.context, target ) );
 		this.physics?.advanceTo( time, 8 );
 		this.controller?.update( time - previous );
 		for ( const system of [ ...this.systems ] ) system.update?.( this, time, time - previous );
@@ -235,7 +236,7 @@ export class Engine {
 		this.scripts.dispatch( 'update', { time: time * 1000, delta: Math.max( 0, time - this.lastSeek ) * 1000 } );
 		this.logic.tick( time, Math.max( 0, time - this.lastSeek ) );
 		this.lastSeek = this.time = time;
-		this.streams.tick( this.scene );
+		this.streams.tick( this.scene, target => parameterBinding( this.timeline.context, target ) );
 		this.physics?.advanceTo( time );
 		for ( const system of [ ...this.systems ] ) system.seek?.( this, time );
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { isVisible } from '../../../engine/scene/ObjectRestrictions.js';
-import { modifierSource } from './Modifiers.js?v=user-data-section-2';
+import { modifierSource } from './Modifiers.js?v=midiparams';
 
 // What the Sculpt brush works on in Object Mode: the curve or mesh nearest the pointer, selected or not.
 

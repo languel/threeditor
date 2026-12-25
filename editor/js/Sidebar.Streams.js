@@ -1,6 +1,6 @@
 import { createTopicPicker, streamTopicLabel } from './streams/TopicPicker.js';
 import { drawStreamPreview } from './streams/LandmarkPreview.js';
-import { isInputAsset, isMovingAsset, isStillInput } from './assets/AssetController.js?v=picker-stay';
+import { isInputAsset, isMovingAsset, isStillInput } from './assets/AssetController.js?v=midiparams';
 import { fileKind } from './assets/AssetLibrary.js';
 import { openAssetBrowser, textureEntries } from './AssetBrowser.js';
 import { scriptParams } from '../../engine/scripting/ScriptParams.js';
@@ -655,7 +655,7 @@ function SidebarStreams( editor ) {
 	const fallback = topicInput( routes, 'Preview fallback', true );
 	const kind = select( routes, 'Destination', [
 		[ 'object', 'Scene object' ], [ 'param', 'Script parameter' ], [ 'morph', 'Morph target' ],
-		[ 'scene', 'Scene property' ], [ 'serial', 'Serial line' ], [ 'topic', 'Mapped topic' ],
+		[ 'scene', 'Scene property' ], [ 'parameter', 'Any parameter' ], [ 'serial', 'Serial line' ], [ 'topic', 'Mapped topic' ],
 		[ 'midi.cc', 'MIDI CC' ], [ 'midi.note', 'MIDI note' ]
 	] );
 	const object = select( routes, 'Object', [] );
@@ -803,7 +803,8 @@ function SidebarStreams( editor ) {
 		list.replaceChildren();
 		getRoutes().forEach( ( route, index ) => {
 
-			const targetLabel = route.target.param || route.target.morph || route.target.property || route.target.topic || route.target.kind;
+			const parameter = route.target.parameter, owner = parameter && editor.timeline?.context.object( parameter.object );
+			const targetLabel = parameter ? ( owner?.name || owner?.type || 'Missing object' ) + ' · ' + ( parameter.label || parameter.property ) + ( Number.isInteger( parameter.component ) ? '.' + 'xyzw'[ parameter.component ] : '' ) : route.target.param || route.target.morph || route.target.property || route.target.topic || route.target.kind;
 			const label = streamTopicLabel( route.source, sourceName ) + ' → ' + targetLabel;
 			const row = button( list, label, () => {
 
@@ -978,6 +979,13 @@ function SidebarStreams( editor ) {
 		} else if ( target.kind === 'scene' ) {
 
 			target.property = sceneProperty.value;
+
+		} else if ( target.kind === 'parameter' ) {
+
+			// The parameter itself is chosen in its own right-click menu.
+			const { target: kept } = getRoutes()[ editing ] ?? {};
+			if ( kept?.kind !== 'parameter' ) throw new Error( 'Right-click a parameter and choose Assign MIDI Control…' );
+			Object.assign( target, kept );
 
 		} else if ( target.kind === 'serial' ) target.key = key.value.trim();
 		else if ( target.kind === 'topic' ) {

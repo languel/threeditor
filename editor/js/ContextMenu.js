@@ -1,13 +1,13 @@
 import { extraTransformPivots, transformPivots } from './TransformOptions.js?v=pivots-1';
-import { originActions } from './modeling/OriginActions.js?v=user-data-section-2';
-import { outlineActions, simplifyActions } from './modeling/OutlineActions.js?v=round-simplify';
-import { formatCombo } from './Keymap.js?v=launch';
-import { changeParent } from './ObjectParenting.js?v=user-data-section-2';
+import { originActions } from './modeling/OriginActions.js?v=midiparams';
+import { outlineActions, simplifyActions } from './modeling/OutlineActions.js?v=midiparams';
+import { formatCombo } from './Keymap.js?v=midiparams';
+import { changeParent } from './ObjectParenting.js?v=midiparams';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=midiparams';
 import { boneCollectionTree } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection } from './rigging/BoneCollectionTools.js';
-import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=adjust-panel';
+import { canRunMeshOperation, meshOperationActions } from './modeling/MeshOperations.js?v=midiparams';
 
 function ContextMenu( editor, viewport ) {
 

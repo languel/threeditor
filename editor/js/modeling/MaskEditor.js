@@ -10,7 +10,7 @@ import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePo
 import { createBrushColorSampler } from './BrushColorSampler.js?v=launch';
 import { modelButton, modelField } from './ModelControls.js?v=launch';
 import { applyProjectionMask, maskFromOutline, maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
+import { canEditLightMask, setLightMask } from './LightMask.js?v=midiparams';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';

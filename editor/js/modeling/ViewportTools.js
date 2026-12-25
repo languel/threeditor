@@ -1,7 +1,7 @@
 import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=launch';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { curveUnder } from './SculptTarget.js?v=sculpt-nearest';
-import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=motion-curves';
+import { curveUnder } from './SculptTarget.js?v=midiparams';
+import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=midiparams';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
 import { icon } from '../Glyphs.js?v=launch';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
@@ -10,19 +10,19 @@ import { grainOpacity } from './PencilGrain.js?v=texture-projection';
 import { TexturePaintStroke } from './TexturePaint.js?v=launch';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanView } from '../ViewportShading.js?v=overlays';
-import { formatCombo } from '../Keymap.js?v=launch';
+import { formatCombo } from '../Keymap.js?v=midiparams';
 import { modelButton, modelField } from './ModelControls.js?v=launch';
-import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=adjust-panel';
+import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=midiparams';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js?v=surface-tools';
 import { RemoveObjectCommand } from '../commands/RemoveObjectCommand.js';
 import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
+import { canEditLightMask, setLightMask } from './LightMask.js?v=midiparams';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=launch';
+import { openMaskEditor } from './MaskEditor.js?v=midiparams';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from '../TransformOptions.js?v=pivots-1';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
@@ -30,9 +30,9 @@ import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?
 import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
-import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=user-data-section-2';
-import { PoseGrab } from '../rigging/PoseGrab.js?v=launch';
-import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=launch';
+import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=midiparams';
+import { PoseGrab } from '../rigging/PoseGrab.js?v=midiparams';
+import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=midiparams';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
 

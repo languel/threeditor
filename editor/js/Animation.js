@@ -2,8 +2,8 @@ import { createChannelChooser } from './animation/ChannelChooser.js';
 import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
 import { icon } from './Glyphs.js?v=launch';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
-import { autoKeySamples } from './animation/TimelineAutoKey.js?v=drivers-js';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
+import { autoKeySamples } from './animation/TimelineAutoKey.js?v=midiparams';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
 import { createHeaderPopover } from './HeaderPopover.js?v=launch';
@@ -33,7 +33,7 @@ import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=launch';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=midiparams';
 
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
@@ -3362,7 +3362,7 @@ function Animation( editor ) {
 	signals.startPlayer.add( stop );
 	UINumber.evaluate = text => evaluateNumber( text, { scene: editor.scene } );
 	editor.timeline = {
-		tick, hold, insertKey, toggleKey, autoKeyCommand, keyState: inspectorKeyState, toggleArmed,
+		context, tick, hold, insertKey, toggleKey, autoKeyCommand, keyState: inspectorKeyState, toggleArmed,
 		canEditSelection: () => ! recording && Boolean( clip() ), clearSelection, deleteSelection,
 		compact: () => stageHeight( compactHeight ),
 		refreshKeyControls: () => refreshTimelineKeyControls( editor.timeline ),

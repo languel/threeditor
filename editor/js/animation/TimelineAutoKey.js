@@ -1,5 +1,5 @@
 import { DEFAULT_POSTPROCESSING } from '../../../engine/render/PostProcessing.js';
-import { availableTargets, readUserData, readValue } from '../../../engine/animation/TimelineBindings.js';
+import { availableTargets, readUserData, readValue, timelineBinding } from '../../../engine/animation/TimelineBindings.js';
 import { scriptParams, scriptParamValue } from '../../../engine/scripting/ScriptParams.js';
 import { targetId } from '../../../engine/animation/TimelineData.js';
 
@@ -29,6 +29,17 @@ function collect( editor, command ) {
 
 	if ( command.type === 'MultiCmdsCommand' ) return command.cmdArray.flatMap( item => collect( editor, item ) );
 	const { type, attributeName, object, oldValue, newValue } = command;
+	if ( type === 'SetParameterCommand' ) {
+
+		const { component, label, ...target } = command.target;
+		if ( ! Number.isInteger( component ) ) return changed( [ command.target ], () => oldValue, () => newValue );
+		// An axis is keyed with the others, as when its own field changes.
+		const all = timelineBinding( editor.timeline.context, target )?.read();
+		if ( ! Array.isArray( all ) ) return [];
+		const withAxis = value => all.map( ( other, i ) => i === component ? value : other );
+		return changed( [ { ...target, label: label ?? target.property } ], () => withAxis( oldValue ), () => withAxis( newValue ) );
+
+	}
 	if ( type === 'SetTextureParametersCommand' ) {
 
 		const selected = editor.selected;

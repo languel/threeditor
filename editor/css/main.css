@@ -1517,7 +1517,9 @@ body.translucent-panels #workspace-viewport #viewport .navigation-notice { left:
 /* Opens over the command panel. */
 .command-popup { z-index: 101; }
 .command-popup[hidden] { display: none; }
-.command-popup-note { padding: 2px 6px 8px; line-height: 1.4; }
+.command-popup-note { max-width: 260px; padding: 2px 6px 8px; line-height: 1.4; }
+.command-popup-number { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 6px; }
+.command-popup-number input { width: 90px; }
 .context-menu form .context-menu-title { display: block; }
 .context-menu form > button { display: block; margin-left: auto; }
 /* Settings of the last operation, folded to a title in the viewport corner. */

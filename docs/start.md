@@ -12,6 +12,7 @@ What is selected is orange, in the scene and in the timeline.
 
 - Point at any button, setting, node or editor and press **F1**. The help opens at what the guides say about it.
 - Right-click a button or menu item and choose **Help**. The same menu gives it a shortcut, a MIDI control, or a place in Quick Favorites.
+- Right-click the name or the value of a parameter to key it, link it to another one, or give it a MIDI control.
 - Press **F3** and type what you want to do. Commands come first, and pages of the help are under **Help**.
 - In the help, a dotted name is a real command. Click it to run it or to see where it is on screen.
 - While you write code, put the cursor in a word and press **F1**.

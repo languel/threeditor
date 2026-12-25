@@ -1,10 +1,10 @@
 import { glyphButton } from '../modeling/ModelControls.js?v=launch';
 import { createGeometryGraph, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER, hasSimulation, planGeometryGraph } from '../../../engine/nodes/GeometryNodes.js';
 import { NodeGraphEditor } from './NodeGraphEditor.js?v=launch';
-import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=user-data-section-2';
+import { canModify, createModifier, setModifierStack } from '../modeling/Modifiers.js?v=midiparams';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=launch';
+import { bindGraphHistory } from './GraphWorkspace.js?v=midiparams';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';

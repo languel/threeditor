@@ -1,7 +1,7 @@
 import { shadingModes } from './ViewportShading.js?v=overlays';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=launch';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=midiparams';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
@@ -20,14 +20,14 @@ function selectAllTargets( editor ) {
 	return strokes;
 
 }
-import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=nla-strips';
-import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=nla-strips';
+import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=midiparams';
+import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=midiparams';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=midiparams';
 import { armatureOf } from '../../engine/rigging/Armature.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
-import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
-import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
-import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=adjust-panel';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=midiparams';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=midiparams';
+import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=midiparams';
+import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=midiparams';
 
 const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };
 

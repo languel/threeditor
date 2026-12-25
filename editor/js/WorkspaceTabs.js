@@ -1,5 +1,5 @@
 import { icon } from './Glyphs.js?v=launch';
-import { canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
+import { canMaskLight } from './modeling/LightMask.js?v=midiparams';
 
 export function WorkspaceTabs( editor, sidebar, sidebarDock ) {
 

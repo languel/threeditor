@@ -1,9 +1,9 @@
 import { icon } from '../Glyphs.js?v=launch';
-import { formatCombo } from '../Keymap.js?v=launch';
+import { formatCombo } from '../Keymap.js?v=midiparams';
 import { glyphButton } from '../modeling/ModelControls.js?v=launch';
 import { GUIDES, TOUR, VIEW_TOPICS } from './HelpGuides.js?v=help';
 import { excerpt, findByKeys, findPassages, renderMarkdown, searchTopics } from './HelpText.js?v=help';
-import { addonTopics, createTopics, element, examples, linkButton } from './HelpTopics.js?v=helpsplit';
+import { addonTopics, createTopics, element, examples, linkButton } from './HelpTopics.js?v=midiparams';
 
 // The built-in help. It shows the guides from docs/ and pages made from the
 // commands, nodes and examples there are, and connects them to the editor:

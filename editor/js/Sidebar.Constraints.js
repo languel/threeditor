@@ -3,12 +3,12 @@ import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { UIPanel } from './libs/ui.js';
 import { icon } from './Glyphs.js?v=launch';
 import { armatureOf } from '../../engine/rigging/Armature.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=launch';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
 import {
 	AXES, canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint,
 	stretchRotationModes, stretchVolumeModes, trackAxes
 } from '../../engine/rigging/ArmatureConstraints.js';
-import { captureStretchLength, setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=user-data-section-2';
+import { captureStretchLength, setChildInverse, setConstraintStack, switchConstraintParent } from './rigging/ArmatureTools.js?v=midiparams';
 
 const labels = {
 	world: 'World Space', local: 'Local Space', pose: 'Pose Space',

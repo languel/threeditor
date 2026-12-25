@@ -1,4 +1,4 @@
-import { MultiCmdsCommand } from './MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './MultiCmdsCommand.js?v=midiparams';
 import { Command } from '../Command.js';
 
 export class JoinMeshesCommand extends Command {

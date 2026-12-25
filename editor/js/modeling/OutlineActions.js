@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { simplifyPencilStroke } from './PencilStroke.js?v=pencil-placement';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { canEditLightMask, addLightMaskShape } from './LightMask.js?v=user-data-section-2';
+import { canEditLightMask, addLightMaskShape } from './LightMask.js?v=midiparams';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { curveOrigin, simplifyCurve } from './CurveSimplify.js?v=round-simplify';
 import { isClosedOutline, meshFromOutline, faceNormal, modelGeometry, modelObject, outlinePoints, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';

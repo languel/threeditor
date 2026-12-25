@@ -3,16 +3,16 @@ import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js?v=s
 import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js?v=smooth-simplify';
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
-import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
-import { isCurve, pickSculptTarget } from './SculptTarget.js?v=sculpt-nearest';
-import { drawRedraw } from './PencilRedraw.js?v=motion-curves';
+import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=midiparams';
+import { isCurve, pickSculptTarget } from './SculptTarget.js?v=midiparams';
+import { drawRedraw } from './PencilRedraw.js?v=midiparams';
 import { curveOrigin, looksSmooth } from './CurveSimplify.js?v=round-simplify';
 import { separateMesh } from './MeshSeparation.js';
 import { brushOffset, meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=round-simplify';
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
-import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=user-data-section-2';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=midiparams';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';

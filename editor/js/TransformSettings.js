@@ -7,7 +7,7 @@ import { drawBrushSample } from './modeling/PencilBrush.js?v=launch';
 import { modelSnapMode, modelSnapTargets, snapBases, snapIndividualTargets } from './modeling/ModelSnap.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { proportionalFalloffs } from './modeling/Proportional.js?v=pivots-1';
-import { cursorSnapActions } from './modeling/CursorSnap.js?v=user-data-section-2';
+import { cursorSnapActions } from './modeling/CursorSnap.js?v=midiparams';
 
 export function transformSnapStep( config, held = false ) {
 

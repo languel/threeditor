@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=launch';
+import { addParameter, addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
 import { UIPanel, UIButton, UIRow, UIInput, UICheckbox, UIText } from './libs/ui.js';
 import { MathUtils } from 'three';
 
@@ -12,7 +12,7 @@ import { scriptParameterControl } from './ScriptParameterControl.js?v=overlays';
 import { modelButton } from './modeling/ModelControls.js?v=launch';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=launch';
+import { addGeometryGraph } from './nodes/GeometryNodesEditor.js?v=midiparams';
 import { GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { createShaderGraph } from '../../engine/nodes/ShaderNodes.js';
 import { createLogicGraph } from '../../engine/nodes/LogicNodes.js';
@@ -311,10 +311,12 @@ function SidebarScript( editor ) {
 							component.add( new UIRow().add( trackingStatus ) );
 
 						}
-						if ( ! field.initializer ) addTimelineKey( editor, caption, field.label || field.name, () => ( {
+						const target = () => ( {
 							kind: 'script', object: object.uuid, index: editor.scripts[ object.uuid ]?.indexOf( script ),
 							scriptId: script.timelineId, property: field.name, label: script.name + ' · ' + ( field.label || field.name )
-						} ), { field: control, display: value => control.setValue( value ) } );
+						} );
+						if ( field.initializer ) addParameter( caption, target, { field: control } );
+						else addTimelineKey( editor, caption, field.label || field.name, target, { field: control, display: value => control.setValue( value ) } );
 
 					}
 					function addButton( button ) {

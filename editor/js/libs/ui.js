@@ -554,6 +554,7 @@ class UINumber extends UIElement {
 
 		this.dom.style.cursor = 'ns-resize';
 		this.dom.className = 'Number Input';
+		this.dom.uiNumber = this; // so that others can read its range
 		this.dom.value = '0.00';
 
 		this.dom.setAttribute( 'autocomplete', 'off' );

@@ -1,4 +1,4 @@
-import { formatCombo } from '../Keymap.js?v=launch';
+import { formatCombo } from '../Keymap.js?v=midiparams';
 import { exampleCatalog } from '../ExampleCatalog.js?v=glyphs';
 import { EDITOR_GROUPS } from '../WorkspaceEditors.js?v=helpsplit';
 import { GEOMETRY_DOMAIN } from '../../../engine/nodes/GeometryNodes.js';

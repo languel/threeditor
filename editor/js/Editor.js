@@ -12,12 +12,12 @@ import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
 import { Config } from './Config.js?v=motion-curves';
-import { Loader } from './Loader.js?v=pose-grab';
+import { Loader } from './Loader.js?v=midiparams';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=key-menu';
 import { releaseArmatureGeometry } from '../../engine/rigging/ArmatureDeformation.js';
 import { releaseSceneGeometry } from '../../engine/nodes/SceneGeometryNodes.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';
-import { History as _History } from './History.js?v=user-data-section-2';
+import { History as _History } from './History.js?v=midiparams';
 import { Strings } from './Strings.js';
 import { Storage as _Storage } from './Storage.js';
 import { Selector } from './Selector.js?v=smooth-simplify';

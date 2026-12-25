@@ -1,23 +1,23 @@
-import { createUVWarpControls } from './modeling/UVWarpControls.js?v=addons-r1';
+import { createUVWarpControls } from './modeling/UVWarpControls.js?v=midiparams';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=launch';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
 import { showProjectorOutput } from './ProjectorOutputView.js?v=launch';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
-import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=user-data-section-2';
+import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=midiparams';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
 import { createUserDataSection } from './UserDataSection.js';
-import { addElementProperties } from './modeling/ElementProperties.js?v=launch';
+import { addElementProperties } from './modeling/ElementProperties.js?v=midiparams';
 import { UIBoolean } from './libs/ui.three.js?v=param-links';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js?v=smooth-simplify';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
-import { chooseImageReference } from './assets/ReferenceAssets.js?v=user-data-section-2';
+import { chooseImageReference } from './assets/ReferenceAssets.js?v=midiparams';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { ObjectTransformControls } from './ObjectTransformControls.js?v=launch';
+import { ObjectTransformControls } from './ObjectTransformControls.js?v=midiparams';
 
 import { SetUuidCommand } from './commands/SetUuidCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
@@ -27,7 +27,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { RemoveScriptCommand } from './commands/RemoveScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { cameraControllerScript, cameraControllerSettings, createCameraControllerScript } from './CameraControllerScript.js';
 
 function SidebarObject( editor ) {

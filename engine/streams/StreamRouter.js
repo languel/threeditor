@@ -1,3 +1,5 @@
+import { parameterValue } from './ParameterRoutes.js';
+
 // Device adapters publish samples and events. Drivers and event rules run once per frame on the current scene.
 function hueToRgb( h ) {
 
@@ -167,7 +169,9 @@ class StreamRouter extends EventTarget {
 	publish( topic, value, preview = typeof topic === 'string' && topic.startsWith( 'demo.' ), origin = topic ) {
 
 		if ( typeof topic !== 'string' || ! topic || this.#publishing ) return;
-		const sample = { topic, value, preview, origin, sequence: ++ this.#sequence, time: performance.now() };
+		// A pad can be pressed and released between two frames, so presses are counted.
+		const before = this.#samples.get( topic ), pressed = value > 0 && ! ( before?.value > 0 );
+		const sample = { topic, value, preview, origin, sequence: ++ this.#sequence, time: performance.now(), presses: ( before?.presses ?? 0 ) + pressed };
 		this.#samples.set( topic, sample );
 		// One synchronous notification per sample. Routes never recursively dispatch.
 		this.#publishing = true;
@@ -290,7 +294,30 @@ class StreamRouter extends EventTarget {
 
 	}
 
-	tick( scene ) {
+	// A knob takes a parameter over when it moves. Where it stood before says nothing.
+	#hold( cache ) {
+
+		for ( const route of cache.ordered ) if ( route?.target?.kind === 'parameter' ) {
+
+			const sample = this.#samples.get( route.source );
+			cache.applied.set( route, sample?.sequence );
+			cache.presses.set( route, sample?.presses ?? 0 );
+			cache.smoothed.delete( route );
+
+		}
+
+	}
+
+	// What the knobs did while another scene listened, such as in Play, doesn't change this one.
+	hold( scene ) {
+
+		const cache = this.#scenes.get( scene );
+		if ( cache ) this.#hold( cache );
+
+	}
+
+	// parameter: target => { read(), write( value ) }, for routes to any parameter.
+	tick( scene, parameter ) {
 
 		let changed = false;
 		const routes = scene.userData.streamRoutes;
@@ -315,8 +342,10 @@ class StreamRouter extends EventTarget {
 				applied: new Map(),
 				sent: new Map(),
 				smoothed: new Map(),
-				eventState: new Map()
+				eventState: new Map(),
+				presses: new Map()
 			};
+			this.#hold( cache );
 			this.#scenes.set( scene, cache );
 
 		}
@@ -332,6 +361,7 @@ class StreamRouter extends EventTarget {
 			let value = mapped;
 			if ( smooth > 0 ) {
 
+				if ( route.target.kind === 'parameter' && cache.applied.get( route ) === sample.sequence && ! cache.smoothed.has( route ) ) continue;
 				const prev = cache.smoothed.get( route );
 				value = prev === undefined ? mapped : prev + ( mapped - prev ) * ( 1 - smooth );
 				cache.smoothed.set( route, value );
@@ -350,6 +380,13 @@ class StreamRouter extends EventTarget {
 				if ( ! object || ! Object.hasOwn( objectChannels, property ) || ! isObjectEnabled( object ) ) continue;
 				objectChannels[ property ]( object, value );
 				changed = true;
+
+			} else if ( kind === 'parameter' ) {
+
+				const binding = parameter?.( route.target.parameter ), presses = sample.presses - ( cache.presses.get( route ) ?? 0 );
+				cache.presses.set( route, sample.presses );
+				const next = binding && parameterValue( route.target, value, binding.read(), presses );
+				if ( next !== undefined ) { binding.write( next ); changed = true; }
 
 			} else if ( kind === 'morph' ) {
 

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { scriptText } from '../scripting/ScriptParams.js';
 
 // Runtime add-ons: ES modules that extend the engine in Play mode, published
 // pages and host apps. See docs/addons.md for the whole format.
@@ -127,7 +128,7 @@ export async function loadRuntimeAddons( engine, entries = [], { resolve = pageU
 			const result = await definition.runtime( {
 				engine, THREE, options, addon: entry, plugin: entry, // plugin: the name before add-ons
 				scene: engine.scene, camera: engine.camera, renderer: engine.renderer,
-				streams: engine.streams, player: engine.player
+				streams: engine.streams, player: engine.player, scriptText
 			} );
 			if ( typeof result === 'function' ) disposers.push( result );
 			else if ( result && typeof result === 'object' ) disposers.push( engine.use( result ) );
