@@ -96,6 +96,7 @@ try {
 
 		if ( recording ) return recording.abort();
 		recording = new AbortController();
+		$( 'record' ).textContent = 'Stop · 0 %';
 		transport.pause();
 		player.renderer.setAnimationLoop( null ); // the film draws its own pictures
 		player.setPixelRatio( 1 );
