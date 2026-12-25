@@ -1,5 +1,5 @@
-import { formatControl } from './MidiSync.js?v=midiparams';
-import { comboFromEvent, formatCombo } from './Keymap.js?v=midiparams';
+import { formatControl } from './MidiSync.js?v=loops';
+import { comboFromEvent, formatCombo } from './Keymap.js?v=loops';
 
 // Right-click a button, menu item or command panel entry to keep it in Quick
 // Favorites (Q) or to give it a shortcut, as in Blender.

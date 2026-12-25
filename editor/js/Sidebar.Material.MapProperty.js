@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
 import * as THREE from 'three';
 
 import { UIButton, UICheckbox, UIDiv, UINumber, UIRow, UIText } from './libs/ui.js';

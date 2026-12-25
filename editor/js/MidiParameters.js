@@ -6,8 +6,8 @@ import { MathUtils } from 'three';
 import { SetParameterCommand, writeParameter } from './commands/SetParameterCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { showParameter } from './animation/TimelineKeyControl.js?v=midiparams';
-import { formatControl } from './MidiSync.js?v=midiparams';
+import { showParameter } from './animation/TimelineKeyControl.js?v=loops';
+import { formatControl } from './MidiSync.js?v=loops';
 
 // A knob, fader, key or pad on any parameter: right-click its name or value.
 // An assignment is a route in the project (Streams, Routes), so it also works

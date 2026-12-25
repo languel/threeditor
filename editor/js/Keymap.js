@@ -1,6 +1,6 @@
 import { shadingModes } from './ViewportShading.js?v=overlays';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=midiparams';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=loops';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
@@ -140,6 +140,9 @@ const definitions = [
  ['timelineBoxSelect','Box Select in Timeline','Timeline','b','b'],
  ['keysCopy','Copy Keyframes or Clips','Timeline','',control+'+c'], ['keysPaste','Paste Keyframes or Clips','Timeline','',control+'+v'],
  ['timelineSelectAll','Select All in Timeline','Timeline','a','a'], ['timelineSelectNone','Deselect All in Timeline','Timeline','','alt+a'], ['timelineInvertSelection','Invert Timeline Selection','Timeline','',control+'+i'],
+ ['loopToggle','Turn Loop On or Off','Timeline','shift+l','shift+l'], ['loopSetStart','Set Loop Start','Timeline','shift+i','shift+i'], ['loopSetEnd','Set Loop End','Timeline','shift+o','shift+o'],
+ ['loopSelection','Loop Selection','Timeline','alt+l','alt+l'], ['loopClear','Clear Loop','Timeline','alt+shift+l','alt+shift+l'], ['loopFrame','Frame Loop','Timeline','l','l'],
+ ['playbackSlower','Slower Playback','Animation','',''], ['playbackFaster','Faster Playback','Animation','',''], ['playbackNormal','Normal Playback Speed','Animation','',''],
  ['timelineShowSeconds','Show Seconds','Timeline','',control+'+t'], ['timelineShowBars','Show Bars and Beats','Timeline','',''], ['frameSetStart','Set Start Frame','Timeline','',control+'+home'], ['frameSetEnd','Set End Frame','Timeline','',control+'+end'],
  ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','',''],
  // The same keys as Artist Model Studio. They also work while typing code (see worksInCode).
@@ -545,7 +548,7 @@ class Keymap {
    case 'codeStop':if(e.timeline?.playing||!e.codePanel?.stop())e.animationCommands?.pauseOrReset();break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
-   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineBoxSelect':case 'timelineShowSeconds':case 'timelineShowBars':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
+   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineBoxSelect':case 'timelineShowSeconds':case 'timelineShowBars':case 'frameSetStart':case 'frameSetEnd':case 'loopToggle':case 'loopSetStart':case 'loopSetEnd':case 'loopSelection':case 'loopClear':case 'loopFrame':case 'playbackSlower':case 'playbackFaster':case 'playbackNormal':e.timeline?.commands?.[id]?.();break;
   }
  }
 }

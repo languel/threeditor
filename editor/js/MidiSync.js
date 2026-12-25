@@ -154,7 +154,7 @@ export class MidiSync {
 		const { timeline } = this.editor;
 		if ( ! this.settings.send || ! this.device.output || ! timeline ) return;
 		const { meter } = timeline, quarter = 60 / meter.tempo;
-		this.writer.update( performance.now(), { tempo: meter.tempo, quarters: timeline.timeNow / quarter, playing: timeline.playing && timeline.forward, bar: barSeconds( meter ) / quarter } );
+		this.writer.update( performance.now(), { tempo: meter.tempo * timeline.speed, quarters: timeline.timeNow / quarter, playing: timeline.playing && timeline.forward, bar: barSeconds( meter ) / quarter } );
 
 	}
 

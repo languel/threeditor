@@ -1,21 +1,21 @@
-import { SidebarModifiers } from './Sidebar.Modifiers.js?v=midiparams';
+import { SidebarModifiers } from './Sidebar.Modifiers.js?v=loops';
 import { canModify } from './modeling/Modifiers.js?v=midiparams';
 import { SidebarAnimationClips } from './Sidebar.AnimationClips.js';
 import { UIPanel } from './libs/ui.js';
 
-import { SidebarObject } from './Sidebar.Object.js?v=midiparams';
-import { SidebarGeometry } from './Sidebar.Geometry.js?v=midiparams';
-import { SidebarMaterial } from './Sidebar.Material.js?v=midiparams';
-import { SidebarModeling } from './Sidebar.Modeling.js?v=midiparams';
-import { editableMesh } from './modeling/ModelViewport.js?v=midiparams';
+import { SidebarObject } from './Sidebar.Object.js?v=loops';
+import { SidebarGeometry } from './Sidebar.Geometry.js?v=loops';
+import { SidebarMaterial } from './Sidebar.Material.js?v=loops';
+import { SidebarModeling } from './Sidebar.Modeling.js?v=loops';
+import { editableMesh } from './modeling/ModelViewport.js?v=loops';
 import { canMaskLight } from './modeling/LightMask.js?v=midiparams';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { SidebarScript } from './Sidebar.Script.js?v=midiparams';
-import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=midiparams';
+import { SidebarScript } from './Sidebar.Script.js?v=loops';
+import { hasArmatureTools, SidebarArmature } from './Sidebar.Armature.js?v=loops';
 import { armatureOf } from '../../engine/rigging/Armature.js';
 import { canOwnConstraints } from '../../engine/rigging/ArmatureConstraints.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=midiparams';
-import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=midiparams';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=loops';
+import { SidebarAddonSections } from './Sidebar.AddonSections.js?v=loops';
 function SidebarProperties( editor, sceneSettings, container ) {
 
 	const strings = editor.strings;
