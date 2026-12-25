@@ -1,5 +1,5 @@
 import * as THREE from '../build/three.module.js';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 const output = new URL( '../editor/examples/streams/', import.meta.url );
 const project = { renderer: 'WebGLRenderer', cameraController: 'orbit' };
@@ -22,17 +22,17 @@ function lesson( title, instructions, source ) {
 
 	};
 	const mesh = ( geometry, color ) => new THREE.Mesh( geometry, new THREE.MeshBasicMaterial( { color } ) );
-	const save = async ( file, dir = output ) => {
+	const save = async ( file, dir = output, settings = {} ) => {
 
 		scene.updateMatrixWorld( true );
 		camera.updateMatrixWorld( true );
 		await writeFile( new URL( file + '.app.json', dir ), JSON.stringify( {
-			project: { ...project, title }, scene: scene.toJSON(), camera: camera.toJSON(), viewportCamera: camera.uuid,
+			project: { ...project, ...settings, title }, scene: scene.toJSON(), camera: camera.toJSON(), viewportCamera: camera.uuid,
 			viewportTarget: [ 0, 0, 0 ], environmentType: 'None', backgroundType: 'Color', scripts, history: { undos: [], redos: [] }
 		} ) + '\n' );
 
 	};
-	return { scene, add, attach, route, mesh, save };
+	return { scene, camera, add, attach, route, mesh, save };
 
 }
 
@@ -196,6 +196,50 @@ drums.attach( pads, 'Wrist pad triggers', `
  }
 ` );
 await drums.save( 'body-drum' );
+
+const air = lesson( 'Strings in the air', 'Enable instrument sound. In MediaPipe Hand mode, swipe an index finger across a string or into a pad. In Play you can also use the mouse: click once for sound, then sweep across the strings. Move, turn, scale or duplicate a string or pad to retune it. With no hand input, a preview plays silently.', 'https://github.com/languel/threejslessons/blob/main/airstrings.html' );
+air.scene.background.set( 0x0c0c0f );
+air.scene.userData.postprocessing = { bloom: true, bloomStrength: .45, bloomRadius: .5, bloomThreshold: .5 };
+const instrument = air.add( new THREE.Group(), 'Strings in the air' );
+air.camera.position.set( 0, 0, 6 );
+// The editor reads the Play controller from the camera. Orbiting would turn the view on every mouse strum.
+air.camera.userData.threeditor = { cameraController: 'none' };
+air.camera.lookAt( 0, 0, 0 );
+const pictureWidth = 6.4, pictureHeight = 3.6;
+const mirror = air.mesh( new THREE.PlaneGeometry( pictureWidth, pictureHeight ), 0x15161c );
+mirror.name = 'Camera mirror';
+mirror.position.z = - .05;
+instrument.add( mirror );
+// The original layout, in fractions of the screen from the top left. The script colors each part by its note.
+const place = ( x, y ) => new THREE.Vector3( ( x - .5 ) * pictureWidth, ( .5 - y ) * pictureHeight, 0 );
+for ( const [ i, [ x1, y1, x2, y2 ] ] of [ [ .06, .28, .27, .2 ], [ .73, .2, .94, .3 ], [ .1, .45, .2, .68 ], [ .8, .66, .9, .43 ], [ .3, .52, .7, .52 ] ].entries() ) {
+
+	const a = place( x1, y1 ), b = place( x2, y2 );
+	// Each string bends its own geometry while it rings.
+	const string = air.mesh( new THREE.CylinderGeometry( .014, .014, 1, 6, 96, true ), 0xffffff );
+	string.name = 'String ' + ( i + 1 );
+	string.position.copy( a ).lerp( b, .5 );
+	string.scale.y = a.distanceTo( b );
+	string.rotation.z = Math.atan2( a.x - b.x, b.y - a.y );
+	instrument.add( string );
+
+}
+for ( const [ i, [ x, y, radius ] ] of [ [ .12, .8, .07 ], [ .5, .78, .1 ], [ .72, .86, .06 ] ].entries() ) {
+
+	const pad = new THREE.Mesh( new THREE.CircleGeometry( 1, 48 ), new THREE.MeshBasicMaterial( { color: 0xffffff, transparent: true, opacity: .28 } ) );
+	pad.name = 'Pad ' + ( i + 1 );
+	pad.position.copy( place( x, y ) );
+	pad.scale.setScalar( radius * pictureHeight );
+	instrument.add( pad );
+
+}
+air.attach( instrument, 'Strings in the air', await readFile( new URL( 'lesson-sources/strings-in-the-air.js', import.meta.url ), 'utf8' ),
+	{ favoriteParams: [ 'key', 'scale', 'strings', 'pads', 'sustain', 'reverb' ] } );
+// Raising the hand opens the tone. The route also tells published pages to offer hand tracking.
+air.scene.userData.streamRoutes = [
+	{ source: 'vision.hand.9.y', input: [ 1, 0 ], output: [ .6, 1 ], smooth: .6, target: { kind: 'topic', topic: 'map.brightness' } }
+];
+await air.save( 'strings-in-the-air', output, { cameraController: 'none' } );
 
 const { poseScript } = await import( '../editor/js/streams/PoseDriver.js' );
 const avatar = lesson( 'Humanoid pose driver', 'Preview the rig or use MediaPipe Pose with a webcam. Select the avatar and use Record motion in the MediaPipe panel to bake a live performance. Import a VRM through Assets for the same driver.' );

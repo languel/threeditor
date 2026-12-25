@@ -17,6 +17,7 @@ const exampleCatalog = [
 		{ title: 'Pose reach plane', file: 'examples/streams/pose-reach.app.json' },
 		{ title: 'Laser harp', file: 'examples/streams/laser-harp.app.json' },
 		{ title: 'Body drum', file: 'examples/streams/body-drum.app.json' },
+		{ title: 'Strings in the air', file: 'examples/streams/strings-in-the-air.app.json' },
 		{ title: 'Humanoid pose driver', file: 'examples/streams/humanoid-pose.app.json' },
 		{ title: 'One-line portrait', file: 'examples/streams/one-line.app.json' },
 		{ title: 'Serpentine particles', file: 'examples/streams/serpentine-particles.app.json' }
