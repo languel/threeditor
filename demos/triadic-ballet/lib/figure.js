@@ -34,6 +34,7 @@ export const CHANNELS = {
 	stance: .07, // each foot's distance from the middle; less than 0 crosses them
 	turnout: 25, step: .5, lift: .04, reach: 0, trail: 0, kick: 0, // seconds for a step (more than 3: the feet stay where they are), height of the free foot, how far ahead it lands, how long it stays lifted behind, how far (m) it swings out past its place before it comes down, for a strut
 	hop: 0, // the whole figure above the floor, for jumps
+	seen: 1, size: 1, above: 0, // for a double exposure: how much of it is there, how large it was taken, and how high in the picture
 	bend: 0, lean: 0, twist: 0, // the trunk: forward, to its left side, turned to its left
 	nod: 0, tilt: 0, look: 0, // the head: down, to its left shoulder, turned to its left
 	...Object.fromEntries( [ 'L', 'R' ].flatMap( side => Object.entries( arm ).map( ( [ key, value ] ) => [ side + key, value ] ) ) ),

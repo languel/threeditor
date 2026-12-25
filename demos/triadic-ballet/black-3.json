@@ -173,21 +173,6 @@
 											"time": 0,
 											"value": 1,
 											"interpolation": "linear"
-										},
-										{
-											"time": 0,
-											"value": 1,
-											"interpolation": "linear"
-										},
-										{
-											"time": 227.68,
-											"value": 1,
-											"interpolation": "linear"
-										},
-										{
-											"time": 230.18,
-											"value": 0,
-											"interpolation": "linear"
 										}
 									]
 								}

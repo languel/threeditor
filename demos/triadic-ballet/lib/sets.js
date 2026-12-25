@@ -358,6 +358,9 @@ export const SETS = {
 			const { position, uv } = floor.geometry.attributes;
 			for ( let i = 0; i < uv.count; i ++ ) uv.setXY( i, position.getX( i ) / 24 + .5, position.getY( i ) / 24 + .5 );
 			floor.position.z = middle;
+			// Nothing goes under it, except a figure from another picture: see the start of Black 4.
+			floor.renderOrder = - 1;
+			paint.depthWrite = false;
 			floor.rotation.set( - Math.PI / 2, 0, turn * Math.PI / 180 );
 
 		},
@@ -419,6 +422,17 @@ SETS.climb = {
 		if ( z < m.front && z > m.back - .3 && x > m.first ) return m.rise * Math.min( 3, 1 + Math.floor( ( x - m.first ) / m.run ) );
 		return z < m.edge && x < m.foot ? ( m.foot - x ) * m.slope : 0;
 
+	}
+};
+// The Abstract One in the film: a lamp on either side and hardly any from the front, so that every form has two bright flanks and a
+// dark middle, and what is black is gone.
+SETS.halves = {
+	...SETS.night, build() {},
+	light: {
+		key: { at: [ - 4.8, 2.1, .75 ], to: [ .15, 1.15, 0 ], power: 130, angle: .4, colour: '#f3f1dc' },
+		fill: { at: [ 4.8, 2.1, .9 ], to: [ .15, 1.15, 0 ], power: 125, angle: .4, colour: '#fff0dc' },
+		rim: { at: [ - 1.2, 3.4, 5 ], to: [ .15, 1.2, 0 ], power: 9, angle: .4, colour: '#e8ecff' },
+		hemisphere: [ '#3a3a48', '#0a0506', .04 ], environment: .22
 	}
 };
 SETS.dark = { ...SETS.night, build() {} }; // no floor at all, for near views

@@ -623,40 +623,42 @@ export const COSTUMES = {
 
 	abstrakter: {
 		title: 'The Abstract One', dance: 'Black 4', performer: 'man',
-		measure: { leg: .182, chest: .188, bell: .148, club: .46, head: 1.16 },
+		measure: { leg: .182, chest: .2, bell: .148, club: .46, head: 1.16 },
 		figure: () => ( {
 			proportions: { ...MAN, height: 1.78 }, bodied: true, hipShare: .4, pointe: true, limits: { bend: [ - 6, 8 ], look: [ - 30, 30 ], stance: [ .06, .2 ] },
 			colliders: [ { joint: 'chest', outline: [ [ 0, .16 ], [ .1, .14 ], [ .165, 0 ], [ .1, - .13 ], [ 0, - .16 ] ] } ]
 		} ),
 		build( c, m ) {
 
-			const black = M.sleeve( BLACK, LEOTARD ), silver = M.metal( '#c9ccd2', { roughness: .46 } );
+			// Its black is there not to be seen: Schlemmer lets half of the body go under in the dark.
+			const night = '#040303', black = M.sleeve( night, { sheen: 0 } ), silver = M.metal( '#c9ccd2', { roughness: .46 } );
 			splitHead( c, m.head );
-			c.dress( 'man', { tights: { colour: BLACK, top: 1.05 }, leotard: { colour: BLACK, neck: .05 }, slippers: '#15100f' }, { skin: BLACK, paint: null, headless: true, hands: 'fist', hide: p => p.leg > .5 && p.x < 0 && p.y > .1 } );
+			const body = c.dress( 'man', { tights: { colour: night, top: 1.05, sheen: 0 }, leotard: { colour: night, neck: .05, sheen: 0 }, slippers: '#060505' }, { skin: night, paint: null, headless: true, hands: 'fist', hide: p => p.leg > .5 && p.x < 0 && p.y > .1 || p.arm > .5 && p.x < - .45 || p.arm < .3 && p.y > .62 && p.y < .97 } );
+			Object.assign( body.meshes[ 0 ].material, { sheen: 0, specularIntensity: .2 } );
 			// The breast is a great silver disc with a line that winds outwards from its middle.
 			const shield = new Group(), radius = m.chest * .96, bulge = r => .05 * Math.sqrt( Math.max( 0, 1 - ( r / ( radius * 1.02 ) ) ** 2 ) );
-			const plate = new Mesh( new LatheGeometry( [ ...Array.from( { length: 24 }, ( _, i ) => new Vector2( radius * i / 23, bulge( radius * i / 23 ) ) ), new Vector2( radius, - .006 ), new Vector2( radius * .7, - .012 ), new Vector2( 0, - .012 ) ], 96 ), M.painted( '#a9a9aa' ) );
+			const plate = new Mesh( new LatheGeometry( [ ...Array.from( { length: 24 }, ( _, i ) => new Vector2( radius * i / 23, bulge( radius * i / 23 ) ) ), new Vector2( radius, - .006 ), new Vector2( radius * .7, - .012 ), new Vector2( 0, - .012 ) ], 96 ), M.metal( '#b9bcc0', { roughness: .5 } ) );
 			shield.add( plate, new Mesh( tubeAlong( Array.from( { length: 160 }, ( _, i ) => { const r = radius * .97 * ( i / 159 ) ** .85, a = i / 159 * TAU * 4.5; return [ Math.sin( a ) * r, bulge( r ) + .0004, Math.cos( a ) * r ]; } ), .0024, { segments: 900, sides: 8 } ), M.painted( '#4f4d50' ) ) );
 			shield.rotation.x = Math.PI / 2 - .1;
-			c.on( 'chest', shield, 0, .0, .118 );
-			c.turned( 'neck', [ [ .074, .05 ], [ .073, .1 ], [ .078, .17 ] ], M.cloth( BLACK, LEOTARD ), { at: [ 0, 0, .012 ] } );
-			c.turned( 'neck', [ [ .08, .034, 1 ], [ .083, .038 ], [ .081, .08 ], [ .075, .084, 1 ] ], silver, { at: [ 0, 0, .006 ] } );
+			c.on( 'chest', shield, 0, .012, .118 );
+			c.turned( 'neck', [ [ .074, .05 ], [ .073, .1 ], [ .078, .17 ] ], M.cloth( night, { sheen: 0 } ), { at: [ 0, 0, .012 ] } );
+			c.turned( 'neck', [ [ .092, .062, 1 ], [ .092, .068 ], [ .083, .074 ], [ .082, .116 ], [ .076, .12, 1 ] ], silver, { at: [ 0, 0, .006 ] } );
 			// The right leg: one white padded form from the hip to the point of the toe, buttoned down the outside in red.
 			const leg = profile( [ [ 0, .9 ], [ .12, 1 ], [ .3, .94 ], [ .55, .68 ], [ .8, .4 ], [ 1, .2 ] ] );
 			const spot = new Color( '#221c1a' ), ground = new Color( '#ebe3cc' ), edge = new Color( '#b8402a' );
 			c.tube( [ 'Rhip', 'Rknee', 'Rankle' ], { material: picture( M.sleeve( '#ffffff' ), 512, 1024, ( u, v ) => { const row = Math.floor( v * 15 ), n = v < .45 ? 14 : 9, x = ( u * n + ( row % 2 ) * .5 ) % 1 - .5, y = v * 15 - row - .5, off = Math.abs( u - .5 ); return off < .012 ? edge : Math.hypot( x * 1.0, y * .95 ) < .23 && off > .035 ? spot : ground; } ), start: - .14, end: 1, rings: 64, sides: 40, fillet: .2, dome: true, shape: ( s, a ) => { const r = domed( leg, s, - .14 ) * m.leg, inner = Math.max( 0, Math.cos( a ) ); return [ r * ( .92 - inner * .42 * Math.max( 0, 1 - s ) ), r * .88 ]; } } );
-			buttons( c, [ 'hip', 'knee', 'ankle' ], { count: 12, radius: .019, from: .0, to: .9, only: 'R', flat: .55, material: M.painted( '#b8402a' ), out: s => leg( s ) * m.leg * .915 } );
+			buttons( c, [ 'hip', 'knee', 'ankle' ], { count: 12, radius: .025, from: .0, to: .9, only: 'R', flat: .55, material: M.painted( '#b8402a' ), out: s => leg( s ) * m.leg * .95 } );
 			// The left leg: a grey padded thigh, the rest in black, so that it is lost against the dark.
 			const thigh = profile( [ [ 0, .88 ], [ .12, 1 ], [ .3, .94 ], [ .48, .7 ], [ .56, .42 ], [ .6, .05 ] ] );
-			c.tube( [ 'Lhip', 'Lknee', 'Lankle' ], { material: M.sleeve( '#8a8683' ), start: - .12, end: .6, rings: 44, fillet: .12, dome: true, shape: ( s, a ) => { const r = domed( thigh, s, - .12 ) * .132, inner = Math.max( 0, - Math.cos( a ) ); return [ r * ( 1 - inner * .32 ), r ]; } } );
+			c.tube( [ 'Lhip', 'Lknee', 'Lankle' ], { material: M.sleeve( '#6f6b69' ), start: - .12, end: .6, rings: 44, fillet: .12, dome: true, shape: ( s, a ) => { const r = domed( thigh, s, - .12 ) * .132, inner = Math.max( 0, - Math.cos( a ) ); return [ r * ( 1 - inner * .1 ), r * 1.06 ]; } } );
 			c.tube( [ 'Lhip', 'Lknee', 'Lankle' ], { material: black, start: .4, end: .99, rings: 30, shape: profile( [ [ .4, .07 ], [ .57, .05 ], [ .7, .055 ], [ 1, .034 ] ] ) } );
 			const blue = new Color( '#3f6ea8' ), tone = new Color();
 			// The right arm: a bell with a dagger for a clapper.
-			c.turned( 'Rwrist', [ [ 0, .1 ], [ .03, .094 ], [ .052, .06 ], [ .056, 0 ], [ .07, - .1 ], [ .1, - .18 ], [ m.bell, - .222, 1 ], [ m.bell - .004, - .226, 1 ], [ .094, - .18 ], [ .06, - .09 ], [ .04, .04 ] ], M.painted(), { paint: ( t, y ) => tone.copy( blue ).lerp( ground, ramp( .02, - .2, y ) ) } );
-			c.turned( 'Rwrist', [ [ 0, - .4 ], [ .008, - .38 ], [ .017, - .31 ], [ .0165, - .23 ], [ .012, - .05 ] ], M.metal( '#8f8a86', { roughness: .3 } ), { sides: 32 } );
-			// The left arm: a padded silver club, and a second one standing in the hand.
-			c.turned( 'Lelbow', [ [ 0, .1 ], [ .035, .09 ], [ .068, .03 ], [ .076, - .05 ], [ .066, - .16 ], [ .05, - .25 ], [ .034, - .3 ], [ 0, - .315 ] ], silver );
-			c.turned( 'Lwrist', [ [ 0, - m.club ], [ .024, - m.club + .012 ], [ .046, - m.club + .06 ], [ .04, - m.club + .16 ], [ .021, - .14 ], [ .014, - .05 ], [ .012, 0 ] ], silver, { sides: 48 } );
+			c.turned( 'Rwrist', [ [ 0, .176 ], [ .03, .172 ], [ .056, .152 ], [ .071, .118 ], [ .078, .07 ], [ .081, .01 ], [ .086, - .06 ], [ .096, - .12 ], [ .112, - .17 ], [ m.bell - .014, - .206 ], [ m.bell, - .222, 1 ], [ m.bell - .004, - .226, 1 ], [ .106, - .178 ], [ .086, - .13 ], [ .074, - .07 ], [ .066, 0 ], [ .04, .04 ], [ 0, .05 ] ], M.metal( '#ffffff', { roughness: .5, metalness: .55 } ), { sides: 96, paint: ( t, y ) => tone.copy( blue ).lerp( ground, ramp( .1, - .17, y ) ) } );
+			c.turned( 'Rwrist', [ [ 0, - .42 ], [ .009, - .396 ], [ .02, - .32 ], [ .021, - .26 ], [ .015, - .2 ], [ .012, .04 ] ], M.metal( '#8f8a86', { roughness: .3 } ), { sides: 32 } );
+			// The left arm: a padded grey club, round at the hand and pointed at the elbow, and a brown one standing in the hand.
+			c.turned( 'Lelbow', [ [ 0, .15 ], [ .016, .134 ], [ .04, .09 ], [ .058, .03 ], [ .069, - .04 ], [ .074, - .11 ], [ .075, - .18 ], [ .07, - .235 ], [ .057, - .28 ], [ .033, - .308 ], [ 0, - .316 ] ], silver, { sides: 64 } );
+			c.turned( 'Lwrist', [ [ 0, - m.club ], [ .024, - m.club + .01 ], [ .046, - m.club + .05 ], [ .047, - m.club + .09 ], [ .04, - m.club + .18 ], [ .024, - .12 ], [ .015, - .05 ], [ .012, .02 ] ], M.metal( '#a8763c', { roughness: .48, metalness: .7 } ), { sides: 64 } );
 
 		}
 	}
@@ -1211,7 +1213,7 @@ function splitHead( c, scale ) {
 	const pit = new Mesh( new SphereGeometry( .088, 32, 24 ), M.cloth( '#0a0706' ) );
 	pit.position.set( - .03, - .004, .0 );
 	pit.scale.set( .75, 1, 1 );
-	const orange = new Mesh( new SphereGeometry( R * .93, 64, 48, 0, TAU, 0, Math.PI / 2 ), M.lacquer( '#d9531d' ) );
+	const orange = new Mesh( new SphereGeometry( R * .93, 64, 48, 0, TAU, 0, Math.PI / 2 ), M.lacquer( '#d4450f' ) );
 	orange.rotation.z = - Math.PI / 2;
 	orange.position.x = .022;
 	const steel = M.metal( '#8a8684', { roughness: .4 } ), band = new Mesh( new CylinderGeometry( R * 1.02, R * 1.02, .042, 72, 1, true ), steel );

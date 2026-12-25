@@ -16,7 +16,7 @@
 //   1560.0  She comes in from the right and goes away, turning.
 //   1578.2  The spheres, from both sides, towards each other.
 //   1586.7  One sphere and she go away from us, and stand.
-// The film dissolves from here into Black 4; ours goes through the dark.
+// They are still standing when Black 4 appears over them.
 
 import { INSIDE } from '../arms.js';
 
@@ -50,7 +50,6 @@ export const BLACK_3 = {
 		{ t: 1578.16, from: [ 0, 1.1, - 1.2 ], to: [ 0, - .313, - 5.2 ], fov: LENS, cut: true },
 		{ t: 1586.72, from: [ 0, 1.88, .2 ], to: [ 0, 1.361, - 3.8 ], fov: LENS, cut: true }
 	],
-	light: [ [ 1374.72, 1 ], [ 1602.4, 1 ], [ 1604.9, 0 ] ],
 	parts: {
 		drahtfigur: [
 			[ 1374.72, { rise: 1, stance: .02, turnout: 14, step: .16, lift: .04, turn: 0, nod: 0, bend: 0, look: 0, arms: ARMS } ],

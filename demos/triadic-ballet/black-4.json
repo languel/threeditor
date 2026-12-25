@@ -1,0 +1,4610 @@
+{
+	"metadata": {},
+	"project": {
+		"renderer": "WebGLRenderer",
+		"shadows": true,
+		"shadowType": 1,
+		"toneMapping": 7,
+		"toneMappingExposure": 0.92,
+		"cameraController": "none",
+		"title": "Triadic Ballet · Black 4, whole"
+	},
+	"camera": {
+		"metadata": {
+			"version": 4.7,
+			"type": "Object",
+			"generator": "Object3D.toJSON"
+		},
+		"object": {
+			"uuid": "7a1ad1c0-0000-4000-8000-000000000010",
+			"type": "PerspectiveCamera",
+			"name": "Director",
+			"castShadow": false,
+			"receiveShadow": false,
+			"visible": true,
+			"frustumCulled": true,
+			"renderOrder": 0,
+			"static": false,
+			"matrixAutoUpdate": true,
+			"layers": 1,
+			"matrix": [
+				0.8682431421244592,
+				0,
+				-0.4961389383568338,
+				0,
+				-0.0965780595326611,
+				0.9808709171285892,
+				-0.1690116041821569,
+				0,
+				0.4866482554892722,
+				0.1946593021957089,
+				0.8516344471062263,
+				0,
+				4,
+				2.6,
+				7,
+				1
+			],
+			"up": [
+				0,
+				1,
+				0
+			],
+			"fov": 45,
+			"zoom": 1,
+			"near": 0.05,
+			"far": 200,
+			"focus": 10,
+			"aspect": 1,
+			"filmGauge": 35,
+			"filmOffset": 0
+		}
+	},
+	"viewportCamera": "7a1ad1c0-0000-4000-8000-000000000007",
+	"activeSceneCamera": "7a1ad1c0-0000-4000-8000-000000000007",
+	"viewportTarget": [
+		0,
+		1,
+		0
+	],
+	"controls": {
+		"center": [
+			0,
+			1,
+			0
+		]
+	},
+	"scene": {
+		"metadata": {
+			"version": 4.7,
+			"type": "Object",
+			"generator": "Object3D.toJSON"
+		},
+		"object": {
+			"uuid": "7a1ad1c0-0000-4000-8000-000000000001",
+			"type": "Scene",
+			"name": "Triadic Ballet · Black 4, whole",
+			"castShadow": false,
+			"receiveShadow": false,
+			"visible": true,
+			"frustumCulled": true,
+			"renderOrder": 0,
+			"static": false,
+			"matrixAutoUpdate": true,
+			"userData": {
+				"timeline": {
+					"fps": 25,
+					"tempo": 120,
+					"signature": [
+						4,
+						4
+					],
+					"frameStart": 0,
+					"frameEnd": 3075,
+					"clips": [
+						{
+							"id": "stage-black-4",
+							"name": "Black 4 · The Abstract One",
+							"start": 0,
+							"duration": 123,
+							"tracks": [
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000002",
+										"property": "triadic.set"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": "tiles22",
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.84,
+											"value": "halves",
+											"interpolation": "hold"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000002",
+										"property": "triadic.light"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "linear"
+										},
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "linear"
+										},
+										{
+											"time": 121.2,
+											"value": 1,
+											"interpolation": "linear"
+										},
+										{
+											"time": 122.6,
+											"value": 0,
+											"interpolation": "linear"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000002",
+										"property": "triadic.floor"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "linear"
+										},
+										{
+											"time": 7.6,
+											"value": 1,
+											"interpolation": "linear"
+										},
+										{
+											"time": 10,
+											"value": 0,
+											"interpolation": "linear"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "black-4-goldkugel1",
+							"name": "Golden Sphere 1 · Black 4",
+							"start": 0,
+							"duration": 123,
+							"tracks": [
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "position"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												-2.03,
+												0,
+												-4.17
+											],
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "rotation"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.stance"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0.07,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.turnout"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 24,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.step"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0.3,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.look"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Lur"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 54,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Lus"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": -78,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Lfr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 92,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Lfs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 54,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Lhr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 90,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Lhs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Lpalm"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": -90,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Rur"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 54,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Rus"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": -78,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Rfr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 92,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Rfs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 54,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Rhr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 90,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Rhs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.Rpalm"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": -90,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.seen"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "sine"
+										},
+										{
+											"time": 7.6,
+											"value": 1,
+											"interpolation": "linear"
+										},
+										{
+											"time": 9.6,
+											"value": 0,
+											"interpolation": "linear"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "black-4-drahtfigur",
+							"name": "Wire Figure · Black 4",
+							"start": 0,
+							"duration": 123,
+							"tracks": [
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "position"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												3.16,
+												0,
+												-6.01
+											],
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "rotation"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.rise"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.stance"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0.02,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.turnout"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 14,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.step"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0.16,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.look"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Lur"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 62,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Lus"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 6,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Lfr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 76,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Lfs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 10,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Lhr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 90,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Lhs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 8,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Lpalm"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Rur"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 62,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Rus"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 6,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Rfr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 76,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Rfs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 10,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Rhr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 90,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Rhs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 8,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.Rpalm"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.seen"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "sine"
+										},
+										{
+											"time": 7.2,
+											"value": 1,
+											"interpolation": "linear"
+										},
+										{
+											"time": 9.2,
+											"value": 0,
+											"interpolation": "linear"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "black-4-abstrakter",
+							"name": "The Abstract One · Black 4",
+							"start": 0,
+							"duration": 123,
+							"tracks": [
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "position"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0.267,
+												0,
+												-4
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": [
+												0.267,
+												0,
+												-4
+											],
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": [
+												0.267,
+												0,
+												-4
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": [
+												0.267,
+												0,
+												-4
+											],
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": [
+												0.12,
+												0,
+												-0.1
+											],
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "rotation"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.4,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 24.4,
+											"value": [
+												0,
+												-1.0472,
+												0
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 27.4,
+											"value": [
+												0,
+												-1.0472,
+												0
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 31.2,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 35.4,
+											"value": [
+												0,
+												1.29154,
+												0
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 37.6,
+											"value": [
+												0,
+												1.29154,
+												0
+											],
+											"interpolation": "sine"
+										},
+										{
+											"time": 42.4,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.lean"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 3,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.stance"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0.06,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 0.06,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0.06,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.turnout"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 34,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.step"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0.5,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rfree"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rtr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 29,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rts"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 40,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rkr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 25,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rpoint"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 58,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.tilt"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.look"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Lur"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 74,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 74,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 26,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 26,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 26,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 26,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 60.8,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63,
+											"value": 58,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.6,
+											"value": 58,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.6,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 87,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 92,
+											"value": 60,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.4,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97,
+											"value": 38,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 100,
+											"value": 60,
+											"interpolation": "sine"
+										},
+										{
+											"time": 101,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 102.8,
+											"value": 74,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Lus"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": -4,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": -4,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 60.8,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63,
+											"value": 4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.6,
+											"value": 4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.6,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 87,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 92,
+											"value": 2,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.4,
+											"value": 6,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97,
+											"value": 10,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98,
+											"value": 26,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99,
+											"value": 24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 100,
+											"value": 22,
+											"interpolation": "sine"
+										},
+										{
+											"time": 101,
+											"value": 16,
+											"interpolation": "sine"
+										},
+										{
+											"time": 102.8,
+											"value": -4,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Lfr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 142,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 142,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 24,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 24,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 60.8,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63,
+											"value": 98,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.6,
+											"value": 98,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.6,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 87,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 92,
+											"value": 100,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.4,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97,
+											"value": 54,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98,
+											"value": 58,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 100,
+											"value": 92,
+											"interpolation": "sine"
+										},
+										{
+											"time": 101,
+											"value": 118,
+											"interpolation": "sine"
+										},
+										{
+											"time": 102.8,
+											"value": 142,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Lfs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 60.8,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.6,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.6,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 87,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 92,
+											"value": 2,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.4,
+											"value": 6,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97,
+											"value": 20,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98,
+											"value": 44,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99,
+											"value": 112,
+											"interpolation": "sine"
+										},
+										{
+											"time": 100,
+											"value": 112,
+											"interpolation": "sine"
+										},
+										{
+											"time": 101,
+											"value": 100,
+											"interpolation": "sine"
+										},
+										{
+											"time": 102.8,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Lhr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 218,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 218,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 218,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 218,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 24,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 24,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 218,
+											"interpolation": "sine"
+										},
+										{
+											"time": 60.8,
+											"value": 218,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63,
+											"value": 184,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.6,
+											"value": 184,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.6,
+											"value": 208,
+											"interpolation": "sine"
+										},
+										{
+											"time": 87,
+											"value": 208,
+											"interpolation": "sine"
+										},
+										{
+											"time": 92,
+											"value": 182,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.4,
+											"value": 158,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97,
+											"value": 150,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98,
+											"value": 112,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 100,
+											"value": 92,
+											"interpolation": "sine"
+										},
+										{
+											"time": 101,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 102.8,
+											"value": 218,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Lhs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 60.8,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.6,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.6,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 87,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 92,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.4,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97,
+											"value": 10,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98,
+											"value": 96,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99,
+											"value": 170,
+											"interpolation": "sine"
+										},
+										{
+											"time": 100,
+											"value": 176,
+											"interpolation": "sine"
+										},
+										{
+											"time": 101,
+											"value": 170,
+											"interpolation": "sine"
+										},
+										{
+											"time": 102.8,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rur"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 46,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 46,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 34,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 34,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 50.6,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 52.4,
+											"value": 48,
+											"interpolation": "sine"
+										},
+										{
+											"time": 53.6,
+											"value": 49,
+											"interpolation": "sine"
+										},
+										{
+											"time": 55.2,
+											"value": 48,
+											"interpolation": "sine"
+										},
+										{
+											"time": 56.8,
+											"value": 56,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.2,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.8,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 61,
+											"value": 38,
+											"interpolation": "sine"
+										},
+										{
+											"time": 62.2,
+											"value": 25,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63.4,
+											"value": 21,
+											"interpolation": "sine"
+										},
+										{
+											"time": 64.4,
+											"value": 19,
+											"interpolation": "sine"
+										},
+										{
+											"time": 65,
+											"value": 19,
+											"interpolation": "sine"
+										},
+										{
+											"time": 66.4,
+											"value": 38,
+											"interpolation": "sine"
+										},
+										{
+											"time": 68.6,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 72,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 73.8,
+											"value": 56,
+											"interpolation": "sine"
+										},
+										{
+											"time": 75.4,
+											"value": 56,
+											"interpolation": "sine"
+										},
+										{
+											"time": 77.6,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 78.6,
+											"value": 38,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.8,
+											"value": 32,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80,
+											"value": 32,
+											"interpolation": "sine"
+										},
+										{
+											"time": 81,
+											"value": 36,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.4,
+											"value": 25,
+											"interpolation": "sine"
+										},
+										{
+											"time": 83.6,
+											"value": 25,
+											"interpolation": "sine"
+										},
+										{
+											"time": 86,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 91,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 93,
+											"value": 25,
+											"interpolation": "sine"
+										},
+										{
+											"time": 94,
+											"value": 19,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.1,
+											"value": 27,
+											"interpolation": "sine"
+										},
+										{
+											"time": 96.2,
+											"value": 21,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97.2,
+											"value": 21,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98.2,
+											"value": 38,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99.6,
+											"value": 46,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rus"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 14,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 14,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 50.6,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 52.4,
+											"value": 5,
+											"interpolation": "sine"
+										},
+										{
+											"time": 53.6,
+											"value": 4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 55.2,
+											"value": -10,
+											"interpolation": "sine"
+										},
+										{
+											"time": 56.8,
+											"value": -2,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.2,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.8,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 61,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 62.2,
+											"value": 61,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63.4,
+											"value": 21,
+											"interpolation": "sine"
+										},
+										{
+											"time": 64.4,
+											"value": 52,
+											"interpolation": "sine"
+										},
+										{
+											"time": 65,
+											"value": 52,
+											"interpolation": "sine"
+										},
+										{
+											"time": 66.4,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 68.6,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 72,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 73.8,
+											"value": -2,
+											"interpolation": "sine"
+										},
+										{
+											"time": 75.4,
+											"value": -2,
+											"interpolation": "sine"
+										},
+										{
+											"time": 77.6,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 78.6,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.8,
+											"value": -8,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80,
+											"value": -8,
+											"interpolation": "sine"
+										},
+										{
+											"time": 81,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.4,
+											"value": 61,
+											"interpolation": "sine"
+										},
+										{
+											"time": 83.6,
+											"value": 61,
+											"interpolation": "sine"
+										},
+										{
+											"time": 86,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 91,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 93,
+											"value": 61,
+											"interpolation": "sine"
+										},
+										{
+											"time": 94,
+											"value": 52,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.1,
+											"value": 54,
+											"interpolation": "sine"
+										},
+										{
+											"time": 96.2,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97.2,
+											"value": 21,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98.2,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99.6,
+											"value": 14,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rfr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 50,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 50,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 34,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 34,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 50.6,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 52.4,
+											"value": 66,
+											"interpolation": "sine"
+										},
+										{
+											"time": 53.6,
+											"value": 75,
+											"interpolation": "sine"
+										},
+										{
+											"time": 55.2,
+											"value": 92,
+											"interpolation": "sine"
+										},
+										{
+											"time": 56.8,
+											"value": 80,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.2,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.8,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 61,
+											"value": 58,
+											"interpolation": "sine"
+										},
+										{
+											"time": 62.2,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63.4,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 64.4,
+											"value": 95,
+											"interpolation": "sine"
+										},
+										{
+											"time": 65,
+											"value": 95,
+											"interpolation": "sine"
+										},
+										{
+											"time": 66.4,
+											"value": 58,
+											"interpolation": "sine"
+										},
+										{
+											"time": 68.6,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 72,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 73.8,
+											"value": 80,
+											"interpolation": "sine"
+										},
+										{
+											"time": 74,
+											"value": 80,
+											"interpolation": "sine"
+										},
+										{
+											"time": 75.4,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 77.6,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 78.6,
+											"value": 58,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.8,
+											"value": 79,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80,
+											"value": 79,
+											"interpolation": "sine"
+										},
+										{
+											"time": 81,
+											"value": 61,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.4,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 83.6,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 86,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 91,
+											"value": 50,
+											"interpolation": "sine"
+										},
+										{
+											"time": 93,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 94,
+											"value": 95,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.1,
+											"value": 116,
+											"interpolation": "sine"
+										},
+										{
+											"time": 96.2,
+											"value": 98,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97.2,
+											"value": 74,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98.2,
+											"value": 58,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99.6,
+											"value": 50,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rfs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 18,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 18,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 50.6,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 52.4,
+											"value": 42,
+											"interpolation": "sine"
+										},
+										{
+											"time": 53.6,
+											"value": 52,
+											"interpolation": "sine"
+										},
+										{
+											"time": 55.2,
+											"value": 59,
+											"interpolation": "sine"
+										},
+										{
+											"time": 56.8,
+											"value": 31,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.2,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.8,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 61,
+											"value": 70,
+											"interpolation": "sine"
+										},
+										{
+											"time": 62.2,
+											"value": 85,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63.4,
+											"value": 119,
+											"interpolation": "sine"
+										},
+										{
+											"time": 64.4,
+											"value": 129,
+											"interpolation": "sine"
+										},
+										{
+											"time": 65,
+											"value": 129,
+											"interpolation": "sine"
+										},
+										{
+											"time": 66.4,
+											"value": 70,
+											"interpolation": "sine"
+										},
+										{
+											"time": 68.6,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 72,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 73.8,
+											"value": 31,
+											"interpolation": "sine"
+										},
+										{
+											"time": 74,
+											"value": 31,
+											"interpolation": "sine"
+										},
+										{
+											"time": 75.4,
+											"value": 6,
+											"interpolation": "sine"
+										},
+										{
+											"time": 77.6,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 78.6,
+											"value": 70,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.8,
+											"value": 109,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80,
+											"value": 109,
+											"interpolation": "sine"
+										},
+										{
+											"time": 81,
+											"value": 81,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.4,
+											"value": 85,
+											"interpolation": "sine"
+										},
+										{
+											"time": 83.6,
+											"value": 85,
+											"interpolation": "sine"
+										},
+										{
+											"time": 86,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 91,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 93,
+											"value": 85,
+											"interpolation": "sine"
+										},
+										{
+											"time": 94,
+											"value": 129,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.1,
+											"value": 133,
+											"interpolation": "sine"
+										},
+										{
+											"time": 96.2,
+											"value": 129,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97.2,
+											"value": 119,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98.2,
+											"value": 70,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99.6,
+											"value": 18,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rhr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 46,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 46,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 34,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 34,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 50.6,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 52.4,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 53.6,
+											"value": 97,
+											"interpolation": "sine"
+										},
+										{
+											"time": 55.2,
+											"value": 118,
+											"interpolation": "sine"
+										},
+										{
+											"time": 56.8,
+											"value": 93,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.2,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.8,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 61,
+											"value": 69,
+											"interpolation": "sine"
+										},
+										{
+											"time": 62.2,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63.4,
+											"value": 91,
+											"interpolation": "sine"
+										},
+										{
+											"time": 64.4,
+											"value": 102,
+											"interpolation": "sine"
+										},
+										{
+											"time": 65,
+											"value": 102,
+											"interpolation": "sine"
+										},
+										{
+											"time": 66.4,
+											"value": 69,
+											"interpolation": "sine"
+										},
+										{
+											"time": 68.6,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 72,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 73.8,
+											"value": 93,
+											"interpolation": "sine"
+										},
+										{
+											"time": 74,
+											"value": 93,
+											"interpolation": "sine"
+										},
+										{
+											"time": 75.4,
+											"value": 92,
+											"interpolation": "sine"
+										},
+										{
+											"time": 77.6,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 78.6,
+											"value": 69,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.8,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 81,
+											"value": 86,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.4,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 83.6,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 86,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 91,
+											"value": 46,
+											"interpolation": "sine"
+										},
+										{
+											"time": 93,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 94,
+											"value": 102,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.1,
+											"value": 120,
+											"interpolation": "sine"
+										},
+										{
+											"time": 96.2,
+											"value": 105,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97.2,
+											"value": 91,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98.2,
+											"value": 69,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99.6,
+											"value": 46,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.Rhs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 18,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 18,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.899,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.9,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 45.911,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 45.912,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 50.6,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 52.4,
+											"value": 69,
+											"interpolation": "sine"
+										},
+										{
+											"time": 53.6,
+											"value": 75,
+											"interpolation": "sine"
+										},
+										{
+											"time": 55.2,
+											"value": 36,
+											"interpolation": "sine"
+										},
+										{
+											"time": 56.8,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.2,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 59.8,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 61,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 62.2,
+											"value": 96,
+											"interpolation": "sine"
+										},
+										{
+											"time": 63.4,
+											"value": 97,
+											"interpolation": "sine"
+										},
+										{
+											"time": 64.4,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 65,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 66.4,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 68.6,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 72,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 73.8,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 74,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 75.4,
+											"value": -4,
+											"interpolation": "sine"
+										},
+										{
+											"time": 77.6,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 78.6,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.8,
+											"value": 93,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80,
+											"value": 93,
+											"interpolation": "sine"
+										},
+										{
+											"time": 81,
+											"value": 101,
+											"interpolation": "sine"
+										},
+										{
+											"time": 82.4,
+											"value": 96,
+											"interpolation": "sine"
+										},
+										{
+											"time": 83.6,
+											"value": 96,
+											"interpolation": "sine"
+										},
+										{
+											"time": 86,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 91,
+											"value": 18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 93,
+											"value": 96,
+											"interpolation": "sine"
+										},
+										{
+											"time": 94,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 95.1,
+											"value": 121,
+											"interpolation": "sine"
+										},
+										{
+											"time": 96.2,
+											"value": 111,
+											"interpolation": "sine"
+										},
+										{
+											"time": 97.2,
+											"value": 97,
+											"interpolation": "sine"
+										},
+										{
+											"time": 98.2,
+											"value": 87,
+											"interpolation": "sine"
+										},
+										{
+											"time": 99.6,
+											"value": 18,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.size"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 2.286,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": 2.286,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": 2.286,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": 2.286,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 1,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.above"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": -1.07,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.829,
+											"value": -1.07,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.83,
+											"value": -1.07,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.835,
+											"value": -1.07,
+											"interpolation": "hold"
+										},
+										{
+											"time": 14.836,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000006",
+										"property": "dance.seen"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "linear"
+										},
+										{
+											"time": 1.6,
+											"value": 1,
+											"interpolation": "linear"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "camera-black-4-1",
+							"name": "Camera · Black 4 · The Abstract One 2",
+							"start": 14.84,
+							"duration": 31.08,
+							"tracks": [
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000008",
+										"property": "position"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0.19,
+												1.71,
+												0.92
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.66,
+											"value": [
+												0.19,
+												1.71,
+												0.92
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 13.16,
+											"value": [
+												0.19,
+												1.72,
+												0.78
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 19.16,
+											"value": [
+												0.2,
+												1.72,
+												0.68
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 31.04,
+											"value": [
+												0.205,
+												1.72,
+												0.7
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000008",
+										"property": "rotation"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.66,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 13.16,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 19.16,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 31.04,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "camera-black-4-2",
+							"name": "Camera · Black 4 · The Abstract One 3",
+							"start": 45.92,
+							"duration": 77.08,
+							"tracks": [
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000009",
+										"property": "position"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0.104,
+												1.064,
+												4.156
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 18.68,
+											"value": [
+												0.104,
+												1.054,
+												4.156
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 19.48,
+											"value": [
+												0.094,
+												1.116,
+												3.381
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 20.08,
+											"value": [
+												0.104,
+												1.141,
+												3.067
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 21.08,
+											"value": [
+												-0.016,
+												1.116,
+												2.564
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 22.08,
+											"value": [
+												-0.399,
+												0.953,
+												2.576
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 23.08,
+											"value": [
+												-0.408,
+												0.949,
+												2.223
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 24.28,
+											"value": [
+												-0.434,
+												0.988,
+												1.982
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 25.48,
+											"value": [
+												-0.496,
+												0.987,
+												1.638
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 26.68,
+											"value": [
+												-0.6,
+												1.059,
+												1.321
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 27.88,
+											"value": [
+												-0.587,
+												1.209,
+												1.118
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 29.08,
+											"value": [
+												-0.701,
+												1.228,
+												1.06
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 30.28,
+											"value": [
+												-0.689,
+												1.243,
+												1.023
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 31.48,
+											"value": [
+												-0.582,
+												1.077,
+												1.058
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 32.68,
+											"value": [
+												-0.287,
+												1.053,
+												1.094
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 33.88,
+											"value": [
+												-0.067,
+												1.084,
+												0.974
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 35.08,
+											"value": [
+												-0.079,
+												1.031,
+												0.992
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 36.28,
+											"value": [
+												0.089,
+												0.998,
+												1.208
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 37.08,
+											"value": [
+												0.284,
+												1.328,
+												1.224
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 38.08,
+											"value": [
+												0.359,
+												1.665,
+												1.106
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 39.08,
+											"value": [
+												0.348,
+												1.688,
+												1.106
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 41.08,
+											"value": [
+												0.334,
+												1.704,
+												1.106
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 43.08,
+											"value": [
+												0.364,
+												1.703,
+												1.134
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 45.08,
+											"value": [
+												0.37,
+												1.736,
+												1.148
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 46.08,
+											"value": [
+												0.426,
+												1.733,
+												1.348
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 47.28,
+											"value": [
+												0.443,
+												1.736,
+												1.548
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 48.28,
+											"value": [
+												0.465,
+												1.652,
+												1.779
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 49.48,
+											"value": [
+												0.471,
+												1.531,
+												2.181
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 50.48,
+											"value": [
+												0.359,
+												1.412,
+												2.518
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 51.48,
+											"value": [
+												0.283,
+												1.329,
+												2.728
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 52.48,
+											"value": [
+												0.214,
+												1.203,
+												2.975
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 53.68,
+											"value": [
+												0.178,
+												1.101,
+												3.217
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 55.08,
+											"value": [
+												0.156,
+												1.059,
+												3.476
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 56.28,
+											"value": [
+												0.118,
+												1.027,
+												3.736
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 57.48,
+											"value": [
+												0.108,
+												1.028,
+												3.974
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 59.08,
+											"value": [
+												0.116,
+												1.025,
+												4.022
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 77.08,
+											"value": [
+												0.116,
+												1.025,
+												4.022
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000009",
+										"property": "rotation"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 18.68,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 19.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 20.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 21.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 22.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 23.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 24.28,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 25.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 26.68,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 27.88,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 29.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 30.28,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 31.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 32.68,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 33.88,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 35.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 36.28,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 37.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 38.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 39.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 41.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 43.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 45.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 46.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 47.28,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 48.28,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 49.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 50.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 51.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 52.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 53.68,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 55.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 56.28,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 57.48,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 59.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 77.08,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								}
+							]
+						}
+					],
+					"markers": [
+						{
+							"frame": 0,
+							"name": "Black 4 · The Abstract One",
+							"camera": "7a1ad1c0-0000-4000-8000-000000000007"
+						},
+						{
+							"frame": 371,
+							"name": "Black 4 · The Abstract One",
+							"camera": "7a1ad1c0-0000-4000-8000-000000000008"
+						},
+						{
+							"frame": 1148,
+							"name": "Black 4 · The Abstract One",
+							"camera": "7a1ad1c0-0000-4000-8000-000000000009"
+						}
+					]
+				},
+				"lesson": {
+					"title": "Triadic Ballet · Black 4, whole",
+					"instructions": "Press Play. Every movement is a key on the timeline: choose a performer to see and change it. The Ballet object holds the script that builds the costumes.",
+					"credit": "After Oskar Schlemmer’s Triadic Ballet (1922), in the form of the television film (about 1968–70) reconstruction by Margarete Hasting, Franz Schömbs and Georg Verden. See demos/triadic-ballet/DOSSIER.md."
+				}
+			},
+			"layers": 1,
+			"matrix": [
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1,
+				0,
+				0,
+				0,
+				0,
+				1
+			],
+			"up": [
+				0,
+				1,
+				0
+			],
+			"background": 328709,
+			"children": [
+				{
+					"uuid": "7a1ad1c0-0000-4000-8000-000000000002",
+					"type": "Group",
+					"name": "Ballet",
+					"castShadow": false,
+					"receiveShadow": false,
+					"visible": true,
+					"frustumCulled": true,
+					"renderOrder": 0,
+					"static": false,
+					"matrixAutoUpdate": true,
+					"userData": {
+						"triadic": {
+							"set": "corridor",
+							"light": 1,
+							"cards": {}
+						},
+						"sections": [
+							{
+								"id": "black-4",
+								"title": "Black 4 · The Abstract One",
+								"start": 0,
+								"duration": 123,
+								"film": [
+									1605,
+									1728
+								]
+							}
+						]
+					},
+					"layers": 1,
+					"matrix": [
+						1,
+						0,
+						0,
+						0,
+						0,
+						1,
+						0,
+						0,
+						0,
+						0,
+						1,
+						0,
+						0,
+						0,
+						0,
+						1
+					],
+					"up": [
+						0,
+						1,
+						0
+					],
+					"children": [
+						{
+							"uuid": "7a1ad1c0-0000-4000-8000-000000000004",
+							"type": "Group",
+							"name": "Wire Figure",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"triadic": {
+									"costume": "drahtfigur"
+								},
+								"dance": {}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							]
+						},
+						{
+							"uuid": "7a1ad1c0-0000-4000-8000-000000000005",
+							"type": "Group",
+							"name": "Golden Sphere 1",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"triadic": {
+									"costume": "goldkugel"
+								},
+								"dance": {}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							]
+						},
+						{
+							"uuid": "7a1ad1c0-0000-4000-8000-000000000006",
+							"type": "Group",
+							"name": "The Abstract One",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"userData": {
+								"triadic": {
+									"costume": "abstrakter"
+								},
+								"dance": {}
+							},
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							]
+						}
+					]
+				},
+				{
+					"uuid": "7a1ad1c0-0000-4000-8000-000000000003",
+					"type": "Group",
+					"name": "Cameras",
+					"castShadow": false,
+					"receiveShadow": false,
+					"visible": true,
+					"frustumCulled": true,
+					"renderOrder": 0,
+					"static": false,
+					"matrixAutoUpdate": true,
+					"layers": 1,
+					"matrix": [
+						1,
+						0,
+						0,
+						0,
+						0,
+						1,
+						0,
+						0,
+						0,
+						0,
+						1,
+						0,
+						0,
+						0,
+						0,
+						1
+					],
+					"up": [
+						0,
+						1,
+						0
+					],
+					"children": [
+						{
+							"uuid": "7a1ad1c0-0000-4000-8000-000000000007",
+							"type": "PerspectiveCamera",
+							"name": "Camera · Black 4 · The Abstract One 1",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								0.9916910320548965,
+								-0.12864251607417448,
+								0,
+								0,
+								0.12864251607417448,
+								0.9916910320548965,
+								0,
+								0,
+								1.88,
+								0.2,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"fov": 63.9,
+							"zoom": 1,
+							"near": 0.1,
+							"far": 60,
+							"focus": 10,
+							"aspect": 1.3333333333333333,
+							"filmGauge": 35,
+							"filmOffset": 0
+						},
+						{
+							"uuid": "7a1ad1c0-0000-4000-8000-000000000008",
+							"type": "PerspectiveCamera",
+							"name": "Camera · Black 4 · The Abstract One 2",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0.19,
+								1.71,
+								0.92,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"fov": 30.5,
+							"zoom": 1,
+							"near": 0.1,
+							"far": 60,
+							"focus": 10,
+							"aspect": 1.3333333333333333,
+							"filmGauge": 35,
+							"filmOffset": 0
+						},
+						{
+							"uuid": "7a1ad1c0-0000-4000-8000-000000000009",
+							"type": "PerspectiveCamera",
+							"name": "Camera · Black 4 · The Abstract One 3",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0.104,
+								1.064,
+								4.156,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"fov": 30.5,
+							"zoom": 1,
+							"near": 0.1,
+							"far": 60,
+							"focus": 10,
+							"aspect": 1.3333333333333333,
+							"filmGauge": 35,
+							"filmOffset": 0
+						}
+					]
+				}
+			],
+			"backgroundBlurriness": 0,
+			"backgroundIntensity": 1,
+			"backgroundRotation": [
+				0,
+				0,
+				0,
+				"XYZ"
+			],
+			"environmentIntensity": 1,
+			"environmentRotation": [
+				0,
+				0,
+				0,
+				"XYZ"
+			]
+		}
+	},
+	"scripts": {
+		"7a1ad1c0-0000-4000-8000-000000000002": [
+			{
+				"name": "Ballet",
+				"source": "// The Triadic Ballet's costumes, sets and dancers, built from the performers below this object.\n// Every movement is a key on the timeline. Select a performer to see its tracks: where it stands and which way it faces,\n// and its dance values (rise, bend, the arms). The figure works out steps, balance and what the costume allows.\nlet ballet = null, gone = false, playing = false;\n\n// The library sits beside the demo, on whichever site the editor or the page is on.\nasync function library() {\n const site = location.pathname.match( /^(.*?\\/)(?:editor|demos|phone)\\// )?.[ 1 ] ?? location.pathname.replace( /[^/]*$/, '' );\n const path = 'demos/triadic-ballet/lib/ballet.js';\n const at = new URL( site + path, location.origin ).href, hosted = 'https://languel.github.io/threeditor/' + path;\n try { return await import( at ); } catch ( error ) {\n  if ( at === hosted ) throw error;\n  return import( hosted );\n }\n}\nconst now = () => ( player.engine?.time ?? player.time ?? 0 );\n\nasync function init() {\n try {\n  const { createBallet } = await library();\n  if ( gone ) return;\n  ballet = createBallet( { scene, group: this, renderer } );\n  ballet.warm( player.getCamera?.() ?? camera );\n  ballet.update( now() );\n  if ( playing ) player.setTransport?.( ballet.transport );\n  player.streams?.emit( 'ballet.ready', ballet );\n  player.requestRender?.();\n } catch ( error ) {\n  console.error( error );\n  player.streams?.emit( 'ballet.error', error );\n }\n}\nfunction start() {\n playing = true;\n if ( ballet ) player.setTransport?.( ballet.transport );\n}\nfunction update( event ) { ballet?.update( event.time / 1000 ); }\nfunction stop() {\n gone = true;\n ballet?.dispose();\n ballet = null;\n}\n",
+				"enabled": true
+			}
+		]
+	},
+	"history": {
+		"undos": [],
+		"redos": []
+	},
+	"backgroundType": "Color",
+	"environmentType": "None"
+}

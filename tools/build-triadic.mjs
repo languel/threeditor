@@ -47,7 +47,7 @@ async function build( { id: piece, title: called, file, passages } ) {
 	let now = 0;
 	const eye = new THREE.Matrix4(), turn = new THREE.Euler(), up = new THREE.Vector3( 0, 1, 0 );
 	const aim = ( from, to ) => turn.setFromRotationMatrix( eye.lookAt( new THREE.Vector3( ...from ), new THREE.Vector3( ...to ), up ) ).toArray().slice( 0, 3 ).map( round );
-	for ( const { id: section, title, set, card, colours, length, film, camera = [], parts = {}, light = [], whole } of passages ) {
+	for ( const { id: section, title, set, card, colours, length, film, camera = [], parts = {}, light = [], floor = [], whole } of passages ) {
 
 		// Whole frames, so that the camera, the set and the dancers all change on the same one.
 		const duration = Math.round( ( length ?? film[ 1 ] - film[ 0 ] ) * FPS ) / FPS, base = film?.[ 0 ] ?? 0;
@@ -55,6 +55,7 @@ async function build( { id: piece, title: called, file, passages } ) {
 		// The Ballet object carries the set and the strength of the light.
 		const stage = [ { target: { kind: 'userData', object: ballet.uuid, property: 'triadic.set' }, keys: ( card ? [ [ base, 'card:' + section ] ] : [ set ].flat().length > 1 ? setsBetween( set, film ) : [ [ base, set ] ] ).map( ( [ t, value ] ) => ( { time: round( t - base ), value, interpolation: 'hold' } ) ) } ];
 		stage.push( { target: { kind: 'userData', object: ballet.uuid, property: 'triadic.light' }, keys: [ [ base, 1 ], ...light ].map( ( [ t, value ] ) => ( { time: round( t - base ), value, interpolation: 'linear' } ) ) } );
+		if ( floor.length ) stage.push( { target: { kind: 'userData', object: ballet.uuid, property: 'triadic.floor' }, keys: floor.map( ( [ t, value ] ) => ( { time: round( t - base ), value, interpolation: 'linear' } ) ) } );
 		clips.push( { id: `stage-${ section }`, name: title, start: round( now ), duration: round( duration ), tracks: stage } );
 		for ( const [ key, part ] of Object.entries( parts ) ) {
 

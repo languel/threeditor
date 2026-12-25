@@ -58,6 +58,31 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 
 	};
 
+	// A double exposure: a figure, or the floor of a set, that is only partly there.
+	const dissolve = ( figure, { seen = 1, size = 1, above = 0 } ) => {
+
+		figure.scale.setScalar( size );
+		figure.position.y += above;
+		if ( ! figure.userData.dissolves ) return;
+		const plain = size === 1 && seen === 1;
+		figure.visible = seen > 0;
+		figure.traverse( part => {
+
+			if ( ! part.material ) return;
+			part.castShadow = plain && ( part.userData.casts ??= part.castShadow );
+			part.renderOrder = plain ? 0 : 1;
+			for ( const one of [ part.material ].flat() ) one.opacity = seen;
+
+		} );
+
+	};
+	const expose = ( { group: made, inks }, amount ) => {
+
+		made.visible = amount > 0;
+		for ( const [ material, ink ] of inks ) material.color.copy( ink ).multiplyScalar( amount );
+
+	};
+
 	// Reads the timeline again when it has been edited.
 	function read() {
 
@@ -73,18 +98,27 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 			const made = performer( objects[ uuid ] ), score = clipScore( clip, objects[ uuid ] ), ground = groundOf( doc.clips, clip );
 			made.figure.ground = ground;
 			made.figure.perform( score );
+			if ( clip.tracks.some( ( { target, keys } ) => /\.(seen|size)$/.test( target.property ) && keys.some( ( { value } ) => value !== 1 ) ) && ! made.figure.userData.dissolves ) {
+
+				made.figure.userData.dissolves = true;
+				made.figure.traverse( ( { material } ) => { for ( const one of [ material ].flat() ) if ( one ) { one.transparent = one.forceSinglePass = true; } } );
+
+			}
 			parts.push( { ...made, score, ground, steps: made.figure.steps, heights: made.figure.heights } );
 
 		}
 		sections = ( doc.clips ?? [] ).flatMap( clip => {
 
 			const own = property => ( clip.tracks ?? [] ).find( ( { target } ) => target.object === group.uuid && target.property === property )?.keys, keys = own( 'triadic.set' );
-			return keys ? [ { start: clip.start, end: clip.start + clip.duration, keys, light: own( 'triadic.light' ) } ] : [];
+			return keys ? [ { start: clip.start, end: clip.start + clip.duration, keys, light: own( 'triadic.light' ), floor: own( 'triadic.floor' ) } ] : [];
 
 		} );
 		for ( const { keys } of sections ) for ( const { value } of keys ) if ( SETS[ value ] ) set( value ); else if ( value.startsWith?.( 'card:' ) ) title( value.slice( 5 ) );
 
 	}
+
+	const inks = {};
+	const floors = name => inks[ name ] ??= { group: sets[ name ], inks: new Map( ( found => { sets[ name ].traverse( ( { material } ) => { for ( const one of [ material ].flat() ) if ( one?.color ) found.push( [ one, one.color.clone() ] ); } ); return found; } )( [] ) ) };
 
 	function dress( name ) {
 
@@ -117,6 +151,7 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 		const power = here?.light?.length ? valueAt( here.light, time - here.start ) : 1;
 		lights.dim( power );
 		scene.environmentIntensity = ( SETS[ shown ]?.light.environment ?? 0 ) * power;
+		if ( sets[ shown ] && SETS[ shown ] ) expose( floors( shown ), here?.floor?.length ? valueAt( here.floor, time - here.start ) : 1 );
 		for ( const { figure } of performers.values() ) figure.visible = false;
 		for ( const part of parts ) {
 
@@ -127,7 +162,9 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 			figure.steps = steps;
 			figure.heights = heights;
 			figure.ground = ground;
-			costume.update( time, figure.pose( time ) );
+			const state = figure.pose( time );
+			costume.update( time, state );
+			dissolve( figure, state );
 
 		}
 
