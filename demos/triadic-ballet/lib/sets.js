@@ -92,12 +92,13 @@ export const SETS = {
 		build( g, { back, narrow, low, front, wide, high } ) {
 
 			const past = 5, k = ( past - back ) / ( front - back ), w = narrow + ( wide - narrow ) * k, h = low + ( high - low ) * k;
-			const sheet = ( corners, colours ) => put( g, skewed( corners, colours ) );
-			sheet( [ [ - w, 0, past ], [ w, 0, past ], [ - narrow, 0, back ], [ narrow, 0, back ] ], [ '#b39310', '#b19611', '#b69207', '#b0970d' ] );
-			sheet( [ [ - narrow, low, back ], [ narrow, low, back ], [ - w, h, past ], [ w, h, past ] ], [ '#e0c912', '#dacd21', '#e3d41c', '#ddd92e' ] );
-			sheet( [ [ - w, 0, past ], [ - narrow, 0, back ], [ - w, h, past ], [ - narrow, low, back ] ], [ '#b79207', '#bc980a', '#bd9c0e', '#bc9b0c' ] );
-			sheet( [ [ narrow, 0, back ], [ w, 0, past ], [ narrow, low, back ], [ w, h, past ] ], [ '#9d911f', '#9c9224', '#a19726', '#a49e30' ] );
-			const end = put( g, new Mesh( new PlaneGeometry( narrow * 2, low ), wall( '#ded75c', { emissive: '#dcd860', emissiveIntensity: .4 } ) ), 0, low / 2, back + .01 );
+			// Light goes back and forth between the walls of a narrow room; glow stands for it.
+			const sheet = ( corners, colours, glow ) => { const one = put( g, skewed( corners, colours ) ); if ( glow ) one.material.emissive.set( glow ); };
+			sheet( [ [ - w, 0, past ], [ w, 0, past ], [ - narrow, 0, back ], [ narrow, 0, back ] ], [ '#947e11', '#928012', '#977e0a', '#91820f' ] );
+			sheet( [ [ - narrow, low, back ], [ narrow, low, back ], [ - w, h, past ], [ w, h, past ] ], [ '#e0c912', '#dacd21', '#e3d41c', '#ddd92e' ], '#9c9428' );
+			sheet( [ [ - w, 0, past ], [ - narrow, 0, back ], [ - w, h, past ], [ - narrow, low, back ] ], [ '#b79207', '#bc980a', '#bd9c0e', '#bc9b0c' ], '#6c6618' );
+			sheet( [ [ narrow, 0, back ], [ w, 0, past ], [ narrow, low, back ], [ w, h, past ] ], [ '#9d911f', '#9c9224', '#a19726', '#a49e30' ], '#635114' );
+			const end = put( g, new Mesh( new PlaneGeometry( narrow * 2, low ), wall( '#d2d678', { emissive: '#d4da80', emissiveIntensity: .34 } ) ), 0, low / 2, back + .01 );
 			end.receiveShadow = false;
 
 		},

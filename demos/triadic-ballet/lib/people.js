@@ -48,9 +48,9 @@ export const headGeometry = () => once( 'head', () => {
 } );
 
 // Stage make-up: a white face, darkened eyes, drawn brows and a small mouth. Colours can be given for skin and white.
-export function facePaint( { skin = '#c99a80', white = '#ebe8de', lips = '#a8574c', brow = '#2c211d', eye = '#3b4a44', closed = false, dark = false } = {} ) {
+export function facePaint( { skin = '#c99a80', white = '#ebe8de', lips = '#a8574c', brow = '#2c211d', eye = '#3b4a44', closed = false, dark = false, mask = [ .062, .092 ] } = {} ) {
 
-	return once( JSON.stringify( [ skin, white, lips, brow, eye, closed, dark ] ), () => {
+	return once( JSON.stringify( [ skin, white, lips, brow, eye, closed, dark, mask ] ), () => {
 
 		const N = 1024, data = new Uint8Array( N * N * 4 ), pixel = FACE.size / N;
 		const colours = Object.fromEntries( Object.entries( { skin, white, lips, brow, eye, ball: '#f3f0ea', line: '#1b1413', pupil: '#0b0808', shade: '#9c8378', deep: '#7c3a34' } ).map( ( [ k, v ] ) => [ k, new Color( v ).getRGB( {}, SRGBColorSpace ) ] ) );
@@ -68,7 +68,7 @@ export function facePaint( { skin = '#c99a80', white = '#ebe8de', lips = '#a8574
 
 			const x = Math.abs( FACE.x + ( i + .5 ) * pixel ), y = FACE.y + ( j + .5 ) * pixel;
 			Object.assign( out, colours.skin );
-			lay( 'white', cover( ( Math.hypot( x / .062, ( y - .068 ) / .092 ) - 1 ) * .06, .006 ) );
+			lay( 'white', cover( ( Math.hypot( x / mask[ 0 ], ( y - .068 ) / mask[ 1 ] ) - 1 ) * .06, .006 ) );
 			lay( 'shade', .28 * cover( Math.hypot( ( x - .031 ) / 1.6, y - .094 ) - .006, .012 ) );
 			if ( closed ) {
 
