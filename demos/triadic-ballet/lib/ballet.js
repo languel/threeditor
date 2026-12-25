@@ -144,13 +144,18 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 			if ( ! renderer?.compile ) return;
 			read();
 			const seen = [];
-			stage.traverse( object => { seen.push( [ object, object.visible ] ); object.visible = true; } );
+			stage.traverse( object => { seen.push( [ object, object.visible, object.frustumCulled ] ); object.visible = true; object.frustumCulled = false; } );
 			for ( const { keys } of sections ) for ( const { value } of keys ) if ( SETS[ value ] ) lights.set( value, SETS[ value ] );
 			shown = null;
 			scene.environment = Object.values( lights.maps )[ 0 ] ?? null;
 			renderer.compile( scene, camera );
 			stage.traverse( ( { material } ) => { for ( const one of [ material ].flat() ) if ( one?.map ) renderer.initTexture( one.map ); } );
-			for ( const [ object, visible ] of seen ) object.visible = visible;
+			// Compiling alone leaves the shapes and the shadows to the first picture that needs them. The next one covers this.
+			const target = renderer.getRenderTarget();
+			renderer.setRenderTarget( null );
+			renderer.render( scene, camera );
+			renderer.setRenderTarget( target );
+			for ( const [ object, visible, culled ] of seen ) { object.visible = visible; object.frustumCulled = culled; }
 
 		},
 		dispose() {
