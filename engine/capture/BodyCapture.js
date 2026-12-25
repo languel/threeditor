@@ -56,6 +56,7 @@ export class BodyCapture {
 		this.level = new Quaternion(); // undoes the angle the camera looks from
 		this.origin = null; // where the performer stood
 		this.travel = new Vector3();
+		this.film = false; // whether the performer is on film, where nobody can stand still for a moment to calibrate
 
 		// What each bone follows: a whole orientation, or the direction between two landmarks.
 		this.goals = new Map();
@@ -162,6 +163,15 @@ export class BodyCapture {
 
 	}
 
+	/** Forget the last performer. A film is seen as its own camera saw it. */
+	reset() {
+
+		this.level.identity();
+		this.origin = null;
+		this.travel.set( 0, 0, 0 );
+
+	}
+
 	/** Take the way the performer stands now as upright, facing ahead, in the middle. */
 	calibrate() {
 
@@ -232,7 +242,7 @@ export class BodyCapture {
 
 		}
 
-		if ( place && ! this.origin ) this.origin = place.clone();
+		if ( place && ! this.origin ) this.origin = this.film ? new Vector3( 0, 0, place.z ) : place.clone();
 		// Distance is a rougher guess than direction, so it follows more slowly.
 		if ( place ) {
 

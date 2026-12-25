@@ -23,7 +23,7 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 
 - `phone/` is a separate page for phones: open, play, look around, tune and lightly edit a project. [docs/phone.md](docs/phone.md) describes it. The root `index.html` sends phone-size touch screens there unless the address has a query or hash (`?editor` stays).
 - `phone/` files have no cache keys. The Pages workflow lists the folders it deploys, so a new top-level folder must be added there.
-- **Capture:** `engine/capture/` holds the drivers, takes and controls for `scene.userData.capture`. Edit `tools/capture-sources/` and run `node --import ./tools/node/import-map.mjs tools/build-capture-examples.mjs`; don't edit the built examples by hand. Tests use hand-placed landmarks, so check tracking with a real webcam and a real phone. The editor's Play mounts the same controls (`editor/js/Player.js`) and writes takes to its timeline.
+- **Capture:** `engine/capture/` holds the drivers, takes and controls for `scene.userData.capture`. Edit `tools/capture-sources/` and run `node --import ./tools/node/import-map.mjs tools/build-capture-examples.mjs`; don't edit the built examples by hand. Tests use hand-placed landmarks, so check tracking with a real webcam and a real phone. The editor's Play mounts the same controls (`editor/js/Player.js`) and writes takes to its timeline. **A film performs** follows recorded film: `CapturePanel.js` plays it, `Films.js` reads a catalog, and a take keeps its film as `clip.film`. Its sample comes from `tools/capture-sources/big-swallow-tracked.json`, landmarks that MediaPipe Holistic found in the public-domain film; the films themselves are streamed, not copied.
 
 ## Add-ons, project folders and presentation
 

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { BodyCapture, LEFT, RIGHT, facing } from './BodyCapture.js';
-import { headFrame, newFrame } from './FaceCapture.js';
+import { FaceCapture, headFrame, newFrame } from './FaceCapture.js';
 
 const { Quaternion, Vector3 } = THREE;
 
@@ -28,7 +28,8 @@ function twist( rotation, axis ) {
  *
  * `settings.rig` is an armature as `BodyCapture` takes. `settings.face` is a mesh whose
  * morph targets carry the names the face tracker reports, such as `jawOpen` and
- * `mouthSmileLeft`. One tracker finds the body first and then looks closer at the face
+ * `mouthSmileLeft`. `settings.head` is an object with landmarks as `FaceCapture` takes,
+ * on the armature's head, for a face that is drawn rather than modelled. One tracker finds the body first and then looks closer at the face
  * and hands, so expressions still come through when the whole body is in view.
  */
 export class FigureCapture extends BodyCapture {
@@ -43,6 +44,8 @@ export class FigureCapture extends BodyCapture {
 		this.face = scene.getObjectByProperty( 'uuid', settings.face );
 		this.shapes = Object.entries( this.face?.morphTargetDictionary ?? {} ).map( ( [ name, index ] ) => ( { name, index, resting: 0 } ) );
 		this.frame = newFrame();
+		this.mask = settings.head ? new FaceCapture( { ...options, settings: { head: settings.head } } ) : null;
+		this.features = ( this.mask?.points ?? [] ).map( ( { object } ) => [ object, object.position.clone() ] );
 		this.ahead = null; // undoes the way the tracker sees a face that looks ahead
 
 		for ( const [ key, mark ] of [ [ 'l', LEFT ], [ 'r', RIGHT ] ] ) {
@@ -85,7 +88,8 @@ export class FigureCapture extends BodyCapture {
 
 	targets() {
 
-		return [ ...super.targets(), ...this.shapes.map( ( { index } ) => ( { kind: 'morph', object: this.face.uuid, property: String( index ) } ) ) ];
+		return [ ...super.targets(), ...this.shapes.map( ( { index } ) => ( { kind: 'morph', object: this.face.uuid, property: String( index ) } ) ),
+			...( this.mask?.points ?? [] ).map( ( { object } ) => ( { kind: 'object', object: object.uuid, property: 'position' } ) ) ];
 
 	}
 
@@ -123,6 +127,17 @@ export class FigureCapture extends BodyCapture {
 
 	}
 
+	reset() {
+
+		super.reset();
+		// The landmarks at rest look ahead. Without them the first face seen has to tell.
+		this.ahead = this.mask ? this.mask.rest.rotation.clone().invert() : null;
+		for ( const [ object, place ] of this.features ) object.position.copy( place ); // not the last performer's expression
+		for ( const { index } of this.shapes ) this.face.morphTargetInfluences[ index ] = 0;
+		for ( const shape of this.shapes ) shape.resting = 0;
+
+	}
+
 	shape( name ) { return this.streams.get( 'vision.face.blendshape.' + ( this.mirror ? opposite( name ) : name ) ); }
 
 	calibrate( first ) {
@@ -141,6 +156,12 @@ export class FigureCapture extends BodyCapture {
 		// Values of the last seen face stay on the bus, so look for the face itself.
 		const seen = Boolean( this.streams.get( 'vision.face.landmarks' ) );
 		if ( ! seen ) return; // hold the expression
+		if ( this.mask?.ready ) {
+
+			this.mask.mirror = this.mirror;
+			this.mask.follow( delta );
+
+		}
 		const { morphTargetInfluences } = this.face ?? {};
 		for ( const { name, index, resting } of this.shapes ) {
 

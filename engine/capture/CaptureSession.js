@@ -20,8 +20,12 @@ export class CaptureSession {
 		this.live = false; // the driver, rather than the timeline, moves its targets
 		this.recorder = null;
 		this.limit = Infinity;
+		this.about = {}; // kept with the takes that are recorded, such as the film they follow
 
 	}
+
+	/** The take that plays, unless someone is live. */
+	get playing() { return this.live ? undefined : this.takes.find( clip => ! clip.mute ); }
 
 	get recording() { return Boolean( this.recorder ); }
 
@@ -88,7 +92,7 @@ export class CaptureSession {
 
 		}
 		const number = 1 + Math.max( 0, ...this.takes.map( clip => Number( clip.name.match( /(\d+)$/ )?.[ 1 ] ) || 0 ) );
-		const clip = { ...this.toClip( take, `${ this.name } take ${ number }` ), take: this.name, extrapolate: 'hold' };
+		const clip = { ...this.toClip( take, `${ this.name } take ${ number }` ), take: this.name, extrapolate: 'hold', ...this.about };
 		this.edit( clips => [ ...clips.map( other => other.take === this.name ? { ...other, mute: true } : other ), clip ] );
 		this.engine.seek( 0 );
 		return clip;

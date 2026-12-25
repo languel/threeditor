@@ -79,7 +79,7 @@ class MediaStreams {
 	#lastFrame = - 1;
 	#lastSample = 0;
 
-	async start( element, { file, image, still, camera, microphone, deviceId, facingMode } ) {
+	async start( element, { file, url, image, still, camera, microphone, deviceId, facingMode } ) {
 
 		this.stop();
 		this.paused = false;
@@ -104,6 +104,12 @@ class MediaStreams {
 			this.url = URL.createObjectURL( file );
 			element.src = this.url;
 
+		} else if ( url ) {
+
+			// A film from another site: silent, and readable by the tracker if that site allows it.
+			element.crossOrigin = 'anonymous';
+			element.src = url;
+
 		} else {
 
 			const stream = await navigator.mediaDevices.getUserMedia( { video: camera && deviceId ? { deviceId: { exact: deviceId } } : camera && facingMode ? { facingMode } : !! camera, audio: microphone && deviceId ? { deviceId: { exact: deviceId } } : !! microphone } );
@@ -112,7 +118,7 @@ class MediaStreams {
 			element.srcObject = stream;
 
 		}
-		element.muted = !! this.stream;
+		element.muted = Boolean( this.stream || url );
 		try {
 
 			await element.play();
