@@ -2,7 +2,7 @@
 // collapsed panel leaves its resize handle at the window edge: double-click
 // it or drag it inward to reopen the panel, and drag it most of the way
 // closed to collapse the panel again.
-function PanelDock( editor, panel, handle, side, initiallyOpen = true, { collapseBelow = 0, openPast = 48 } = {} ) {
+function PanelDock( editor, panel, handle, side, initiallyOpen = true, { collapseBelow = 0, openPast = 48, reopen } = {} ) {
 
 	let state;
 	let button;
@@ -19,8 +19,10 @@ function PanelDock( editor, panel, handle, side, initiallyOpen = true, { collaps
 
 	}
 
-	function toggle( open = state !== 'open' ) {
+	// reopen: ( everything ) => whether a part of the panel that was closed came back.
+	function toggle( open = state !== 'open' || !! reopen?.( true ) ) {
 
+		if ( open ) reopen?.( state !== 'open' );
 		setState( open ? 'open' : 'closed' );
 
 	}
@@ -36,7 +38,7 @@ function PanelDock( editor, panel, handle, side, initiallyOpen = true, { collaps
 		else if ( state === 'open' && collapseBelow && size < collapseBelow ) toggle( false );
 
 	} );
-	handle.addEventListener( 'dblclick', () => toggle() );
+	handle.addEventListener( 'dblclick', () => toggle( state !== 'open' ) );
 	setState( initiallyOpen ? 'open' : 'closed' );
 
 	return {

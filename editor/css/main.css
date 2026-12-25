@@ -722,6 +722,8 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 	min-height: 0;
 	background: var(--theme-background);
 }
+#sidebar[data-single] { grid-template-rows: minmax(0, 1fr); }
+#sidebar[data-single] > .sidebar-area-divider, .workspace-editor-slot[data-closed] { display: none; }
 .sidebar-inspector > .Panels { position: relative; inset: auto; min-width: 0; overflow: auto; }
 .sidebar-outliner { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
 .sidebar-area-header, .property-title {
@@ -4156,6 +4158,11 @@ body .viewport-split-button .viewport-select-symbol { display: inline-flex; alig
 	text-align: start;
 	white-space: nowrap;
 	cursor: pointer;
+}
+.workspace-editor-menu .workspace-editor-close {
+	grid-column: 1 / -1;
+	justify-self: start;
+	width: auto;
 }
 .workspace-editor-menu button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 640px) {

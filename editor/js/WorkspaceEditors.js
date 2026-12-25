@@ -278,10 +278,43 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 
 	}
 
+	// The Outliner and Properties share the sidebar: closing one gives its room to the other.
+	let docks = {};
+	const stacked = [ slots.outliner, slots.properties ];
+
+	function setClosed( slot, closed ) {
+
+		if ( slot.dom.hasAttribute( 'data-closed' ) === closed ) return false;
+		slot.dom.toggleAttribute( 'data-closed', closed );
+		sidebar.dom.toggleAttribute( 'data-single', stacked.some( slot => slot.dom.hasAttribute( 'data-closed' ) ) );
+		editor.signals.windowResize.dispatch();
+		return true;
+
+	}
+
+	// Brings back what was closed in the sidebar: every area, or the one that holds an editor.
+	function reopen( id ) {
+
+		return stacked.filter( slot => ! id || slot.editor === id ).map( slot => setClosed( slot, false ) ).includes( true );
+
+	}
+
+	// The 3D view stays when nothing else is open beside it.
+	function canClose( slot ) {
+
+		return slot !== slots.viewport || !! slot.dom.dataset.paneEditor;
+
+	}
+
 	function closeArea( slot ) {
 
+		if ( ! canClose( slot ) ) return;
+		editor.workspaceArea?.restore();
 		if ( slot.key ) join( slot.key === 'director' ? 'source' : 'director' );
-		else flat.closeHost( slot.dom );
+		else if ( slot.dom.dataset.paneEditor ) flat.closeHost( slot.dom );
+		else if ( slot === slots.timeline ) docks.timeline.toggle( false );
+		else if ( stacked.every( other => other === slot || other.dom.hasAttribute( 'data-closed' ) ) ) docks.sidebar.toggle( false );
+		else setClosed( slot, true );
 
 	}
 
@@ -382,7 +415,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 	}, true );
 	layout.isViewportPane = key => ! editor.viewportSplit ||
 		( panes[ key ].editor === 'viewport' && ! panes[ key ].dom.dataset.paneEditor );
-	editor.splitWorkspace = { target, beside, closed, showMenu, split, join };
+	editor.splitWorkspace = { target, beside, closed, showMenu, split, join, reopen, bindDocks: value => { docks = value; } };
 	const header = viewport.querySelector( '.viewport-header' );
 	const headerControls = header.querySelectorAll( '.viewport-controls, .viewport-tool-panel, #toolbar, .viewport-tool-context' );
 	function syncPanes() {
@@ -476,6 +509,15 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 			picker.appendChild( section );
 
 		}
+		const close = document.createElement( 'button' );
+		close.type = 'button';
+		close.className = 'workspace-editor-close';
+		close.dataset.uiRaw = 'keep';
+		close.innerHTML = icon( 'remove' );
+		close.append( 'Close Area' );
+		close.disabled = ! canClose( slot );
+		close.addEventListener( 'click', () => { picker.close(); closeArea( slot ); } );
+		picker.appendChild( close );
 		picker.showModal();
 		const anchor = trigger.getBoundingClientRect();
 		const bounds = picker.getBoundingClientRect();
@@ -507,6 +549,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 
 			editor.workspaceArea.reveal( sidebar.dom );
 			editor.modeling.showSidebar();
+			reopen( kind === 'properties' ? kind : id );
 			if ( kind === 'properties' ) sidebar.select( id );
 
 		}

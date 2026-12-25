@@ -2,7 +2,7 @@ import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations
 import * as THREE from 'three';
 
 import { Editor } from './Editor.js?v=midiparams';
-import { Help } from './help/Help.js?v=midiparams';
+import { Help } from './help/Help.js?v=closearea';
 import { MidiSync } from './MidiSync.js?v=midiparams';
 import { MidiParameters } from './MidiParameters.js?v=midiparams';
 import { Keymap } from './Keymap.js?v=midiparams';
@@ -17,19 +17,19 @@ import { Toolbar } from './Toolbar.js?v=midiparams';
 import { QuickFavorites } from './QuickFavorites.js?v=midiparams';
 import { Player } from './Player.js?v=stars';
 import { Sidebar } from './Sidebar.js?v=midiparams';
-import { Menubar } from './Menubar.js?v=midiparams';
+import { Menubar } from './Menubar.js?v=closearea';
 import { StatusBar } from './StatusBar.js?v=midiparams';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
 import { addToolPopover } from './ToolPopover.js?v=launch';
 import { ContextMenu } from './ContextMenu.js?v=midiparams';
 import { ParameterLinks } from './ParameterLinks.js?v=midiparams';
-import { AgentAPI } from './AgentAPI.js?v=midiparams';
+import { AgentAPI } from './AgentAPI.js?v=closearea';
 import { AddonHost } from './Addons.js?v=midiparams';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
-import { PanelDock } from './PanelDock.js?v=statusbar';
+import { PanelDock } from './PanelDock.js?v=closearea';
 import { WorkspaceArea } from './WorkspaceArea.js?v=helpsplit';
-import { WorkspaceEditors } from './WorkspaceEditors.js?v=helpsplit';
+import { WorkspaceEditors } from './WorkspaceEditors.js?v=closearea';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=adjust-panel';
 import { CodePanel } from './CodePanel.js?v=launch';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
@@ -216,12 +216,16 @@ async function startEditor( portable = null ) {
 	document.body.appendChild( editor.statusBar.dom );
 	const areas = new WorkspaceEditors( editor, sidebar, viewport.dom, animation.dom, resizer.dom, animationResizer.dom );
 
-	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right', true, { collapseBelow: 160 } );
+	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right', true, {
+		collapseBelow: 160,
+		reopen: everything => editor.splitWorkspace.reopen( everything ? undefined : 'properties' )
+	} );
 	editor.modeling.showSidebar = () => sidebarDock.toggle( true );
 	editor.modeling.show = () => { sidebar.select( 'scene' ); sidebarDock.toggle( true ); editor.modeling.reveal(); };
 	editor.assetBrowser.reveal = () => { sidebar.select( 'assets' ); sidebarDock.toggle( true ); };
 	editor.assetBrowser.bindViewport( viewport.dom );
 	const timelineDock = new PanelDock( editor, areas.timeline.dom, animationResizer.dom, 'bottom' );
+	editor.splitWorkspace.bindDocks( { sidebar: sidebarDock, timeline: timelineDock } );
 	editor.timeline.reveal = () => timelineDock.toggle( true );
 	editor.signals.animationPanelChanged.add( () => editor.signals.windowResize.dispatch() );
 

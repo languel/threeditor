@@ -1,6 +1,6 @@
 import { formatCombo } from '../Keymap.js?v=midiparams';
 import { exampleCatalog } from '../ExampleCatalog.js?v=glyphs';
-import { EDITOR_GROUPS } from '../WorkspaceEditors.js?v=helpsplit';
+import { EDITOR_GROUPS } from '../WorkspaceEditors.js?v=closearea';
 import { GEOMETRY_DOMAIN } from '../../../engine/nodes/GeometryNodes.js';
 import { SHADER_DOMAIN } from '../../../engine/nodes/ShaderNodes.js';
 import { LOGIC_DOMAIN } from '../../../engine/nodes/LogicNodes.js';
