@@ -100,11 +100,12 @@ for ( const { title, json, passages } of files ) test( `the project file is the 
 for ( const { title, json } of files ) test( `the placeholder beat follows the film’s tempo and stays inside each dance: ${ title }`, () => {
 
 	const { sections } = json.scene.object.children.find( one => one.name === 'Ballet' ).userData, notes = beats( sections );
-	assert.ok( notes.length > 100 );
+	assert.ok( notes.length );
 	for ( const { id, start, duration, film } of sections ) if ( film ) {
 
 		const own = notes.filter( ( [ time ] ) => time >= start && time < start + duration );
-		assert.ok( own.length && TEMPO[ id ], id );
+		assert.ok( TEMPO[ id ], id );
+		assert.ok( own.length >= Math.floor( duration * TEMPO[ id ].bpm / 60 ), `${ id }: a note on every beat` );
 
 	}
 
