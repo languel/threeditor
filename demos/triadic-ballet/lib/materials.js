@@ -1,7 +1,7 @@
 // What the costumes are made of. Each is a physical material with a little unevenness worked in by the shader (weave,
 // papier-mache, brushed metal, hand-laid gold), because perfectly even surfaces are what makes a picture look computed.
 
-import { Color, DoubleSide, MeshPhysicalMaterial } from 'three';
+import { Color, DataTexture, DoubleSide, EquirectangularReflectionMapping, FloatType, LinearFilter, MeshPhysicalMaterial, RGBAFormat } from 'three';
 
 const NOISE = /* glsl */`
 varying vec3 vGrain;
@@ -69,6 +69,30 @@ const hex = value => value instanceof Color ? value : new Color( value );
 const ink = colour => colour === undefined ? { vertexColors: true } : { color: hex( colour ) };
 const limb = material => { ( material.defines ??= {} ).GRAIN_ATTRIBUTE = ''; return material; };
 
+// Two broad lamps in front, left and right, warm floor below, a little light from behind: read from the highlights on the
+// golden balls in the film's near views.
+let room;
+function goldRoom() {
+
+	if ( room ) return room;
+	const wide = 128, high = 64, data = new Float32Array( wide * high * 4 ), glow = ( azimuth, height, a, h, size ) => Math.exp( - ( ( ( azimuth - a + 540 ) % 360 - 180 ) ** 2 + ( height - h ) ** 2 ) / ( 2 * size * size ) );
+	for ( let i = 0; i < wide * high; i ++ ) {
+
+		// Azimuth 0 is the house, 90 picture right.
+		const height = ( ( i / wide | 0 ) + .5 ) / high * 180 - 90, azimuth = 90 - ( ( i % wide + .5 ) / wide * 360 - 180 );
+		const lamps = 5.6 * glow( azimuth, height, - 52, 14, 15 ) + 4.6 * glow( azimuth, height, 50, 16, 14 ) + 1.6 * glow( azimuth, height, 176, 34, 16 );
+		const floor = Math.max( 0, Math.min( 1, ( - height - 8 ) / 24 ) ) * .85 * ( .45 + .55 * Math.cos( azimuth * Math.PI / 360 ) ** 2 ), air = .1 + .16 * Math.cos( azimuth * Math.PI / 360 ) ** 2;
+		data.set( [ lamps * 1 + floor * 1 + air, lamps * .95 + floor * .9 + air * .92, lamps * .82 + floor * .7 + air * .85, 1 ], i * 4 );
+
+	}
+	room = new DataTexture( data, wide, high, RGBAFormat, FloatType );
+	room.mapping = EquirectangularReflectionMapping;
+	room.magFilter = room.minFilter = LinearFilter;
+	room.needsUpdate = true;
+	return room;
+
+}
+
 export const materials = {
 	// Tricot over padding, felt and tights: no shine of its own, a soft edge against the light.
 	cloth: ( colour, more ) => surface( { ...ink( colour ), roughness: .92, sheen: .5, sheenRoughness: .6, sheenColor: new Color( .32, .32, .32 ), side: DoubleSide, ...more }, { grain: [ .0013, .0019, .0013 ], bump: .00014, waves: .0009, stain: .09, wear: .1, pencil: .62, wash: .24 } ),
@@ -80,6 +104,8 @@ export const materials = {
 	lacquer: ( colour, more ) => surface( { ...ink( colour ), roughness: .5, clearcoat: .22, clearcoatRoughness: .42, side: DoubleSide, ...more }, { grain: .005, bump: .00008, waves: .0006, stain: .1, wear: .16, pencil: .66, wash: .2 } ),
 	// Bronzed or silvered papier-mache and beaten metal.
 	metal: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .42, side: DoubleSide, ...more }, { grain: .006, bump: .00005, wave: .06, waves: .0005, stain: .07, wear: .07, pencil: .5 } ),
+	// Gold leaf. A mirror is only as good as what it sees, and a dark stage is nothing, so it gets a room of its own.
+	gilt: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .3, envMap: goldRoom(), side: DoubleSide, ...more }, { grain: .012, bump: 0, wave: .09, waves: .0001, stain: .012, wear: .03, pencil: .3, wash: 0 } ),
 	wire: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .28, ...more }, { grain: .02, stain: .06, wear: .1 } ),
 	leather: ( colour, more ) => surface( { ...ink( colour ), roughness: .6, sheen: .2, side: DoubleSide, ...more }, { grain: .004, bump: .0001, waves: .0006, stain: .06 } ),
 	skin: more => surface( { roughness: .55, sheen: .25, sheenRoughness: .5, sheenColor: new Color( .4, .3, .28 ), ...more }, { grain: .002, bump: .00003, stain: .03, wear: .1 } ),

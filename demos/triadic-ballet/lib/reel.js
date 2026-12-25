@@ -18,6 +18,7 @@ import { ROSE_2 } from './dances/rose-2.js';
 import { ROSE_3 } from './dances/rose-3.js';
 import { BLACK_1 } from './dances/black-1.js';
 import { BLACK_2 } from './dances/black-2.js';
+import { BLACK_3 } from './dances/black-3.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -48,36 +49,7 @@ export const REEL = [
 	excerpt( BLACK_1, [ 1140, 1154 ] ),
 
 	excerpt( BLACK_2, [ 1229.4, 1240.4 ] ),
-
-	{
-		id: 'black-3', title: 'Black 3 · Wire Figure and Golden Spheres', set: 'tiles', film: [ 1486, 1502.4 ],
-		camera: [ { t: 1486, from: [ 0, 1.75, 8 ], to: [ 0, 1.1, 2.4 ], fov: FOV } ],
-		parts: {
-			drahtfigur: [
-				[ 1486, { rise: 1, stance: .02, turnout: 14, step: .16, lift: .04, arms: { ur: 62, us: 6, fr: 76, fs: 10, hr: 90, hs: 8, palm: 0 } } ],
-				{ path: [ [ 1486, - .12, - .6 ], [ 1488, - .1, - .15 ], [ 1490, - .06, .3 ], [ 1492, - .03, 1.1 ], [ 1494, 0, 3.15 ], [ 1496, 0, 5.1 ], [ 1498, 0, 6.25 ], [ 1500, 0, 6.72 ], [ 1503, 0, 6.76 ] ] },
-				[ 1488.2, 1490.3, { turn: 360 } ],
-				[ 1491, 1492.6, { turn: 720 } ],
-				[ 1493, 1496, { arms: { ur: 50, us: 6, fr: 66, fs: 12, hr: 88, hs: 10 } } ],
-				[ 1496.5, 1499, { arms: { ur: 46, us: 10, fr: 70, fs: 16, hr: 92, hs: 10 }, nod: 0 } ],
-				[ 1498.6, 1500, { rise: .5, step: .3 } ],
-				[ 1500, 1501.4, { nod: 7, bend: 3 } ],
-				[ 1501.4, 1503, { nod: 2 } ]
-			],
-			goldkugel1: [
-				[ 1486, { stance: .07, turnout: 24, step: .42, lift: .03, turn: 6 } ],
-				{ path: [ [ 1486, - 1.45, - 4 ], [ 1488, - 1.62, - 3.3 ], [ 1492, - 1.72, - 1.7 ], [ 1496, - 1.7, - .7 ], [ 1499.4, - 1.72, - .5 ], [ 1503, - .74, - .5 ] ] },
-				[ 1486.6, 1489, { lean: 3 } ], [ 1489, 1492, { lean: - 3 } ], [ 1492, 1495, { lean: 2 } ],
-				[ 1498.8, 1500, { turn: 34, look: 0 } ]
-			],
-			goldkugel2: [
-				[ 1486, { stance: .07, turnout: 24, step: .42, lift: .03, turn: - 6 } ],
-				{ path: [ [ 1486, 1.06, - 2.4 ], [ 1488, 1.3, - 1.9 ], [ 1492, 1.55, - .5 ], [ 1496, 1.62, .4 ], [ 1499.4, 1.58, .4 ], [ 1503, .86, .1 ] ] },
-				[ 1486.6, 1489, { lean: - 3 } ], [ 1489, 1492, { lean: 3 } ], [ 1492, 1495, { lean: - 2 } ],
-				[ 1498.8, 1500, { turn: - 36, look: 0 } ]
-			]
-		}
-	},
+	excerpt( BLACK_3, [ 1486, 1502.4 ] ),
 
 	{
 		id: 'black-4', title: 'Black 4 · The Abstract One', set: 'night', film: [ 1656, 1674 ],

@@ -4,7 +4,7 @@
 //
 //   { title, dance, performer, measure, figure( m ), build( costume, m ) }
 
-import { BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, MathUtils, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
+import { BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, MathUtils, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, RingGeometry, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
 import { bands, domed, picture, profile, sheet, tubeAlong } from './kit.js';
 import { BALL_ARM } from './arms.js';
 import { materials as M } from './materials.js';
@@ -569,7 +569,7 @@ export const COSTUMES = {
 
 	drahtfigur: {
 		title: 'Wire Figure', dance: 'Black 3', performer: 'woman',
-		measure: { hoops: 36, hoop: .205, wire: .0042, hair: 23, curl: .11 },
+		measure: { hoops: 36, hoop: .205, wire: .0042, hair: 25, curl: .16 },
 		figure: () => ( { proportions: WOMAN, pointe: true, bodied: true, hipShare: .4, limits: { bend: [ - 10, 20 ], nod: [ - 15, 15 ] },
 			// Wire gives way, so the arms keep only to the outside of its thickest part.
 			colliders: [ { joint: 'waist', outline: [ [ 0, .1 ], [ .13, .1 ], [ .24, .15 ], [ .32, .1 ], [ .34, 0 ], [ 0, 0 ] ] } ] } ),
@@ -583,28 +583,40 @@ export const COSTUMES = {
 			buttons( c, [ 'hip', 'knee', 'ankle' ], { count: 15, radius: .0095, from: .1, to: .97, out: [ .078, .066, .05, .048, .034 ] } );
 			c.turned( 'waist', [ [ .118, .035 ], [ .124, .03 ], [ .124, - .03 ], [ .118, - .035 ] ], M.leather( '#241a1c' ), { scale: [ 1, 1, .78 ] } );
 			hoops( c, 'waist', { count: m.hoops, radius: m.hoop, wire: m.wire, material: wire, waist: .1, deep: .78, sizes: [ 1.12, .62, .9, .42, 1, .74 ], tilt: .3, lift: .02, soft: 1, yields: true } );
-			hoops( c, 'head', { count: m.hair, radius: m.curl, wire: m.wire * .8, material: wire, waist: .05, deep: 1.1, sizes: [ .62, .8, .5 ], tilt: .35, lift: .165, rise: .92, soft: .5 } );
+			// The plan fills the middle too: hoops standing in front and behind, seen nearly from their edge.
+			hoops( c, 'waist', { count: 14, radius: m.hoop, wire: m.wire, material: wire, waist: .1, deep: .78, sizes: [ .78, .5, .66, .9, .58 ], tilt: .16, lift: .02, soft: 1, yields: true, middle: true } );
+			hoops( c, 'head', { count: m.hair, radius: m.curl, wire: m.wire * .8, material: wire, waist: .05, deep: 1.1, sizes: [ .62, .8, .5 ], tilt: .35, lift: .16, rise: .74, soft: .5 } );
 
 		}
 	},
 
 	goldkugel: {
 		title: 'Golden Sphere', dance: 'Black 3', performer: 'man',
-		measure: { ball: .355, high: .235, brim: .465, cords: 30 },
+		measure: { ball: .355, high: .212, brim: .465, cords: 44 },
 		figure: () => ( { proportions: { ...MAN, height: 1.72 }, bodied: true, hipShare: .5, limits: { bend: [ - 5, 8 ], lean: [ - 6, 6 ], nod: [ - 8, 12 ], tilt: [ - 6, 6 ], stance: [ .03, .12 ] } } ),
 		build( c, m ) {
 
-			const gold = M.metal( '#d8a544', { roughness: .46 } ), cord = M.cloth( '#d9d0b8' ), cream = M.painted( '#e3d6b4' );
-			// The arms are inside: the dancer has none to show.
-			c.turned( 'chest', [ [ 0, m.high ], [ .1, m.high * .965 ], [ .22, m.high * .8 ], [ .315, m.high * .46 ], [ m.ball, 0 ], [ .315, - m.high * .46 ], [ .22, - m.high * .8 ], [ .1, - m.high * .965 ], [ 0, - m.high ] ], gold, { sides: 128, detail: 12, at: [ 0, - .03, 0 ] } );
-			// The brim under it, a flat cone.
-			c.turned( 'waist', [ [ 0, .045 ], [ .14, .036 ], [ .29, .0 ], [ .4, - .046 ], [ m.brim, - .092, 1 ], [ m.brim - .004, - .1, 1 ], [ .2, - .06 ], [ .05, - .05 ] ], cream, { sides: 128 } );
-			// The collar turns up like a dish.
-			c.turned( 'neck', [ [ .062, .03 ], [ .1, .042 ], [ .19, .078, 1 ], [ .189, .07, 1 ], [ .1, .032 ], [ .062, .01 ] ], cream, { at: [ 0, - .012, .008 ] } );
-			goldHat( c, gold );
+			const gold = stageLit( c, M.gilt( '#f0b32c' ) ), pale = stageLit( c, M.gilt( '#efc05e', { roughness: .4 } ) ), cord = M.cloth( '#d9d0b8' ), cream = M.painted( '#efe5c9' ), brown = M.cloth( '#7a4a20' ), dark = M.cloth( '#17110f' );
+			// A ball pressed flat, a little squarer than an ellipse, as in the film's near views.
+			const swell = Array.from( { length: 41 }, ( _, i ) => { const a = Math.PI / 2 - i / 40 * Math.PI, k = v => Math.sign( v ) * Math.abs( v ) ** ( 2 / 2.3 ); return [ m.ball * k( Math.cos( a ) ), m.high * k( Math.sin( a ) ) ]; } );
+			c.turned( 'chest', swell, gold, { sides: 128, detail: 2, at: [ 0, .035, 0 ] } ).receiveShadow = false; // a shadow has no place on a mirror
+			// The brim under it, a shallow dome of paler gold.
+			c.turned( 'waist', [ [ 0, .045 ], [ .14, .036 ], [ .29, .0 ], [ .4, - .046 ], [ m.brim, - .092, 1 ], [ m.brim - .004, - .1, 1 ], [ .2, - .06 ], [ .05, - .05 ] ], pale, { sides: 128, at: [ 0, .045, 0 ] } ).receiveShadow = false;
+			// The collar turns up like a dish: white inside, gold outside.
+			c.turned( 'neck', [ [ .062, .03 ], [ .1, .042 ], [ .19, .078 ] ], cream, { at: [ 0, - .012, .008 ] } );
+			c.turned( 'neck', [ [ .1935, .0795 ], [ .19, .072 ], [ .1, .033 ], [ .062, .012 ] ], gold, { at: [ 0, - .012, .008 ] } );
+			goldHat( c, gold, pale, brown );
 			cords( c, m, cord );
-			// Under the cords: dark trousers with pale stripes and puffed knees.
-			c.dress( 'man', { tights: { colour: '#17110f' }, leotard: { colour: '#2a1d14', neck: .045 }, hood: { colour: '#2a1d14', cheeks: true, neck: true }, slippers: '#1b1413' }, { skin: '#c39a5c', paint: { white: '#d0a765', shade: '#8a6430', lips: '#8a4a2a' }, hide: p => p.arm > .1 || p.y > .95 && ! p.head && ( p.y < 1.4 || Math.abs( p.x ) > .07 ) } );
+			// Under the cords, as on the plan of 1926: two dark balls at the thighs and two at the knees.
+			for ( const side of [ 'L', 'R' ] ) {
+
+				c.on( side + 'hip', new Mesh( new SphereGeometry( .115, 48, 32 ).scale( .96, .9, 1 ), dark ), 0, - .09, 0 );
+				c.on( side + 'knee', new Mesh( new SphereGeometry( .078, 48, 32 ), dark ), 0, - .005, 0 );
+				// The arms are inside the ball; only the hands come out at its widest place, in small frills.
+				c.on( side + 'wrist', frill( .05, cream ), 0, - .014, 0 );
+
+			}
+			c.dress( 'man', { tights: { colour: '#17110f' }, leotard: { colour: '#2a1d14', neck: .045 }, gloves: { colour: '#efe5c9' }, hood: { colour: '#2a1d14', cheeks: true, neck: true }, slippers: '#1b1413' }, { skin: '#c39a5c', paint: { white: '#d0a765', shade: '#8a6430', lips: '#8a4a2a' }, hands: 'flat', hide: p => p.arm > .1 && p.along < .5 || p.y > .95 && ! p.head && p.arm < .5 && ( p.y < 1.4 || Math.abs( p.x ) > .07 ) } );
 
 		}
 	},
@@ -904,12 +916,12 @@ function puffed( c, material, m ) {
 }
 
 // Hoops of wire that all start at the waist (or the crown) and stand out round it like petals.
-function hoops( c, joint, { count, radius, wire, material, waist, deep, sizes, tilt, lift, rise = 0, soft, yields = false } ) {
+function hoops( c, joint, { count, radius, wire, material, waist, deep, sizes, tilt, lift, rise = 0, soft, yields = false, middle = false } ) {
 
 	const group = new Group(), parts = [];
 	for ( let i = 0; i < count; i ++ ) {
 
-		const even = i / count * TAU + .5 * Math.PI / count, a = joint === 'waist' ? even - .36 * Math.sin( even * 2 ) : even, r = radius * sizes[ i % sizes.length ], ring = new Mesh( new TorusGeometry( r, wire, 8, 72 ), material );
+		const even = i / count * TAU + .5 * Math.PI / count, a = middle ? ( i % 2 ? - 1 : 1 ) * ( Math.PI / 2 + ( ( i / 2 | 0 ) / ( count / 2 - 1 ) - .5 ) * 1.1 ) : joint === 'waist' ? even - .36 * Math.sin( even * 2 ) : even, r = radius * sizes[ i % sizes.length ], ring = new Mesh( new TorusGeometry( r, wire, 8, 72 ), material );
 		// The ring stands upright, its middle one radius out from the body.
 		ring.position.set( r, 0, 0 );
 		const lean = new Object3D(), petal = new Object3D();
@@ -1130,18 +1142,37 @@ roughnessFactor = clamp` );
 
 }
 
-function goldHat( c, gold ) {
+// Metal with a room of its own goes dark with the stage.
+function stageLit( c, material ) {
+
+	const bright = material.envMapIntensity;
+	material.onBeforeRender = ( renderer, scene ) => { material.envMapIntensity = bright * Math.min( 1, ( scene.environmentIntensity ?? 1 ) / .75 ); };
+	return material;
+
+}
+
+// A pleated cuff round the wrist.
+function frill( radius, material ) {
+
+	const geometry = new RingGeometry( .022, radius, 96, 3 ), { position } = geometry.attributes;
+	for ( let i = 0; i < position.count; i ++ ) { const x = position.getX( i ), y = position.getY( i ), out = ( Math.hypot( x, y ) - .022 ) / ( radius - .022 ); position.setXYZ( i, x, Math.sin( Math.atan2( y, x ) * 14 ) * .006 * out - out * .006, y ); }
+	geometry.computeVertexNormals();
+	return new Mesh( geometry, material );
+
+}
+
+function goldHat( c, gold, pale, brown ) {
 
 	// Tall, a little wider above, with a ball over each ear.
-	c.turned( 'head', [ [ .084, .112 ], [ .092, .114 ], [ .093, .128 ], [ .083, .15 ], [ .082, .22 ], [ .09, .3 ], [ .088, .335 ], [ .066, .354 ], [ 0, .36 ] ], gold, { sides: 72, at: [ 0, 0, .04 ], scale: [ 1, 1, 1.1 ] } );
-	for ( const s of [ - 1, 1 ] ) c.ball( 'head', .029, gold, [ s * .099, .078, .036 ], 32 );
+	c.turned( 'head', [ [ .084, .112 ], [ .092, .114 ], [ .093, .128 ], [ .083, .15 ], [ .082, .22 ], [ .09, .3 ], [ .088, .335 ], [ .066, .354 ], [ 0, .36 ] ], pale, { sides: 72, at: [ 0, 0, .04 ], scale: [ 1, 1, 1.1 ] } );
+	for ( const s of [ - 1, 1 ] ) c.ball( 'head', .031, brown, [ s * .099, .078, .036 ], 32 );
 
 }
 
 // Cords from the edge of the brim to the ankles: together they are an upside-down cone that moves with the steps.
 function cords( c, m, material ) {
 
-	const n = m.cords, set = new InstancedMesh( new CylinderGeometry( .0066, .005, 1, 8 ), material, n ), a = new Vector3(), b = new Vector3(), middle = new Vector3(), q = new Quaternion(), scale = new Vector3( 1, 1, 1 ), matrix = new Matrix4(), up = new Vector3( 0, 1, 0 );
+	const n = m.cords, set = new InstancedMesh( new CylinderGeometry( .0052, .0042, 1, 8 ), material, n ), a = new Vector3(), b = new Vector3(), middle = new Vector3(), q = new Quaternion(), scale = new Vector3( 1, 1, 1 ), matrix = new Matrix4(), up = new Vector3( 0, 1, 0 );
 	set.castShadow = set.receiveShadow = true;
 	set.frustumCulled = false;
 	c.add( set );
@@ -1151,7 +1182,7 @@ function cords( c, m, material ) {
 		for ( let i = 0; i < n; i ++ ) {
 
 			const t = i / n * TAU, x = Math.sin( t ), z = Math.cos( t ), foot = x > 0 ? Lankle : Rankle, side = x > 0 ? 1 : - 1;
-			a.set( x * m.brim * .8, - .085, z * m.brim * .8 ).applyQuaternion( waist.quaternion ).add( waist.position );
+			a.set( x * m.brim * .8, - .04, z * m.brim * .8 ).applyQuaternion( waist.quaternion ).add( waist.position );
 			// Half of them to each ankle, spread round it.
 			const fan = ( side > 0 ? t : TAU - t ) / Math.PI * TAU; // 0..2 pi round the ankle
 			b.copy( foot.position ).add( middle.set( side * Math.sin( fan / 2 ) * .047, .05, Math.cos( fan / 2 ) * .047 ) );

@@ -46,3 +46,6 @@ export function ball( out, high, ahead, round = 0, up = 32 ) {
 	return { ur: u.r, us: u.s, fr: f.r, fs: f.s, hr: 90 + up, hs: round, palm: 0 };
 
 }
+
+// Black 3: the arms of the Golden Spheres are folded inside the ball, and the hands come out at its sides.
+export const INSIDE = { ur: 54, us: - 78, fr: 92, fs: 54, hr: 90, hs: 0, palm: - 90 };

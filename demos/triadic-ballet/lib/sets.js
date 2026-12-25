@@ -340,10 +340,10 @@ export const SETS = {
 	// Black 3, and the first moment of 4: a floor of tiles that lies askew.
 	tiles: {
 		sky: [ '#1c1a26', '#46523f' ], dark: true,
-		measure: { tile: .78, turn: 14 },
-		build( g, { tile, turn } ) {
+		measure: { tile: .69, turn: 0, radius: 5.5, middle: - .5 },
+		build( g, { tile, turn, radius, middle } ) {
 
-			const inks = [ '#bccba4', '#87a097', '#3f3e41' ].map( c => new Color( c ) );
+			const inks = [ '#a9b59f', '#76908a', '#37363a' ].map( c => new Color( c ) );
 			const paint = picture( wall( '#ffffff', { roughness: .72, vertexColors: true } ), 1024, 1024, ( u, v ) => {
 
 				const line = Math.min( u % .5, .5 - u % .5, v % .5, .5 - v % .5 );
@@ -353,17 +353,18 @@ export const SETS = {
 			paint.map.wrapS = paint.map.wrapT = RepeatWrapping;
 			paint.map.repeat.setScalar( 24 / ( tile * 2 ) );
 			paint.map.anisotropy = 16;
-			const floor = put( g, pool( 5.4, paint, r => fall( r, 3.4, 5.9 ) ) );
+			paint.vertexColors = true; // the light on the floor ends softly
+			const floor = put( g, pool( radius, paint, r => fall( r, radius - 1.5, radius ) ) );
 			const { position, uv } = floor.geometry.attributes;
 			for ( let i = 0; i < uv.count; i ++ ) uv.setXY( i, position.getX( i ) / 24 + .5, position.getY( i ) / 24 + .5 );
-			floor.position.z = - .5;
+			floor.position.z = middle;
 			floor.rotation.set( - Math.PI / 2, 0, turn * Math.PI / 180 );
 
 		},
 		light: {
-			key: { at: [ - 1.5, 8.2, 5.5 ], to: [ 0, 0, 1.4 ], power: 380, angle: .66, colour: '#fff6e6' },
-			fill: { at: [ 3.6, 2.8, 11 ], to: [ 0, 1.2, 3 ], power: 150, angle: .55, colour: '#fff4e2' },
-			rim: { at: [ - 2.5, 5, - 5.5 ], to: [ 0, 1.1, 0 ], power: 120, angle: .65, colour: '#ffe9c4' },
+			key: { at: [ - 1.5, 8.6, 5 ], to: [ 0, 0, - 1.2 ], power: 460, angle: .78, colour: '#fff6e6' },
+			fill: { at: [ 3.6, 2.8, 9 ], to: [ 0, 1.2, - 1 ], power: 190, angle: .55, colour: '#fff4e2' },
+			rim: { at: [ - 2.5, 5.4, - 8.5 ], to: [ 0, 1.1, - 2 ], power: 150, angle: .65, colour: '#ffe9c4' },
 			hemisphere: [ '#6b6a72', '#565e4c', .32 ], environment: .75
 		}
 	},
@@ -383,6 +384,10 @@ export const SETS = {
 
 };
 // His near view shows the ramp and nothing else.
+// The tiles lie at another angle in every shot of Black 3.
+for ( const turn of [ - 42, - 27, 30 ] ) SETS[ 'tiles' + turn ] = { ...SETS.tiles, measure: { ...SETS.tiles.measure, turn } };
+// In the last three it is seen as wide, with a straight far edge.
+for ( const turn of [ 22, 28, 38 ] ) SETS[ 'tiles' + turn ] = { ...SETS.tiles, measure: { ...SETS.tiles.measure, turn, radius: 14, middle: 8 } };
 SETS.pink = { ...SETS.rose, build: g => seamless( g, ROSE ) }; // the same space without the steps
 // Black 2: three steps to the right and a ramp to the left, seen only by their white edges. Solved from the lines in the film.
 SETS.climb = {
