@@ -158,7 +158,9 @@ export class Costume extends Group {
 	// The neck, between the head and whatever the trunk wears.
 	throat( material, radius = .052, end = .85 ) {
 
-		return this.tube( [ 'head', 'neck', 'chest' ], { material, start: 0, end, rings: 16, sides: 28, fillet: .04, shape: s => [ radius * ( 1 + s * .12 ), radius, - .012 + s * .012 ] } );
+		// Above, it starts inside the neck of the head, whose line it follows down and back into the trunk.
+		const back = profile( [ [ 0, - .034 ], [ .3, - .026 ], [ .55, - .012 ], [ 1, 0 ] ] ), wide = profile( [ [ 0, .042 ], [ .16, .046 ], [ .34, radius ], [ 1, radius * 1.12 ] ] );
+		return this.tube( [ 'head', 'neck', 'chest' ], { material: typeof material === 'string' ? M.skin( { color: material } ) : material, start: 0, end, rings: 24, sides: 32, fillet: .04, shape: s => [ wide( s ), wide( s ), back( s ) ] } );
 
 	}
 

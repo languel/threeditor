@@ -153,7 +153,8 @@ export class Figure extends Object3D {
 			const now = score.sample( time ), step = Math.max( .08, now.step );
 			// Feet that stay rooted while the body turns above them.
 			if ( step > 3 ) { time += .1; continue; }
-			const wanted = foot( score.sample( Math.min( score.end, time + step * ( 1.5 + now.reach ) ) ), side ), stands = plan[ side ].at( - 1 );
+			// No step looks beyond a cut.
+			const wanted = foot( score.sample( Math.min( score.end, ( cuts[ 0 ] ?? Infinity ) - 2e-3, time + step * ( 1.5 + now.reach ) ) ), side ), stands = plan[ side ].at( - 1 );
 			const free = score.sample( time + step / 2 )[ side + 'free' ] > .02;
 			const moved = Math.hypot( wanted.x - stands.x, wanted.z - stands.z ), turned = Math.abs( wanted.yaw - stands.yaw );
 			if ( free || moved > .012 || turned > 5 ) {
@@ -367,7 +368,8 @@ export class Figure extends Object3D {
 
 	}
 
-	// Moves elbow, wrist and fingers out of the costume: each collider is a closed outline turned about a joint's axis.
+	// Moves elbow, wrist and fingers out of the costume: each collider is a closed outline turned about a joint's axis,
+	// or about an axis that leans from it by tilt: [ degrees forward, degrees to its left side up ].
 	clear( side, hand ) {
 
 		const { colliders, joints: j } = this;
@@ -417,18 +419,19 @@ export class Figure extends Object3D {
 	inside( where, radius, normal, side ) {
 
 		let deepest = 0;
-		for ( const { joint, outline, at = 0, only } of this.colliders ) {
+		for ( const { joint, outline, at = 0, only, tilt } of this.colliders ) {
 
 			if ( only && only !== side ) continue;
-			const node = this.joints[ joint ];
-			_l.copy( where ).sub( node.position ).applyQuaternion( _q.copy( node.quaternion ).invert() );
+			const node = this.joints[ joint ], turned = _r.copy( node.quaternion );
+			if ( tilt ) turned.multiply( _s.setFromAxisAngle( FORWARD, tilt[ 1 ] * RAD ) ).multiply( _s.setFromAxisAngle( RIGHT, tilt[ 0 ] * RAD ) );
+			_l.copy( where ).sub( node.position ).applyQuaternion( _q.copy( turned ).invert() );
 			_l.y -= at;
 			const r = Math.hypot( _l.x, _l.z ), found = outlineDistance( outline, r, _l.y );
 			const deep = radius - found.distance;
 			if ( deep <= deepest ) continue;
 			deepest = deep;
 			const k = r > 1e-6 ? found.nr / r : 0;
-			normal.set( _l.x * k, found.ny, _l.z * k ).applyQuaternion( node.quaternion ).normalize();
+			normal.set( _l.x * k, found.ny, _l.z * k ).applyQuaternion( turned ).normalize();
 
 		}
 		return deepest;
