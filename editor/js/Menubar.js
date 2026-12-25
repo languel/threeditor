@@ -3,7 +3,7 @@ import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=adjust-panel';
 import { MenubarEdit } from './Menubar.Edit.js?v=launch';
-import { MenubarFile } from './Menubar.File.js?v=help';
+import { MenubarFile } from './Menubar.File.js?v=helpsplit';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
 import { MenubarRender } from './Menubar.Render.js?v=launch';
 import { MenubarHelp } from './Menubar.Help.js';

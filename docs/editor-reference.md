@@ -481,7 +481,7 @@ Open **File → Examples → Captured spaces** for the DDA gallery survey, the g
 ### Built-in help
 
 - **F1** explains what is under the pointer: a button, a setting, a node, or the editor itself. In the code editor it explains the word at the cursor. Press it again over the help to close it. On many Mac keyboards F1 is **Fn+F1**.
-- **Shift+?** shows and hides the help over the right side of the window. **Open in an Area** in its header turns it into an editor in an area, and the editor-type glyph can choose **Help** too.
+- **Shift+?** shows and hides the help. It opens in a split beside the 3D view, like the code editor. When another editor already has one half, the help takes the other half and gives it back when it closes. The editor-type glyph can choose **Help** for an area too. On a phone it opens over the window.
 - Search covers these guides, every node, every command with its current shortcut, and the examples. Pages of the help are also in the command palette (**F3**).
 - Dotted names in the text are live. A command can run, show where it is on screen, or get a shortcut. The name of an example opens it.
 - **Commands and Shortcuts**, **Editors**, the node lists and **Agent tools** are made from the editor itself, so they show your own shortcuts and any installed add-ons.

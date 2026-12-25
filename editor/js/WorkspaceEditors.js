@@ -229,6 +229,16 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 
 	}
 
+	// A place beside the open editors, for one that must not replace them.
+	function beside() {
+
+		const fullEditor = flat.sessionAt( viewport.parentElement );
+		if ( ! editor.viewportSplit && ! fullEditor ) return target();
+		if ( ! editor.viewportSplit ) target(); // the full editor moves into one half
+		return [ panes.source, panes.director ].find( slot => slot.editor === 'viewport' && ! slot.dom.dataset.paneEditor )?.dom;
+
+	}
+
 	function closed( host ) {
 
 		const sharedCamera = ! editor.viewportSource && editor.viewportCamera === editor.camera && editor.directorPaneCamera === editor.camera;
@@ -372,7 +382,7 @@ export function WorkspaceEditors( editor, sidebar, viewport, timeline, ...dockDi
 	}, true );
 	layout.isViewportPane = key => ! editor.viewportSplit ||
 		( panes[ key ].editor === 'viewport' && ! panes[ key ].dom.dataset.paneEditor );
-	editor.splitWorkspace = { target, closed, showMenu, split, join };
+	editor.splitWorkspace = { target, beside, closed, showMenu, split, join };
 	const header = viewport.querySelector( '.viewport-header' );
 	const headerControls = header.querySelectorAll( '.viewport-controls, .viewport-tool-panel, #toolbar, .viewport-tool-context' );
 	function syncPanes() {

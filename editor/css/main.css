@@ -5366,7 +5366,7 @@ body .editor-2d-header .Button.model-control-button[aria-pressed="true"] {
 @keyframes launch-waiting { to { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #animation .is-waiting { animation: none; } }
 
-/* The built-in help: over the right side of the window, or an editor in an area. */
+/* The built-in help: an editor in an area, or over the window where a split has no room. */
 .help-drawer {
 	position: fixed; z-index: 90; top: var(--menubar-height); right: 0; bottom: var(--statusbar-h); width: min(440px, 100vw); box-sizing: border-box;
 	border-inline: 1px solid var(--theme-surface); background: var(--theme-background); box-shadow: 0 0 24px rgb(0 0 0 / .35);
@@ -5376,7 +5376,7 @@ body .editor-2d-header .Button.model-control-button[aria-pressed="true"] {
 .help-mark { display: none; place-items: center; width: 24px; }
 .help-mark svg { width: 16px; height: 16px; }
 .in-drawer .help-mark { display: grid; }
-.help-view:not(.in-drawer) :is([title="Open in an Area"], [title="Close Help"]) { display: none !important; }
+.help-view:not(.in-drawer) [title="Open in an Area"] { display: none !important; }
 .help-view .help-header input[type="search"] { flex: 1 1 160px; max-width: 420px; margin-inline: 4px auto; }
 .help-main { flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 0; }
 .help-contents, .help-article { overflow: auto; min-height: 0; overscroll-behavior: contain; }
