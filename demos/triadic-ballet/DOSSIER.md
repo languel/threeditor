@@ -78,7 +78,7 @@ The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, f
 | Clubs (Turkish dancer) | [Padded laminated fabric; 194 × 142 × 56](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taenzer-tuerkisch)† for one of the two. Which one we did not establish | Striped padded limbs, tall white cap, clubs | Order of the stripes |
 | Cymbals (Turkish dancer) | On both plans | Cymbals, dark ring at the hips, coiled cap | Cap details, the back |
 | Ball Dress | Red bodice and balls of many colours on the 1926 plan. The object is presumed destroyed | Rows of balls, red bodice | Colour order of the balls |
-| Spiral | [Velvet, leather, aluminium foil, celluloid; 191.5 × 118.5 × 104.5](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-spirale)†. Probably a rebuild | Transparent spiral skirt with coloured edge, black leotard | The curve of the spiral out of view |
+| Spiral | [Velvet, leather, aluminium foil, celluloid; 191.5 × 118.5 × 104.5](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-spirale)†. Probably a rebuild | Blue strip with a white edge, winding three times round a black cone; black leotard. Ring heights and widths measured from the film (1.14 m across; the museum's figurine is 1.19 m) | The curve of the spiral out of view |
 | Disc Dancers | One blue and orange, one orange and violet on the 1926 plan | Upright disc round the body, helmet, mask | Thickness, how the disc is carried |
 | Wire Figure | [Nickel wire, metal; 205 × 155 × 120](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-drahtfigur)†. Probably a rebuild | Hoops at the waist and head, white egg mask, white buttons | 36 and 23 hoops; how they yield to the arms |
 | Golden Spheres | One is in the [gallery photograph](https://commons.wikimedia.org/wiki/File:Triadisches_Ballett_by_Oskar_Schlemmer_-_Staatsgalerie_-_Stuttgart_-_Germany_2017.jpg) | Golden ball for a trunk, no arms, brim with cords, tall hat | What the legs look like under the cords |
@@ -95,7 +95,7 @@ The bodies underneath, the joint limits each costume imposes, and all surface fi
 | Rows of lemon yellow, rose and black | Documented | Coloured hangings were the only set in 1922, according to Seibt |
 | Corridor, corner with disc, ruled floor, black cage, white hoop, hanging cords, steps, drawn spiral, tiled round floor | Seen | Built for the film. Measured from its perspective: the corridor really does narrow, from 7.3 m at the camera to about 2 m at the end |
 | Stage size and light of 1922 | Not found | Ours follow the film |
-| Floor paths, timing, turns, arms and heads | Seen | Read by eye from still frames of the film, then written as notation. No motion capture or automatic tracing |
+| Floor paths, timing, turns, arms and heads | Seen | Read by eye from still frames of the film, then written as notation, to about a tenth of a second for gestures. No motion capture. In Black 1 the camera and the walk were solved from the drawn line itself, frame by frame: she winds outwards from the middle. That shot fixes the lens only roughly, so the camera's distance there is inferred |
 | Which foot steps when | Partly seen | Feet are small or hidden in many shots. Where we could not see them the engine places the steps, which is inference |
 | Depth on the stage | Inferred | One camera, so distance from it is an estimate |
 | Movement of cloth, cords and wire | Invented | Simple swinging that follows the dancer |
@@ -113,7 +113,7 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
 
 - All twelve dances, each as an excerpt of 7 to 19 seconds: 2 minutes 44 of the film's 30. The rest of each dance is not written down yet.
 - All nineteen costumes we count in the film (seventeen designs, two of them worn by a pair).
-- In Yellow 5 the dancer jumps from place to place. That is the film's own editing, not a fault of ours.
+- In Yellow 5 the dancer jumps from place to place, and once from back to front in the middle of a turn. That is the film's own editing, not a fault of ours.
 - The six costumes of dances 3, 5, 6 and 7 are only as good as one soft film allows: we found no museum picture of any of them.
 - Skin, cloth and paint are cleaner and more even than on film. There is no grain, fading or lens softness.
 - Faces are masks or simplified faces, not likenesses of the dancers.

@@ -1,7 +1,7 @@
 // The stage for each dance, and its light. Schlemmer asked for coloured hangings: lemon yellow, rose, black. The rooms,
 // steps and floor drawings inside them are from the television film of about 1968–70 (see ../DOSSIER.md). Lengths in metres, taken from its frames.
 
-import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PMREMGenerator, RepeatWrapping, RingGeometry, Scene, SpotLight, SRGBColorSpace, TorusGeometry, Vector3 } from 'three';
+import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry, PMREMGenerator, RepeatWrapping, RingGeometry, Scene, SpotLight, SRGBColorSpace, TorusGeometry, Vector3 } from 'three';
 import { picture } from './kit.js';
 
 const wall = ( colour, more ) => new MeshStandardMaterial( { color: colour, roughness: .95, ...more } );
@@ -227,10 +227,10 @@ export const SETS = {
 	// Black 1: a spiral drawn on a dark floor. Every turn is about twice as wide as the one before.
 	spiral: {
 		sky: [ '#1c1a26', '#0a0608' ], dark: true,
-		measure: { turns: 3.75, start: .2, growth: 2.17, line: .034, tail: 9 },
+		measure: { turns: 3.75, start: .237, growth: 2.084, line: .034, tail: 9 },
 		build( g, m ) {
 
-			darkFloor( g, '#3a2030', 1.5, 8.6 );
+			darkFloor( g, '#34262a', 1.2, 7 );
 			const points = SETS.spiral.path( m ), left = new Vector3(), way = new Vector3(), position = [], index = [];
 			points.forEach( ( [ x, z ], i ) => {
 
@@ -320,7 +320,7 @@ export const SETS = {
 	night: {
 		sky: [ '#1b1a22', '#050304' ], dark: true,
 		measure: {},
-		build( g ) { darkFloor( g, '#0a0607', .2, 4.6 ); },
+		build( g ) { darkFloor( g, '#040203', .1, 2.4 ); },
 		light: {
 			key: { at: [ - 3.4, 4.6, 4.6 ], to: [ 0, 1.1, 0 ], power: 210, angle: .34, colour: '#fff3df' },
 			fill: { at: [ 3.6, 2.2, 5 ], to: [ 0, 1.2, 0 ], power: 34, angle: .4, colour: '#cfdcff' },
@@ -371,7 +371,8 @@ function pool( radius, material, light, colour = '#ffffff' ) {
 }
 function darkFloor( g, colour, from, to ) {
 
-	put( g, pool( 9, wall( '#ffffff', { roughness: .82, vertexColors: true } ), r => fall( r, from, to ), colour ) ).rotation.x = - Math.PI / 2;
+	// Hardly any shine: at a low angle a black floor would otherwise reflect the room and show where it ends.
+	put( g, pool( 9, new MeshPhysicalMaterial( { roughness: .9, specularIntensity: .08, vertexColors: true } ), r => fall( r, from, to ), colour ) ).rotation.x = - Math.PI / 2;
 
 }
 

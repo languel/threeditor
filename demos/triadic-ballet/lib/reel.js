@@ -5,8 +5,6 @@
 // The places on the floor, the camera's height and its distance were worked out from the size of the dancers and the
 // lines of the set in the frames, taking a lens of 40 degrees across.
 
-import { SETS } from './sets.js';
-
 const FOV = 30.5;
 
 // ----- Arms that come back -----
@@ -24,28 +22,6 @@ const ahead = raise => swung( raise, 1 ), behind = raise => swung( raise, - 1 );
 const HOLD_CYMBALS = { L: { ur: 38, us: 58, fr: 88, fs: 104, hr: 84, hs: 92, palm: 90 }, R: { ur: 34, us: 50, fr: 70, fs: 92, hr: 66, hs: 90, palm: 90 } };
 const CLASH = { L: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 }, R: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 } };
 
-// The spiral walk: where she is when, as angles seen from the middle (0 front, 90 right, 180 back),
-// and how near the drawn line, as a part of its distance: she starts well inside it and joins it on the way.
-function spiralWalk( times ) {
-
-	const m = SETS.spiral.measure, points = [];
-	for ( let i = 0; i < times.length - 1; i ++ ) {
-
-		const [ t0, a0, k0 = 1 ] = times[ i ], [ t1, a1, k1 = 1 ] = times[ i + 1 ], n = Math.ceil( ( t1 - t0 ) / .5 );
-		for ( let k = 0; k < n + ( i === times.length - 2 ? 1 : 0 ); k ++ ) {
-
-			const a = a0 + ( a1 - a0 ) * k / n, t = m.turns - ( a + 180 ) / 360, r = m.start * m.growth ** t * ( k0 + ( k1 - k0 ) * k / n );
-			points.push( [ t0 + ( t1 - t0 ) * k / n, Math.sin( a * Math.PI / 180 ) * r, Math.cos( a * Math.PI / 180 ) * r ] );
-
-		}
-
-	}
-	return points;
-
-}
-// A walk of steady steps along a line.
-const line = ( from, to, [ x0, z0 ], [ x1, z1 ], n = 4 ) => Array.from( { length: n + 1 }, ( _, i ) => [ from + ( to - from ) * i / n, x0 + ( x1 - x0 ) * i / n, z0 + ( z1 - z0 ) * i / n ] );
-
 // Yellow 3: both hands low and flat; or, in profile, the near forearm level and the other one up.
 const FLAT = { ur: 14, us: 6, fr: 36, fs: 8, hr: 78, hs: 6, palm: 0 }, LEVEL = { ur: 13, us: 20, fr: 82, fs: 80, hr: 88, hs: 84, palm: 0 }, OFFERED = { ur: 16, us: 40, fr: 112, fs: 80, hr: 132, hs: 84, palm: 0 };
 // Yellow 5: elbows out, forearms up; or an arm let down to the side.
@@ -62,45 +38,45 @@ export const REEL = [
 		id: 'yellow-1', title: 'Yellow 1 · Round Skirt', set: 'corridor', film: [ 50, 68.6 ],
 		camera: [
 			{ t: 50, from: [ .02, 1.55, 3.35 ], to: [ .02, 1.045, - 1.55 ], fov: FOV },
-			{ t: 53.4, from: [ .02, 1.55, 3.35 ], to: [ .02, .888, - .34 ] },
+			{ t: 53.5, from: [ .02, 1.55, 3.35 ], to: [ .02, .888, - .34 ] },
 			{ t: 73.2, from: [ .02, 1.55, 3.35 ], to: [ .02, .888, - .34 ] }
 		],
 		parts: {
 			rundrock: [
 				[ 50, { rise: 1, stance: .03, turnout: 18, step: .17, lift: .05, arms: LOW } ],
 				// Forward on her toes, in tiny steps, until she nearly fills the room.
-				{ path: [ [ 50, 0, - 1.6 ], [ 51, 0, - 1.15 ], [ 52, 0, - .7 ], [ 52.7, 0, - .42 ], [ 53.1, 0, - .34 ], [ 73.2, 0, - .34 ] ] },
-				[ 52.8, 53.2, { rise: 0, stance: .085, turnout: 40, step: .3 } ],
+				{ path: [ [ 50, 0, - 1.6 ], [ 51.1, 0, - 1.15 ], [ 52.1, 0, - .7 ], [ 52.8, 0, - .42 ], [ 53.2, 0, - .34 ], [ 73.2, 0, - .34 ] ] },
+				[ 52.95, 53.35, { rise: 0, stance: .085, turnout: 40, step: .3 } ],
 				// A forearm goes up, then both, then the other; the head goes with it.
-				[ 53.55, 54, { R: RAISED, look: - 38 } ],
-				[ 54.6, 55, { L: RAISED, look: 0 } ],
-				[ 55.2, 55.55, { look: 34 } ],
-				[ 55.6, 56.05, { R: LOW } ],
-				[ 56.1, 56.5, { look: - 30 } ],
-				[ 56.6, 57.05, { L: LOW, look: 0 } ],
-				[ 57.55, 58, { R: RAISED } ],
-				[ 58.1, 58.5, { L: RAISED } ],
-				[ 58.6, 59, { R: LOW } ],
-				[ 59.1, 59.5, { L: LOW } ],
-				[ 59.55, 60, { arms: RAISED } ],
-				[ 60.5, 61, { arms: LOW } ],
+				[ 54, 54.45, { R: RAISED, look: - 38 } ],
+				[ 55, 55.4, { L: RAISED, look: 0 } ],
+				[ 55.42, 55.75, { look: 34 } ],
+				[ 56, 56.45, { R: LOW } ],
+				[ 56.5, 56.85, { look: - 30 } ],
+				[ 57, 57.4, { L: LOW, look: 0 } ],
+				[ 57.95, 58.4, { R: RAISED } ],
+				[ 58.42, 58.85, { L: RAISED } ],
+				[ 58.95, 59.3, { R: LOW } ],
+				[ 59.38, 59.72, { L: LOW } ],
+				[ 59.93, 60.35, { arms: RAISED } ],
+				[ 60.8, 61.25, { arms: LOW } ],
 				// To the right side: a bow in profile, skirt and all.
-				[ 61.55, 62.2, { turn: - 62, arms: { ...LOW, ur: 40, us: 34, fr: 58, fs: 48, hs: 60 } } ],
-				[ 62.3, 63, { turn: - 80, bend: 34, plie: .16, nod: - 16, R: { ...AHEAD, fr: 74 }, L: { ...AHEAD, fr: 60, hr: 90 } } ],
-				[ 63.1, 63.55, { bend: 0, plie: 0, nod: 0 } ],
-				[ 63.55, 64.05, { turn: - 4, arms: { ...LOW, us: 40, fs: 66, hs: 70 } } ],
+				[ 61.85, 62.45, { turn: - 62, arms: { ...LOW, ur: 40, us: 34, fr: 58, fs: 48, hs: 60 } } ],
+				[ 62.5, 63.15, { turn: - 80, bend: 34, plie: .16, nod: - 16, R: { ...AHEAD, fr: 74 }, L: { ...AHEAD, fr: 60, hr: 90 } } ],
+				[ 63.35, 63.8, { bend: 0, plie: 0, nod: 0 } ],
+				[ 63.8, 64.2, { turn: - 4, arms: { ...LOW, us: 40, fs: 66, hs: 70 } } ],
 				// And to the left.
-				[ 64.1, 64.6, { turn: 72, L: { ...AHEAD, fr: 74 }, R: { ...AHEAD, fr: 60, hr: 90 } } ],
-				[ 64.6, 65.1, { turn: 82, bend: 34, plie: .16, nod: - 16 } ],
-				[ 65.15, 65.6, { bend: 0, plie: 0, nod: 0 } ],
-				[ 65.6, 66.1, { turn: 0, arms: { ...LOW, us: 40, fs: 66, hs: 70 } } ],
-				[ 66.2, 66.6, { arms: LOW } ],
+				[ 64.22, 64.7, { turn: 72, L: { ...AHEAD, fr: 74 }, R: { ...AHEAD, fr: 60, hr: 90 } } ],
+				[ 64.7, 65.2, { turn: 82, bend: 34, plie: .16, nod: - 16 } ],
+				[ 65.4, 65.82, { bend: 0, plie: 0, nod: 0 } ],
+				[ 65.82, 66.35, { turn: 0, arms: { ...LOW, us: 40, fs: 66, hs: 70 } } ],
+				[ 66.36, 66.62, { arms: LOW } ],
 				// The deep bow: the skirt turns its whole face to us.
-				[ 66.55, 67.1, { bend: 46, plie: .3, nod: 2, arms: { ur: 74, us: - 16, fr: 86, fs: - 6, hr: 96, hs: 0 } } ],
-				[ 67.25, 67.95, { bend: 0, plie: 0, nod: 0, arms: WIDE } ],
+				[ 66.64, 67.2, { bend: 46, plie: .3, nod: 2, arms: { ur: 74, us: - 16, fr: 86, fs: - 6, hr: 96, hs: 0 } } ],
+				[ 67.42, 68, { bend: 0, plie: 0, nod: 0, arms: WIDE } ],
 				// Up on the toes with the feet apart, then together, and round to her left with small steps.
-				[ 67.7, 68, { rise: 1, stance: .17, turnout: 34 } ],
-				[ 68.4, 69, { stance: .03, turnout: 16, step: .17 } ],
+				[ 67.95, 68.22, { rise: 1, stance: .17, turnout: 34 } ],
+				[ 68.5, 69, { stance: .03, turnout: 16, step: .17 } ],
 				[ 69.6, 73.2, { turn: 360 }, 'linear' ]
 			]
 		}
@@ -110,43 +86,43 @@ export const REEL = [
 		id: 'yellow-2', title: 'Yellow 2 · Round Skirt and Diver', set: 'disc', film: [ 145, 164.2 ],
 		camera: [
 			{ t: 145, from: [ - .33, 1.17, 5.56 ], to: [ - .33, .98, .9 ], fov: FOV },
-			{ t: 151, cut: true, from: [ .3, .98, 6.1 ], to: [ 2.15, .98, 1 ], fov: FOV },
-			{ t: 152, from: [ .3, .98, 6.1 ], to: [ 2.0, .98, 1 ] },
-			{ t: 153.1, from: [ .2, .98, 6.1 ], to: [ 1.15, .98, 1 ] },
-			{ t: 154.6, from: [ .05, .98, 6.1 ], to: [ .1, .98, 0 ] },
+			{ t: 151.24, cut: true, from: [ .3, .98, 6.1 ], to: [ 2.15, .98, 1 ], fov: FOV },
+			{ t: 151.9, from: [ .3, .98, 6.1 ], to: [ 2.0, .98, 1 ] },
+			{ t: 153, from: [ .2, .98, 6.1 ], to: [ 1.15, .98, 1 ] },
+			{ t: 154.8, from: [ .05, .98, 6.1 ], to: [ .1, .98, 0 ] },
 			{ t: 166, from: [ 0, .98, 6.1 ], to: [ 0, .98, 0 ] }
 		],
 		parts: {
 			taucher: [
 				[ 145, { x: - .08, z: .9, stance: .055, step: 9, turnout: 14, turn: 14, twist: 16, look: 6, lift: .02 } ],
 				// He wrings himself from side to side over feet that stay where they are, and the cords fly.
-				[ 145.7, 147.75, { turn: - 14, twist: - 24, look: - 12 } ],
-				[ 148.6, 150.6, { turn: 20, twist: 32, look: 16 } ],
-				[ 150.99, { turn: 20 } ],
-				[ 151, { x: 0, z: - .22, turn: 0, twist: 0, look: 0, step: .24 } ],
-				[ 159.8, 160.8, { turn: 16 } ],
-				[ 161, 164, { turn: - 26 } ]
+				[ 145.95, 148, { turn: - 14, twist: - 24, look: - 12 } ],
+				[ 148.85, 150.85, { turn: 20, twist: 32, look: 16 } ],
+				[ 151.23, { turn: 20 } ],
+				[ 151.24, { x: 0, z: - .22, turn: 0, twist: 0, look: 0, step: .24 } ],
+				[ 160.4, 161.2, { turn: 16 } ],
+				[ 161.6, 164.2, { turn: - 26 } ]
 			],
 			rundrock: [
 				[ 145, { x: 3.6, z: 1.7, turn: - 90, rise: .35, stance: .045, turnout: 10, step: .5, lift: .2, trail: 1, arms: { ...LOW, us: 24, fs: 34 } } ],
-				{ path: [ [ 150.6, 2.75, 1.72 ], [ 151.2, 2.42, 1.74 ], [ 152, 1.86, 1.78 ], [ 152.8, 1.22, 1.8 ], [ 153.4, .92, 1.8 ], [ 153.9, .78, 1.8 ], [ 160.2, .78, 1.8 ], [ 160.8, .56, 1.82 ], [ 161.6, .1, 1.86 ], [ 162.6, - .46, 1.9 ], [ 163.6, - .84, 1.9 ], [ 164.6, - 1.1, 1.86 ], [ 165, - 1.14, 1.84 ], [ 166, - 1.14, 1.84 ] ] },
-				[ 153.2, 153.95, { turn: 0, arms: WIDE, rise: .8, trail: 0, step: .2, stance: .035 } ],
-				[ 154.5, 155, { rise: 0, turnout: 44, bend: 42, lean: - 6, plie: .28, nod: - 4, arms: { ur: 66, us: - 14, fr: 78, fs: - 8, hr: 90, hs: 0 } } ],
-				[ 155, 156.6, { lean: 5, bend: 40 } ],
-				[ 156.6, 158.2, { lean: - 4, bend: 42 } ],
-				[ 158.3, 158.95, { bend: 0, lean: 0, plie: 0, nod: 0 } ],
+				{ path: [ [ 150.8, 2.75, 1.72 ], [ 151.4, 2.42, 1.74 ], [ 152.1, 1.86, 1.78 ], [ 152.8, 1.24, 1.8 ], [ 153.2, .96, 1.8 ], [ 153.6, .8, 1.8 ], [ 160.7, .78, 1.8 ], [ 161.2, .66, 1.82 ], [ 161.7, .42, 1.84 ], [ 162.2, .12, 1.86 ], [ 163.2, - .42, 1.9 ], [ 164.2, - .76, 1.9 ], [ 165.2, - .95, 1.86 ], [ 166, - 1, 1.84 ] ] },
+				[ 153.2, 153.75, { turn: 0, arms: WIDE, rise: .8, trail: 0, step: .2, stance: .035 } ],
+				[ 154.9, 155.45, { rise: 0, turnout: 44, bend: 42, lean: - 6, plie: .28, nod: - 4, arms: { ur: 66, us: - 14, fr: 78, fs: - 8, hr: 90, hs: 0 } } ],
+				[ 155.45, 157, { lean: 5, bend: 40 } ],
+				[ 157, 158.4, { lean: - 4, bend: 42 } ],
+				[ 158.42, 158.98, { bend: 0, lean: 0, plie: 0, nod: 0 } ],
 				// She turns to him, hands before her, and struts past.
-				[ 158.8, 159.5, { turn: - 86, turnout: 14, stance: .04, arms: AHEAD, step: .3 } ],
-				[ 159.5, 160.2, { step: .5, lift: .26, trail: 1, rise: .3, arms: { ...AHEAD, fr: 92, hr: 138 } } ],
-				[ 160.4, 160.9, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
-				[ 160.9, 161.4, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
-				[ 161.4, 161.9, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
-				[ 161.9, 162.4, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
-				[ 162.4, 162.9, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
-				[ 162.9, 163.4, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
-				[ 163.4, 164.2, { arms: { ...LOW, us: 30, fs: 40, hs: 40 } } ],
+				[ 158.98, 159.55, { turn: - 86, turnout: 14, stance: .04, arms: AHEAD, step: .3 } ],
+				[ 160, 160.7, { step: .5, lift: .26, trail: 1, rise: .3, arms: { ...AHEAD, fr: 92, hr: 138 } } ],
+				[ 161, 161.45, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
+				[ 161.45, 161.95, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
+				[ 161.95, 162.45, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
+				[ 162.45, 162.95, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
+				[ 162.95, 163.45, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
+				[ 163.45, 163.95, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
+				[ 163.95, 164.6, { arms: { ...LOW, us: 30, fs: 40, hs: 40 } } ],
 				// Round with her back to us, until she faces him again.
-				[ 164.3, 166, { turn: - 268, trail: 0, step: .2, stance: .035, lift: .04, rise: .5 } ]
+				[ 164.7, 166, { turn: - 268, trail: 0, step: .2, stance: .035, lift: .04, rise: .5 } ]
 			]
 		}
 	},
@@ -158,17 +134,17 @@ export const REEL = [
 		parts: {
 			zylinder: [
 				[ 277.8, { x: - .73, z: 0, turn: 0, stance: .07, turnout: 26, step: .26, lift: .03, arms: FLAT } ],
-				[ 277.86, 278.42, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
-				[ 279.66, 280.22, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ],
-				[ 281.62, 282.18, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
-				[ 283.62, 284.18, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ]
+				[ 277.94, 278.5, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
+				[ 279.74, 280.3, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ],
+				[ 281.7, 282.26, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
+				[ 283.7, 284.26, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ]
 			],
 			kugelrock: [
 				[ 277.8, { x: .74, z: 0, turn: - 82, stance: .05, turnout: 16, step: .26, lift: .03, L: LEVEL, R: OFFERED } ],
-				[ 277.8, 278.34, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
-				[ 279.66, 280.22, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ],
-				[ 281.6, 282.16, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
-				[ 283.58, 284.14, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ]
+				[ 277.8, 278.42, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
+				[ 279.74, 280.3, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ],
+				[ 281.68, 282.24, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
+				[ 283.66, 284.22, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ]
 			]
 		}
 	},
@@ -195,16 +171,16 @@ export const REEL = [
 			harlekin: [
 				[ 514.8, { x: 0, z: 0, turn: 0, stance: .062, turnout: 34, step: .3, lift: .03, arms: HELD } ],
 				// One forearm falls to the side, then the other; both come up together.
-				[ 515.05, 515.4, { R: SPREAD, plie: .3 }, 'cubic' ],
-				[ 515.5, 515.85, { L: SPREAD }, 'cubic' ],
-				[ 516.7, 517.05, { arms: HELD, plie: 0 }, 'cubic' ],
+				[ 515.22, 515.57, { R: SPREAD, plie: .3 }, 'cubic' ],
+				[ 515.65, 516, { L: SPREAD }, 'cubic' ],
+				[ 516.84, 517.16, { arms: HELD, plie: 0 }, 'cubic' ],
 				// The film cuts, and he stands at one side, then at the other, then in the middle again: a trick of the camera, not a step.
-				[ 517.56, { x: .43, z: .04, turn: - 72, turnout: 16, arms: ELBOWS } ],
-				[ 519.2, { x: - .45, z: .04, turn: 72 } ],
-				[ 521.2, { x: 0, z: 0, turn: 0, turnout: 34, arms: HELD } ],
-				// Once round on the spot, to his right.
-				[ 522.5, 524.1, { turn: - 360, step: .22 } ],
-				[ 524.1, 524.3, { step: .3 } ]
+				[ 517.72, { x: .43, z: .04, turn: - 72, turnout: 16, arms: ELBOWS } ],
+				[ 519.32, { x: - .45, z: .04, turn: 72 } ],
+				[ 520.92, { x: 0, z: 0, turn: 0, turnout: 34, arms: HELD } ],
+				// He turns to his right until his back is to us; then the film cuts once more, and he faces us.
+				[ 522.52, 523.88, { turn: - 200, step: .22 } ],
+				[ 523.96, { turn: - 360, step: .3 } ]
 			]
 		}
 	},
@@ -217,23 +193,23 @@ export const REEL = [
 		parts: {
 			faltenrock: [
 				[ 620.6, { rise: 1, stance: .01, turnout: 3, step: .21, lift: .05, arms: SECOND } ],
-				{ path: [ [ 620.6, - .07, .06 ], [ 622, - .1, .06 ], [ 622.6, - .29, .08 ], [ 623.1, - .54, .1 ], [ 623.6, - .75, .1 ], [ 624.1, - .82, .1 ], [ 625.1, - .82, .1 ], [ 625.6, - .72, .1 ], [ 626.1, - .36, .1 ], [ 626.6, - .02, .1 ], [ 627.1, .32, .1 ], [ 627.6, .52, .1 ], [ 628.6, .53, .1 ], [ 629, .42, .1 ], [ 629.4, .24, .1 ] ] },
+				{ path: [ [ 620.6, - .07, .06 ], [ 622.16, - .1, .06 ], [ 622.76, - .29, .08 ], [ 623.26, - .54, .1 ], [ 623.76, - .75, .1 ], [ 624.26, - .82, .1 ], [ 625.26, - .82, .1 ], [ 625.76, - .72, .1 ], [ 626.26, - .36, .1 ], [ 626.76, - .02, .1 ], [ 627.26, .32, .1 ], [ 627.76, .52, .1 ], [ 628.76, .53, .1 ], [ 629.16, .42, .1 ], [ 629.56, .24, .1 ] ] },
 				// The arms sink, a foot goes out along the floor, and one arm passes before her and over her head as she steps out of the hoop.
-				[ 621.35, 621.75, { arms: OPEN, Rfree: 1, Rtr: 17, Rts: 30, Rkr: 17, Rpoint: 58 } ],
-				[ 621.9, 622.15, { Rfree: 0 } ],
-				[ 621.85, 622.4, { R: BEFORE } ],
-				[ 622.1, 622.8, { L: BEFORE } ],
-				[ 622.45, 623.3, { R: CROWN, tilt: - 7, look: - 14 } ],
+				[ 621.51, 621.91, { arms: OPEN, Rfree: 1, Rtr: 17, Rts: 30, Rkr: 17, Rpoint: 58 } ],
+				[ 622.06, 622.31, { Rfree: 0 } ],
+				[ 622.01, 622.56, { R: BEFORE } ],
+				[ 622.26, 622.96, { L: BEFORE } ],
+				[ 622.61, 623.46, { R: CROWN, tilt: - 7, look: - 14 } ],
 				// Back again: a leg to the side, the arms open and change over.
-				[ 625, 625.3, { Lfree: 1, Ltr: 14, Lts: 8, Lkr: 34, Lpoint: 62 } ],
-				[ 625.3, 625.55, { Ltr: 34, Lkr: 32 } ],
-				[ 625.55, 625.75, { Lfree: 0 } ],
-				[ 625.15, 625.95, { arms: SECOND, tilt: 0, look: 0 } ],
-				[ 625.95, 626.6, { R: OPEN, L: { ur: 118, us: 14, fr: 132, fs: 10, hr: 138, hs: 10 } } ],
-				[ 626.5, 627.3, { R: BEFORE, L: CROWN, tilt: 7, look: 14 } ],
-				[ 628.6, 628.9, { Rfree: 1, Rtr: 14, Rts: 8, Rkr: 34, Rpoint: 62 } ],
-				[ 628.9, 629.2, { Rtr: 34, Rkr: 32 } ],
-				[ 628.85, 629.4, { arms: { ...SECOND, ur: 92, fr: 96, hr: 92 }, tilt: 0, look: 0 } ]
+				[ 625.16, 625.46, { Lfree: 1, Ltr: 14, Lts: 8, Lkr: 34, Lpoint: 62 } ],
+				[ 625.46, 625.71, { Ltr: 34, Lkr: 32 } ],
+				[ 625.71, 625.91, { Lfree: 0 } ],
+				[ 625.31, 626.11, { arms: SECOND, tilt: 0, look: 0 } ],
+				[ 626.11, 626.76, { R: OPEN, L: { ur: 118, us: 14, fr: 132, fs: 10, hr: 138, hs: 10 } } ],
+				[ 626.66, 627.46, { R: BEFORE, L: CROWN, tilt: 7, look: 14 } ],
+				[ 628.76, 629.06, { Rfree: 1, Rtr: 14, Rts: 8, Rkr: 34, Rpoint: 62 } ],
+				[ 629.06, 629.36, { Rtr: 34, Rkr: 32 } ],
+				[ 629.01, 629.56, { arms: { ...SECOND, ur: 92, fr: 96, hr: 92 }, tilt: 0, look: 0 } ]
 			]
 		}
 	},
@@ -244,20 +220,20 @@ export const REEL = [
 			gruener: [
 				[ 705.4, { x: - .79, z: 0, turn: 84, stance: .064, turnout: 12, step: .3, lift: .03, arms: { ur: 24, us: 14, fr: 66, fs: 72, hr: 76, hs: 80, palm: 0 } } ],
 				// He bows a little, she deeply, with a foot before her: the whole fan tips up.
-				[ 706.9, 708.1, { bend: 9, nod: 4 } ],
-				[ 708.1, 709.4, { bend: 15, nod: 7 } ],
-				[ 709.7, 710.9, { bend: 0, nod: 0 } ],
-				[ 713, 713.65, { turn: 0, turnout: 30, R: { ur: 26, us: 10, fr: 60, fs: 60, hr: 70, hs: 70 }, L: { ur: 26, us: 0, fr: 40, fs: 20, hr: 44, hs: 30 } } ]
+				[ 707.05, 708.2, { bend: 9, nod: 4 } ],
+				[ 708.2, 709.2, { bend: 15, nod: 7 } ],
+				[ 709.6, 710.7, { bend: 0, nod: 0 } ],
+				[ 713.2, 713.8, { turn: 0, turnout: 30, R: { ur: 26, us: 10, fr: 60, fs: 60, hr: 70, hs: 70 }, L: { ur: 26, us: 0, fr: 40, fs: 20, hr: 44, hs: 30 } } ]
 			],
 			faecher: [
 				[ 705.4, { turn: - 84, stance: .045, turnout: 14, step: .42, lift: .04, arms: { ur: 34, us: 34, fr: 62, fs: 76, hr: 92, hs: 82, palm: 0 } } ],
-				{ path: [ [ 705.4, 1.27, .02 ], [ 706, 1.02, .02 ], [ 706.5, .8, .02 ], [ 706.9, .77, .02 ], [ 714.2, .77, .02 ] ] },
-				[ 707, 707.35, { Rfree: 1, Rtr: 17, Rts: 84, Rkr: 17, Rpoint: 34 } ],
-				[ 707, 708.1, { bend: 26, nod: - 8 } ],
-				[ 709.7, 710.9, { bend: 0, nod: 0 } ],
+				{ path: [ [ 705.4, 1.27, .02 ], [ 706.15, 1.02, .02 ], [ 706.65, .8, .02 ], [ 707.05, .77, .02 ], [ 714.2, .77, .02 ] ] },
+				[ 707.15, 707.5, { Rfree: 1, Rtr: 17, Rts: 84, Rkr: 17, Rpoint: 34 } ],
+				[ 707.1, 708.45, { bend: 26, nod: - 8 } ],
+				[ 709.4, 710.6, { bend: 0, nod: 0 } ],
 				[ 710.6, 711, { Rfree: 0 } ],
-				[ 713, 713.7, { turn: 0, turnout: 30, arms: { ur: 40, us: 22, fr: 60, fs: 36, hr: 86, hs: 38 } } ],
-				[ 713.7, 714, { Lfree: 1, Ltr: 16, Lts: 26, Lkr: 14, Lpoint: 50 } ]
+				[ 713.2, 713.85, { turn: 0, turnout: 30, arms: { ur: 40, us: 22, fr: 60, fs: 36, hr: 86, hs: 38 } } ],
+				[ 713.86, 714.15, { Lfree: 1, Ltr: 16, Lts: 26, Lkr: 14, Lpoint: 50 } ]
 			]
 		}
 	},
@@ -276,9 +252,9 @@ export const REEL = [
 			becken: [
 				[ 956, { x: 1.62, z: .1, turn: - 84, stance: .065, turnout: 12, step: .5, lift: .07, bend: 9, ...HOLD_CYMBALS, Lfree: 1, Ltr: 34, Lts: - 90, Lkr: 40, Lpoint: 34 } ],
 				// He rocks: over the front foot with the other leg behind him, then back, and the plates meet.
-				...rock( 956, [ 956.2, 956.7 ], [ 958.3, 958.8 ] ),
-				...rock( 960, [ 960.2, 960.7 ], [ 962.1, 962.6 ] ),
-				[ 963, 963.4, { Lfree: 0, bend: 0 } ],
+				...rock( 956, [ 956.3, 956.9 ], [ 958.45, 958.95 ] ),
+				...rock( 960, [ 960.2, 960.75 ], [ 962.45, 962.9 ] ),
+				[ 963.35, 963.75, { Lfree: 0, bend: 0 } ],
 				...frontPhrase( - 1 )
 			],
 			kugelkleid: [
@@ -300,29 +276,31 @@ export const REEL = [
 
 	{
 		id: 'black-1', title: 'Black 1 · Spiral', set: 'spiral', film: [ 1140, 1154 ],
+		// One lens and one slow pull back, solved from the drawn line itself in 36 frames of the shot (to about 3 pixels in 632).
 		camera: [
-			{ t: 1140, from: [ .5, 1.62, 2.6 ], to: [ .5, 1.3, .17 ], fov: FOV },
-			{ t: 1142, from: [ .12, 1.9, 3.5 ], to: [ .1, 1.08, .55 ] },
-			{ t: 1143.4, from: [ - .12, 2.12, 3.9 ], to: [ - .12, .92, .3 ] },
-			{ t: 1145, from: [ .22, 2.4, 4.6 ], to: [ .08, .66, 0 ] },
-			{ t: 1148, from: [ .32, 2.95, 6.1 ], to: [ .12, .48, - .1 ] },
-			{ t: 1152, from: [ .36, 3.4, 7.3 ], to: [ .14, .34, - .1 ] },
-			{ t: 1157, from: [ .3, 3.9, 8.5 ], to: [ .1, .3, - .2 ] }
+			{ t: 1140, from: [ - .59, 1.72, 2.28 ], to: [ .01, .97, - .55 ], fov: 36.9 },
+			{ t: 1142, from: [ - .53, 1.93, 2.62 ], to: [ - .03, 1.07, - .2 ] },
+			{ t: 1144, from: [ - .47, 2.18, 3.02 ], to: [ - .14, 1.13, .23 ] },
+			{ t: 1146, from: [ - .52, 2.49, 3.57 ], to: [ - .28, 1.26, .85 ] },
+			{ t: 1148, from: [ - .5, 2.86, 4.09 ], to: [ - .28, 1.57, 1.39 ] },
+			{ t: 1150, from: [ - .59, 3.15, 4.61 ], to: [ - .32, 1.82, 1.94 ] },
+			{ t: 1152, from: [ - .76, 3.38, 5.17 ], to: [ - .4, 2.03, 2.5 ] },
+			{ t: 1154, from: [ - .77, 3.72, 5.66 ], to: [ - .43, 2.33, 3.02 ] },
+			{ t: 1157, from: [ - .79, 4.25, 6.5 ], to: [ - .46, 2.85, 3.85 ] }
 		],
 		parts: {
 			spirale: [
-				[ 1140, { rise: 1, stance: .03, turnout: 14, step: .17, lift: .04, nod: 14, arms: { ur: 34, us: 26, fr: 60, fs: 38, hr: 84, hs: 36, palm: 0 } } ],
-				{ path: spiralWalk( [ [ 1140, 430, .5 ], [ 1144.5, 292, .56 ], [ 1147, 202, .64 ], [ 1149, 142, .8 ], [ 1151, 86, 1 ], [ 1154, 0 ], [ 1156, - 72 ], [ 1157, - 104 ] ] ) },
-				// She turns to her right the whole time, slowly at first.
-				[ 1140, 1141.5, { turn: - 84 }, 'bezier' ],
-				[ 1141.5, 1143, { turn: - 188 }, 'bezier' ],
-				[ 1143, 1145, { turn: - 356 }, 'bezier' ],
-				[ 1145, 1148.3, { turn: - 720 }, 'bezier' ],
-				[ 1148.3, 1151.3, { turn: - 1080 }, 'bezier' ],
-				[ 1151.3, 1154.1, { turn: - 1440 }, 'bezier' ],
-				[ 1154.1, 1157, { turn: - 1812 }, 'bezier' ],
-				[ 1143, 1146, { nod: 4, arms: { ur: 44, us: 14, fr: 74, fs: 20, hr: 96, hs: 16 } } ],
-				[ 1150, 1153, { nod: 8, arms: { ur: 38, us: 22, fr: 64, fs: 32, hr: 88, hs: 28 } } ]
+				[ 1140, { turn: - 28, rise: 1, stance: .03, turnout: 14, step: .17, lift: .04, nod: 14, arms: { ur: 32, us: 22, fr: 54, fs: 32, hr: 82, hs: 30, palm: 0 } } ],
+				// She winds out from the middle between the drawn turns, and comes to the line itself at the end.
+				{ path: [ [ 1140, - .1, .5 ], [ 1141, - .11, .5 ], [ 1141.6, - .12, .52 ], [ 1142.4, - .18, .56 ], [ 1143.2, - .26, .59 ], [ 1144, - .39, .6 ], [ 1144.8, - .57, .5 ], [ 1145.6, - .69, .27 ], [ 1146.4, - .64, - .1 ], [ 1147.2, - .47, - .42 ], [ 1148, - .16, - .54 ], [ 1148.8, .24, - .49 ], [ 1149.6, .61, - .45 ], [ 1150.4, .83, - .29 ], [ 1151.2, .84, .14 ], [ 1152, .68, .54 ], [ 1152.8, .44, .81 ], [ 1153.6, .09, 1.04 ], [ 1154.4, - .35, 1.18 ], [ 1155.6, - 1, 1.1 ], [ 1157, - 1.4, .5 ] ] },
+				// She turns to her right the whole time, three times round and more.
+				[ 1140, 1140.8, { turn: - 53 }, 'linear' ], [ 1140.8, 1141.6, { turn: - 82 }, 'linear' ], [ 1141.6, 1142.4, { turn: - 137 }, 'linear' ], [ 1142.4, 1143.2, { turn: - 190 }, 'linear' ],
+				[ 1143.2, 1144, { turn: - 248 }, 'linear' ], [ 1144, 1144.8, { turn: - 307 }, 'linear' ], [ 1144.8, 1145.6, { turn: - 362 }, 'linear' ], [ 1145.6, 1146.4, { turn: - 453 }, 'linear' ],
+				[ 1146.4, 1147.2, { turn: - 543 }, 'linear' ], [ 1147.2, 1148, { turn: - 630 }, 'linear' ], [ 1148, 1148.8, { turn: - 748 }, 'linear' ], [ 1148.8, 1149.6, { turn: - 864 }, 'linear' ],
+				[ 1149.6, 1150.4, { turn: - 957 }, 'linear' ], [ 1150.4, 1151.2, { turn: - 1047 }, 'linear' ], [ 1151.2, 1152, { turn: - 1127 }, 'linear' ], [ 1152, 1152.8, { turn: - 1230 }, 'linear' ],
+				[ 1152.8, 1153.6, { turn: - 1343 }, 'linear' ], [ 1153.6, 1154.4, { turn: - 1440 }, 'linear' ], [ 1154.4, 1157, { turn: - 1812 }, 'linear' ],
+				[ 1143, 1146, { nod: 5 } ],
+				[ 1150, 1153, { nod: 8 } ]
 			]
 		}
 	},
@@ -332,10 +310,10 @@ export const REEL = [
 		camera: [ { t: 1216.5, from: [ 0, 1.1, 6.35 ], to: [ 0, 1.06, 0 ], fov: FOV } ],
 		parts: Object.fromEntries( [ [ 'scheibe1', - 1.1, 0, 1 ], [ 'scheibe2', 1, - .22, - 1 ] ].map( ( [ id, x, z, s ] ) => [ id, [
 			[ 1216.5, { x, z, turn: 10 * s, stance: .06, turnout: 30, step: .24, lift: .02, arms: side( 36 ) } ],
-			[ 1217.6, 1217.95, { arms: side( 136 ) }, 'cubic' ],
-			[ 1220.1, 1220.9, { arms: side( 36 ) }, 'sine' ],
+			[ 1217.8, 1218.15, { arms: side( 136 ) }, 'cubic' ],
+			[ 1220.3, 1221.1, { arms: side( 36 ) }, 'sine' ],
 			// A quarter turn towards each other, and the line becomes a disk.
-			[ 1223.05, 1223.85, { turn: 90 * s, turnout: 12, arms: { ur: 14, us: 0, fr: 12, fs: 0, hr: 10, hs: 0 } }, 'cubic' ]
+			[ 1223.25, 1224.05, { turn: 90 * s, turnout: 12, arms: { ur: 14, us: 0, fr: 12, fs: 0, hr: 10, hs: 0 } }, 'cubic' ]
 		] ] ) )
 	},
 	{
@@ -343,19 +321,19 @@ export const REEL = [
 		camera: [ { t: 1229.4, from: [ 0, 1.1, 6 ], to: [ 0, 1.05, 0 ], fov: FOV } ],
 		parts: Object.fromEntries( [ [ 'scheibe1', 1, - .34, [ - 1.2, - .62, - .04, .74 ], 'L', 'R' ], [ 'scheibe2', - 1, .5, [ 1.14, .56, .02, - .86 ], 'R', 'L' ] ].map( ( [ id, s, z, xs, far, near ] ) => [ id, [
 			[ 1229.4, { turn: 90 * s, stance: .055, turnout: 10, step: .85, lift: .05, plie: .06, arms: { ur: 14, us: 0, fr: 12, fs: 0, hr: 10, hs: 0 } } ],
-			{ path: [ [ 1229.4, xs[ 0 ], 0 ], [ 1229.9, xs[ 0 ], 0 ], [ 1231.6, xs[ 0 ] + ( xs[ 1 ] - xs[ 0 ] ) * .5, z * .55 ], [ 1233.1, xs[ 1 ], z ], [ 1236, xs[ 2 ], z ], [ 1239, xs[ 2 ] + ( xs[ 3 ] - xs[ 2 ] ) * .72, z ], [ 1240.4, xs[ 3 ], z ] ] },
-			[ 1229.9, 1230.6, { [ far ]: ahead( 84 ), [ near ]: behind( 12 ), plie: .1 } ],
-			[ 1230.6, 1231.2, { [ far ]: ahead( 126 ), [ near ]: behind( 32 ) } ],
-			[ 1232, 1232.7, { [ far ]: ahead( 80 ), [ near ]: behind( 6 ) } ],
-			[ 1232.7, 1233.4, { [ far ]: behind( 18 ), [ near ]: ahead( 70 ) } ],
-			[ 1233.5, 1234.2, { [ near ]: ahead( 142 ), [ far ]: behind( 34 ) } ],
-			[ 1235, 1235.6, { [ near ]: ahead( 88 ), [ far ]: behind( 14 ) } ],
-			[ 1235.6, 1236.2, { [ near ]: ahead( 38 ), [ far ]: ahead( 34 ) } ],
-			[ 1236.3, 1237, { [ near ]: ahead( 14 ), [ far ]: ahead( 92 ) } ],
-			[ 1237, 1237.6, { [ near ]: behind( 40 ), [ far ]: ahead( 124 ) } ],
-			[ 1238, 1238.6, { [ near ]: ahead( 10 ), [ far ]: behind( 16 ) } ],
-			[ 1238.6, 1239.3, { [ near ]: ahead( 76 ), [ far ]: behind( 26 ) } ],
-			[ 1239.4, 1240.2, { [ near ]: ahead( 120 ), [ far ]: behind( 36 ) } ]
+			{ path: [ [ 1229.4, xs[ 0 ], 0 ], [ 1230.1, xs[ 0 ], 0 ], [ 1231.8, xs[ 0 ] + ( xs[ 1 ] - xs[ 0 ] ) * .5, z * .55 ], [ 1233.3, xs[ 1 ], z ], [ 1236.2, xs[ 2 ], z ], [ 1239.2, xs[ 2 ] + ( xs[ 3 ] - xs[ 2 ] ) * .72, z ], [ 1240.6, xs[ 3 ], z ] ] },
+			[ 1230.1, 1230.8, { [ far ]: ahead( 84 ), [ near ]: behind( 12 ), plie: .1 } ],
+			[ 1230.8, 1231.4, { [ far ]: ahead( 126 ), [ near ]: behind( 32 ) } ],
+			[ 1232.2, 1232.9, { [ far ]: ahead( 80 ), [ near ]: behind( 6 ) } ],
+			[ 1232.9, 1233.6, { [ far ]: behind( 18 ), [ near ]: ahead( 70 ) } ],
+			[ 1233.7, 1234.4, { [ near ]: ahead( 142 ), [ far ]: behind( 34 ) } ],
+			[ 1235.2, 1235.8, { [ near ]: ahead( 88 ), [ far ]: behind( 14 ) } ],
+			[ 1235.8, 1236.4, { [ near ]: ahead( 38 ), [ far ]: ahead( 34 ) } ],
+			[ 1236.5, 1237.2, { [ near ]: ahead( 14 ), [ far ]: ahead( 92 ) } ],
+			[ 1237.2, 1237.8, { [ near ]: behind( 40 ), [ far ]: ahead( 124 ) } ],
+			[ 1238.2, 1238.8, { [ near ]: ahead( 10 ), [ far ]: behind( 16 ) } ],
+			[ 1238.8, 1239.5, { [ near ]: ahead( 76 ), [ far ]: behind( 26 ) } ],
+			[ 1239.6, 1240.4, { [ near ]: ahead( 120 ), [ far ]: behind( 36 ) } ]
 		] ] ) )
 	},
 
@@ -441,8 +419,8 @@ function frontPhrase( s ) {
 	};
 	const x = s > 0 ? - 2.05 : 1.62;
 	return [
-		[ 963.2, 963.8, { turn: 0, arms: open, bend: 0 } ],
-		{ path: [ [ 963.2, x, s > 0 ? 0 : .1 ], [ 965.2, x, .05 ], [ 966, x - .16, .05 ], [ 967.4, x - .16, .05 ], [ 969.4, x - .1, .05 ], [ 970.2, x + .12, .05 ], [ 971.4, x + .12, .05 ], [ 973.2, x + .04, .05 ] ] },
+		[ 963.5, 964.05, { turn: 0, arms: open, bend: 0 } ],
+		{ path: [ [ 963.5, x, s > 0 ? 0 : .1 ], [ 965.2, x, .05 ], [ 966, x - .16, .05 ], [ 967.4, x - .16, .05 ], [ 969.4, x - .1, .05 ], [ 970.2, x + .12, .05 ], [ 971.4, x + .12, .05 ], [ 973.2, x + .04, .05 ] ] },
 		...phrase( 965.4, - 1 ), ...phrase( 969.4, 1 ),
 		[ 971.9, 972.6, { arms: { ur: 48, us: 20, fr: 104, fs: 30, hr: 128, hs: 30, palm: s > 0 ? 60 : 78 } } ]
 	];

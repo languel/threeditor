@@ -138,8 +138,8 @@ export class Costume extends Group {
 
 		const { size } = this.figure, start = - upper / ( size.upperArm + size.foreArm );
 		const along = shape ?? profile( [ [ 0, upper ], [ .1, upper * 1.08 ], [ .3, upper ], [ .53, elbow ], [ .66, fore ], [ .85, ( fore + wrist ) / 2 ], [ 1, wrist ] ] );
-		// In a leotard the shoulder slopes from the neck into the arm without a seam.
-		if ( yoke ) for ( const side of [ 'L', 'R' ] ) this.tube( [ 'neck', side + 'shoulder', side + 'elbow' ], { material, start: .04, end: .8, rings: 34, fillet: .085, dome: true,
+		// In a leotard the shoulder slopes from the neck into the arm without a seam; a number for yoke says how far out it begins, for an open neck.
+		if ( yoke ) for ( const side of [ 'L', 'R' ] ) this.tube( [ 'neck', side + 'shoulder', side + 'elbow' ], { material, start: yoke === true ? .04 : yoke, end: .8, rings: 34, fillet: .085, dome: true,
 			shape: profile( [ [ 0, upper * .62 ], [ .2, upper * .86 ], [ .38, upper * 1.05 ], [ .55, upper * 1.05 ], [ .7, upper * 1.0 ], [ .8, upper * .8 ] ] ) } );
 		// The top of the sleeve closes over the shoulder in a dome.
 		const round = s => domed( along, s, start );

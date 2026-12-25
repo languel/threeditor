@@ -600,10 +600,10 @@ export const COSTUMES = {
 
 	spirale: {
 		title: 'Spiral', dance: 'Black 1', performer: 'woman',
-		measure: { turns: 3, top: .2, hem: .46, drop: .44, rim: .0095, cuff: .066 },
+		measure: { turns: 3, top: .13, hem: .57, high: .1, drop: .59, rim: .0095, cuff: .066 },
 		figure: () => ( {
 			proportions: WOMAN, pointe: true, hipShare: .8, limits: { bend: [ - 8, 14 ] },
-			colliders: [ { joint: 'hips', outline: [ [ 0, .16 ], [ .13, .16 ], [ .21, .1 ], [ .33, .0 ], [ .45, - .13 ], [ .5, - .26 ], [ .5, - .32 ], [ 0, - .32 ] ] }, { joint: 'chest', outline: [ [ 0, .16 ], [ .12, .15 ], [ .15, .04 ], [ .12, - .14 ], [ 0, - .16 ] ] } ]
+			colliders: [ { joint: 'hips', outline: [ [ 0, .13 ], [ .14, .13 ], [ .26, .06 ], [ .4, - .06 ], [ .52, - .24 ], [ .6, - .42 ], [ .6, - .51 ], [ 0, - .51 ] ] }, { joint: 'chest', outline: [ [ 0, .16 ], [ .12, .15 ], [ .15, .04 ], [ .12, - .14 ], [ 0, - .16 ] ] } ]
 		} ),
 		build( c, m ) {
 
@@ -621,9 +621,11 @@ export const COSTUMES = {
 				a += ( r + next ) / ( .094 + r );
 
 			} );
-			c.throat( '#e6d9b4', .044, .36 );
-			c.trunk( black, { rows: BODY.woman, start: .055, end: 1 } );
-			c.arms( black, { yoke: true, upper: .046, elbow: .04, fore: .038, wrist: .036, end: .62 } );
+			c.throat( '#dcc9a0', .046, .5 );
+			// A leotard with a round neck in front. Below the waist the body is inside the skirt, so it is drawn slim enough to stay there.
+			const jersey = new Color( '#181113' ), bare = new Color( '#dcc9a0' );
+			c.trunk( picture( M.sleeve( '#ffffff' ), 1024, 1024, ( u, v ) => v < .035 + .1 * Math.max( 0, Math.sin( u * TAU ) ) ? bare : jersey ), { rows: BODY.woman.map( ( [ at, across, deep, forward = 0 ] ) => at > .62 ? [ at, Math.min( across, .098 ), Math.min( deep, .08 ), forward * .3 ] : [ at, across, deep, forward ] ), start: .055, end: .9 } );
+			c.arms( black, { yoke: .13, upper: .046, elbow: .04, fore: .038, wrist: .036, end: .62 } );
 			// Cone cuffs of blue metal with white rolled edges.
 			for ( const side of [ 'L', 'R' ] ) {
 
@@ -634,19 +636,23 @@ export const COSTUMES = {
 			}
 			c.hands( 'flat', M.cloth( '#eadfbf' ) );
 			// One strip winds three times round a stepped cone and widens as it falls.
-			const T = m.turns * TAU, y = t => .13 - m.drop * t, inner = t => .118 + .18 * t, ease = t => Math.min( 1, t * 9, ( 1 - t ) * 14 );
-			const outer = t => inner( t ) + ( m.top + ( m.hem - m.top ) * t ** .85 - inner( t ) ) * Math.sin( ease( t ) * Math.PI / 2 );
+			const T = m.turns * TAU, y = t => m.high - m.drop * t, inner = t => .118 + .2 * t, ease = t => Math.min( 1, t * 9, ( 1 - t ) * 14 );
+			const outer = t => inner( t ) + ( m.top + ( m.hem - m.top ) * t ** .75 - inner( t ) ) * Math.sin( ease( t ) * Math.PI / 2 );
 			const at = ( r, t ) => [ Math.sin( t * T ) * r, y( t ), Math.cos( t * T ) * r ];
 			const strip = new Mesh( sheet( ( u, t ) => { const p = at( inner( t ) + ( outer( t ) - inner( t ) ) * u, t ); p[ 1 ] -= u * .018; return p; }, 6, 300 ), M.metal( '#9db4dc', { roughness: .42, metalness: .75 } ) );
 			// Between two turns stands a black cone that flares towards the lower one, and never hangs below the last.
-			const wall = new Mesh( sheet( ( u, t ) => { const low = Math.min( 1, t + 1 / m.turns ), r = inner( t ) * .96 + ( inner( low ) * .985 - inner( t ) * .96 ) * u ** 1.6; return [ Math.sin( t * T ) * r, y( t ) + ( y( low ) - y( t ) ) * u, Math.cos( t * T ) * r ]; }, 10, 300 ), M.lacquer( '#1c1516', { roughness: .3 } ) );
+			const wall = new Mesh( sheet( ( u, t ) => { const low = Math.min( 1, t + 1 / m.turns ), r = inner( t ) * .96 + ( inner( low ) * 1.02 - inner( t ) * .96 ) * u ** 1.6; return [ Math.sin( t * T ) * r, y( t ) + ( y( low ) - .004 - y( t ) ) * u, Math.cos( t * T ) * r ]; }, 10, 300 ), M.lacquer( '#1c1516', { roughness: .3 } ) );
+			// A plain cone inside closes the waist where the strip begins.
+			c.turned( 'hips', [ [ .1, .13 ], [ .121, .118 ], [ .126, .1 ], [ .148, 0 ], [ .172, - .1 ], [ .2, - .2 ] ], M.lacquer( '#1c1516', { roughness: .3 } ), { sides: 96 } );
 			const line = f => Array.from( { length: 181 }, ( _, i ) => at( f( i / 180 ), i / 180 ) );
 			const edge = new Mesh( tubeAlong( line( outer ).map( p => [ p[ 0 ], p[ 1 ] - .018, p[ 2 ] ] ), m.rim, { segments: 420 } ), white );
 			const g = new Group();
 			g.add( strip, wall, edge );
 			for ( const p of [ line( outer )[ 0 ], line( outer ).at( - 1 ) ] ) { const end = new Mesh( new SphereGeometry( m.rim, 16, 12 ), white ); end.position.set( p[ 0 ], p[ 1 ] - .018, p[ 2 ] ); g.add( end ); }
+			// Its loose ends hang at her left.
+			g.rotation.y = Math.PI / 2;
 			c.on( 'hips', g );
-			c.legs( black );
+			c.legs( black, { start: .3 } );
 			c.shoes( 'pointe', M.leather( '#1b1416' ) );
 
 		}
@@ -692,8 +698,9 @@ export const COSTUMES = {
 			eggMask( c );
 			c.hands( 'flat', M.cloth( '#ece6d2' ) );
 			c.shoes( 'pointe', M.leather( '#17100f' ) );
-			// White buttons down the outside of the arms and legs.
-			buttons( c, [ 'shoulder', 'elbow', 'wrist' ], { count: 11, radius: .0085, from: .02, to: .97, out: [ .049, .046, .038, .039, .027 ] } );
+			// White buttons along the shoulders and down the outside of the arms and legs.
+			buttons( c, [ 'neck', 'shoulder', 'elbow' ], { count: 3, radius: .0095, from: .13, to: .35, out: [ .03, .042, .05, .05 ], up: true } );
+			buttons( c, [ 'shoulder', 'elbow', 'wrist' ], { count: 11, radius: .0095, from: .06, to: .97, out: [ .05, .05, .04, .04, .028 ], up: true } );
 			buttons( c, [ 'hip', 'knee', 'ankle' ], { count: 15, radius: .0095, from: .1, to: .97, out: [ .082, .07, .053, .052, .036 ] } );
 			c.turned( 'waist', [ [ .118, .035 ], [ .124, .03 ], [ .124, - .03 ], [ .118, - .035 ] ], M.leather( '#241a1c' ), { scale: [ 1, 1, .78 ] } );
 			hoops( c, 'waist', { count: m.hoops, radius: m.hoop, wire: m.wire, material: wire, waist: .1, deep: .78, sizes: [ 1, .82, 1.12, .92, .74 ], tilt: .5, lift: .02, soft: 1, yields: true } );
@@ -1094,7 +1101,7 @@ function pressed( arms, root, turn, twist, r, lean ) {
 }
 
 // Buttons along the outside of a limb.
-function buttons( c, [ a, b, d ], { count, radius, from, to, out, only, flat = .7, material = M.painted( '#ece6d6' ) } ) {
+function buttons( c, [ a, b, d ], { count, radius, from, to, out, only, up = false, flat = .7, material = M.painted( '#ece6d6' ) } ) {
 
 	const far = typeof out === 'function' ? out : profile( out.map( ( r, i ) => [ i / ( out.length - 1 ), r ] ) );
 	for ( const side of only ? [ only ] : [ 'L', 'R' ] ) {
@@ -1105,14 +1112,21 @@ function buttons( c, [ a, b, d ], { count, radius, from, to, out, only, flat = .
 		c.add( set );
 		c.moving.push( () => {
 
-			const j = c.figure.joints, first = j[ side + a ], second = j[ side + b ], third = j[ side + d ], l1 = first.position.distanceTo( second.position ), l2 = second.position.distanceTo( third.position );
+			const j = c.figure.joints, first = j[ side + a ] ?? j[ a ], second = j[ side + b ], third = j[ side + d ], l1 = first.position.distanceTo( second.position ), l2 = second.position.distanceTo( third.position );
 			for ( let i = 0; i < count; i ++ ) {
 
 				const t = from + ( to - from ) * i / ( count - 1 ), along = t * ( l1 + l2 ), upper = along < l1;
 				at.lerpVectors( upper ? first.position : second.position, upper ? second.position : third.position, upper ? along / l1 : ( along - l1 ) / l2 );
 				// Across a joint the outside turns with it.
 				q.copy( first.quaternion ).slerp( second.quaternion, Math.min( 1, Math.max( 0, .5 + ( along - l1 ) / .12 ) ) );
-				at.add( new Vector3( s * far( t ), 0, 0 ).applyQuaternion( q ) );
+				if ( up ) {
+
+					// On an arm: its upper edge when it is held out, its outer one when it hangs.
+					const k = Math.min( 1, Math.max( 0, .5 + ( along - l1 ) / .12 ) ), limb = second.position.clone().sub( first.position ).divideScalar( l1 ).lerp( third.position.clone().sub( second.position ).divideScalar( l2 ), k ).normalize();
+					const away = new Vector3( s, 1, 0 ).applyQuaternion( j.chest.quaternion );
+					at.addScaledVector( away.addScaledVector( limb, - away.dot( limb ) ).normalize(), far( t ) );
+
+				} else at.add( new Vector3( s * far( t ), 0, 0 ).applyQuaternion( q ) );
 				set.setMatrixAt( i, matrix.compose( at, q, scale ) );
 
 			}
