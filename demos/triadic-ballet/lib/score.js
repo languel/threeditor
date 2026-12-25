@@ -64,6 +64,14 @@ export function readPart( moves, start ) {
 		}
 
 	}
+	// Two keys a thousandth of a second apart are a cut: nothing lies between them, and neither side bends towards the other.
+	for ( const keys of Object.values( tracks ) ) for ( let i = 1; i < keys.length; i ++ ) if ( keys[ i ].time - keys[ i - 1 ].time < .0015 ) {
+
+		keys[ i - 1 ].interpolation = 'hold';
+		delete keys[ i - 1 ].handles;
+		delete keys[ i ].handles;
+
+	}
 	return tracks;
 
 }

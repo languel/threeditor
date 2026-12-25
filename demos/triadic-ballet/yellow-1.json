@@ -2288,7 +2288,7 @@
 										{
 											"time": 67.239,
 											"value": 50,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -2662,7 +2662,7 @@
 										{
 											"time": 67.239,
 											"value": 6,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -3036,7 +3036,7 @@
 										{
 											"time": 67.239,
 											"value": 62,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -3410,7 +3410,7 @@
 										{
 											"time": 67.239,
 											"value": 8,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -3784,7 +3784,7 @@
 										{
 											"time": 67.239,
 											"value": 112,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -4158,7 +4158,7 @@
 										{
 											"time": 67.239,
 											"value": 6,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -4522,7 +4522,7 @@
 										{
 											"time": 67.239,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -4896,7 +4896,7 @@
 										{
 											"time": 67.239,
 											"value": 50,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -5265,7 +5265,7 @@
 										{
 											"time": 67.239,
 											"value": 6,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -5634,7 +5634,7 @@
 										{
 											"time": 67.239,
 											"value": 62,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -6003,7 +6003,7 @@
 										{
 											"time": 67.239,
 											"value": 8,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -6372,7 +6372,7 @@
 										{
 											"time": 67.239,
 											"value": 112,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -6741,7 +6741,7 @@
 										{
 											"time": 67.239,
 											"value": 6,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -7100,7 +7100,7 @@
 										{
 											"time": 67.239,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 67.24,
@@ -9256,7 +9256,8 @@
 									"costume": "taucher",
 									"measure": {
 										"far": 0.77,
-										"face": 1.06
+										"face": 1.06,
+										"near": 1
 									}
 								},
 								"dance": {}

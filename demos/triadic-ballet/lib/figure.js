@@ -32,7 +32,7 @@ export const CHANNELS = {
 	rise: 0, // 0 flat, 1 on the toes
 	plie: 0, // how far the knees bend, 0..1
 	stance: .07, // each foot's distance from the middle; less than 0 crosses them
-	turnout: 25, step: .5, lift: .04, reach: 0, trail: 0, // seconds for a step (more than 3: the feet stay where they are), height of the free foot, how far ahead it lands, how long it stays lifted behind
+	turnout: 25, step: .5, lift: .04, reach: 0, trail: 0, kick: 0, // seconds for a step (more than 3: the feet stay where they are), height of the free foot, how far ahead it lands, how long it stays lifted behind, how far (m) it swings out past its place before it comes down, for a strut
 	hop: 0, // the whole figure above the floor, for jumps
 	bend: 0, lean: 0, twist: 0, // the trunk: forward, to its left side, turned to its left
 	nod: 0, tilt: 0, look: 0, // the head: down, to its left shoulder, turned to its left
@@ -191,7 +191,7 @@ export class Figure extends Object3D {
 	}
 
 	// The foot at a time: { x, z, y, yaw, air } with air 0 while it stands.
-	footAt( side, time, { lift, trail }, out ) {
+	footAt( side, time, { lift, trail, kick }, out ) {
 
 		const plan = this.steps[ side ];
 		let i = plan.length - 1;
@@ -206,6 +206,15 @@ export class Figure extends Object3D {
 		const far = Math.hypot( to.x - from.x, to.z - from.z );
 		const high = trail > 0 && t < 1 ? Math.sin( Math.PI * t ** ( 1 - .4 * trail ) ) : out.air;
 		out.y = lift * high * high * clamp( .35 + far * 2 );
+		if ( kick > 0 && t < 1 && far > .05 ) {
+
+			// The straight leg goes out ahead, along the way the step goes, and comes back to its place.
+			const swing = Math.sin( Math.PI * clamp( ( t - .12 ) / .88 ) ) ** 2 * kick * clamp( far * 3 ), way = swing / far;
+			out.x += ( to.x - from.x ) * way;
+			out.z += ( to.z - from.z ) * way;
+			out.y += swing * .22;
+
+		}
 		out.push = t < 1 ? Math.sin( Math.PI * Math.min( 1, t * 1.6 ) ) * clamp( far * 2.2 ) : 0; // the heel leaves first
 		out.floor = this.ground( from.x, from.z ) + ( this.ground( to.x, to.z ) - this.ground( from.x, from.z ) ) * smooth( clamp( t * 1.4 ) );
 		return out;

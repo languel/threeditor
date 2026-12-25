@@ -9,6 +9,7 @@
 
 import { FOV, LOW, WIDE, AHEAD, side, ahead, behind, HOLD_CYMBALS, CLASH, FLAT, LEVEL, OFFERED, HELD, SPREAD, ELBOWS, SECOND, CROWN, BEFORE, OPEN } from './arms.js';
 import { YELLOW_1 } from './dances/yellow-1.js';
+import { YELLOW_2 } from './dances/yellow-2.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -18,50 +19,7 @@ export const REEL = [
 
 	excerpt( YELLOW_1, [ 50, 68.6 ] ),
 
-	{
-		id: 'yellow-2', title: 'Yellow 2 · Round Skirt and Diver', set: 'disc', film: [ 145, 164.2 ],
-		camera: [
-			{ t: 145, from: [ - .33, 1.17, 5.56 ], to: [ - .33, .98, .9 ], fov: FOV },
-			{ t: 151.24, cut: true, from: [ .3, .98, 6.1 ], to: [ 2.15, .98, 1 ], fov: FOV },
-			{ t: 151.9, from: [ .3, .98, 6.1 ], to: [ 2.0, .98, 1 ] },
-			{ t: 153, from: [ .2, .98, 6.1 ], to: [ 1.15, .98, 1 ] },
-			{ t: 154.8, from: [ .05, .98, 6.1 ], to: [ .1, .98, 0 ] },
-			{ t: 166, from: [ 0, .98, 6.1 ], to: [ 0, .98, 0 ] }
-		],
-		parts: {
-			taucher: [
-				[ 145, { x: - .08, z: .9, stance: .055, step: 9, turnout: 14, turn: 14, twist: 16, look: 6, lift: .02 } ],
-				// He wrings himself from side to side over feet that stay where they are, and the cords fly.
-				[ 145.95, 148, { turn: - 14, twist: - 24, look: - 12 } ],
-				[ 148.85, 150.85, { turn: 20, twist: 32, look: 16 } ],
-				[ 151.23, { turn: 20 } ],
-				[ 151.24, { x: 0, z: - .22, turn: 0, twist: 0, look: 0, step: .24 } ],
-				[ 160.4, 161.2, { turn: 16 } ],
-				[ 161.6, 164.2, { turn: - 26 } ]
-			],
-			rundrock: [
-				[ 145, { x: 3.6, z: 1.7, turn: - 90, rise: .35, stance: .045, turnout: 10, step: .5, lift: .2, trail: 1, arms: { ...LOW, us: 24, fs: 34 } } ],
-				{ path: [ [ 150.8, 2.75, 1.72 ], [ 151.4, 2.42, 1.74 ], [ 152.1, 1.86, 1.78 ], [ 152.8, 1.24, 1.8 ], [ 153.2, .96, 1.8 ], [ 153.6, .8, 1.8 ], [ 160.7, .78, 1.8 ], [ 161.2, .66, 1.82 ], [ 161.7, .42, 1.84 ], [ 162.2, .12, 1.86 ], [ 163.2, - .42, 1.9 ], [ 164.2, - .76, 1.9 ], [ 165.2, - .95, 1.86 ], [ 166, - 1, 1.84 ] ] },
-				[ 153.2, 153.75, { turn: 0, arms: WIDE, rise: .8, trail: 0, step: .2, stance: .035 } ],
-				[ 154.9, 155.45, { rise: 0, turnout: 44, bend: 42, lean: - 6, plie: .28, nod: - 4, arms: { ur: 66, us: - 14, fr: 78, fs: - 8, hr: 90, hs: 0 } } ],
-				[ 155.45, 157, { lean: 5, bend: 40 } ],
-				[ 157, 158.4, { lean: - 4, bend: 42 } ],
-				[ 158.42, 158.98, { bend: 0, lean: 0, plie: 0, nod: 0 } ],
-				// She turns to him, hands before her, and struts past.
-				[ 158.98, 159.55, { turn: - 86, turnout: 14, stance: .04, arms: AHEAD, step: .3 } ],
-				[ 160, 160.7, { step: .5, lift: .26, trail: 1, rise: .3, arms: { ...AHEAD, fr: 92, hr: 138 } } ],
-				[ 161, 161.45, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
-				[ 161.45, 161.95, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
-				[ 161.95, 162.45, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
-				[ 162.45, 162.95, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
-				[ 162.95, 163.45, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
-				[ 163.45, 163.95, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
-				[ 163.95, 164.6, { arms: { ...LOW, us: 30, fs: 40, hs: 40 } } ],
-				// Round with her back to us, until she faces him again.
-				[ 164.7, 166, { turn: - 268, trail: 0, step: .2, stance: .035, lift: .04, rise: .5 } ]
-			]
-		}
-	},
+	excerpt( YELLOW_2, [ 145, 164.2 ] ),
 
 	{
 		id: 'yellow-3', title: 'Yellow 3 · Cylinder Man and Ball Skirt', set: 'grid', film: [ 277.8, 285.2 ],

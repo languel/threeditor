@@ -86,27 +86,29 @@ export const COSTUMES = {
 
 	taucher: {
 		title: 'Diver', dance: 'Yellow 2', performer: 'man',
-		// far: how large the features of the face are drawn, and face: how far round the silver goes (radians), for a close view
-		// that should look as through a long lens.
-		measure: { head: .26, far: 1, face: 1.22, shoulder: .29, fringe: .36, count: 92, girth: .3, hem: .15, rings: 7 },
-		figure: m => ( { proportions: { ...MAN, height: 1.7, foot: .098 }, hipShare: .3, limits: { bend: [ - 5, 14 ], lean: [ - 6, 6 ], stance: [ .02, .08 ], reach: [ 0, 0 ] } } ),
+		// far: how large the features of the face are drawn, less than 1 for a close view that should look as through a long lens.
+		// face: how far round the silver goes (radians). near: 1 for the height and the colours of the film's one close view.
+		measure: { head: .26, far: 1, face: 1.05, near: 0, shoulder: .32, fringe: .37, count: 58, girth: .315, hem: .152, rings: 7 },
+		figure: m => ( { proportions: { ...MAN, height: m.near ? 1.7 : 1.83, foot: .118 }, hipShare: .3, limits: { bend: [ - 5, 14 ], lean: [ - 6, 6 ], stance: [ .02, .08 ], reach: [ 0, 0 ] } } ),
 		build( c, m ) {
 
-			const dark = M.cloth( '#2b2644' ), R = m.head;
+			const dark = M.cloth( '#17132a' ), R = m.head;
 			diverHead( c, R, m );
 			// Shoulders and trunk in one dark bell, then a cone of white hoops with dark cord between.
-			c.turned( 'chest', [ [ .125, .2 ], [ .128, .17 ], [ .17, .155 ], [ m.shoulder * .88, .1 ], [ m.shoulder, .035 ], [ m.shoulder * .97, - .02 ], [ m.shoulder * .92, - .2 ], [ m.shoulder * .98, - .33 ] ], dark );
-			const hoops = new Group(), from = - .06, to = - .76, white = M.cloth( '#dcd5bf' ), cord = M.lacquer( '#231d2c' ), outline = [];
+			c.turned( 'chest', [ [ .1, .2 ], [ .104, .165 ], [ .14, .145 ], [ m.shoulder * .68, .105 ], [ m.shoulder * .9, .062 ], [ m.shoulder, .02 ], [ m.shoulder * .97, - .02 ], [ m.shoulder * .92, - .2 ], [ m.shoulder * .95, - .45 ] ], dark );
+			const hoops = new Group(), from = - .16, to = - .79, white = M.cloth( '#dcd5bf' ), cord = M.lacquer( '#231d2c' ), outline = [];
 			for ( let i = 0; i <= m.rings; i ++ ) {
 
 				const at = i / ( m.rings + 1 ), next = ( i + 1 ) / ( m.rings + 1 ), wide = t => m.girth + ( m.hem - m.girth ) * t ** 1.25;
 				const y0 = from + ( to - from ) * at, y1 = from + ( to - from ) * next;
-				outline.push( [ wide( at ) - .012, y0 - .008 ], [ wide( ( at + next ) / 2 ) + .006, ( y0 + y1 ) / 2 ], [ wide( next ) - .012, y1 + .008, 1 ] );
-				if ( i < m.rings ) hoops.add( lying( wide( next ) - .004, .0085, cord, y1 ) );
+				outline.push( [ wide( at ) - .005, y0 - .006 ], [ wide( ( at + next ) / 2 ) + .002, ( y0 + y1 ) / 2 ], [ wide( next ) - .005, y1 + .006, 1 ] );
+				if ( i < m.rings ) hoops.add( lying( wide( next ) - .002, .0095, cord, y1 ) );
 
 			}
 			c.on( 'hips', hoops );
 			c.turned( 'hips', outline, white );
+			// The seam down the front.
+			c.on( 'hips', new Mesh( tubeAlong( [ [ 0, from, m.girth ], [ 0, ( from + to ) / 2, m.girth + ( m.hem - m.girth ) * .5 ** 1.25 + .002 ], [ 0, to, m.hem ] ], .0022 ), cord ) );
 			c.turned( 'hips', [ [ m.hem - .012, to ], [ m.hem - .04, to + .012 ], [ .02, to + .02 ] ], dark );
 			fringe( c, m );
 			c.legs( M.sleeve( BLACK, LEOTARD ), { start: .5 } );
@@ -853,12 +855,12 @@ function hat( c, { brim } ) {
 const mesh2 = ( outline, material ) => new Mesh( new LatheGeometry( outline.map( p => new Vector2( ...p ) ), 64 ), material );
 
 // The diver's helmet: a silver ball, a red band from ear to ear, and a painted face among four glass lenses.
-function diverHead( c, R, { far, face } ) {
+function diverHead( c, R, { far, face, near } ) {
 
-	const y = R * .56, silver = M.metal( '#78878f', { roughness: .46, metalness: .85 } );
+	const y = R * ( near ? .56 : .5 ), silver = M.metal( near ? '#78878f' : '#938d93', { roughness: .46, metalness: .85 } );
 	c.ball( 'head', R, silver, [ 0, y, 0 ], 96 );
 	// The band, a little proud of the ball.
-	const band = new Mesh( new SphereGeometry( R * 1.012, 96, 24, 0, TAU, face, 2.02 - face ), M.lacquer( '#9c2612' ) );
+	const band = new Mesh( new SphereGeometry( R * 1.012, 96, 24, 0, TAU, face, 1.7 - face ), M.lacquer( near ? '#9c2612' : '#b23a18' ) );
 	band.rotation.x = Math.PI / 2;
 	c.on( 'head', band, 0, y, 0 );
 	const put = ( object, x, up, lift = 0 ) => { // on the front of the ball, seen straight on: x and up as parts of its radius
@@ -905,26 +907,29 @@ function diverHead( c, R, { far, face } ) {
 // Stiff cords round the shoulders. They hang by their upper ends, fly out when the dancer turns and swing back late.
 function fringe( c, m ) {
 
-	const n = m.count, rods = new InstancedMesh( new CylinderGeometry( .0098, .0098, 1, 12 ), M.lacquer( '#b46a2a', { roughness: .55, clearcoat: .3 } ), n ), tips = new InstancedMesh( new SphereGeometry( .0118, 16, 12 ), M.painted( '#ece4cc' ), n );
+	const n = m.count, rods = new InstancedMesh( new CylinderGeometry( .0148, .0148, 1, 16 ), M.lacquer( '#a0541d', { roughness: .55, clearcoat: .3 } ), n ), tips = new InstancedMesh( new SphereGeometry( .0168, 20, 14 ), M.painted( '#ece4cc' ), n );
 	c.add( rods, tips );
 	rods.castShadow = tips.castShadow = rods.receiveShadow = true;
 	rods.frustumCulled = tips.frustumCulled = false;
 	const at = new Vector3(), way = new Vector3(), dir = new Vector3(), side = new Vector3(), q = new Quaternion(), matrix = new Matrix4(), one = new Vector3( 1, m.fringe, 1 ), unit = new Vector3( 1, 1, 1 );
 	c.moving.push( ( time ) => {
 
-		const { figure } = c, chest = figure.joints.chest, facing = t => { const s = figure.score.sample( t ); return ( s.turn + s.twist ) * Math.PI / 180; };
-		const speed = t => ( facing( t + .02 ) - facing( t - .02 ) ) / .04;
-		const push = t => { const w = speed( t ); return w * w; };
-		// How far they fly: the outward pull of the turn against their weight, a little late; and they trail behind the turn.
+		const { figure } = c, chest = figure.joints.chest, tall = t => { const s = figure.score.sample( t ); return figure.size.foot * s.rise - .27 * s.plie; }, facing = t => { const s = figure.score.sample( t ); return ( s.turn + s.twist ) * Math.PI / 180; };
+		// At a cut he is suddenly somewhere else; that is no movement, and the cords do not feel it.
+		const speed = t => { const w = ( facing( t + .02 ) - facing( t - .02 ) ) / .04; return Math.abs( w ) > 14 ? 0 : w; }, light = t => { const a = ( 2 * tall( t ) - tall( t - .14 ) - tall( t + .14 ) ) / .0196; return Math.abs( a ) > 9 ? 0 : Math.max( 0, a ); };
+		const push = t => { const w = speed( t ); return w * w + .75 * light( t ); };
+		// How far they fly: the outward pull of the turn against their weight, a little late, and they weigh less while he slows
+		// down at the top of a rise and sinks under them;
+		// and they trail behind the turn.
 		const flown = Math.max( 0, swing( push, time, { frequency: 1.5, damping: .35 } ) ), trail = swing( speed, time, { frequency: 1.4, damping: .2 } ) - speed( time );
-		const out = Math.atan( .36 * flown ), drag = Math.max( - .5, Math.min( .5, trail * .09 ) );
+		const out = Math.atan( .5 * flown ), drag = Math.max( - .5, Math.min( .5, trail * .09 ) );
 		for ( let i = 0; i < n; i ++ ) {
 
 			const a = i / n * TAU, uneven = Math.sin( i * 12.9898 ) * 43758.5453 % 1, k = .88 + .24 * Math.abs( uneven );
 			dir.set( Math.sin( a ), 0, Math.cos( a ) );
 			side.set( Math.cos( a ), 0, - Math.sin( a ) );
 			at.copy( dir ).multiplyScalar( m.shoulder * .985 );
-			at.y = .045;
+			at.y = .03;
 			const tilt = .05 + Math.min( 1.05, out * k );
 			way.set( 0, - Math.cos( tilt ), 0 ).addScaledVector( dir, Math.sin( tilt ) ).addScaledVector( side, drag * ( .7 + .3 * uneven ) ).normalize();
 			at.applyQuaternion( chest.quaternion ).add( chest.position );

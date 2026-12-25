@@ -3281,29 +3281,39 @@
 										{
 											"time": 0,
 											"value": [
-												-0.08,
+												0.06,
 												0,
-												0.9
+												0.42
 											],
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
 											"time": 6.239,
 											"value": [
-												-0.08,
+												0.06,
 												0,
-												0.9
+												0.42
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.24,
 											"value": [
+												0.02,
 												0,
-												0,
-												-0.22
+												-0.25
 											],
-											"interpolation": "sine"
+											"interpolation": "bezier"
+										},
+										{
+											"time": 19.2,
+											"value": [
+												0.02,
+												0,
+												-0.25
+											],
+											"interpolation": "bezier"
 										}
 									]
 								},
@@ -3366,7 +3376,7 @@
 												0.34907,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.23,
@@ -3384,7 +3394,7 @@
 												0.34907,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.24,
@@ -3426,7 +3436,7 @@
 											"time": 19.2,
 											"value": [
 												0,
-												-0.45379,
+												-0.34907,
 												0
 											],
 											"interpolation": "sine"
@@ -3442,6 +3452,11 @@
 									"keys": [
 										{
 											"time": 0,
+											"value": 0.055,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0.055,
 											"interpolation": "sine"
 										}
@@ -3462,10 +3477,15 @@
 										{
 											"time": 6.239,
 											"value": 9,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.24,
+											"value": 0.24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0.24,
 											"interpolation": "sine"
 										}
@@ -3480,7 +3500,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 14,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 34,
 											"interpolation": "sine"
 										}
 									]
@@ -3520,10 +3545,15 @@
 										{
 											"time": 6.239,
 											"value": 32,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.24,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0,
 											"interpolation": "sine"
 										}
@@ -3564,11 +3594,21 @@
 										{
 											"time": 6.239,
 											"value": 16,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.24,
 											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.6,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": -18,
 											"interpolation": "sine"
 										}
 									]
@@ -3583,6 +3623,92 @@
 										{
 											"time": 0,
 											"value": 0.02,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 0.02,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.nod"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.6,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 5,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.rise"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.plie"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0.22,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 0.22,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000005",
+										"property": "dance.bend"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 0,
 											"interpolation": "sine"
 										}
 									]
@@ -3605,18 +3731,19 @@
 										{
 											"time": 0,
 											"value": [
-												3.6,
+												3.4,
 												0,
-												1.7
+												1.35
 											],
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 5.8,
+											"time": 5.6,
 											"value": [
 												2.75,
 												0,
-												1.72
+												1.35
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -3624,19 +3751,19 @@
 										{
 											"time": 6.4,
 											"value": [
-												2.42,
+												2.3,
 												0,
-												1.74
+												1.35
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 7.1,
+											"time": 7,
 											"value": [
-												1.86,
+												1.92,
 												0,
-												1.78
+												1.35
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -3644,19 +3771,9 @@
 										{
 											"time": 7.8,
 											"value": [
-												1.24,
+												1.6,
 												0,
-												1.8
-											],
-											"interpolation": "bezier",
-											"handles": "auto"
-										},
-										{
-											"time": 8.2,
-											"value": [
-												0.96,
-												0,
-												1.8
+												1.32
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -3664,19 +3781,69 @@
 										{
 											"time": 8.6,
 											"value": [
-												0.8,
+												1.22,
 												0,
-												1.8
+												1.25
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 15.7,
+											"time": 9.4,
 											"value": [
-												0.78,
+												1.02,
 												0,
-												1.8
+												1.18
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.2,
+											"value": [
+												0.94,
+												0,
+												1.26
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 11,
+											"value": [
+												0.93,
+												0,
+												1.32
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 12.6,
+											"value": [
+												0.88,
+												0,
+												1.2
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 13.4,
+											"value": [
+												0.86,
+												0,
+												1.02
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 15.6,
+											"value": [
+												0.92,
+												0,
+												0.95
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -3684,29 +3851,29 @@
 										{
 											"time": 16.2,
 											"value": [
-												0.66,
+												0.74,
 												0,
-												1.82
+												0.98
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 16.7,
+											"time": 16.6,
 											"value": [
-												0.42,
+												0.53,
 												0,
-												1.84
+												1.02
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 17.2,
+											"time": 17.4,
 											"value": [
-												0.12,
+												-0.01,
 												0,
-												1.86
+												1.06
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -3714,9 +3881,19 @@
 										{
 											"time": 18.2,
 											"value": [
-												-0.42,
+												-0.39,
 												0,
-												1.9
+												1.08
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 19,
+											"value": [
+												-0.73,
+												0,
+												1.06
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -3724,29 +3901,9 @@
 										{
 											"time": 19.2,
 											"value": [
-												-0.76,
+												-0.8078,
 												0,
-												1.9
-											],
-											"interpolation": "bezier",
-											"handles": "auto"
-										},
-										{
-											"time": 20.2,
-											"value": [
-												-0.95,
-												0,
-												1.86
-											],
-											"interpolation": "bezier",
-											"handles": "auto"
-										},
-										{
-											"time": 21,
-											"value": [
-												-1,
-												0,
-												1.84
+												1.0567
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -3764,7 +3921,7 @@
 											"time": 0,
 											"value": [
 												0,
-												-1.5708,
+												-1.53589,
 												0
 											],
 											"interpolation": "sine"
@@ -3773,7 +3930,7 @@
 											"time": 8.2,
 											"value": [
 												0,
-												-1.5708,
+												-1.53589,
 												0
 											],
 											"interpolation": "sine"
@@ -3788,7 +3945,7 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.78,
 											"value": [
 												0,
 												0,
@@ -3797,7 +3954,7 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": [
 												0,
 												-1.50098,
@@ -3806,19 +3963,10 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.7,
+											"time": 19.2,
 											"value": [
 												0,
-												-1.50098,
-												0
-											],
-											"interpolation": "sine"
-										},
-										{
-											"time": 21,
-											"value": [
-												0,
-												-4.67748,
+												-1.53532,
 												0
 											],
 											"interpolation": "sine"
@@ -3864,17 +4012,12 @@
 										},
 										{
 											"time": 15.7,
-											"value": 0.3,
+											"value": 0.25,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.7,
-											"value": 0.3,
-											"interpolation": "sine"
-										},
-										{
-											"time": 21,
-											"value": 0.5,
+											"time": 19.2,
+											"value": 0.25,
 											"interpolation": "sine"
 										}
 									]
@@ -3902,23 +4045,18 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.78,
 											"value": 0.035,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 0.04,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.7,
+											"time": 19.2,
 											"value": 0.04,
-											"interpolation": "sine"
-										},
-										{
-											"time": 21,
-											"value": 0.035,
 											"interpolation": "sine"
 										}
 									]
@@ -3946,12 +4084,17 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.78,
 											"value": 44,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 14,
 											"interpolation": "sine"
 										}
@@ -3966,12 +4109,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.5,
+											"value": 0.48,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 0.5,
+											"value": 0.48,
 											"interpolation": "sine"
 										},
 										{
@@ -3980,12 +4123,12 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.78,
 											"value": 0.2,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 0.3,
 											"interpolation": "sine"
 										},
@@ -3996,17 +4139,12 @@
 										},
 										{
 											"time": 15.7,
-											"value": 0.5,
+											"value": 0.48,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.7,
-											"value": 0.5,
-											"interpolation": "sine"
-										},
-										{
-											"time": 21,
-											"value": 0.2,
+											"time": 19.2,
+											"value": 0.48,
 											"interpolation": "sine"
 										}
 									]
@@ -4020,27 +4158,32 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.2,
+											"value": 0.05,
+											"interpolation": "sine"
+										},
+										{
+											"time": 8.2,
+											"value": 0.05,
+											"interpolation": "sine"
+										},
+										{
+											"time": 8.75,
+											"value": 0.06,
 											"interpolation": "sine"
 										},
 										{
 											"time": 15,
-											"value": 0.2,
+											"value": 0.06,
 											"interpolation": "sine"
 										},
 										{
 											"time": 15.7,
-											"value": 0.26,
+											"value": 0.05,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.7,
-											"value": 0.26,
-											"interpolation": "sine"
-										},
-										{
-											"time": 21,
-											"value": 0.04,
+											"time": 19.2,
+											"value": 0.05,
 											"interpolation": "sine"
 										}
 									]
@@ -4049,17 +4192,17 @@
 									"target": {
 										"kind": "userData",
 										"object": "7a1ad1c0-0000-4000-8000-000000000004",
-										"property": "dance.trail"
+										"property": "dance.kick"
 									},
 									"keys": [
 										{
 											"time": 0,
-											"value": 1,
+											"value": 0.32,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 1,
+											"value": 0.32,
 											"interpolation": "sine"
 										},
 										{
@@ -4074,17 +4217,12 @@
 										},
 										{
 											"time": 15.7,
-											"value": 1,
+											"value": 0.5,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.7,
-											"value": 1,
-											"interpolation": "sine"
-										},
-										{
-											"time": 21,
-											"value": 0,
+											"time": 19.2,
+											"value": 0.5,
 											"interpolation": "sine"
 										}
 									]
@@ -4118,67 +4256,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 66,
+											"value": 50,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": 66,
+											"time": 13.78,
+											"value": 50,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
-											"value": 44,
+											"time": 14.24,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
-											"value": 44,
+											"time": 15.96,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
-											"value": 44,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16,
-											"value": 44,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16.45,
+											"time": 16.402,
 											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
-											"value": 44,
-											"interpolation": "sine"
-										},
-										{
-											"time": 17.45,
+											"time": 16.44,
 											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
-											"value": 44,
+											"time": 16.882,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 16.92,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.362,
 											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
-											"value": 44,
+											"time": 17.4,
+											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 38,
+											"time": 17.842,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.88,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.322,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 34.4953,
 											"interpolation": "sine"
 										}
 									]
@@ -4212,67 +4370,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": -14,
+											"value": 24,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": -14,
+											"time": 13.78,
+											"value": 24,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 15.96,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 16.402,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 16.44,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.882,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.92,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 17.362,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 17.4,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.842,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.88,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 30,
+											"time": 18.322,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 62,
 											"interpolation": "sine"
 										}
 									]
@@ -4306,67 +4484,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 78,
+											"value": 60,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": 78,
+											"time": 13.78,
+											"value": 60,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
-											"value": 82,
+											"time": 14.24,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
-											"value": 82,
+											"time": 15.96,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
-											"value": 92,
+											"time": 16.402,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
-											"value": 92,
+											"time": 16.44,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
-											"value": 70,
+											"time": 16.882,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
-											"value": 92,
+											"time": 16.92,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
-											"value": 70,
+											"time": 17.362,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
-											"value": 92,
+											"time": 17.4,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
-											"value": 70,
+											"time": 17.842,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
-											"value": 92,
+											"time": 17.88,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 51,
+											"time": 18.322,
+											"value": 90,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 90,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 91.4858,
 											"interpolation": "sine"
 										}
 									]
@@ -4400,67 +4598,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": -8,
+											"value": 28,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": -8,
+											"time": 13.78,
+											"value": 28,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 15.96,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 16.402,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 16.44,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.882,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.92,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 17.362,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 17.4,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.842,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.88,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 40,
+											"time": 18.322,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 84,
 											"interpolation": "sine"
 										}
 									]
@@ -4494,67 +4712,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 90,
-											"interpolation": "sine"
-										},
-										{
-											"time": 13.98,
-											"value": 90,
-											"interpolation": "sine"
-										},
-										{
-											"time": 14.55,
-											"value": 118,
-											"interpolation": "sine"
-										},
-										{
-											"time": 15,
-											"value": 118,
-											"interpolation": "sine"
-										},
-										{
-											"time": 15.7,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16.45,
-											"value": 104,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16.95,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 17.45,
-											"value": 104,
-											"interpolation": "sine"
-										},
-										{
-											"time": 17.95,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 18.45,
-											"value": 104,
-											"interpolation": "sine"
-										},
-										{
-											"time": 18.95,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 19.6,
 											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 13.78,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.24,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 15.96,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.402,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.44,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.882,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.92,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.362,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.4,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.842,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.88,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.322,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 143.6509,
 											"interpolation": "sine"
 										}
 									]
@@ -4588,67 +4826,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 0,
+											"value": 26,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": 0,
+											"time": 13.78,
+											"value": 26,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 15.96,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 16.402,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 16.44,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.882,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.92,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 17.362,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 17.4,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.842,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.88,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 40,
+											"time": 18.322,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 84,
 											"interpolation": "sine"
 										}
 									]
@@ -4676,62 +4934,92 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 9.9,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 10.45,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 13.78,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 14.24,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 15.96,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.402,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.44,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 16.882,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 16.92,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.362,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.4,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
+											"time": 17.842,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.88,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.322,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0,
 											"interpolation": "sine"
 										}
@@ -4766,67 +5054,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 66,
+											"value": 50,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": 66,
+											"time": 13.78,
+											"value": 50,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
-											"value": 44,
+											"time": 14.24,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
-											"value": 44,
+											"time": 15.96,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
-											"value": 44,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16,
-											"value": 44,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16.45,
+											"time": 16.402,
 											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
-											"value": 44,
-											"interpolation": "sine"
-										},
-										{
-											"time": 17.45,
+											"time": 16.44,
 											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
-											"value": 44,
+											"time": 16.882,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 16.92,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.362,
 											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
-											"value": 44,
+											"time": 17.4,
+											"value": 34,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 38,
+											"time": 17.842,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.88,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.322,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 40,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 34.4953,
 											"interpolation": "sine"
 										}
 									]
@@ -4860,67 +5168,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": -14,
+											"value": 24,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": -14,
+											"time": 13.78,
+											"value": 24,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 15.96,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 16.402,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 16.44,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.882,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.92,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 17.362,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 17.4,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.842,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.88,
 											"value": 62,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 30,
+											"time": 18.322,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 62,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 62,
 											"interpolation": "sine"
 										}
 									]
@@ -4954,67 +5282,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 78,
+											"value": 60,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": 78,
+											"time": 13.78,
+											"value": 60,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
-											"value": 82,
+											"time": 14.24,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
-											"value": 82,
+											"time": 15.96,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
-											"value": 92,
+											"time": 16.402,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
-											"value": 92,
+											"time": 16.44,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
-											"value": 70,
+											"time": 16.882,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
-											"value": 92,
+											"time": 16.92,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
-											"value": 70,
+											"time": 17.362,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
-											"value": 92,
+											"time": 17.4,
+											"value": 90,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
-											"value": 70,
+											"time": 17.842,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
-											"value": 92,
+											"time": 17.88,
+											"value": 108,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 51,
+											"time": 18.322,
+											"value": 90,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 90,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 108,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 91.4858,
 											"interpolation": "sine"
 										}
 									]
@@ -5048,67 +5396,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": -8,
+											"value": 28,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": -8,
+											"time": 13.78,
+											"value": 28,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 15.96,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 16.402,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 16.44,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.882,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.92,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 17.362,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 17.4,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.842,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.88,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 40,
+											"time": 18.322,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 84,
 											"interpolation": "sine"
 										}
 									]
@@ -5142,67 +5510,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 90,
-											"interpolation": "sine"
-										},
-										{
-											"time": 13.98,
-											"value": 90,
-											"interpolation": "sine"
-										},
-										{
-											"time": 14.55,
-											"value": 118,
-											"interpolation": "sine"
-										},
-										{
-											"time": 15,
-											"value": 118,
-											"interpolation": "sine"
-										},
-										{
-											"time": 15.7,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16.45,
-											"value": 104,
-											"interpolation": "sine"
-										},
-										{
-											"time": 16.95,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 17.45,
-											"value": 104,
-											"interpolation": "sine"
-										},
-										{
-											"time": 17.95,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 18.45,
-											"value": 104,
-											"interpolation": "sine"
-										},
-										{
-											"time": 18.95,
-											"value": 138,
-											"interpolation": "sine"
-										},
-										{
-											"time": 19.6,
 											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 13.78,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.24,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 15.96,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.402,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.44,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.882,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.92,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.362,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.4,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.842,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.88,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.322,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 142,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 162,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 143.6509,
 											"interpolation": "sine"
 										}
 									]
@@ -5236,67 +5624,87 @@
 										},
 										{
 											"time": 10.45,
-											"value": 0,
+											"value": 26,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
-											"value": 0,
+											"time": 13.78,
+											"value": 26,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 14.24,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 15.96,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 16.402,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 16.44,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.882,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.92,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 17.362,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 17.4,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.842,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.88,
 											"value": 84,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
-											"value": 40,
+											"time": 18.322,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 84,
 											"interpolation": "sine"
 										}
 									]
@@ -5324,62 +5732,92 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 9.9,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 14.55,
+											"time": 10.45,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15,
+											"time": 13.78,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 15.7,
+											"time": 14.24,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 15.96,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
+											"time": 16.402,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.44,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
+											"time": 16.882,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.95,
+											"time": 16.92,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
+											"time": 17.362,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.4,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 19.6,
+											"time": 17.842,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.88,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.322,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0,
 											"interpolation": "sine"
 										}
@@ -5393,68 +5831,108 @@
 									},
 									"keys": [
 										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
 											"time": 9.9,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.45,
-											"value": 42,
+											"value": 47,
 											"interpolation": "sine"
 										},
 										{
 											"time": 12,
-											"value": 40,
-											"interpolation": "sine"
-										},
-										{
-											"time": 13.4,
 											"value": 42,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.42,
-											"value": 42,
+											"time": 13.3,
+											"value": 33,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.32,
+											"value": 33,
+											"interpolation": "sine"
+										},
+										{
+											"time": 13.86,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16,
+											"time": 15.96,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.45,
-											"value": 6,
+											"time": 16.402,
+											"value": 5,
 											"interpolation": "sine"
 										},
 										{
-											"time": 16.95,
+											"time": 16.44,
+											"value": 5,
+											"interpolation": "sine"
+										},
+										{
+											"time": 16.882,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 17.45,
-											"value": 6,
-											"interpolation": "sine"
-										},
-										{
-											"time": 17.95,
+											"time": 16.92,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.45,
-											"value": 6,
+											"time": 17.362,
+											"value": 5,
 											"interpolation": "sine"
 										},
 										{
-											"time": 18.95,
+											"time": 17.4,
+											"value": 5,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.842,
 											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 17.88,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.322,
+											"value": 5,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.36,
+											"value": 5,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.802,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 18.84,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 4.5873,
 											"interpolation": "sine"
 										}
 									]
@@ -5467,32 +5945,42 @@
 									},
 									"keys": [
 										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
 											"time": 9.9,
 											"value": 0,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.45,
-											"value": -6,
+											"value": 6,
 											"interpolation": "sine"
 										},
 										{
 											"time": 12,
-											"value": 5,
+											"value": 3,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.4,
-											"value": -4,
+											"time": 13.3,
+											"value": 1,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.42,
-											"value": -4,
+											"time": 13.32,
+											"value": 1,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.86,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0,
 											"interpolation": "sine"
 										}
@@ -5506,6 +5994,11 @@
 									},
 									"keys": [
 										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
 											"time": 9.9,
 											"value": 0,
 											"interpolation": "sine"
@@ -5516,12 +6009,17 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.42,
+											"time": 13.32,
 											"value": 0.28,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.86,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0,
 											"interpolation": "sine"
 										}
@@ -5535,6 +6033,11 @@
 									},
 									"keys": [
 										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
 											"time": 9.9,
 											"value": 0,
 											"interpolation": "sine"
@@ -5545,12 +6048,36 @@
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.42,
+											"time": 13.32,
 											"value": -4,
 											"interpolation": "sine"
 										},
 										{
-											"time": 13.98,
+											"time": 13.86,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.look"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.2,
 											"value": 0,
 											"interpolation": "sine"
 										}
@@ -5574,49 +6101,149 @@
 										{
 											"time": 0,
 											"value": [
-												0.3,
-												0.98,
-												6.1
+												0,
+												1.58,
+												5.703377483443709
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 0.66,
-											"value": [
-												0.3,
-												0.98,
-												6.1
-											],
-											"interpolation": "bezier",
-											"handles": "auto"
-										},
-										{
-											"time": 1.76,
-											"value": [
-												0.2,
-												0.98,
-												6.1
-											],
-											"interpolation": "bezier",
-											"handles": "auto"
-										},
-										{
-											"time": 3.56,
-											"value": [
-												0.05,
-												0.98,
-												6.1
-											],
-											"interpolation": "bezier",
-											"handles": "auto"
-										},
-										{
-											"time": 14.76,
+											"time": 1.16,
 											"value": [
 												0,
-												0.98,
-												6.1
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.64,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.96,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 2.6,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.24,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.88,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.52,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.16,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.66,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.76,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.56,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 11.56,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 12.76,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 12.96,
+											"value": [
+												0,
+												1.58,
+												5.703377483443709
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -5633,49 +6260,149 @@
 										{
 											"time": 0,
 											"value": [
-												0,
-												-0.348,
-												0
+												-0.1422,
+												-0.4001,
+												-0.0557
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 0.66,
+											"time": 1.16,
 											"value": [
-												0,
-												-0.3218,
-												0
+												-0.1413,
+												-0.3858,
+												-0.0535
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 1.76,
+											"time": 1.64,
 											"value": [
-												0,
-												-0.1842,
-												0
+												-0.1382,
+												-0.3266,
+												-0.0446
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 3.56,
+											"time": 1.96,
 											"value": [
-												0,
-												-0.0082,
-												0
+												-0.1367,
+												-0.293,
+												-0.0397
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
 										},
 										{
-											"time": 14.76,
+											"time": 2.6,
 											"value": [
-												0,
-												0,
-												0
+												-0.1343,
+												-0.2269,
+												-0.0304
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.24,
+											"value": [
+												-0.1314,
+												-0.1608,
+												-0.0212
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.88,
+											"value": [
+												-0.1291,
+												-0.0899,
+												-0.0117
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.52,
+											"value": [
+												-0.1287,
+												-0.0428,
+												-0.0055
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.16,
+											"value": [
+												-0.1298,
+												-0.0135,
+												-0.0018
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.66,
+											"value": [
+												-0.1309,
+												-0.0079,
+												-0.001
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.76,
+											"value": [
+												-0.1275,
+												-0.0068,
+												-0.0009
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.56,
+											"value": [
+												-0.1197,
+												-0.0068,
+												-0.0008
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 11.56,
+											"value": [
+												-0.1163,
+												-0.0056,
+												-0.0007
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 12.76,
+											"value": [
+												-0.1152,
+												-0.0011,
+												-0.0001
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 12.96,
+											"value": [
+												-0.1152,
+												0.0004,
+												0.0001
 											],
 											"interpolation": "bezier",
 											"handles": "auto"
@@ -8329,7 +9056,7 @@
 												0,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8347,7 +9074,7 @@
 												0,
 												0.04
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 4.52,
@@ -8365,7 +9092,7 @@
 												0,
 												0.04
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8401,7 +9128,7 @@
 												0,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8419,7 +9146,7 @@
 												-1.25664,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 4.52,
@@ -8437,7 +9164,7 @@
 												1.25664,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8473,7 +9200,7 @@
 												-3.49066,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 9.16,
@@ -8515,7 +9242,7 @@
 										{
 											"time": 2.919,
 											"value": 34,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8525,7 +9252,7 @@
 										{
 											"time": 6.119,
 											"value": 16,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8559,7 +9286,7 @@
 										{
 											"time": 9.159,
 											"value": 0.22,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 9.16,
@@ -8617,7 +9344,7 @@
 										{
 											"time": 2.919,
 											"value": 44,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8627,7 +9354,7 @@
 										{
 											"time": 6.119,
 											"value": 26,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8671,7 +9398,7 @@
 										{
 											"time": 2.919,
 											"value": 8,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8681,7 +9408,7 @@
 										{
 											"time": 6.119,
 											"value": -14,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8725,7 +9452,7 @@
 										{
 											"time": 2.919,
 											"value": 156,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8735,7 +9462,7 @@
 										{
 											"time": 6.119,
 											"value": 116,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8779,7 +9506,7 @@
 										{
 											"time": 2.919,
 											"value": 2,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8789,7 +9516,7 @@
 										{
 											"time": 6.119,
 											"value": 56,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8833,7 +9560,7 @@
 										{
 											"time": 2.919,
 											"value": 164,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8843,7 +9570,7 @@
 										{
 											"time": 6.119,
 											"value": 128,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8887,7 +9614,7 @@
 										{
 											"time": 2.919,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8897,7 +9624,7 @@
 										{
 											"time": 6.119,
 											"value": 58,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8941,7 +9668,7 @@
 										{
 											"time": 2.919,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -8951,7 +9678,7 @@
 										{
 											"time": 6.119,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -8995,7 +9722,7 @@
 										{
 											"time": 2.919,
 											"value": 44,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -9005,7 +9732,7 @@
 										{
 											"time": 6.119,
 											"value": 26,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -9049,7 +9776,7 @@
 										{
 											"time": 2.919,
 											"value": 8,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -9059,7 +9786,7 @@
 										{
 											"time": 6.119,
 											"value": -14,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -9103,7 +9830,7 @@
 										{
 											"time": 2.919,
 											"value": 156,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -9113,7 +9840,7 @@
 										{
 											"time": 6.119,
 											"value": 116,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -9157,7 +9884,7 @@
 										{
 											"time": 2.919,
 											"value": 2,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -9167,7 +9894,7 @@
 										{
 											"time": 6.119,
 											"value": 56,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -9211,7 +9938,7 @@
 										{
 											"time": 2.919,
 											"value": 164,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -9221,7 +9948,7 @@
 										{
 											"time": 6.119,
 											"value": 128,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -9265,7 +9992,7 @@
 										{
 											"time": 2.919,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -9275,7 +10002,7 @@
 										{
 											"time": 6.119,
 											"value": 58,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -9319,7 +10046,7 @@
 										{
 											"time": 2.919,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 2.92,
@@ -9329,7 +10056,7 @@
 										{
 											"time": 6.119,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "hold"
 										},
 										{
 											"time": 6.12,
@@ -27567,7 +28294,8 @@
 									"costume": "taucher",
 									"measure": {
 										"far": 0.77,
-										"face": 1.06
+										"face": 1.06,
+										"near": 1
 									}
 								},
 								"dance": {}
@@ -28498,21 +29226,21 @@
 							"matrixAutoUpdate": true,
 							"layers": 1,
 							"matrix": [
-								1,
+								0.9989669389338924,
+								0.000016485722506435867,
+								-0.04544287232635975,
+								0,
+								-0.0056941732199527325,
+								0.9921637416497275,
+								-0.12481460710571458,
+								0,
+								0.045084712579654455,
+								0.12494442558127065,
+								0.9911388697895852,
 								0,
 								0,
-								0,
-								0,
-								0.9991718693253172,
-								-0.04068876440678944,
-								0,
-								0,
-								0.04068876440678944,
-								0.9991718693253172,
-								0,
-								-0.33,
-								1.17,
-								5.56,
+								1.58,
+								4.921764705882353,
 								1
 							],
 							"up": [
@@ -28542,21 +29270,21 @@
 							"matrixAutoUpdate": true,
 							"layers": 1,
 							"matrix": [
-								0.9400566292602934,
+								0.9195936860643069,
+								0.0000070063717986131036,
+								0.3928707834664875,
 								0,
-								0.3410183774868669,
+								0.051274405394552774,
+								0.9914445711854792,
+								-0.12003581806392712,
+								0,
+								-0.38951044646080546,
+								0.13052839621228748,
+								0.9117258084973531,
 								0,
 								0,
-								1,
-								0,
-								0,
-								-0.3410183774868669,
-								0,
-								0.9400566292602934,
-								0,
-								0.3,
-								0.98,
-								6.1,
+								1.58,
+								5.703377483443709,
 								1
 							],
 							"up": [

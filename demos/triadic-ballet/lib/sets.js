@@ -111,9 +111,9 @@ export const SETS = {
 	},
 
 	// Yellow 2: the corner of a room with a pale disc standing in it.
-	disc: { ...room( { disc: 1.32 } ) },
+	disc: { ...room( { disc: 1.2, back: - 2.55, low: 1.65, rises: .4, ridge: .7, bright: .88 } ) },
 	// Yellow 4: the bare corner.
-	corner: { ...room( { disc: 0 } ) },
+	corner: { ...room( { disc: 0, back: - 2.7, low: 3.3, rises: 0, ridge: 0, bright: 1 } ) },
 
 	// Yellow 3: a seamless yellow space with a net of black lines on its floor.
 	grid: {
@@ -332,30 +332,32 @@ export const SETS = {
 
 };
 
-function room( { disc } ) {
+// Its walls meet at a right angle. The ceiling comes down towards the corner, by rises along the walls and by ridge in
+// the middle, metres to a metre: beside the disc the film shows it lower than the disc is high.
+function room( { disc, back, low, rises, ridge, bright } ) {
 
 	return {
 		sky: [ '#fff0a0', '#ecd25a' ],
-		measure: { back: - 2.7, wall: 9, height: 3.3, disc },
-		build( g, { back, wall: long, height, disc: r } ) {
+		measure: { back, wall: 9, low, rises, ridge, disc },
+		build( g, { back, wall: long, low, rises, ridge, disc: r } ) {
 
-			const half = long / 2 * Math.SQRT1_2, floor = put( g, shaded( 14, 14, [ '#d5b900', '#d3bf04', '#d8c509', '#d8c90b' ] ), 0, 0, back + 6.2 );
+			const deep = long * Math.SQRT1_2, high = low + deep * rises, top = low + deep * ridge, floor = put( g, shaded( 14, 14, [ '#d5b900', '#d3bf04', '#d8c509', '#d8c90b' ] ), 0, 0, back + 6.2 );
 			floor.rotation.x = - Math.PI / 2;
-			const left = put( g, shaded( long, height, [ '#e9b005', '#d9bf0a', '#f2c60b', '#dfcf14' ] ), - half, height / 2, back + half );
-			left.rotation.y = Math.PI / 4;
-			const right = put( g, shaded( long, height, [ '#b6b718', '#c0b40f', '#bfc324', '#c9c019' ] ), half, height / 2, back + half );
-			right.rotation.y = - Math.PI / 4;
-			put( g, shaded( 14, 14, [ '#ecd01c', '#ead222', '#f0cd16', '#eecf1c' ] ), 0, height, back + 6.2 ).rotation.x = Math.PI / 2;
+			put( g, skewed( [ [ - deep, 0, back + deep ], [ 0, 0, back ], [ - deep, high, back + deep ], [ 0, low, back ] ], [ '#e9b005', '#d9bf0a', '#f2c60b', '#dfcf14' ] ) );
+			put( g, skewed( [ [ 0, 0, back ], [ deep, 0, back + deep ], [ 0, low, back ], [ deep, high, back + deep ] ], [ '#b6b718', '#c0b40f', '#bfc324', '#c9c019' ] ) );
+			const roof = side => skewed( side < 0 ? [ [ - deep, low, back ], [ 0, low, back ], [ - deep, high, back + deep ], [ 0, top, back + deep ] ] : [ [ 0, low, back ], [ deep, low, back ], [ 0, top, back + deep ], [ deep, high, back + deep ] ], [ '#ecd01c', '#ead222', '#f0cd16', '#eecf1c' ] );
+			for ( const side of [ - 1, 1 ] ) { const one = put( g, roof( side ) ); if ( ridge ) one.material.emissive.set( '#8a7400' ); }
+			if ( ridge ) g.traverse( part => { if ( part.isMesh && part !== floor ) part.receiveShadow = false; } );
 			if ( ! r ) return;
-			const plate = put( g, new Mesh( new CylinderGeometry( r, r, .03, 128 ), wall( '#f4f07a', { emissive: '#ece95e', emissiveIntensity: .22 } ) ), 0, r, back + r + .06 );
+			const plate = put( g, new Mesh( new CylinderGeometry( r, r, .03, 128 ), wall( '#e9ef58', { emissive: '#e2ee40', emissiveIntensity: .24 } ) ), 0, r, back + r + .06 );
 			plate.rotation.x = Math.PI / 2;
 
 		},
 		light: {
-			key: { at: [ - 1.6, 7.2, 4.6 ], to: [ 0, .5, .2 ], power: 150, angle: .62, colour: '#fffaf0', soft: 8 },
-			fill: { at: [ 3, 3, 7 ], to: [ 0, 1.2, 0 ], power: 80, angle: .55, colour: '#f6f8ff', soft: 8 },
+			key: { at: [ - 1.6, 7.2, 4.6 ], to: [ 0, .5, .2 ], power: 150 * bright, angle: .62, colour: '#fffaf0', soft: 8 },
+			fill: { at: [ 3, 3, 7 ], to: [ 0, 1.2, 0 ], power: 80 * bright, angle: .55, colour: '#f6f8ff', soft: 8 },
 			rim: { at: [ 1.5, 6, - 2 ], to: [ 0, 1.2, .4 ], power: 26, angle: .8, colour: '#fff0b0' },
-			hemisphere: [ '#f4f7ff', '#ece2b8', .45 ], environment: .78
+			hemisphere: [ '#f4f7ff', '#ece2b8', .45 * bright ], environment: .78 * bright
 		}
 	};
 
