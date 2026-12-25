@@ -23,6 +23,9 @@ const PERFORMERS = {
 	drahtfigur: {}, goldkugel1: { costume: 'goldkugel', name: 'Golden Sphere 1' }, goldkugel2: { costume: 'goldkugel', name: 'Golden Sphere 2' }, abstrakter: {}
 };
 
+// The set may change with a cut: [ [ time, name ], … ]. Those of a part of the dance, the first from its start.
+const setsBetween = ( sets, [ from, to ] ) => { const first = sets.findLastIndex( ( [ t ] ) => t <= from + 1e-3 ); return sets.slice( first ).filter( ( [ t ] ) => t < to - 1e-3 ).map( ( [ t, name ] ) => [ Math.max( t, from ), name ] ); };
+
 async function build( { id: piece, title: called, file, passages } ) {
 
 	id = 0;
@@ -50,7 +53,7 @@ async function build( { id: piece, title: called, file, passages } ) {
 		const duration = Math.round( ( length ?? film[ 1 ] - film[ 0 ] ) * FPS ) / FPS, base = film?.[ 0 ] ?? 0;
 		sections.push( { id: section, title, start: round( now ), duration: round( duration ), ...( film ? { film } : {} ) } );
 		// The Ballet object carries the set and the strength of the light.
-		const stage = [ { target: { kind: 'userData', object: ballet.uuid, property: 'triadic.set' }, keys: [ { time: 0, value: card ? 'card:' + section : set, interpolation: 'hold' } ] } ];
+		const stage = [ { target: { kind: 'userData', object: ballet.uuid, property: 'triadic.set' }, keys: ( card ? [ [ base, 'card:' + section ] ] : [ set ].flat().length > 1 ? setsBetween( set, film ) : [ [ base, set ] ] ).map( ( [ t, value ] ) => ( { time: round( t - base ), value, interpolation: 'hold' } ) ) } ];
 		stage.push( { target: { kind: 'userData', object: ballet.uuid, property: 'triadic.light' }, keys: [ [ base, 1 ], ...light ].map( ( [ t, value ] ) => ( { time: round( t - base ), value, interpolation: 'linear' } ) ) } );
 		clips.push( { id: `stage-${ section }`, name: title, start: round( now ), duration: round( duration ), tracks: stage } );
 		for ( const [ key, part ] of Object.entries( parts ) ) {

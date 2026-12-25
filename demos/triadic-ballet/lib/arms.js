@@ -21,7 +21,7 @@ export const CLASH = { L: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, pal
 // Yellow 3: both forearms out ahead and to the sides, hands flat; or, in profile, the near forearm level and the other one up.
 export const FLAT = { ur: 5, us: 8, fr: 63, fs: 66, hr: 84, hs: 54, palm: 0 }, LEVEL = { ur: 13, us: 20, fr: 82, fs: 80, hr: 88, hs: 84, palm: 0 }, OFFERED = { ur: 16, us: 40, fr: 112, fs: 80, hr: 132, hs: 84, palm: 0 };
 // Yellow 5: elbows out, forearms up; or an arm let down to the side.
-export const HELD = { ur: 44, us: 8, fr: 156, fs: 2, hr: 164, hs: 0, palm: 0 }, SPREAD = { ur: 46, us: 4, fr: 82, fs: 6, hr: 92, hs: 4, palm: 0 }, ELBOWS = { ur: 26, us: - 14, fr: 116, fs: 56, hr: 128, hs: 58, palm: 0 };
+export const HELD = { ur: 30, us: 14, fr: 152, fs: 4, hr: 162, hs: 0, palm: 0 }, SPREAD = { ur: 32, us: 8, fr: 82, fs: 6, hr: 92, hs: 4, palm: 0 }, ELBOWS = { ur: 26, us: - 14, fr: 116, fs: 56, hr: 128, hs: 58, palm: 0 };
 // Rose 1: to the side; over the head; and round before the waist.
 export const SECOND = { ur: 76, us: 14, fr: 82, fs: 24, hr: 74, hs: 24, palm: 0 }, CROWN = { ur: 138, us: 10, fr: 206, fs: 6, hr: 238, hs: 6, palm: 0 }, BEFORE = { ur: 34, us: 54, fr: 80, fs: 128, hr: 84, hs: 156, palm: 0 }, OPEN = { ur: 38, us: 40, fr: 44, fs: 54, hr: 52, hs: 60, palm: 0 };
 

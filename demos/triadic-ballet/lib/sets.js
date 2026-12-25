@@ -36,12 +36,12 @@ function skewed( corners, colours ) {
 
 // Floor, a wide curve and wall in one sheet of cloth, coloured from the floor up.
 // right: other colours for its right side. gain: how much brighter than paint, for a cloth with light of its own.
-function seamless( g, colours, { y: floor = 0, back = - 4.2, round = 3, right = colours, gain = 1 } = {} ) {
+function seamless( g, colours, { y: floor = 0, back = - 4.2, front = 9, wide = 1, round = 3, right = colours, gain = 1, pure = false } = {} ) {
 
-	const outline = [ [ 9, 0 ], [ back, 0 ] ];
+	const outline = [ [ front, 0 ], [ back, 0 ] ];
 	for ( let i = 1; i <= 16; i ++ ) { const a = i / 16 * Math.PI / 2; outline.push( [ back - Math.sin( a ) * round, round - Math.cos( a ) * round ] ); }
 	outline.push( [ back - round, 11 ] );
-	const position = [], colour = [], index = [], ink = new Color(), places = [ - 14, - 5, - 3, - 1, 1, 3, 5, 14 ], n = places.length;
+	const position = [], colour = [], index = [], ink = new Color(), places = [ - 14, - 5, - 3, - 1, 1, 3, 5, 14 ].map( x => x * wide ), n = places.length;
 	const at = ( [ low, mid, high ], y ) => y === 0 ? new Color( low ) : new Color( mid ).lerp( new Color( high ), Math.min( 1, y / 5 ) );
 	outline.forEach( ( [ z, y ], i ) => places.forEach( ( x, k ) => {
 
@@ -56,12 +56,14 @@ function seamless( g, colours, { y: floor = 0, back = - 4.2, round = 3, right = 
 	cloth.setAttribute( 'color', new BufferAttribute( new Float32Array( colour ), 3 ) );
 	cloth.setIndex( index );
 	cloth.computeVertexNormals();
-	const material = wall( '#ffffff', { vertexColors: true, side: DoubleSide } );
+	// pure: a full colour goes to the screen as it is, where the film curve would turn it pale; and like the painted
+	// studio of the film it hardly shows where the lamps are, only the shadows and a soft fall of light.
+	const material = wall( '#ffffff', { vertexColors: true, side: DoubleSide, toneMapped: ! pure } );
 	// The gain comes after the light: a paint brighter than white makes the reflection formula divide by zero.
-	if ( gain !== 1 ) {
+	if ( gain !== 1 || pure ) {
 
-		material.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace( '#include <opaque_fragment>', `outgoingLight *= ${ gain.toFixed( 3 ) };\n#include <opaque_fragment>` ); };
-		material.customProgramCacheKey = () => 'triadic cloth ' + gain;
+		material.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace( '#include <opaque_fragment>', `${ pure ? 'outgoingLight = diffuseColor.rgb * mix( 1., clamp( dot( outgoingLight, vec3( .5 ) ) * ' + gain.toFixed( 3 ) + ' / dot( diffuseColor.rgb, vec3( .5 ) ), 0., 1.2 ), .4 )' : 'outgoingLight *= ' + gain.toFixed( 3 ) };\n#include <opaque_fragment>` ); };
+		material.customProgramCacheKey = () => 'triadic cloth ' + gain + pure;
 
 	}
 	return put( g, new Mesh( cloth, material ), 0, floor, 0 );
@@ -75,12 +77,54 @@ const YELLOW = {
 	rim: { at: [ 2.2, 6.5, - 3.4 ], to: [ 0, .8, .8 ], power: 34, angle: .55, colour: '#fff4c8', soft: 8 },
 	hemisphere: [ '#f2f8ff', '#ddd2a0', .62 ], environment: .55
 };
+// The same for a deep stage: the lamps stand farther off and are stronger.
+const LONG = {
+	key: { at: [ - 5, 17, 14 ], to: [ 0, .5, - 2 ], power: 760, angle: .62, colour: '#fffaf0', soft: 5 },
+	fill: { at: [ 7, 11, 18 ], to: [ 0, 1, - 3 ], power: 420, angle: .62, colour: '#f2f7ff', soft: 6 },
+	rim: { at: [ 3, 9, - 8 ], to: [ 0, .8, 0 ], power: 60, angle: .6, colour: '#fff4c8', soft: 6 },
+	hemisphere: [ '#f2f8ff', '#ddd2a0', .62 ], environment: .55
+};
 const PINK = {
 	key: { at: [ - 3, 7.6, 7 ], to: [ 0, .5, - .4 ], power: 190, angle: .74, colour: '#fff8f4', soft: 8 },
 	fill: { at: [ 4, 4.8, 9.5 ], to: [ 0, 1, - 1 ], power: 130, angle: .85, colour: '#f6f4ff', soft: 8 },
 	rim: { at: [ 2.5, 6.5, - 3.4 ], to: [ 0, .8, .8 ], power: 40, angle: .55, colour: '#ffe6f2', soft: 8 },
 	hemisphere: [ '#f8f6ff', '#e8a8c0', .6 ], environment: .36
 };
+
+// The cage: at says where the middle of its open front stands on the floor. long: a deep floor, with the light farther off, for a dancer who goes away.
+function cage( more = {} ) {
+
+	return {
+		sky: [ '#fff0a0', '#ecd25a' ],
+		measure: { size: 2.02, middle: .465, parts: 4, wire: .0085, lift: .035, at: [ 0, 0, - .745 ], turn: [ 0, 0, 0 ], wider: 0, shadow: true, long: false, ...more },
+		build( g, { size, middle, parts, wire, lift, at, turn, wider, shadow, long } ) {
+
+			seamless( g, [ '#eedc0a', '#eedc0a', '#f2d906' ], { back: long ? - 13 : - 9, front: long ? 18 : 9, wide: long ? 1.6 : 1.2, gain: long ? .72 : .84, pure: true } );
+			if ( ! size ) return;
+			const frame = put( g, new Group(), ...at ), ink = wall( '#1a150c', { roughness: .6 } ), half = size / 2;
+			frame.rotation.set( ...turn.map( a => a * Math.PI / 180 ) );
+			const rod = ( ...ends ) => {
+
+				const [ from, to ] = ends.map( ( [ x, y, z ] ) => new Vector3( x * ( 1 + wider * ( ( y - lift ) / half - 1 ) ), y, z ) ), one = put( frame, new Mesh( new CylinderGeometry( wire, wire, from.distanceTo( to ) + wire, 10 ), ink ) );
+				one.position.lerpVectors( from, to, .5 );
+				one.quaternion.setFromUnitVectors( new Vector3( 0, 1, 0 ), to.sub( from ).normalize() );
+				one.castShadow = shadow;
+
+			};
+			for ( const z of [ 0, - size * middle, - size ] ) for ( const s of [ - half, half ] ) { rod( [ s, lift, z ], [ s, lift + size, z ] ); rod( [ - half, lift + half + s, z ], [ half, lift + half + s, z ] ); }
+			for ( let i = 0; i <= parts; i ++ ) {
+
+				const p = - half + size * i / parts, y = p + half + lift;
+				if ( i && i < parts ) { rod( [ p, lift, - size ], [ p, lift + size, - size ] ); rod( [ - half, y, - size ], [ half, y, - size ] ); }
+				for ( const s of [ - half, half ] ) { rod( [ s, y, 0 ], [ s, y, - size ] ); rod( [ p, s + half + lift, 0 ], [ p, s + half + lift, - size ] ); }
+
+			}
+
+		},
+		light: more.long ? LONG : YELLOW
+	};
+
+}
 
 export const SETS = {
 
@@ -129,27 +173,14 @@ export const SETS = {
 		},
 		light: YELLOW
 	},
-	// Yellow 5: a cage of wire behind the dancer, open to the front.
-	cage: {
-		sky: [ '#fff0a0', '#ecd25a' ],
-		measure: { size: 2.02, front: - .74, deep: 1.8, parts: 4, wire: .0085, lift: .035 },
-		build( g, { size, front, deep, parts, wire, lift } ) {
-
-			seamless( g, [ '#dcc400', '#e6cc00', '#f0dc08' ], { back: - 4.6, gain: 1.75 } );
-			const ink = wall( '#1a150c', { roughness: .6 } ), back = front - deep, half = size / 2;
-			const rod = ( a, b ) => { const from = new Vector3( ...a ), to = new Vector3( ...b ), one = put( g, new Mesh( new CylinderGeometry( wire, wire, from.distanceTo( to ) + wire, 10 ), ink ) ); one.position.lerpVectors( from, to, .5 ); one.quaternion.setFromUnitVectors( new Vector3( 0, 1, 0 ), to.sub( from ).normalize() ); one.castShadow = true; };
-			for ( const z of [ front, front - deep * .45, back ] ) for ( const s of [ - half, half ] ) { rod( [ s, lift, z ], [ s, lift + size, z ] ); rod( [ - half, lift + half + s, z ], [ half, lift + half + s, z ] ); }
-			for ( let i = 0; i <= parts; i ++ ) {
-
-				const p = - half + size * i / parts, y = p + half + lift;
-				if ( i && i < parts ) { rod( [ p, lift, back ], [ p, lift + size, back ] ); rod( [ - half, y, back ], [ half, y, back ] ); }
-				for ( const s of [ - half, half ] ) { rod( [ s, y, front ], [ s, y, back ] ); rod( [ p, s + half + lift, front ], [ p, s + half + lift, back ] ); }
-
-			}
-
-		},
-		light: YELLOW
-	},
+	// Yellow 5: a cage of wire, a cube, behind the dancer; and at each cut of the film somewhere else.
+	cage: cage(),
+	cageRight: cage( { at: [ 2.29, .02, - .97 ], turn: [ 0, - 24.2, 0 ] } ),
+	cageLeft: cage( { at: [ - 3.24, .08, - 3.85 ], turn: [ 0, 24.5, 0 ] } ),
+	cageFar: cage( { at: [ - .09, 0, - 6.15 ] } ),
+	// Between him and the camera, square to its view and a little wider at the top.
+	cageBefore: cage( { at: [ 0, .157, 5.484 ], turn: [ - 3.97, 0, 0 ], wider: .029, shadow: false, long: true } ),
+	yellow: cage( { size: 0, long: true } ),
 
 	// Rose 1: a great white hoop, standing free.
 	hoop: {
@@ -429,7 +460,7 @@ export class Lights extends Group {
 			lamp.shadow.mapSize.setScalar( size );
 			lamp.shadow.radius = radius;
 			lamp.shadow.camera.near = 1;
-			lamp.shadow.camera.far = 30; // past the backdrop, which would lie in shadow beyond it
+			lamp.shadow.camera.far = 45; // past the backdrop, which would lie in shadow beyond it
 			lamp.shadow.bias = - .0012;
 			lamp.shadow.normalBias = .035;
 			this.add( lamp, lamp.target );

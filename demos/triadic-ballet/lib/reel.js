@@ -12,6 +12,7 @@ import { YELLOW_1 } from './dances/yellow-1.js';
 import { YELLOW_2 } from './dances/yellow-2.js';
 import { YELLOW_3 } from './dances/yellow-3.js';
 import { YELLOW_4 } from './dances/yellow-4.js';
+import { YELLOW_5 } from './dances/yellow-5.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -27,26 +28,7 @@ export const REEL = [
 
 	excerpt( YELLOW_4, [ 391, 401.4 ] ),
 
-	{
-		id: 'yellow-5', title: 'Yellow 5 · Turk', set: 'cage', film: [ 514.8, 524.6 ],
-		camera: [ { t: 514.8, from: [ 0, .95, 4.03 ], to: [ 0, .99, 0 ], fov: FOV } ],
-		parts: {
-			harlekin: [
-				[ 514.8, { x: 0, z: 0, turn: 0, stance: .062, turnout: 34, step: .3, lift: .03, arms: HELD } ],
-				// One forearm falls to the side, then the other; both come up together.
-				[ 515.22, 515.57, { R: SPREAD, plie: .3 }, 'cubic' ],
-				[ 515.65, 516, { L: SPREAD }, 'cubic' ],
-				[ 516.84, 517.16, { arms: HELD, plie: 0 }, 'cubic' ],
-				// The film cuts, and he stands at one side, then at the other, then in the middle again: a trick of the camera, not a step.
-				[ 517.72, { x: .43, z: .04, turn: - 72, turnout: 16, arms: ELBOWS } ],
-				[ 519.32, { x: - .45, z: .04, turn: 72 } ],
-				[ 520.92, { x: 0, z: 0, turn: 0, turnout: 34, arms: HELD } ],
-				// He turns to his right until his back is to us; then the film cuts once more, and he faces us.
-				[ 522.52, 523.88, { turn: - 200, step: .22 } ],
-				[ 523.96, { turn: - 360, step: .3 } ]
-			]
-		}
-	},
+	excerpt( YELLOW_5, [ 514.8, 524.6 ] ),
 
 	{ id: 'rose', title: 'Rose', card: [ 'Rose' ], colours: [ '#f29fae', '#2a0d14' ], length: 1.8 },
 

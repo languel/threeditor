@@ -268,28 +268,28 @@ export const COSTUMES = {
 
 	harlekin: {
 		title: 'Patchwork Dancer', dance: 'Yellow 5', performer: 'man',
-		measure: { thigh: .15, calf: .108, upper: .104, fore: .087 },
+		measure: { thigh: .152, calf: .108, upper: .108, fore: .085 },
 		figure: () => ( {
-			proportions: { ...MAN, height: 1.74, hips: .064, shoulders: .116, shoulder: .798 }, hipShare: .4,
+			proportions: { ...MAN, height: 1.74, hips: .064, shoulders: .116, shoulder: .8, neck: .845 }, hipShare: .4,
 			probes: [ ...HANDS, [ 'elbow', 'wrist', .45, .082 ], [ 'elbow', 'wrist', 0, .07 ] ],
 			limits: { bend: [ - 6, 10 ], stance: [ .055, .3 ], twist: [ - 14, 14 ] },
 			colliders: [ { joint: 'chest', outline: [ [ 0, .15 ], [ .1, .14 ], [ .17, .04 ], [ .15, - .14 ], [ 0, - .16 ] ] }, { joint: 'hips', outline: [ [ 0, .1 ], [ .16, .09 ], [ .262, - .03 ], [ .264, - .16 ], [ 0, - .2 ] ] } ]
 		} ),
 		build( c, m ) {
 
-			const cream = '#dfd097', beige = '#c9ab7c', terra = '#a9481f', olive = '#93803f', lilac = '#7f7391', plum = '#52202c', moss = '#7d9080', pink = '#b75f4b', pale = '#d6cbab', wine = '#8c2f23';
+			const cream = '#dfd097', beige = '#c9ab7c', terra = '#a9481f', olive = '#93803f', lilac = '#7f7391', plum = '#52202c', moss = '#7d9080', pink = '#b75f4b', pale = '#d6cbab', wine = '#8c2f23', grey = '#8f8d92', slate = '#6e7f8c', teal = '#66827e';
 			c.head( { paint: { skin: '#b98a72', brow: '#2c1d18' } } );
 			c.throat( '#b98a72', .054, .5 );
 			// The turban: half pale, half brown, with a horn on either side.
-			const turban = join( .026, ellipsoid( 0, .19, - .018, .118, .08, .124 ), ellipsoid( 0, .262, - .036, .088, .064, .088 ), mirror( ellipsoid( .074, .284, - .008, .036, .044, .04 ) ), mirror( ellipsoid( .082, .174, .03, .05, .044, .068 ) ) );
+			const turban = join( .026, ellipsoid( 0, .192, - .018, .12, .084, .126 ), ellipsoid( 0, .252, - .034, .104, .07, .102 ), mirror( ellipsoid( .092, .294, - .02, .024, .03, .028 ) ), mirror( ellipsoid( .088, .172, .02, .044, .044, .064 ) ) );
 			const wrapped = mesh( carve( .008, turban, ellipsoid( 0, .06, .05, .079, .098, .115 ) ), [ - .16, .08, - .17, .16, .36, .16 ], .0042 );
 			flatPicture( wrapped, M.cloth( '#ffffff' ), [ - .16, .08, .32, .28 ], ( x, y ) => { const line = Math.abs( x - .004 * Math.sin( y * 40 ) ); return line < .0018 ? '#4a2a20' : x < 0 ? '#cfae86' : terra; }, c, 'head' );
 			hood( c, '#6b3a24', { neck: false } );
 			patchwork( c, [ 'neck', 'chest', 'waist', 'hips', 'crotch' ], {
 				start: .02, end: 1, rings: 90, sides: 96, fillet: .07, long: .55, deep: .055,
-				shape: across( [ [ 0, .054, .056 ], [ .04, .076, .066 ], [ .08, .13, .082 ], [ .13, .182, .104 ], [ .22, .196, .126, .006 ], [ .36, .182, .138, .012 ], [ .5, .164, .128, .01 ], [ .62, .154, .12, .006 ], [ .78, .134, .128, .006 ], [ .9, .09, .105, .004 ], [ 1, .02, .05 ] ] ),
-				parts: [ { to: 2, colours: [ beige, terra, cream, beige, moss, pale, plum, olive ], seams: [
-					[ [ 0, 4 ], [ .5, 20 ], [ 1, 60 ] ], [ [ 0, 42 ], [ .5, 50 ], [ .85, 72 ], [ 1, 84 ] ], [ [ 0, 90 ], [ 1, 90 ] ], [ [ 0, 128 ], [ .5, 122 ], [ .85, 108 ], [ 1, 98 ] ], [ [ 0, 176 ], [ .5, 165 ], [ 1, 125 ] ], [ [ 0, 236 ], [ .5, 246 ], [ 1, 262 ] ], [ [ 0, 254 ], [ .5, 256 ], [ 1, 266 ] ], [ [ 0, 306 ], [ .5, 292 ], [ 1, 276 ] ] ] } ]
+				shape: across( [ [ 0, .054, .056 ], [ .03, .078, .068 ], [ .07, .142, .086 ], [ .12, .186, .106 ], [ .22, .196, .126, .006 ], [ .36, .182, .138, .012 ], [ .5, .164, .128, .01 ], [ .62, .154, .12, .006 ], [ .78, .134, .128, .006 ], [ .9, .09, .105, .004 ], [ 1, .02, .05 ] ] ),
+				parts: [ { to: 2, colours: [ olive, terra, pale, grey, cream, moss, plum, cream, plum, beige ], seams: [
+					[ [ 0, 4 ], [ .5, 20 ], [ 1, 60 ] ], [ [ 0, 40 ], [ .5, 50 ], [ .85, 72 ], [ 1, 84 ] ], [ [ 0, 90 ], [ 1, 90 ] ], [ [ 0, 134 ], [ .5, 126 ], [ .85, 108 ], [ 1, 98 ] ], [ [ 0, 164 ], [ .5, 152 ], [ 1, 125 ] ], [ [ 0, 208 ], [ .5, 216 ], [ 1, 252 ] ], [ [ 0, 240 ], [ .5, 248 ], [ 1, 264 ] ], [ [ 0, 266 ], [ 1, 268 ] ], [ [ 0, 280 ], [ .5, 276 ], [ 1, 273 ] ], [ [ 0, 322 ], [ .5, 304 ], [ 1, 280 ] ] ] } ]
 			} );
 			const { size } = c.figure, leg = size.thigh + size.shin, arm = size.upperArm + size.foreArm, tight = size.hips - .003;
 			const thick = profile( [ [ 0, .124 ], [ .1, .146 ], [ .2, m.thigh ], [ .32, .134 ], [ .42, .096 ], [ .485, .056 ], [ .5, .058 ], [ .53, .092 ], [ .58, m.calf ], [ .68, .092 ], [ .82, .066 ], [ .95, .046 ], [ 1, .043 ] ] );
@@ -298,17 +298,17 @@ export const COSTUMES = {
 			for ( const side of [ 'L', 'R' ] ) patchwork( c, [ side + 'hip', side + 'knee', side + 'ankle' ], {
 				side, tight, long: leg, start: - .1, end: .985, shape: thick, fillet: .12, rings: 92,
 				parts: [
-					{ to: .493, colours: thigh[ side ].colours, spots: [ { s: .03, at: 14, radius: .075, colour: thigh[ side ].spot } ], seams: [ [ [ 0, 40 ], [ .22, 42 ], [ .5, 62 ] ], [ [ 0, 82 ], [ .22, 116 ], [ .5, 104 ] ], [ [ 0, 150 ], [ .25, 160 ], [ .5, 136 ] ], [ [ 0, 226 ], [ .5, 238 ] ], [ [ 0, 292 ], [ .5, 304 ] ] ] },
+					{ to: .493, colours: thigh[ side ].colours, spots: [ { s: .03, at: 14, radius: .075, colour: thigh[ side ].spot } ], seams: [ [ [ 0, 30 ], [ .22, 34 ], [ .5, 56 ] ], [ [ 0, 92 ], [ .22, 112 ], [ .5, 104 ] ], [ [ 0, 150 ], [ .25, 160 ], [ .5, 136 ] ], [ [ 0, 226 ], [ .5, 238 ] ], [ [ 0, 292 ], [ .5, 304 ] ] ] },
 					{ to: 2, colours: calf[ side ], seams: [ [ [ .5, 66 ], [ .75, 84 ], [ 1, 70 ] ], [ [ .5, 172 ], [ 1, 160 ] ], [ [ .5, 236 ], [ 1, 250 ] ], [ [ .5, 308 ], [ 1, 320 ] ] ] }
 				]
 			} );
 			const sleeve = profile( [ [ 0, m.upper ], [ .16, m.upper * 1.02 ], [ .34, m.upper * .92 ], [ .46, .058 ], [ .52, .054 ], [ .58, .068 ], [ .68, m.fore ], [ .8, .062 ], [ .92, .04 ], [ 1, .029 ] ] );
-			const upper = { R: [ olive, cream, beige, wine ], L: [ moss, olive, pale, lilac ] }, fore = { R: [ pale, beige, cream ], L: [ pink, terra, wine ] };
+			const upper = { R: [ wine, olive, cream, wine ], L: [ slate, moss, olive, slate ] }, fore = { R: [ teal, pale, cream ], L: [ lilac, pink, terra ] };
 			for ( const side of [ 'L', 'R' ] ) patchwork( c, [ side + 'shoulder', side + 'elbow', side + 'wrist' ], {
 				side, long: arm, start: - .15, end: .99, shape: sleeve, fillet: .07, rings: 84, sides: 60, deep: .13,
 				parts: [
 					{ to: .497, colours: upper[ side ], seams: [ [ [ 0, 12 ], [ .5, 40 ] ], [ [ 0, 84 ], [ .5, 92 ] ], [ [ 0, 160 ], [ .5, 170 ] ], [ [ 0, 285 ], [ .5, 262 ] ] ] },
-					{ to: 2, colours: fore[ side ], seams: [ [ [ .5, 30 ], [ 1, 60 ] ], [ [ .5, 150 ], [ 1, 140 ] ], [ [ .5, 250 ], [ 1, 230 ] ] ] }
+					{ to: 2, colours: fore[ side ], seams: [ [ [ .5, 16 ], [ 1, 24 ] ], [ [ .5, 128 ], [ 1, 120 ] ], [ [ .5, 268 ], [ 1, 256 ] ] ] }
 				]
 			} );
 			c.hands( 'flat', M.skin( { color: new Color( '#ece8d6' ) } ), undefined, 1.02 );

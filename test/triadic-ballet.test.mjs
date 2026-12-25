@@ -53,7 +53,16 @@ for ( const { title, json, passages } of files ) test( `the project file is the 
 	for ( const { id, start, film, duration } of sections ) {
 
 		const { set, card, film: written } = passages.find( one => one.id === id );
-		assert.ok( card ? triadic.cards[ id ] : SETS[ set ], id );
+		assert.ok( card ? triadic.cards[ id ] : ( Array.isArray( set ) ? set.map( one => one[ 1 ] ) : [ set ] ).every( name => SETS[ name ] ), id );
+		// A set that changes with the film's cuts changes at the same moments here.
+		if ( Array.isArray( set ) ) {
+
+			const { keys } = scene.userData.timeline.clips.find( one => one.id === `stage-${ id }` ).tracks.find( one => one.target.property === 'triadic.set' );
+			const shown = t => keys.findLast( key => key.time <= t - film[ 0 ] + 1e-3 )?.value;
+			assert.equal( keys[ 0 ].time, 0 );
+			for ( const [ i, [ t, name ] ] of set.entries() ) for ( const at of [ t, ( set[ i + 1 ]?.[ 0 ] ?? 1e9 ) - .04 ] ) if ( at >= film[ 0 ] && at < film[ 1 ] ) assert.equal( shown( at ), name, `${ id } at ${ at }` );
+
+		}
 		assert.deepEqual( film, written );
 		assert.ok( Math.abs( start * 25 - Math.round( start * 25 ) ) < 1e-6 && Math.abs( duration * 25 - Math.round( duration * 25 ) ) < 1e-6, `${ id } starts and ends on a frame` );
 
