@@ -1,5 +1,5 @@
-// The highlights: eight passages from the three rows, written down from the television film (about 1968–70) second by second. Times are the
-// film's own, so each entry can be laid beside it. How the notation works is in score.js; what the values mean, in
+// The highlights: a passage from each of the twelve dances, written down from the television film (about 1968–70) second
+// by second. Times are the film's own, so each entry can be laid beside it. How the notation works is in score.js; what the values mean, in
 // figure.js. "Left" and "right" in the comments are the dancer's own.
 //
 // The places on the floor, the camera's height and its distance were worked out from the size of the dancers and the
@@ -46,13 +46,20 @@ function spiralWalk( times ) {
 // A walk of steady steps along a line.
 const line = ( from, to, [ x0, z0 ], [ x1, z1 ], n = 4 ) => Array.from( { length: n + 1 }, ( _, i ) => [ from + ( to - from ) * i / n, x0 + ( x1 - x0 ) * i / n, z0 + ( z1 - z0 ) * i / n ] );
 
+// Yellow 3: both hands low and flat; or, in profile, the near forearm level and the other one up.
+const FLAT = { ur: 14, us: 6, fr: 36, fs: 8, hr: 78, hs: 6, palm: 0 }, LEVEL = { ur: 13, us: 20, fr: 82, fs: 80, hr: 88, hs: 84, palm: 0 }, OFFERED = { ur: 16, us: 40, fr: 112, fs: 80, hr: 132, hs: 84, palm: 0 };
+// Yellow 5: elbows out, forearms up; or an arm let down to the side.
+const HELD = { ur: 44, us: 8, fr: 156, fs: 2, hr: 164, hs: 0, palm: 0 }, SPREAD = { ur: 46, us: 4, fr: 82, fs: 6, hr: 92, hs: 4, palm: 0 }, ELBOWS = { ur: 26, us: - 14, fr: 116, fs: 56, hr: 128, hs: 58, palm: 0 };
+// Rose 1: to the side; over the head; and round before the waist.
+const SECOND = { ur: 76, us: 14, fr: 82, fs: 24, hr: 74, hs: 24, palm: 0 }, CROWN = { ur: 138, us: 10, fr: 206, fs: 6, hr: 238, hs: 6, palm: 0 }, BEFORE = { ur: 34, us: 54, fr: 80, fs: 128, hr: 84, hs: 156, palm: 0 }, OPEN = { ur: 38, us: 40, fr: 44, fs: 54, hr: 52, hs: 60, palm: 0 };
+
 export const REEL = [
 
 	{ id: 'title', title: 'Title', card: [ 'Triadic Ballet', 'after Oskar Schlemmer, 1922' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 3.4 },
 	{ id: 'yellow', title: 'Yellow', card: [ 'Yellow' ], colours: [ '#f2c40f', '#191308' ], length: 1.8 },
 
 	{
-		id: 'yellow-1', title: 'Yellow 1 · Round Skirt', set: 'corridor', film: [ 50, 73.2 ],
+		id: 'yellow-1', title: 'Yellow 1 · Round Skirt', set: 'corridor', film: [ 50, 68.6 ],
 		camera: [
 			{ t: 50, from: [ .02, 1.55, 3.35 ], to: [ .02, 1.045, - 1.55 ], fov: FOV },
 			{ t: 53.4, from: [ .02, 1.55, 3.35 ], to: [ .02, .888, - .34 ] },
@@ -100,7 +107,7 @@ export const REEL = [
 	},
 
 	{
-		id: 'yellow-2', title: 'Yellow 2 · Round Skirt and Diver', set: 'disc', film: [ 145, 166 ],
+		id: 'yellow-2', title: 'Yellow 2 · Round Skirt and Diver', set: 'disc', film: [ 145, 164.2 ],
 		camera: [
 			{ t: 145, from: [ - .33, 1.17, 5.56 ], to: [ - .33, .98, .9 ], fov: FOV },
 			{ t: 151, cut: true, from: [ .3, .98, 6.1 ], to: [ 2.15, .98, 1 ], fov: FOV },
@@ -145,7 +152,29 @@ export const REEL = [
 	},
 
 	{
-		id: 'yellow-4', title: 'Yellow 4 · Ball Hands', set: 'corner', film: [ 391, 402.4 ],
+		id: 'yellow-3', title: 'Yellow 3 · Cylinder Man and Ball Skirt', set: 'grid', film: [ 277.8, 285.2 ],
+		camera: [ { t: 277.8, from: [ 0, 1.43, 3.56 ], to: [ 0, .92, 0 ], fov: FOV } ],
+		// One in profile, the other to the front, and every four beats they change over.
+		parts: {
+			zylinder: [
+				[ 277.8, { x: - .73, z: 0, turn: 0, stance: .07, turnout: 26, step: .26, lift: .03, arms: FLAT } ],
+				[ 277.86, 278.42, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
+				[ 279.66, 280.22, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ],
+				[ 281.62, 282.18, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
+				[ 283.62, 284.18, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ]
+			],
+			kugelrock: [
+				[ 277.8, { x: .74, z: 0, turn: - 82, stance: .05, turnout: 16, step: .26, lift: .03, L: LEVEL, R: OFFERED } ],
+				[ 277.8, 278.34, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
+				[ 279.66, 280.22, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ],
+				[ 281.6, 282.16, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
+				[ 283.58, 284.14, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ]
+			]
+		}
+	},
+
+	{
+		id: 'yellow-4', title: 'Yellow 4 · Ball Hands', set: 'corner', film: [ 391, 401.4 ],
 		camera: [ { t: 391, from: [ - .34, 1.35, 4.36 ], to: [ - .34, .97, .3 ], fov: FOV } ],
 		parts: {
 			kugelhaende: [
@@ -159,10 +188,82 @@ export const REEL = [
 		}
 	},
 
+	{
+		id: 'yellow-5', title: 'Yellow 5 · Turk', set: 'cage', film: [ 514.8, 524.6 ],
+		camera: [ { t: 514.8, from: [ 0, .95, 4.03 ], to: [ 0, .99, 0 ], fov: FOV } ],
+		parts: {
+			harlekin: [
+				[ 514.8, { x: 0, z: 0, turn: 0, stance: .062, turnout: 34, step: .3, lift: .03, arms: HELD } ],
+				// One forearm falls to the side, then the other; both come up together.
+				[ 515.05, 515.4, { R: SPREAD, plie: .3 }, 'cubic' ],
+				[ 515.5, 515.85, { L: SPREAD }, 'cubic' ],
+				[ 516.7, 517.05, { arms: HELD, plie: 0 }, 'cubic' ],
+				// The film cuts, and he stands at one side, then at the other, then in the middle again: a trick of the camera, not a step.
+				[ 517.56, { x: .43, z: .04, turn: - 72, turnout: 16, arms: ELBOWS } ],
+				[ 519.2, { x: - .45, z: .04, turn: 72 } ],
+				[ 521.2, { x: 0, z: 0, turn: 0, turnout: 34, arms: HELD } ],
+				// Once round on the spot, to his right.
+				[ 522.5, 524.1, { turn: - 360, step: .22 } ],
+				[ 524.1, 524.3, { step: .3 } ]
+			]
+		}
+	},
+
 	{ id: 'rose', title: 'Rose', card: [ 'Rose' ], colours: [ '#f29fae', '#2a0d14' ], length: 1.8 },
 
 	{
-		id: 'rose-3', title: 'Rose 3 · Clubs, Ball Dress and Cymbals', set: 'rose', film: [ 956, 973.2 ],
+		id: 'rose-1', title: 'Rose 1 · Dancer in White', set: 'hoop', film: [ 620.6, 629.4 ],
+		camera: [ { t: 620.6, from: [ 0, 1.5, 7.6 ], to: [ 0, 1.44, 0 ], fov: FOV } ],
+		parts: {
+			faltenrock: [
+				[ 620.6, { rise: 1, stance: .01, turnout: 3, step: .21, lift: .05, arms: SECOND } ],
+				{ path: [ [ 620.6, - .07, .06 ], [ 622, - .1, .06 ], [ 622.6, - .29, .08 ], [ 623.1, - .54, .1 ], [ 623.6, - .75, .1 ], [ 624.1, - .82, .1 ], [ 625.1, - .82, .1 ], [ 625.6, - .72, .1 ], [ 626.1, - .36, .1 ], [ 626.6, - .02, .1 ], [ 627.1, .32, .1 ], [ 627.6, .52, .1 ], [ 628.6, .53, .1 ], [ 629, .42, .1 ], [ 629.4, .24, .1 ] ] },
+				// The arms sink, a foot goes out along the floor, and one arm passes before her and over her head as she steps out of the hoop.
+				[ 621.35, 621.75, { arms: OPEN, Rfree: 1, Rtr: 17, Rts: 30, Rkr: 17, Rpoint: 58 } ],
+				[ 621.9, 622.15, { Rfree: 0 } ],
+				[ 621.85, 622.4, { R: BEFORE } ],
+				[ 622.1, 622.8, { L: BEFORE } ],
+				[ 622.45, 623.3, { R: CROWN, tilt: - 7, look: - 14 } ],
+				// Back again: a leg to the side, the arms open and change over.
+				[ 625, 625.3, { Lfree: 1, Ltr: 14, Lts: 8, Lkr: 34, Lpoint: 62 } ],
+				[ 625.3, 625.55, { Ltr: 34, Lkr: 32 } ],
+				[ 625.55, 625.75, { Lfree: 0 } ],
+				[ 625.15, 625.95, { arms: SECOND, tilt: 0, look: 0 } ],
+				[ 625.95, 626.6, { R: OPEN, L: { ur: 118, us: 14, fr: 132, fs: 10, hr: 138, hs: 10 } } ],
+				[ 626.5, 627.3, { R: BEFORE, L: CROWN, tilt: 7, look: 14 } ],
+				[ 628.6, 628.9, { Rfree: 1, Rtr: 14, Rts: 8, Rkr: 34, Rpoint: 62 } ],
+				[ 628.9, 629.2, { Rtr: 34, Rkr: 32 } ],
+				[ 628.85, 629.4, { arms: { ...SECOND, ur: 92, fr: 96, hr: 92 }, tilt: 0, look: 0 } ]
+			]
+		}
+	},
+	{
+		id: 'rose-2', title: 'Rose 2 · Dancer in Green and Man in Green', set: 'cords', film: [ 705.4, 714.2 ],
+		camera: [ { t: 705.4, from: [ 0, 1.3, 11.3 ], to: [ 0, 1.23, 0 ], fov: FOV } ],
+		parts: {
+			gruener: [
+				[ 705.4, { x: - .79, z: 0, turn: 84, stance: .064, turnout: 12, step: .3, lift: .03, arms: { ur: 24, us: 14, fr: 66, fs: 72, hr: 76, hs: 80, palm: 0 } } ],
+				// He bows a little, she deeply, with a foot before her: the whole fan tips up.
+				[ 706.9, 708.1, { bend: 9, nod: 4 } ],
+				[ 708.1, 709.4, { bend: 15, nod: 7 } ],
+				[ 709.7, 710.9, { bend: 0, nod: 0 } ],
+				[ 713, 713.65, { turn: 0, turnout: 30, R: { ur: 26, us: 10, fr: 60, fs: 60, hr: 70, hs: 70 }, L: { ur: 26, us: 0, fr: 40, fs: 20, hr: 44, hs: 30 } } ]
+			],
+			faecher: [
+				[ 705.4, { turn: - 84, stance: .045, turnout: 14, step: .42, lift: .04, arms: { ur: 34, us: 34, fr: 62, fs: 76, hr: 92, hs: 82, palm: 0 } } ],
+				{ path: [ [ 705.4, 1.27, .02 ], [ 706, 1.02, .02 ], [ 706.5, .8, .02 ], [ 706.9, .77, .02 ], [ 714.2, .77, .02 ] ] },
+				[ 707, 707.35, { Rfree: 1, Rtr: 17, Rts: 84, Rkr: 17, Rpoint: 34 } ],
+				[ 707, 708.1, { bend: 26, nod: - 8 } ],
+				[ 709.7, 710.9, { bend: 0, nod: 0 } ],
+				[ 710.6, 711, { Rfree: 0 } ],
+				[ 713, 713.7, { turn: 0, turnout: 30, arms: { ur: 40, us: 22, fr: 60, fs: 36, hr: 86, hs: 38 } } ],
+				[ 713.7, 714, { Lfree: 1, Ltr: 16, Lts: 26, Lkr: 14, Lpoint: 50 } ]
+			]
+		}
+	},
+
+	{
+		id: 'rose-3', title: 'Rose 3 · Clubs, Ball Dress and Cymbals', set: 'rose', film: [ 956, 969.4 ],
 		camera: [ { t: 956, from: [ 0, 1.25, 9.4 ], to: [ 0, 1.45, 0 ], fov: FOV } ],
 		parts: {
 			keulen: [
@@ -198,7 +299,7 @@ export const REEL = [
 	{ id: 'black', title: 'Black', card: [ 'Black' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 1.8 },
 
 	{
-		id: 'black-1', title: 'Black 1 · Spiral', set: 'spiral', film: [ 1140, 1157 ],
+		id: 'black-1', title: 'Black 1 · Spiral', set: 'spiral', film: [ 1140, 1154 ],
 		camera: [
 			{ t: 1140, from: [ .5, 1.62, 2.6 ], to: [ .5, 1.3, .17 ], fov: FOV },
 			{ t: 1142, from: [ .12, 1.9, 3.5 ], to: [ .1, 1.08, .55 ] },
@@ -259,7 +360,7 @@ export const REEL = [
 	},
 
 	{
-		id: 'black-3', title: 'Black 3 · Wire Figure and Golden Spheres', set: 'tiles', film: [ 1486, 1503 ],
+		id: 'black-3', title: 'Black 3 · Wire Figure and Golden Spheres', set: 'tiles', film: [ 1486, 1502.4 ],
 		camera: [ { t: 1486, from: [ 0, 1.75, 8 ], to: [ 0, 1.1, 2.4 ], fov: FOV } ],
 		parts: {
 			drahtfigur: [

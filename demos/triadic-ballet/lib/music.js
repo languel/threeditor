@@ -7,7 +7,11 @@
 export const TEMPO = {
 	'yellow-1': { bpm: 123, beat: 50.06, voice: 'wood', bar: 4 },
 	'yellow-2': { bpm: 121.5, beat: 145.1, voice: 'wood', bar: 4 },
+	'yellow-3': { bpm: 121.3, beat: 277.91, voice: 'wood', bar: 4 },
 	'yellow-4': { bpm: 62, beat: 391.2, voice: 'soft', bar: 4 },
+	'yellow-5': { bpm: 124.3, beat: 505.47, voice: 'drum', bar: 4 },
+	'rose-1': { bpm: 125.1, beat: 618.09, voice: 'glass', bar: 4 },
+	'rose-2': { bpm: 110.8, beat: 702.55, voice: 'soft', bar: 4 },
 	'rose-3': { bpm: 120.5, beat: 956, voice: 'drum', bar: 2 },
 	'black-1': { bpm: 40, beat: 1140.4, voice: 'bell', bar: 4 },
 	'black-2a': { bpm: 77, beat: 1217.6, voice: 'soft', bar: 2 },
