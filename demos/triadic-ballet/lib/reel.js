@@ -13,6 +13,7 @@ import { YELLOW_2 } from './dances/yellow-2.js';
 import { YELLOW_3 } from './dances/yellow-3.js';
 import { YELLOW_4 } from './dances/yellow-4.js';
 import { YELLOW_5 } from './dances/yellow-5.js';
+import { ROSE_1 } from './dances/rose-1.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -32,32 +33,8 @@ export const REEL = [
 
 	{ id: 'rose', title: 'Rose', card: [ 'Rose' ], colours: [ '#f29fae', '#2a0d14' ], length: 1.8 },
 
-	{
-		id: 'rose-1', title: 'Rose 1 · Dancer in White', set: 'hoop', film: [ 620.6, 629.4 ],
-		camera: [ { t: 620.6, from: [ 0, 1.5, 7.6 ], to: [ 0, 1.44, 0 ], fov: FOV } ],
-		parts: {
-			faltenrock: [
-				[ 620.6, { rise: 1, stance: .01, turnout: 3, step: .21, lift: .05, arms: SECOND } ],
-				{ path: [ [ 620.6, - .07, .06 ], [ 622.16, - .1, .06 ], [ 622.76, - .29, .08 ], [ 623.26, - .54, .1 ], [ 623.76, - .75, .1 ], [ 624.26, - .82, .1 ], [ 625.26, - .82, .1 ], [ 625.76, - .72, .1 ], [ 626.26, - .36, .1 ], [ 626.76, - .02, .1 ], [ 627.26, .32, .1 ], [ 627.76, .52, .1 ], [ 628.76, .53, .1 ], [ 629.16, .42, .1 ], [ 629.56, .24, .1 ] ] },
-				// The arms sink, a foot goes out along the floor, and one arm passes before her and over her head as she steps out of the hoop.
-				[ 621.51, 621.91, { arms: OPEN, Rfree: 1, Rtr: 17, Rts: 30, Rkr: 17, Rpoint: 58 } ],
-				[ 622.06, 622.31, { Rfree: 0 } ],
-				[ 622.01, 622.56, { R: BEFORE } ],
-				[ 622.26, 622.96, { L: BEFORE } ],
-				[ 622.61, 623.46, { R: CROWN, tilt: - 7, look: - 14 } ],
-				// Back again: a leg to the side, the arms open and change over.
-				[ 625.16, 625.46, { Lfree: 1, Ltr: 14, Lts: 8, Lkr: 34, Lpoint: 62 } ],
-				[ 625.46, 625.71, { Ltr: 34, Lkr: 32 } ],
-				[ 625.71, 625.91, { Lfree: 0 } ],
-				[ 625.31, 626.11, { arms: SECOND, tilt: 0, look: 0 } ],
-				[ 626.11, 626.76, { R: OPEN, L: { ur: 118, us: 14, fr: 132, fs: 10, hr: 138, hs: 10 } } ],
-				[ 626.66, 627.46, { R: BEFORE, L: CROWN, tilt: 7, look: 14 } ],
-				[ 628.76, 629.06, { Rfree: 1, Rtr: 14, Rts: 8, Rkr: 34, Rpoint: 62 } ],
-				[ 629.06, 629.36, { Rtr: 34, Rkr: 32 } ],
-				[ 629.01, 629.56, { arms: { ...SECOND, ur: 92, fr: 96, hr: 92 }, tilt: 0, look: 0 } ]
-			]
-		}
-	},
+	excerpt( ROSE_1, [ 620.6, 629.4 ] ),
+
 	{
 		id: 'rose-2', title: 'Rose 2 · Dancer in Green and Man in Green', set: 'cords', film: [ 705.4, 714.2 ],
 		camera: [ { t: 705.4, from: [ 0, 1.3, 11.3 ], to: [ 0, 1.23, 0 ], fov: FOV } ],

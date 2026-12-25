@@ -6,6 +6,7 @@ import { YELLOW_2 } from './dances/yellow-2.js';
 import { YELLOW_3 } from './dances/yellow-3.js';
 import { YELLOW_4 } from './dances/yellow-4.js';
 import { YELLOW_5 } from './dances/yellow-5.js';
+import { ROSE_1 } from './dances/rose-1.js';
 import { REEL } from './reel.js';
 
 export const PIECES = [
@@ -14,5 +15,6 @@ export const PIECES = [
 	{ id: 'yellow-2', title: 'Yellow 2, whole', file: 'yellow-2.json', passages: [ YELLOW_2 ] },
 	{ id: 'yellow-3', title: 'Yellow 3, whole', file: 'yellow-3.json', passages: [ YELLOW_3 ] },
 	{ id: 'yellow-4', title: 'Yellow 4, whole', file: 'yellow-4.json', passages: [ YELLOW_4 ] },
-	{ id: 'yellow-5', title: 'Yellow 5, whole', file: 'yellow-5.json', passages: [ YELLOW_5 ] }
+	{ id: 'yellow-5', title: 'Yellow 5, whole', file: 'yellow-5.json', passages: [ YELLOW_5 ] },
+	{ id: 'rose-1', title: 'Rose 1, whole', file: 'rose-1.json', passages: [ ROSE_1 ] }
 ];

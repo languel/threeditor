@@ -185,7 +185,7 @@ export const SETS = {
 	// Rose 1: a great white hoop, standing free.
 	hoop: {
 		sky: [ '#ffb4dc', '#e98fb8' ],
-		measure: { radius: 1.18, wire: .016, back: - .34 },
+		measure: { radius: 1.225, wire: .02, back: - .34 },
 		build( g, { radius, wire, back } ) {
 
 			seamless( g, [ '#d668a4', '#ee6cb4', '#fa80d0' ], { right: [ '#d8709c', '#f4709c', '#fb88c0' ], gain: 2.15 } );
