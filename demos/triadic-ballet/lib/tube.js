@@ -3,7 +3,7 @@
 
 import { BufferAttribute, BufferGeometry, Color, Mesh, Quaternion, Vector3 } from 'three';
 
-const a = new Vector3(), b = new Vector3(), centre = new Vector3(), tangent = new Vector3(), u = new Vector3(), v = new Vector3(), bend = new Vector3();
+const a = new Vector3(), b = new Vector3(), centre = new Vector3(), tangent = new Vector3(), u = new Vector3(), v = new Vector3(), bend = new Vector3(), first = new Vector3(), end = new Vector3();
 const turn = new Quaternion();
 
 export class Tube extends Mesh {
@@ -85,6 +85,8 @@ export class Tube extends Mesh {
 			u.set( 1, 0, 0 ).applyQuaternion( turn );
 			v.crossVectors( tangent, u ).normalize(); // forward
 			u.crossVectors( v, tangent ).normalize();
+			if ( i === 0 ) first.copy( tangent ).negate();
+			if ( i === rings ) end.copy( tangent );
 			for ( let j = 0; j <= sides; j ++, n ++ ) {
 
 				const angle = j / sides * Math.PI * 2, rx = radii[ n * 3 ] * Math.cos( angle ), rz = radii[ n * 3 + 1 ] * Math.sin( angle ) + radii[ n * 3 + 2 ];
@@ -110,7 +112,9 @@ export class Tube extends Mesh {
 			const up = ( i ? n - row : n ) * 3, down = ( i < rings ? n + row : n ) * 3, left = ( j ? n - 1 : n + sides - 1 ) * 3, right = ( j < sides ? n + 1 : n - sides + 1 ) * 3;
 			const ax = position[ down ] - position[ up ], ay = position[ down + 1 ] - position[ up + 1 ], az = position[ down + 2 ] - position[ up + 2 ];
 			const bx = position[ right ] - position[ left ], by = position[ right + 1 ] - position[ left + 1 ], bz = position[ right + 2 ] - position[ left + 2 ];
-			const x = by * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by * ax, l = Math.hypot( x, y, z ) || 1;
+			const x = by * az - bz * ay, y = bz * ax - bx * az, z = bx * ay - by * ax, l = Math.hypot( x, y, z );
+			// A closed end is a point: there the limb's own direction stands in.
+			if ( l < 1e-9 ) { ( i ? end : first ).toArray( normal, n * 3 ); continue; }
 			normal[ n * 3 ] = x / l;
 			normal[ n * 3 + 1 ] = y / l;
 			normal[ n * 3 + 2 ] = z / l;

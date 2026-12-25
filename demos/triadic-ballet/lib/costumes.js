@@ -4,21 +4,22 @@
 //
 //   { title, dance, performer, measure, figure( m ), build( costume, m ) }
 
-import { BoxGeometry, BufferAttribute, CapsuleGeometry, Color, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, Object3D, Quaternion, SphereGeometry, TorusGeometry, Vector3 } from 'three';
-import { bands, curve, picture, profile, sheet, tubeAlong } from './kit.js';
+import { BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, Object3D, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
+import { bands, domed, picture, profile, sheet, tubeAlong } from './kit.js';
 import { materials as M } from './materials.js';
 import { bar, carve, ellipsoid, join, mesh, mirror, smoothMin, sphere } from './sdf.js';
 import { swing } from './figure.js';
 
-const WOMAN = { height: 1.68 }, MAN = { height: 1.76, shoulders: .108, hips: .05 };
-const BLACK = '#16100f', TIGHTS = '#cfc4b4', CREAM = '#e6e0cf';
+const WOMAN = { height: 1.68 }, MAN = { height: 1.76, shoulders: .096, hips: .05 };
+// Black tricot is meant to vanish against the dark, so it has next to no edge light.
+const LEOTARD = { sheen: .08 }, BLACK = '#0c0809', TIGHTS = '#cfc4b4';
 const TAU = Math.PI * 2;
 const smoothMax = ( a, b, k ) => - smoothMin( - a, - b, k );
 
 // The body in a leotard, for the figures whose own outline is seen. Rows run from the neck down.
 const BODY = {
-	woman: [ [ 0, .05, .05 ], [ .05, .075, .058, .0 ], [ .12, .142, .075, .0 ], [ .2, .158, .092, .008 ], [ .36, .148, .112, .02 ], [ .5, .128, .096, .012 ], [ .6, .118, .088, .004 ], [ .72, .145, .1, - .004 ], [ .86, .166, .113, - .014 ], [ .96, .12, .095, - .008 ], [ 1, .03, .05 ] ],
-	man: [ [ 0, .056, .056 ], [ .05, .088, .064 ], [ .12, .162, .085 ], [ .2, .18, .102, .004 ], [ .36, .168, .115, .01 ], [ .5, .15, .102, .006 ], [ .6, .142, .096 ], [ .72, .15, .1, - .004 ], [ .86, .16, .11, - .012 ], [ .96, .115, .092, - .008 ], [ 1, .03, .05 ] ]
+	woman: [ [ 0, .05, .05 ], [ .035, .066, .056 ], [ .075, .125, .064 ], [ .11, .153, .074 ], [ .2, .155, .092, .008 ], [ .36, .148, .112, .02 ], [ .5, .128, .096, .012 ], [ .6, .118, .088, .004 ], [ .72, .145, .1, - .004 ], [ .86, .166, .113, - .014 ], [ .96, .12, .095, - .008 ], [ 1, .03, .05 ] ],
+	man: [ [ 0, .056, .056 ], [ .035, .078, .062 ], [ .075, .145, .072 ], [ .11, .172, .084 ], [ .2, .176, .102, .004 ], [ .36, .168, .115, .01 ], [ .5, .15, .102, .006 ], [ .6, .142, .096 ], [ .72, .15, .1, - .004 ], [ .86, .16, .11, - .012 ], [ .96, .115, .092, - .008 ], [ 1, .03, .05 ] ]
 };
 
 export const COSTUMES = {
@@ -27,9 +28,9 @@ export const COSTUMES = {
 
 	rundrock: {
 		title: 'Round Skirt', dance: 'Yellow 1 and 2', performer: 'woman',
-		measure: { skirt: .64, drop: .335, bodice: .142, waist: .113, brim: .12, sleeve: .06 },
+		measure: { skirt: .64, drop: .335, bodice: .142, waist: .113, brim: .148, sleeve: .06 },
 		figure: m => ( {
-			proportions: { ...WOMAN, shoulder: .805, shoulders: .092 }, pointe: true, hipShare: .85,
+			proportions: { ...WOMAN, shoulder: .8, shoulders: .092 }, pointe: true, hipShare: .85,
 			limits: { bend: [ - 8, 50 ], twist: [ - 25, 25 ], Lus: [ - 20, 115 ], Rus: [ - 20, 115 ] },
 			// The bodice and the skirt are one stiff piece: where the trunk goes, the skirt goes.
 			colliders: [
@@ -65,9 +66,10 @@ export const COSTUMES = {
 			c.ring( 'waist', m.skirt - .001, .011, M.lacquer( '#d9743a' ), [ 0, - m.drop - .004, 0 ], { sides: 160 } );
 			// The hat: a rolled yellow brim and a striped dome with a ball.
 			hat( c, { brim: m.brim } );
-			c.head();
-			c.arms( M.sleeve( '#e4ded0' ), { upper: m.sleeve, elbow: m.sleeve * .85, fore: m.sleeve * .8, wrist: .036, fillet: .075 } );
-			c.hands( 'mitten', M.cloth( '#e4ded0' ), undefined, 1.12 );
+			c.head( { paint: { skin: '#8d4a38', white: '#e6edec', brow: '#9aa09c', lips: '#8f7f7c', dark: true } } );
+			c.throat( M.sleeve( '#9a5642' ), .048, .6 );
+			c.arms( M.sleeve( '#d9dadd' ), { upper: m.sleeve, elbow: m.sleeve * .85, fore: m.sleeve * .8, wrist: .036, fillet: .075 } );
+			c.hands( 'mitten', M.cloth( '#d9dadd' ), undefined, 1.12 );
 			c.legs( M.sleeve( TIGHTS ) );
 			c.shoes( 'pointe', M.leather( '#7d6f86' ) );
 
@@ -76,7 +78,7 @@ export const COSTUMES = {
 
 	taucher: {
 		title: 'Diver', dance: 'Yellow 2', performer: 'man',
-		measure: { head: .26, shoulder: .29, fringe: .36, count: 46, girth: .3, hem: .15, rings: 7 },
+		measure: { head: .26, shoulder: .29, fringe: .36, count: 92, girth: .3, hem: .15, rings: 7 },
 		figure: m => ( { proportions: { ...MAN, height: 1.7, foot: .098 }, hipShare: .3, limits: { bend: [ - 5, 14 ], lean: [ - 6, 6 ], stance: [ .02, .08 ], reach: [ 0, 0 ] } } ),
 		build( c, m ) {
 
@@ -97,7 +99,7 @@ export const COSTUMES = {
 			c.turned( 'hips', outline, white );
 			c.turned( 'hips', [ [ m.hem - .012, to ], [ m.hem - .04, to + .012 ], [ .02, to + .02 ] ], dark );
 			fringe( c, m );
-			c.legs( M.sleeve( BLACK ), { start: .5 } );
+			c.legs( M.sleeve( BLACK, LEOTARD ), { start: .5 } );
 			c.shoes( 'shoe', M.leather( '#241d28' ) );
 
 		}
@@ -105,10 +107,13 @@ export const COSTUMES = {
 
 	kugelhaende: {
 		title: 'Ball Hands', dance: 'Yellow 4', performer: 'man',
-		measure: { ball: .22, head: .5, chest: .215, belt: .195, leg: .118 },
+		measure: { ball: .215, head: .5, chest: .212, belt: .2, leg: .118 },
 		figure: () => ( {
-			proportions: { ...MAN, height: 1.72, hips: .056, foreArm: .11 }, hipShare: .5,
-			limits: { bend: [ - 6, 12 ], lean: [ - 8, 8 ], twist: [ - 30, 30 ], nod: [ - 8, 8 ], tilt: [ - 8, 8 ], look: [ - 45, 45 ], stance: [ .045, .09 ], plie: [ 0, .1 ] }
+			proportions: { ...MAN, height: 1.72, hips: .056, shoulder: .8, shoulders: .085, upperArm: .1, foreArm: .1 }, hipShare: .5,
+			// The hands are inside the great balls, and it is these that meet the chest.
+			probes: [ [ 'wrist', 'wrist', 0, .216 ] ],
+			colliders: [ { joint: 'chest', outline: [ [ 0, .2 ], [ .1, .2 ], [ .175, .15 ], [ .212, .045 ], [ .197, - .055 ], [ .152, - .14 ], [ .15, - .235 ], [ 0, - .235 ] ] }, { joint: 'hips', outline: [ [ 0, .1 ], [ .2, .1 ], [ .252, .055 ], [ .2, .01 ], [ 0, .01 ] ] } ],
+			limits: { bend: [ - 6, 12 ], lean: [ - 8, 8 ], twist: [ - 30, 30 ], nod: [ - 8, 8 ], tilt: [ - 8, 8 ], look: [ - 45, 45 ], stance: [ .036, .06 ], plie: [ 0, .1 ] }
 		} ),
 		build( c, m ) {
 
@@ -125,10 +130,10 @@ export const COSTUMES = {
 			const thick = profile( [ [ 0, 1.03 ], [ .1, 1.08 ], [ .3, .97 ], [ .6, .76 ], [ .85, .57 ], [ 1, .5 ] ] );
 			for ( const side of [ 'L', 'R' ] ) c.tube( [ side + 'hip', side + 'knee', side + 'ankle' ], {
 				material: M.sleeve( '#ddd8d2' ), rings: 40, sides: 40, fillet: .16, start: - .02, end: .985,
-				shape: ( s, a ) => { const r = thick( s ) * m.leg, out = Math.cos( a ) * ( side === 'L' ? 1 : - 1 ); return [ out < 0 ? r * ( .47 + .02 * s ) : r * 1.02, r * 1.12 ]; }
+				shape: ( s, a ) => { const r = thick( s ) * m.leg, out = Math.cos( a ) * ( side === 'L' ? 1 : - 1 ); return [ out < 0 ? .092 - .05 * Math.min( 1, Math.max( 0, s ) ) : r * 1.02, r * 1.12 ]; }
 			} );
 			c.shoes( 'shoe', M.leather( '#e3dfd3' ) );
-			c.arms( M.sleeve( '#e9e6dc' ), { upper: .072, elbow: .066, fore: .06, wrist: .055, end: .8 } );
+			c.arms( M.sleeve( '#e9e6dc' ), { upper: .062, elbow: .056, fore: .05, wrist: .05, end: .8 } );
 			// A great ball for each hand, with three smaller ones growing out of it.
 			for ( const [ side, own, other ] of [ [ 'R', red, blue ], [ 'L', blue, red ] ] ) {
 
@@ -150,7 +155,7 @@ export const COSTUMES = {
 
 	becken: {
 		title: 'Dancer with Cymbals', dance: 'Rose 3', performer: 'man',
-		measure: { sleeve: .098, trouser: .108, tutu: .31, cymbal: .215 },
+		measure: { sleeve: .104, trouser: .108, tutu: .3, cymbal: .205 },
 		figure: () => ( {
 			proportions: MAN, hipShare: .3, limits: { bend: [ - 12, 20 ] },
 			colliders: [ { joint: 'hips', outline: [ [ 0, .13 ], [ .17, .12 ], [ .31, .03 ], [ .31, - .03 ], [ 0, - .07 ] ] }, { joint: 'chest', outline: [ [ 0, .16 ], [ .13, .15 ], [ .17, .05 ], [ .15, - .16 ], [ 0, - .16 ] ] } ]
@@ -160,6 +165,7 @@ export const COSTUMES = {
 			const mint = '#c3cfb0', soft = M.sleeve( mint );
 			c.head( { paint: { brow: '#120d0d' } } );
 			hood( c, '#1a1216', { cheeks: true } );
+			c.throat( M.sleeve( '#b98d78' ), .056, .6 );
 			// A flat cap with a coil of coloured rolls.
 			const cap = new Group(), plum = M.lacquer( '#3c1626' );
 			const dish = new Mesh( new SphereGeometry( .178, 64, 40 ), plum );
@@ -176,14 +182,14 @@ export const COSTUMES = {
 			rolls( c, { joint: 'chest', from: .15, to: - .175, colours: stripes, across: y => profile( [ [ 0, .09 ], [ .16, .155 ], [ .45, .165 ], [ 1, .13 ] ] )( y ), deep: .74 } );
 			c.turned( 'chest', [ [ .045, .2 ], [ .06, .165 ], [ .12, .14 ], [ .13, 0 ], [ .11, - .17 ], [ .12, - .2 ] ], M.cloth( '#caa04a' ), { scale: [ 1, 1, .76 ] } );
 			// The black shield round the hips.
-			c.turned( 'hips', [ [ .1, .13 ], [ .15, .125 ], [ .23, .085 ], [ m.tutu * .97, .028 ], [ m.tutu, 0 ], [ m.tutu * .95, - .026 ], [ .2, - .045 ], [ .08, - .055 ] ], M.lacquer( '#1d1430' ) );
+			c.turned( 'hips', [ [ .1, .135 ], [ .15, .13 ], [ .225, .105 ], [ m.tutu * .95, .05 ], [ m.tutu, .01 ], [ m.tutu * .96, - .032 ], [ .24, - .058 ], [ .08, - .066 ] ], M.lacquer( '#1d1430' ) );
 			puffed( c, soft, m );
 			c.hands( 'fist', M.skin( { color: new Color( '#e9e2d3' ) } ), undefined, 1.02 );
 			c.shoes( 'shoe', M.leather( '#6a72b4' ), M.leather( '#c43a28' ) );
 			c.cymbals = [ 'L', 'R' ].map( side => {
 
 				const plate = new Mesh( new SphereGeometry( 1, 4, 4 ), null );
-				plate.geometry = c.turned( side + 'wrist', [ [ 0, .052 ], [ .028, .049 ], [ .062, .026 ], [ .085, .012 ], [ m.cymbal, 0, 1 ], [ m.cymbal, - .006, 1 ], [ .085, .005 ], [ .02, .03 ], [ 0, .03 ] ], M.painted( '#c9dcb6' ), { sides: 96 } ).geometry;
+				plate.geometry = c.turned( side + 'wrist', [ [ 0, .052 ], [ .028, .049 ], [ .062, .026 ], [ .085, .012 ], [ m.cymbal, 0, 1 ], [ m.cymbal, - .006, 1 ], [ .085, .005 ], [ .02, .03 ], [ 0, .03 ] ], M.painted( '#b9d6aa' ), { sides: 96 } ).geometry;
 				const hand = c.figure.joints[ side + 'wrist' ], own = hand.children.at( - 1 ), s = side === 'L' ? 1 : - 1;
 				// Held by its boss, flat against the fist: the plate faces the palm.
 				own.rotation.set( - Math.PI / 2, 0, 0 );
@@ -207,13 +213,14 @@ export const COSTUMES = {
 
 			c.head( { paint: { brow: '#1d1413', lips: '#93564c' } } );
 			hood( c, '#19120f', { cheeks: true } );
+			c.throat( M.sleeve( '#b98d78' ), .056, .6 );
 			// A tall padded cone.
 			c.turned( 'head', [ [ .112, .098 ], [ .122, .112 ], [ .12, .15 ], [ .106, .21 ], [ .078, .29 ], [ .043, .36 ], [ .018, .385 ], [ 0, .39 ] ], M.cloth( '#d5dbc6' ), { at: [ 0, 0, - .012 ] } ).rotation.x = - .1;
 			c.turned( 'chest', [ [ .062, .205 ], [ .07, .18 ], [ .12, .155 ], [ m.vest, .1 ], [ m.vest * 1.02, 0 ], [ m.vest * 1.12, - .16 ], [ m.vest * 1.2, - .235 ] ], M.leather( '#2a1d1d', { clearcoat: .25, clearcoatRoughness: .45 } ), { scale: [ 1, 1, .84 ] } );
 			c.ring( 'hips', m.belt, .058, M.cloth( '#dfe0cc' ), [ 0, .068, 0 ], { flat: .92 } );
 			c.turned( 'hips', [ [ .19, .06 ], [ .185, 0 ], [ .15, - .07 ], [ .06, - .11 ], [ 0, - .115 ] ], M.cloth( '#8b8fc0' ) );
 			const colours = [ '#8d90c4', '#d8d6b6', '#a7a67e', '#dd7a2d', '#e6b33e', '#dcd9ba', '#d8662c', '#e3a937', '#cfcba6' ];
-			sausage( c, [ 'shoulder', 'elbow', 'wrist' ], { rows: 15, colours, start: - .08, end: .97, tube: .3, shape: profile( [ [ - .1, m.sleeve * .8 ], [ .04, m.sleeve ], [ .3, m.sleeve * 1.02 ], [ .55, m.sleeve * .88 ], [ .8, m.sleeve * .66 ], [ 1, m.sleeve * .45 ] ] ) } );
+			sausage( c, [ 'shoulder', 'elbow', 'wrist' ], { rows: 14, colours, start: - .15, end: .97, tube: .3, shape: profile( [ [ - .15, 0 ], [ - .125, m.sleeve * .55 ], [ - .07, m.sleeve * .88 ], [ .04, m.sleeve ], [ .3, m.sleeve * 1.02 ], [ .55, m.sleeve * .88 ], [ .8, m.sleeve * .66 ], [ 1, m.sleeve * .45 ] ] ) } );
 			sausage( c, [ 'hip', 'knee', 'ankle' ], { rows: 21, colours, start: .0, end: .97, tube: .2, shape: profile( [ [ 0, m.trouser * 1.02 ], [ .2, m.trouser ], [ .5, m.trouser * .8 ], [ .8, m.trouser * .66 ], [ 1, m.trouser * .5 ] ] ) } );
 			c.hands( 'fist', M.skin( { color: new Color( '#e9e2d3' ) } ) );
 			c.shoes( 'shoe', M.leather( '#6a72b4' ), M.leather( '#c43a28' ) );
@@ -221,10 +228,10 @@ export const COSTUMES = {
 			for ( const side of [ 'L', 'R' ] ) {
 
 				const club = new Group();
-				const stick = new Mesh( new CylinderGeometry( .0115, .0085, .5, 20 ), orange );
+				const stick = new Mesh( new CylinderGeometry( .0165, .0095, .5, 24 ), orange );
 				club.add( stick );
-				for ( const [ r, y ] of [ [ .031, .27 ], [ .015, - .255 ] ] ) { const b = new Mesh( new SphereGeometry( r, 32, 24 ), orange ); b.position.y = y; club.add( b ); }
-				const ferrule = new Mesh( new CylinderGeometry( .017, .013, .03, 20 ), orange );
+				for ( const [ r, y ] of [ [ .041, .275 ], [ .0195, - .258 ] ] ) { const b = new Mesh( new SphereGeometry( r, 32, 24 ), orange ); b.position.y = y; club.add( b ); }
+				const ferrule = new Mesh( new CylinderGeometry( .025, .02, .03, 24 ), orange );
 				ferrule.position.y = .235;
 				club.add( ferrule );
 				// Through the fist, across the palm.
@@ -239,28 +246,29 @@ export const COSTUMES = {
 
 	kugelkleid: {
 		title: 'Ball Dress', dance: 'Rose 3', performer: 'woman',
-		measure: { skirt: .33, drop: .31, balls: .068, sleeve: .05 },
+		measure: { skirt: .44, drop: .36, balls: .092, sleeve: .05 },
 		figure: m => ( {
 			proportions: WOMAN, hipShare: .4, limits: { bend: [ - 8, 25 ] },
-			colliders: [ { joint: 'hips', outline: [ [ 0, .13 ], [ .15, .13 ], [ .25, .06 ], [ .33, - .03 ], [ .42, - .13 ], [ .42, - .2 ], [ 0, - .2 ] ] }, { joint: 'chest', outline: [ [ 0, .17 ], [ .12, .16 ], [ .15, .05 ], [ .115, - .14 ], [ 0, - .16 ] ] } ]
+			colliders: [ { joint: 'hips', outline: [ [ 0, .13 ], [ .15, .13 ], [ .29, .08 ], [ .43, - .08 ], [ .545, - .25 ], [ .545, - .3 ], [ 0, - .3 ] ] }, { joint: 'chest', outline: [ [ 0, .17 ], [ .12, .16 ], [ .15, .05 ], [ .115, - .14 ], [ 0, - .16 ] ] } ]
 		} ),
 		build( c, m ) {
 
 			const red = '#d9401f', knit = M.sleeve( '#cf4a20' );
 			c.head( { paint: { lips: '#a3473d' } } );
+			c.throat( M.sleeve( '#b98d78' ), .049, .55 );
 			c.turned( 'chest', [ [ .06, .195 ], [ .075, .175 ], [ .125, .15 ], [ .152, .06 ], [ .14, - .03 ], [ .113, - .13 ], [ .118, - .19 ] ], M.painted( red, { roughness: .42 } ), { scale: [ 1, 1, .78 ], detail: 12 } );
-			c.arms( knit, { upper: m.sleeve, elbow: .038, fore: .035, wrist: .025 } );
+			c.arms( knit, { yoke: true, upper: m.sleeve, elbow: .038, fore: .035, wrist: .025 } );
 			c.hands( 'flat', M.skin( { color: new Color( '#eee7d8' ) } ), undefined, .96 );
 			// The skirt is a white cone that carries three rows of balls.
-			c.turned( 'hips', [ [ .115, .135 ], [ .16, .1 ], [ .25, - .04 ], [ m.skirt, - .19 ], [ m.skirt + .012, - .222, 1 ], [ m.skirt - .01, - .225 ], [ .2, - .03 ] ], M.cloth( '#e4ddca' ) );
+			c.turned( 'hips', [ [ .115, .135 ], [ .16, .1 ], [ m.skirt * .62, - .08 ], [ m.skirt * .97, - m.drop + .04 ], [ m.skirt, - m.drop, 1 ], [ m.skirt - .012, - m.drop ], [ m.skirt * .6, - .09 ], [ .14, .08 ] ], M.cloth( '#e4ddca' ) );
 			const paints = { r: '#d73a1c', b: '#6f8ed6', u: '#2f49ae', y: '#e6c22c' }, sets = {}, base = new Object3D();
-			[ [ 9, .19, .062, 'rbybrbyur' ], [ 12, .272, - .05, 'burbrubrbury' ], [ 15, .352, - .168, 'ybryburybryubry' ] ].forEach( ( [ n, r, y, order ], row ) => {
+			[ [ 7, .195, .055, 'rbybrbu' ], [ 11, .335, - .095, 'burbrubryub' ], [ 14, .452, - .26, 'ybryburybryubr' ] ].forEach( ( [ n, r, y, order ], row ) => {
 
 				for ( let i = 0; i < n; i ++ ) {
 
 					const a = ( i + row * .5 ) / n * TAU;
 					base.position.set( Math.sin( a ) * r, y, Math.cos( a ) * r );
-					base.scale.setScalar( m.balls * ( .92 + row * .05 ) );
+					base.scale.setScalar( m.balls * ( .9 + row * .05 ) );
 					base.updateMatrix();
 					( sets[ order[ i % order.length ] ] ??= [] ).push( base.matrix.clone() );
 
@@ -270,12 +278,12 @@ export const COSTUMES = {
 			many( c, 'hips', sets, paints );
 			// The cap: balls of several sizes packed over a skull.
 			const cap = {}, golden = Math.PI * ( 3 - Math.sqrt( 5 ) ), order = 'ryboryyrbo';
-			for ( let i = 0, k = 0; i < 150; i ++ ) {
+			for ( let i = 0, k = 0; i < 118; i ++ ) {
 
-				const y = 1 - ( i + .5 ) / 150 * 2, ring = Math.sqrt( 1 - y * y ), a = i * golden, x = Math.cos( a ) * ring, z = Math.sin( a ) * ring;
+				const y = 1 - ( i + .5 ) / 118 * 2, ring = Math.sqrt( 1 - y * y ), a = i * golden, x = Math.cos( a ) * ring, z = Math.sin( a ) * ring;
 				if ( z > .5 && y < .62 || y < - .72 ) continue; // the face and the neck are free
-				const s = [ .0205, .0165, .0185, .014 ][ ( i * 7 ) % 4 ];
-				base.position.set( x * .108, .106 + y * .122, - .012 + z * .116 );
+				const s = [ .024, .0185, .0215, .0155 ][ ( i * 7 ) % 4 ];
+				base.position.set( x * .115, .112 + y * .122, - .02 + z * .118 );
 				base.scale.setScalar( s );
 				base.updateMatrix();
 				( cap[ order[ k ++ % order.length ] ] ??= [] ).push( base.matrix.clone() );
@@ -295,7 +303,7 @@ export const COSTUMES = {
 
 	spirale: {
 		title: 'Spiral', dance: 'Black 1', performer: 'woman',
-		measure: { turns: 3, top: .2, hem: .5, drop: .46, rim: .0095, cuff: .066 },
+		measure: { turns: 3, top: .2, hem: .46, drop: .44, rim: .0095, cuff: .066 },
 		figure: () => ( {
 			proportions: WOMAN, pointe: true, hipShare: .8, limits: { bend: [ - 8, 14 ] },
 			colliders: [ { joint: 'hips', outline: [ [ 0, .16 ], [ .13, .16 ], [ .21, .1 ], [ .33, .0 ], [ .45, - .13 ], [ .5, - .26 ], [ .5, - .32 ], [ 0, - .32 ] ] }, { joint: 'chest', outline: [ [ 0, .16 ], [ .12, .15 ], [ .15, .04 ], [ .12, - .14 ], [ 0, - .16 ] ] } ]
@@ -306,17 +314,19 @@ export const COSTUMES = {
 			c.head( { paint: { closed: true, white: '#efe9d9', lips: '#b0806d' }, skin: '#e2cfae' } );
 			// A bald cap, and a crest of balls that grows from one ear over the head to the other shoulder.
 			hood( c, '#e6d9b4', {} );
-			const crest = [ .0085, .0095, .0108, .0122, .0138, .0156, .0176, .0198, .0222, .0248, .0276, .0306, .0338 ];
-			let a = - 2.02;
+			const crest = [ .0068, .0076, .0088, .0102, .0122, .0145, .0168, .019, .0218, .0244, .0262, .0285, .0325, .037 ];
+			let a = - 2.0;
 			crest.forEach( ( r, i ) => {
 
-				const next = crest[ i + 1 ] ?? r, reach = 1 + Math.max( 0, a - 1.5 ) * .24;
-				c.ball( 'head', r, white, [ Math.sin( a ) * ( .082 + r ) * reach, .112 + Math.cos( a ) * ( .1 + r ), .0 - Math.max( 0, a - 1.2 ) * .012 ], 36 );
-				a += ( r + next ) * 1.0 / ( .094 + r );
+				// Round the skull as long as there is one, then down past the ear beside the neck.
+				const next = crest[ i + 1 ] ?? r, below = Math.max( 0, a - 1.75 ), reach = 1 + below * .1;
+				c.ball( 'head', r, white, [ Math.sin( Math.min( a, 1.75 + below * .5 ) ) * ( .08 + r ) * reach, .112 + Math.cos( a ) * ( .098 + r ) - below * .035, .004 - below * .02 ], 36 );
+				a += ( r + next ) / ( .094 + r );
 
 			} );
-			c.trunk( black, { rows: BODY.woman, end: .72 } );
-			c.arms( black, { upper: .046, elbow: .04, fore: .038, wrist: .036, end: .62 } );
+			c.throat( M.sleeve( '#e2cfae' ), .046, .62 );
+			c.trunk( black, { rows: BODY.woman, start: .055, end: 1 } );
+			c.arms( black, { yoke: true, upper: .046, elbow: .04, fore: .038, wrist: .036, end: .62 } );
 			// Cone cuffs of blue metal with white rolled edges.
 			for ( const side of [ 'L', 'R' ] ) {
 
@@ -327,17 +337,18 @@ export const COSTUMES = {
 			}
 			c.hands( 'flat', M.cloth( '#eadfbf' ) );
 			// One strip winds three times round a stepped cone and widens as it falls.
-			const T = m.turns * TAU, y = t => .13 - m.drop * t, outer = t => m.top + ( m.hem - m.top ) * t ** .85, inner = t => .118 + .2 * t;
+			const T = m.turns * TAU, y = t => .13 - m.drop * t, inner = t => .118 + .18 * t, ease = t => Math.min( 1, t * 9, ( 1 - t ) * 14 );
+			const outer = t => inner( t ) + ( m.top + ( m.hem - m.top ) * t ** .85 - inner( t ) ) * Math.sin( ease( t ) * Math.PI / 2 );
 			const at = ( r, t ) => [ Math.sin( t * T ) * r, y( t ), Math.cos( t * T ) * r ];
-			const strip = new Mesh( sheet( ( u, t ) => { const p = at( inner( t ) + ( outer( t ) - inner( t ) ) * u, t ); p[ 1 ] -= u * .018; return p; }, 6, 260 ), M.metal( '#8ba3cf', { roughness: .42 } ) );
-			const wall = new Mesh( sheet( ( u, t ) => { const lower = Math.min( 1.33, t + u / m.turns ), r = inner( t ) + ( inner( Math.min( 1, lower ) ) - inner( t ) ) * u * .82; return [ Math.sin( t * T ) * r, y( t ) - ( u ) * m.drop / m.turns, Math.cos( t * T ) * r ]; }, 8, 260 ), M.lacquer( '#1c1516', { roughness: .3 } ) );
+			const strip = new Mesh( sheet( ( u, t ) => { const p = at( inner( t ) + ( outer( t ) - inner( t ) ) * u, t ); p[ 1 ] -= u * .018; return p; }, 6, 300 ), M.metal( '#9db4dc', { roughness: .42, metalness: .75 } ) );
+			// Between two turns stands a black cone that flares towards the lower one, and never hangs below the last.
+			const wall = new Mesh( sheet( ( u, t ) => { const low = Math.min( 1, t + 1 / m.turns ), r = inner( t ) * .96 + ( inner( low ) * .985 - inner( t ) * .96 ) * u ** 1.6; return [ Math.sin( t * T ) * r, y( t ) + ( y( low ) - y( t ) ) * u, Math.cos( t * T ) * r ]; }, 10, 300 ), M.lacquer( '#1c1516', { roughness: .3 } ) );
 			const line = f => Array.from( { length: 181 }, ( _, i ) => at( f( i / 180 ), i / 180 ) );
 			const edge = new Mesh( tubeAlong( line( outer ).map( p => [ p[ 0 ], p[ 1 ] - .018, p[ 2 ] ] ), m.rim, { segments: 420 } ), white );
 			const g = new Group();
 			g.add( strip, wall, edge );
 			for ( const p of [ line( outer )[ 0 ], line( outer ).at( - 1 ) ] ) { const end = new Mesh( new SphereGeometry( m.rim, 16, 12 ), white ); end.position.set( p[ 0 ], p[ 1 ] - .018, p[ 2 ] ); g.add( end ); }
 			c.on( 'hips', g );
-			c.turned( 'hips', [ [ .118, .17 ], [ .124, .13 ], [ .14, .1 ] ], M.cloth( '#181113' ) );
 			c.legs( black );
 			c.shoes( 'pointe', M.leather( '#1b1416' ) );
 
@@ -346,13 +357,13 @@ export const COSTUMES = {
 
 	scheibe: {
 		title: 'Disk Dancer', dance: 'Black 2', performer: 'man',
-		measure: { disk: .575, front: '#e0662c', back: '#7a5fae', height: 1.33 },
+		measure: { disk: .55, front: '#e8743a', back: '#9a80c4', height: 1.31 },
 		figure: () => ( { proportions: { ...MAN, hips: .052 }, hipShare: .5, limits: { bend: [ - 4, 6 ], lean: [ - 6, 6 ], nod: [ - 4, 4 ], tilt: [ - 4, 4 ], look: [ - 6, 6 ], twist: [ - 10, 10 ] } } ),
 		build( c, m ) {
 
-			const black = M.sleeve( '#130d0e' ), silver = M.metal( '#c9c8bd', { roughness: .3 } );
+			const black = M.sleeve( BLACK, LEOTARD ), silver = M.metal( '#e2e1d8', { roughness: .3 } );
 			c.trunk( black, { rows: BODY.man } );
-			c.arms( black, { upper: .05, elbow: .041, fore: .04, wrist: .028 } );
+			c.arms( black, { yoke: true, upper: .05, elbow: .041, fore: .04, wrist: .028 } );
 			c.legs( black, { thigh: .084, knee: .056, calf: .058 } );
 			c.shoes( 'shoe', M.leather( '#150f10' ) );
 			ironMask( c, silver );
@@ -370,17 +381,17 @@ export const COSTUMES = {
 
 	drahtfigur: {
 		title: 'Wire Figure', dance: 'Black 3', performer: 'woman',
-		measure: { hoops: 30, hoop: .215, wire: .0042, hair: 17, curl: .105 },
+		measure: { hoops: 36, hoop: .205, wire: .0042, hair: 23, curl: .11 },
 		figure: () => ( { proportions: WOMAN, pointe: true, hipShare: .4, limits: { bend: [ - 10, 20 ], nod: [ - 15, 15 ] },
 			// Wire gives way, so the arms keep only to the outside of its thickest part.
 			colliders: [ { joint: 'waist', outline: [ [ 0, .1 ], [ .13, .1 ], [ .24, .15 ], [ .32, .1 ], [ .34, 0 ], [ 0, 0 ] ] } ] } ),
 		build( c, m ) {
 
-			const black = M.sleeve( '#130d10' ), wire = M.wire( '#cfcbb8' );
+			const black = M.sleeve( BLACK, LEOTARD ), wire = M.wire( '#efeadb' );
 			c.trunk( black, { rows: BODY.woman } );
-			c.arms( black );
+			c.arms( black, { yoke: true } );
 			c.legs( black );
-			hood( c, '#130d10', {} );
+			hood( c, BLACK, {} );
 			eggMask( c );
 			c.hands( 'flat', M.cloth( '#ece6d2' ) );
 			c.shoes( 'pointe', M.leather( '#17100f' ) );
@@ -400,13 +411,13 @@ export const COSTUMES = {
 		figure: () => ( { proportions: { ...MAN, height: 1.72 }, hipShare: .5, limits: { bend: [ - 5, 8 ], lean: [ - 6, 6 ], nod: [ - 8, 12 ], tilt: [ - 6, 6 ], stance: [ .03, .12 ] } } ),
 		build( c, m ) {
 
-			const gold = M.metal( '#d9a02c', { roughness: .34 } ), cord = M.cloth( '#cfc8b2' );
+			const gold = M.metal( '#f3bd4c', { roughness: .3 } ), cord = M.cloth( '#cfc8b2' );
 			// The arms are inside: the dancer has none to show.
-			c.turned( 'chest', [ [ 0, m.high ], [ .1, m.high * .965 ], [ .22, m.high * .8 ], [ .315, m.high * .46 ], [ m.ball, 0 ], [ .315, - m.high * .46 ], [ .22, - m.high * .8 ], [ .1, - m.high * .965 ], [ 0, - m.high ] ], gold, { sides: 128, detail: 12, at: [ 0, - .005, 0 ] } );
+			c.turned( 'chest', [ [ 0, m.high ], [ .1, m.high * .965 ], [ .22, m.high * .8 ], [ .315, m.high * .46 ], [ m.ball, 0 ], [ .315, - m.high * .46 ], [ .22, - m.high * .8 ], [ .1, - m.high * .965 ], [ 0, - m.high ] ], gold, { sides: 128, detail: 12, at: [ 0, - .03, 0 ] } );
 			// The brim under it, a flat cone.
 			c.turned( 'waist', [ [ .06, .03 ], [ .2, - .015 ], [ m.brim, - .092, 1 ], [ m.brim, - .098, 1 ], [ .2, - .03 ], [ .05, .0 ] ], gold, { sides: 128 } );
 			// The collar turns up like a dish.
-			c.turned( 'neck', [ [ .055, .0 ], [ .1, .018 ], [ .185, .062, 1 ], [ .184, .056, 1 ], [ .1, .01 ], [ .055, - .012 ] ], gold, { at: [ 0, .025, .008 ] } );
+			c.turned( 'neck', [ [ .055, .0 ], [ .1, .018 ], [ .185, .062, 1 ], [ .184, .056, 1 ], [ .1, .01 ], [ .055, - .012 ] ], gold, { at: [ 0, - .012, .008 ] } );
 			quietMask( c, gold );
 			cords( c, m, cord );
 			// Under the cords: dark trousers with pale stripes and puffed knees.
@@ -419,36 +430,36 @@ export const COSTUMES = {
 
 	abstrakter: {
 		title: 'The Abstract One', dance: 'Black 4', performer: 'man',
-		measure: { leg: .155, chest: .165, bell: .13, club: .5 },
+		measure: { leg: .182, chest: .188, bell: .148, club: .46, head: 1.16 },
 		figure: () => ( {
-			proportions: { ...MAN, height: 1.78 }, hipShare: .4, limits: { bend: [ - 6, 8 ], look: [ - 30, 30 ], stance: [ .06, .2 ] },
+			proportions: { ...MAN, height: 1.78 }, hipShare: .4, pointe: true, limits: { bend: [ - 6, 8 ], look: [ - 30, 30 ], stance: [ .06, .2 ] },
 			colliders: [ { joint: 'chest', outline: [ [ 0, .16 ], [ .1, .14 ], [ .165, 0 ], [ .1, - .13 ], [ 0, - .16 ] ] } ]
 		} ),
 		build( c, m ) {
 
-			const black = M.sleeve( '#100c0d' ), silver = M.metal( '#b9bac0', { roughness: .38 } ), white = '#e7e0c4';
-			splitHead( c );
+			const black = M.sleeve( BLACK, LEOTARD ), silver = M.metal( '#dcdde2', { roughness: .4 } ), white = '#e7e0c4';
+			splitHead( c, m.head );
+			c.throat( M.sleeve( BLACK, LEOTARD ), .05, .6 );
 			c.trunk( black, { rows: BODY.man } );
-			c.arms( black, { upper: .05, elbow: .042, fore: .04, wrist: .03 } );
+			c.arms( black, { yoke: true, upper: .05, elbow: .042, fore: .04, wrist: .03 } );
 			// The chest is half a silver ball; the neck a silver ring.
-			c.turned( 'chest', [ [ .05, .17 ], [ .11, .145 ], [ m.chest, .04 ], [ m.chest * .97, - .05 ], [ .11, - .135 ], [ .0, - .17 ] ], silver, { sides: 96, scale: [ 1, 1, .96 ] } );
+			c.turned( 'chest', [ [ .06, .168 ], [ .1, .16 ], [ m.chest * .9, .11 ], [ m.chest, .02 ], [ m.chest * .9, - .075 ], [ .12, - .135 ], [ .0, - .16 ] ], silver, { sides: 96, scale: [ 1, 1, .84 ] } );
 			c.turned( 'neck', [ [ .068, .035, 1 ], [ .068, .075, 1 ], [ .06, .08 ] ], silver, { at: [ 0, 0, .006 ] } );
 			// The right leg: one white padded form from the hip to the point of the toe, buttoned down the outside in red.
-			const leg = profile( [ [ - .06, .62 ], [ .02, .86 ], [ .16, 1 ], [ .36, .9 ], [ .6, .64 ], [ .85, .35 ], [ 1, .22 ] ] );
-			c.tube( [ 'Rhip', 'Rknee', 'Rankle' ], { material: M.sleeve( white ), start: - .06, end: 1, rings: 56, sides: 40, fillet: .2, shape: ( s, a ) => { const r = leg( s ) * m.leg, inner = Math.max( 0, Math.cos( a ) ); return [ r * ( .92 - inner * .3 ), r * .95 ]; } } );
-			buttons( c, [ 'hip', 'knee', 'ankle' ], { count: 12, radius: .019, from: .0, to: .9, only: 'R', flat: .55, material: M.lacquer( '#b3361f' ), out: s => leg( s ) * m.leg * .9 } );
-			c.on( 'Rankle', new Mesh( new CapsuleGeometry( .02, .1, 8, 20 ), M.leather( '#15100f' ) ), 0, - .04, .1 ).rotation.x = Math.PI / 2 - .2;
+			const leg = profile( [ [ 0, .9 ], [ .12, 1 ], [ .3, .94 ], [ .55, .68 ], [ .8, .4 ], [ 1, .2 ] ] );
+			c.tube( [ 'Rhip', 'Rknee', 'Rankle' ], { material: M.sleeve( white ), start: - .14, end: 1, rings: 64, sides: 40, fillet: .2, dome: true, shape: ( s, a ) => { const r = domed( leg, s, - .14 ) * m.leg, inner = Math.max( 0, Math.cos( a ) ); return [ r * ( .92 - inner * .42 * Math.max( 0, 1 - s ) ), r * .88 ]; } } );
+			buttons( c, [ 'hip', 'knee', 'ankle' ], { count: 12, radius: .019, from: .0, to: .9, only: 'R', flat: .55, material: M.lacquer( '#b3361f' ), out: s => leg( s ) * m.leg * .915 } );
 			// The left leg: a grey padded thigh, the rest in black, so that it is lost against the dark.
-			const thigh = profile( [ [ - .02, .7 ], [ .1, 1 ], [ .3, .96 ], [ .5, .66 ], [ .58, .3 ] ] );
-			c.tube( [ 'Lhip', 'Lknee', 'Lankle' ], { material: M.sleeve( '#4a4543' ), start: - .02, end: .58, rings: 36, fillet: .12, shape: s => thigh( s ) * .112 } );
+			const thigh = profile( [ [ 0, .88 ], [ .12, 1 ], [ .3, .94 ], [ .48, .7 ], [ .56, .42 ], [ .6, .05 ] ] );
+			c.tube( [ 'Lhip', 'Lknee', 'Lankle' ], { material: M.sleeve( '#4a4543' ), start: - .12, end: .6, rings: 44, fillet: .12, dome: true, shape: ( s, a ) => { const r = domed( thigh, s, - .12 ) * .132, inner = Math.max( 0, - Math.cos( a ) ); return [ r * ( 1 - inner * .32 ), r ]; } } );
 			c.tube( [ 'Lhip', 'Lknee', 'Lankle' ], { material: black, start: .4, end: .99, rings: 30, shape: profile( [ [ .4, .07 ], [ .57, .05 ], [ .7, .055 ], [ 1, .034 ] ] ) } );
-			c.shoes( 'shoe', M.leather( '#15100f' ) )[ 1 ].visible = false;
+			c.shoes( 'pointe', M.leather( '#15100f' ) );
 			// The right arm: a bell with a dagger for a clapper.
-			c.turned( 'Rwrist', [ [ 0, .1 ], [ .03, .094 ], [ .052, .06 ], [ .056, 0 ], [ .07, - .09 ], [ .1, - .155 ], [ m.bell, - .185, 1 ], [ m.bell - .004, - .189, 1 ], [ .094, - .155 ], [ .06, - .08 ], [ .04, .04 ] ], silver );
-			c.turned( 'Rwrist', [ [ 0, - .36 ], [ .008, - .34 ], [ .017, - .27 ], [ .0165, - .2 ], [ .012, - .05 ] ], M.metal( '#8f8a86', { roughness: .3 } ), { sides: 32 } );
+			c.turned( 'Rwrist', [ [ 0, .1 ], [ .03, .094 ], [ .052, .06 ], [ .056, 0 ], [ .07, - .1 ], [ .1, - .18 ], [ m.bell, - .222, 1 ], [ m.bell - .004, - .226, 1 ], [ .094, - .18 ], [ .06, - .09 ], [ .04, .04 ] ], silver );
+			c.turned( 'Rwrist', [ [ 0, - .4 ], [ .008, - .38 ], [ .017, - .31 ], [ .0165, - .23 ], [ .012, - .05 ] ], M.metal( '#8f8a86', { roughness: .3 } ), { sides: 32 } );
 			// The left arm: a padded silver club, and a second one standing in the hand.
-			c.turned( 'Lelbow', [ [ 0, .07 ], [ .03, .06 ], [ .052, .0 ], [ .056, - .08 ], [ .044, - .2 ], [ .036, - .28 ], [ .03, - .3 ], [ 0, - .31 ] ], silver );
-			c.turned( 'Lwrist', [ [ 0, - m.club ], [ .024, - m.club + .012 ], [ .041, - m.club + .06 ], [ .036, - m.club + .16 ], [ .021, - .14 ], [ .014, - .05 ], [ .012, 0 ] ], silver, { sides: 48 } );
+			c.turned( 'Lelbow', [ [ 0, .1 ], [ .035, .09 ], [ .068, .03 ], [ .076, - .05 ], [ .066, - .16 ], [ .05, - .25 ], [ .034, - .3 ], [ 0, - .315 ] ], silver );
+			c.turned( 'Lwrist', [ [ 0, - m.club ], [ .024, - m.club + .012 ], [ .046, - m.club + .06 ], [ .04, - m.club + .16 ], [ .021, - .14 ], [ .014, - .05 ], [ .012, 0 ] ], silver, { sides: 48 } );
 
 		}
 	}
@@ -492,35 +503,38 @@ function many( c, joint, sets, paints, detail = 40 ) {
 }
 
 // Close-fitting cloth over the back of the head; with cheeks, down to the jaw.
-function hood( c, colour, { cheeks = false, neck = true } ) {
+function hood( c, colour, { cheeks = false, neck = true, open = 1 } ) {
 
 	const skull = join( .03, ellipsoid( 0, .122, - .008, .0785, .0935, .0965 ), ellipsoid( 0, .062, - .012, .0715, .07, .07 ), ...( neck ? [ bar( [ 0, .02, - .03 ], [ 0, - .062, - .038 ], .052, .055 ) ] : [] ) );
-	const face = cheeks ? ellipsoid( 0, .066, .1, .058, .094, .085 ) : ellipsoid( 0, .066, .095, .0665, .1, .092 );
-	c.on( 'head', new Mesh( mesh( carve( .006, skull, face ), [ - .1, - .13, - .13, .1, .24, .12 ], .0036 ), M.cloth( colour ) ) );
+	const face = cheeks ? ellipsoid( 0, .066, .1, .058, .094, .085 ) : ellipsoid( 0, .066, .095, .0665 * open, .1, .092 );
+	c.on( 'head', new Mesh( mesh( carve( .006, skull, face ), [ - .1, - .13, - .13, .1, .24, .12 ], .0036 ), M.cloth( colour, colour === BLACK ? LEOTARD : {} ) ) );
 
 }
 
 function hat( c, { brim } ) {
 
-	const yellow = M.lacquer( '#ecc23c' ), dome = bands( [ [ .1, '#d9a83a' ], [ .3, '#b63c2e' ], [ .36, '#e6dfcf' ], [ .62, '#4d78c8' ], [ .68, '#a9bfe6' ], [ 1, '#5a86d6' ] ], .04 );
-	const g = new Group();
-	const roll = lying( brim - .036, .036, yellow );
-	roll.scale.y = .95;
+	// Tipped so far back that the brim stands round the face.
+	const yellow = M.lacquer( '#e6bd48' ), dome = bands( [ [ .16, '#8fb4ee' ], [ .3, '#dfe6ee' ], [ 1, '#5a86d6' ] ], .05 ), g = new Group(), roll = lying( brim - .036, .036, yellow );
+	roll.scale.y = .8;
 	g.add( roll );
-	c.on( 'head', g, 0, .15, - .012 ).rotation.x = - .3;
-	c.turned( 'head', [ [ .102, .13 ], [ .108, .165 ], [ .098, .205 ], [ .066, .238 ], [ .022, .252 ], [ 0, .253 ] ], M.lacquer(), { paint: t => dome( t ), at: [ 0, .012, .034 ] } ).rotation.x = - .3;
-	c.ball( 'head', .017, yellow, [ 0, .266, - .045 ], 24 );
-	hood( c, '#4a2e24', { neck: false } );
+	// The brim closes over the hair.
+	const under = mesh2( [ [ brim - .06, .012 ], [ .06, .04 ], [ 0, .05 ] ], yellow );
+	g.add( under );
+	c.on( 'head', g, 0, .142, - .03 ).rotation.x = - .62;
+	c.turned( 'head', [ [ .094, 0 ], [ .096, .03 ], [ .086, .066 ], [ .06, .096 ], [ .022, .112 ], [ 0, .113 ] ], M.lacquer(), { paint: t => dome( t ), at: [ 0, .158, - .042 ] } ).rotation.x = - .4;
+	c.ball( 'head', .018, M.lacquer( '#8d8a52' ), [ 0, .272, - .09 ], 24 );
+	hood( c, '#54291f', { neck: false, open: 1.1 } );
 
 }
+const mesh2 = ( outline, material ) => new Mesh( new LatheGeometry( outline.map( p => new Vector2( ...p ) ), 64 ), material );
 
 // The diver's helmet: a silver ball, a red band from ear to ear, and a painted face among four glass lenses.
 function diverHead( c, R ) {
 
-	const y = R * .82, silver = M.metal( '#9c9a9c', { roughness: .45, metalness: .8 } );
+	const y = R * .56, silver = M.metal( '#b4b0b6', { roughness: .45, metalness: .8 } );
 	c.ball( 'head', R, silver, [ 0, y, 0 ], 96 );
 	// The band, a little proud of the ball.
-	const band = new Mesh( new SphereGeometry( R * 1.012, 96, 24, 0, TAU, 1.52, .44 ), M.lacquer( '#c03a22' ) );
+	const band = new Mesh( new SphereGeometry( R * 1.012, 96, 24, 0, TAU, 1.36, .66 ), M.lacquer( '#c03a22' ) );
 	band.rotation.x = Math.PI / 2;
 	c.on( 'head', band, 0, y, 0 );
 	const put = ( object, x, up, lift = 0 ) => { // on the front of the ball, seen straight on: x and up as parts of its radius
@@ -531,7 +545,7 @@ function diverHead( c, R ) {
 
 	};
 	const rim = M.metal( '#e8e6da', { roughness: .25 } ), lens = M.glass( '#6d6266' );
-	for ( const [ x, up, r ] of [ [ 0, .64, .31 ], [ - .53, - .02, .33 ], [ .53, - .02, .33 ], [ 0, - .53, .2 ] ] ) {
+	for ( const [ x, up, r ] of [ [ 0, .65, .3 ], [ - .56, - .04, .36 ], [ .56, - .04, .36 ], [ 0, - .57, .21 ] ] ) {
 
 		const glass = new Mesh( new SphereGeometry( r * R, 48, 32 ), lens );
 		glass.scale.z = .42;
@@ -563,7 +577,7 @@ function diverHead( c, R ) {
 // Stiff cords round the shoulders. They hang by their upper ends, fly out when the dancer turns and swing back late.
 function fringe( c, m ) {
 
-	const n = m.count, rods = new InstancedMesh( new CylinderGeometry( .0088, .0088, 1, 12 ), M.lacquer( '#c06a26', { roughness: .5, clearcoat: .3 } ), n ), tips = new InstancedMesh( new SphereGeometry( .0118, 16, 12 ), M.painted( '#ece4cc' ), n );
+	const n = m.count, rods = new InstancedMesh( new CylinderGeometry( .0098, .0098, 1, 12 ), M.lacquer( '#b46a2a', { roughness: .55, clearcoat: .3 } ), n ), tips = new InstancedMesh( new SphereGeometry( .0118, 16, 12 ), M.painted( '#ece4cc' ), n );
 	c.add( rods, tips );
 	rods.castShadow = tips.castShadow = rods.receiveShadow = true;
 	rods.frustumCulled = tips.frustumCulled = false;
@@ -575,7 +589,7 @@ function fringe( c, m ) {
 		const push = t => { const w = speed( t ); return w * w; };
 		// How far they fly: the outward pull of the turn against their weight, a little late; and they trail behind the turn.
 		const flown = Math.max( 0, swing( push, time, { frequency: 1.5, damping: .35 } ) ), trail = swing( speed, time, { frequency: 1.4, damping: .2 } ) - speed( time );
-		const out = Math.atan( .3 * flown * .1 ), drag = Math.max( - .5, Math.min( .5, trail * .09 ) );
+		const out = Math.atan( .36 * flown ), drag = Math.max( - .5, Math.min( .5, trail * .09 ) );
 		for ( let i = 0; i < n; i ++ ) {
 
 			const a = i / n * TAU, uneven = Math.sin( i * 12.9898 ) * 43758.5453 % 1, k = .88 + .24 * Math.abs( uneven );
@@ -600,25 +614,25 @@ function fringe( c, m ) {
 
 function longMask( c, height ) {
 
-	const silver = M.metal( '#b9b9bd', { roughness: .27 } ), H = height;
-	const form = join( .004, ( x, y, z ) => ( z > 0 ? skullOf( x, y, z ) : skullOf( x, y, z * 1.02 ) ), bar( [ 0, H * .4, .094 ], [ 0, H * .125, .099 ], .0045, .0125 ) );
+	const silver = M.metal( '#d6d8de', { roughness: .27 } ), H = height;
+	const form = join( .004, ( x, y, z ) => ( z > 0 ? skullOf( x, y, z ) : skullOf( x, y, z * 1.02 ) ), bar( [ 0, .27, .121 ], [ 0, .085, .111 ], .004, .0145 ) );
 	function skullOf( x, y, z ) { return ellipsoidish( x, y, z ); }
 	const wide = profile( [ [ 0, .052 ], [ .06, .066 ], [ .25, .092 ], [ .5, .115 ], [ .72, .126 ], [ .88, .1 ], [ .96, .062 ], [ 1, 0 ] ] );
 	function ellipsoidish( x, y, z ) {
 
-		const t = ( y + .02 ) / H, r = wide( Math.min( 1, Math.max( 0, t ) ) ), d = Math.hypot( x, z * .95 ) - r;
-		if ( t > 1 ) return Math.hypot( Math.max( 0, d ), y + .02 - H );
-		return Math.max( d * .8, - .02 - y );
+		const t = ( y + .07 ) / H, r = wide( Math.min( 1, Math.max( 0, t ) ) ), d = Math.hypot( x, z * .95 ) - r;
+		if ( t > 1 ) return Math.hypot( Math.max( 0, d ), y + .07 - H );
+		return Math.max( d * .8, - .07 - y );
 
 	}
-	const holes = mirror( ( x, y, z ) => { const u = ( x - .042 ) / .0195, v = ( y - H * .235 ) / .0165; return Math.max( ( Math.hypot( u, v * ( 1 + .35 * u * u ) ) - 1 ) * .016, .05 - z ); } );
+	const holes = mirror( ( x, y, z ) => { const u = ( x - .047 ) / .0215, v = ( y - H * .37 ) / .018; return Math.max( ( Math.hypot( u, v * ( 1 + .35 * u * u ) ) - 1 ) * .016, .05 - z ); } );
 	const shell = carve( .003, form, holes );
-	c.on( 'head', new Mesh( mesh( shell, [ - .15, - .05, - .16, .15, H + .01, .16 ], .0042 ), silver ) );
+	c.on( 'head', new Mesh( mesh( shell, [ - .15, - .09, - .16, .15, H - .05, .16 ], .0042 ), silver ) );
 	const dark = new Mesh( new SphereGeometry( 1, 32, 24 ), M.cloth( '#0b0908' ) );
-	dark.scale.set( .07, .07, .072 );
-	c.on( 'head', dark, 0, H * .235, .012 );
+	dark.scale.set( .088, .07, .092 );
+	c.on( 'head', dark, 0, H * .37, .0 );
 	// The seam where front and back are laced together.
-	for ( const s of [ - 1, 1 ] ) c.on( 'head', new Mesh( tubeAlong( Array.from( { length: 24 }, ( _, i ) => { const t = .06 + i / 23 * .88; return [ s * ( wide( t ) + .0005 ), t * H - .02, - .004 ]; } ), .0011 ), M.painted( '#4c4a4a' ) ) );
+	for ( const s of [ - 1, 1 ] ) c.on( 'head', new Mesh( tubeAlong( Array.from( { length: 24 }, ( _, i ) => { const t = .06 + i / 23 * .88; return [ s * ( wide( t ) + .0005 ), t * H - .07, - .004 ]; } ), .0011 ), M.painted( '#4c4a4a' ) ) );
 
 }
 
@@ -681,8 +695,8 @@ function sausage( c, [ a, b, d ], { rows, colours, start, end, shape, tube } ) {
 function puffed( c, material, m ) {
 
 	const folds = ( s, a, n, at ) => 1 + .035 * Math.cos( a * n + Math.sin( s * 9 ) * 1.4 ) * Math.exp( - ( ( ( s - at ) / .09 ) ** 2 ) );
-	const sleeve = profile( [ [ - .1, .055 ], [ - .04, .08 ], [ .12, 1 * m.sleeve ], [ .4, m.sleeve * 1.02 ], [ .65, m.sleeve * .97 ], [ .84, m.sleeve * .82 ], [ .93, .046 ], [ .96, .036 ], [ 1, .034 ] ] );
-	for ( const side of [ 'L', 'R' ] ) c.tube( [ side + 'shoulder', side + 'elbow', side + 'wrist' ], { material, start: - .1, end: .985, rings: 60, sides: 36, fillet: .12, shape: ( s, a ) => sleeve( s ) * folds( s, a, 11, .86 ) } );
+	const sleeve = profile( [ [ 0, m.sleeve * .82 ], [ .12, m.sleeve * .92 ], [ .4, m.sleeve ], [ .65, m.sleeve ], [ .8, m.sleeve * .88 ], [ .885, .046 ], [ .9, .04 ], [ .925, .054 ], [ .955, .054 ], [ .98, .036 ], [ 1, .034 ] ] );
+	for ( const side of [ 'L', 'R' ] ) c.tube( [ side + 'shoulder', side + 'elbow', side + 'wrist' ], { material, start: - .13, end: .985, rings: 72, sides: 36, fillet: .12, dome: true, shape: ( s, a ) => domed( sleeve, s, - .13 ) * folds( s, a, 11, .83 ) } );
 	const trouser = profile( [ [ - .03, m.trouser * .95 ], [ .15, m.trouser * 1.02 ], [ .5, m.trouser * .92 ], [ .72, m.trouser * .9 ], [ .87, m.trouser * .78 ], [ .945, .05 ], [ .965, .043 ], [ 1, .043 ] ] );
 	for ( const side of [ 'L', 'R' ] ) c.tube( [ side + 'hip', side + 'knee', side + 'ankle' ], { material, start: - .03, end: .985, rings: 64, sides: 36, fillet: .12, shape: ( s, a ) => { const r = trouser( s ) * folds( s, a, 13, .89 ), inner = Math.cos( a ) * ( side === 'L' ? - 1 : 1 ); return [ inner > 0 && s < .3 ? r * .78 : r * .96, r ]; } } );
 
@@ -764,7 +778,7 @@ function eggMask( c ) {
 	const shell = ( x, y, z ) => { const e = ellipsoid( 0, .074, .012, .0715 + .01 * Math.max( 0, y - .06 ), .108, .098 )( x, y, z ); return Math.max( e, .034 - z ); };
 	const holes = mirror( ( x, y, z ) => Math.max( ( Math.hypot( ( x - .0295 ) / 1.08, y - .081 ) - .0148 ), .05 - z ) );
 	const mouth = ( x, y, z ) => Math.max( Math.hypot( x / 1.0, ( y - .0325 - 14 * x * x ) * 3 ) - .0095, .05 - z );
-	c.on( 'head', new Mesh( mesh( carve( .003, shell, holes, mouth ), [ - .09, - .05, .02, .09, .2, .125 ], .0028 ), M.painted( '#efe2b0', { roughness: .4 } ) ) );
+	c.on( 'head', new Mesh( mesh( carve( .003, shell, holes, mouth ), [ - .09, - .05, .02, .09, .2, .125 ], .0028 ), M.painted( '#f6efd6', { roughness: .4 } ) ) );
 	const dark = new Mesh( new SphereGeometry( 1, 32, 24 ), M.cloth( '#0d0909' ) );
 	dark.scale.set( .062, .09, .072 );
 	c.on( 'head', dark, 0, .072, .006 );
@@ -802,7 +816,6 @@ function disk( c, m, silver ) {
 	const g = new Group();
 	for ( const [ sign, inner, colour ] of [ [ 1, front, m.front ], [ - 1, back, m.back ] ] ) {
 
-		const low = middle - R + .0015, high = middle + R - .0015;
 		const at = ( u, v, off ) => { const y = middle - R * Math.cos( Math.PI * ( .003 + v * .994 ) ), far = Math.sqrt( Math.max( 0, R * R - ( y - middle ) ** 2 ) ), near = Math.min( far, inner( y ) ); return [ off, y, sign * ( near + ( far - near ) * u ) ]; };
 		const paint = cloudy( colour );
 		for ( const face of [ - .003, .003 ] ) g.add( new Mesh( sheet( ( u, v ) => at( u, v, face ), 14, 140 ), paint ) );
@@ -811,7 +824,6 @@ function disk( c, m, silver ) {
 		// Along the body the edge is a broad band of metal.
 		const band = sheet( ( u, v ) => { const p = at( 0, v, ( u - .5 ) * .05 ); return p; }, 4, 160 );
 		g.add( new Mesh( band, silver ) );
-		void low; void high;
 
 	}
 	c.on( 'chest', g );
@@ -826,8 +838,8 @@ function cloudy( colour ) {
 
 		inner( shader );
 		shader.fragmentShader = shader.fragmentShader.replace( 'roughnessFactor = clamp', `
-float cloud = smoothstep( .38, .72, grainNoise( vGrain * vec3( 1., 5., 6. ) + 3. ) * .7 + grainNoise( vGrain * vec3( 1., 13., 15. ) ) * .3 );
-diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${ light.toArray().map( v => v.toFixed( 4 ) ).join() } ), cloud * .5 );
+float cloud = smoothstep( .3, .85, grainNoise( vGrain * vec3( 1., 3.1, 3.7 ) + 3. ) * .62 + grainNoise( vGrain.xzy * vec3( 1., 7.3, 6.1 ) + 9. ) * .27 + grainNoise( vGrain * vec3( 1., 19., 23. ) ) * .11 );
+diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${ light.toArray().map( v => v.toFixed( 4 ) ).join() } ), cloud * .75 );
 roughnessFactor = clamp` );
 
 	};
@@ -854,7 +866,7 @@ function quietMask( c, gold ) {
 // Cords from the edge of the brim to the ankles: together they are an upside-down cone that moves with the steps.
 function cords( c, m, material ) {
 
-	const n = m.cords, set = new InstancedMesh( new CylinderGeometry( .0052, .0042, 1, 8 ), material, n ), a = new Vector3(), b = new Vector3(), middle = new Vector3(), q = new Quaternion(), scale = new Vector3( 1, 1, 1 ), matrix = new Matrix4(), up = new Vector3( 0, 1, 0 );
+	const n = m.cords, set = new InstancedMesh( new CylinderGeometry( .0066, .005, 1, 8 ), material, n ), a = new Vector3(), b = new Vector3(), middle = new Vector3(), q = new Quaternion(), scale = new Vector3( 1, 1, 1 ), matrix = new Matrix4(), up = new Vector3( 0, 1, 0 );
 	set.castShadow = set.receiveShadow = true;
 	set.frustumCulled = false;
 	c.add( set );
@@ -881,16 +893,18 @@ function cords( c, m, material ) {
 }
 
 // The Abstract One's head: a white drop seen in profile and an orange ball, held together by a metal band.
-function splitHead( c ) {
+function splitHead( c, scale ) {
 
-	const R = .125, y = .115, g = new Group();
+	const R = .125, y = .125, g = new Group();
+	g.scale.setScalar( scale );
 	// White: from the band to its right, coming to a point above.
-	const drop = ( x, py, z ) => { const t = Math.max( 0, py - .02 ), r = Math.hypot( x + .012, z ) + t * .62; return Math.max( ( Math.hypot( r, Math.min( .04, py ) * .98 - ( py > .04 ? 0 : 0 ) + Math.max( 0, py - .04 ) * .35 ) - R ) * .8, x + .022 ); };
-	const eye = ( x, py, z ) => Math.max( Math.hypot( py + .005, z - .062 ) - .0265, x + .04 );
+	const wide = profile( [ [ - .125, 0 ], [ - .115, .05 ], [ - .085, .092 ], [ - .04, .119 ], [ .005, .125 ], [ .05, .114 ], [ .1, .083 ], [ .15, .04 ], [ .192, .002 ] ] );
+	const drop = ( x, py, z ) => Math.max( ( Math.hypot( x + .018, z ) - wide( py ) ) * .75, x + .022, - .126 - py, py - .193 );
+	const eye = ( x, py, z ) => Math.max( Math.hypot( x + .057, py + .004 ) - .0235, .03 - z );
 	const white = new Mesh( mesh( carve( .002, drop, eye ), [ - .17, - .14, - .15, .01, .24, .15 ], .0042 ), M.painted( '#e3ddc2' ) );
 	const pit = new Mesh( new SphereGeometry( .088, 32, 24 ), M.cloth( '#0a0706' ) );
-	pit.position.set( - .018, - .0, .0 );
-	pit.scale.set( .8, 1, 1 );
+	pit.position.set( - .03, - .004, .0 );
+	pit.scale.set( .75, 1, 1 );
 	const orange = new Mesh( new SphereGeometry( R * .93, 64, 48, 0, TAU, 0, Math.PI / 2 ), M.lacquer( '#d9531d', { clearcoat: .5, clearcoatRoughness: .2 } ) );
 	orange.rotation.z = - Math.PI / 2;
 	orange.position.x = .022;
@@ -902,4 +916,3 @@ function splitHead( c ) {
 
 }
 
-void BoxGeometry; void CREAM; void curve; void sphere;

@@ -33,6 +33,9 @@ export function curve( points, detail = 8 ) {
 
 }
 
+// A limb's outline whose top, above place 0, is rounded off.
+export const domed = ( shape, s, start ) => s < 0 && start < 0 ? shape( 0 ) * Math.sqrt( Math.max( 0, 1 - ( s / start ) ** 2 ) ) : shape( s );
+
 export class Costume extends Group {
 
 	constructor( figure ) {
@@ -120,22 +123,26 @@ export class Costume extends Group {
 	}
 
 	// Tights: hip to ankle, with the shape of a dancer's leg.
-	legs( material, { full = 1, start = .02, end = .985, thigh = .078, knee = .053, calf = .053, ankle = .034, colour } = {} ) {
+	legs( material, { full = 1, start, end = .985, thigh = .078, knee = .053, calf = .053, ankle = .034, colour } = {} ) {
 
 		const shape = profile( [ [ 0, thigh * 1.06 ], [ .12, thigh * 1.04 ], [ .3, thigh * .86 ], [ .5, knee ], [ .57, knee * .93 ], [ .68, calf ], [ .8, calf * .82 ], [ .93, ankle ], [ 1, ankle * 1.04 ] ].map( ( [ s, r ] ) => [ s, r * full ] ) );
+		const { size } = this.figure, top = start ?? - thigh * .8 / ( size.thigh + size.shin );
 		return [ 'L', 'R' ].map( side => this.tube( [ side + 'hip', side + 'knee', side + 'ankle' ], {
-			material, start, end, colour, rings: 44, fillet: .06,
-			shape: ( s, a ) => { const r = shape( s ), back = Math.max( 0, - Math.sin( a ) ); return [ r * .97, r * ( 1 + ( s > .55 ? .16 * back * Math.exp( - ( ( ( s - .68 ) / .1 ) ** 2 ) ) : 0 ) ), s > .55 ? - .004 : 0 ]; }
+			material, start: top, end, colour, rings: 52, fillet: .06, dome: top < 0,
+			shape: ( s, a ) => { const r = domed( shape, s, top ), back = Math.max( 0, - Math.sin( a ) ); return [ r * .97, r * ( 1 + ( s > .55 ? .16 * back * Math.exp( - ( ( ( s - .68 ) / .1 ) ** 2 ) ) : 0 ) ), s > .55 ? - .004 : 0 ]; }
 		} ) );
 
 	}
 
-	arms( material, { upper = .046, elbow = .036, fore = .037, wrist = .0245, end = 1.0, colour, fillet = .05, rings = 44, shape } = {} ) {
+	arms( material, { upper = .046, elbow = .036, fore = .037, wrist = .0245, end = 1.0, colour, fillet = .05, rings = 44, shape, yoke = false } = {} ) {
 
 		const { size } = this.figure, start = - upper / ( size.upperArm + size.foreArm );
 		const along = shape ?? profile( [ [ 0, upper ], [ .1, upper * 1.08 ], [ .3, upper ], [ .53, elbow ], [ .66, fore ], [ .85, ( fore + wrist ) / 2 ], [ 1, wrist ] ] );
+		// In a leotard the shoulder slopes from the neck into the arm without a seam.
+		if ( yoke ) for ( const side of [ 'L', 'R' ] ) this.tube( [ 'neck', side + 'shoulder', side + 'elbow' ], { material, start: .04, end: .8, rings: 34, fillet: .085, dome: true,
+			shape: profile( [ [ 0, upper * .62 ], [ .2, upper * .86 ], [ .38, upper * 1.05 ], [ .55, upper * 1.05 ], [ .7, upper * 1.0 ], [ .8, upper * .8 ] ] ) } );
 		// The top of the sleeve closes over the shoulder in a dome.
-		const round = s => s < 0 ? along( 0 ) * Math.sqrt( Math.max( 0, 1 - ( s / start ) ** 2 ) ) : along( s );
+		const round = s => domed( along, s, start );
 		return [ 'L', 'R' ].map( side => this.tube( [ side + 'shoulder', side + 'elbow', side + 'wrist' ], { material, start, end, colour, rings, fillet, dome: true, shape: round } ) );
 
 	}
@@ -145,6 +152,13 @@ export class Costume extends Group {
 
 		const [ across, deep, forward ] = [ 1, 2, 3 ].map( k => profile( rows.map( row => [ row[ 0 ], row[ k ] ?? 0 ] ) ) );
 		return this.tube( [ 'neck', 'chest', 'waist', 'hips', 'crotch' ], { material, colour, start, end, rings, sides: 40, fillet: .07, shape: s => [ across( s ), deep( s ), forward( s ) ] } );
+
+	}
+
+	// The neck, between the head and whatever the trunk wears.
+	throat( material, radius = .052, end = .85 ) {
+
+		return this.tube( [ 'head', 'neck', 'chest' ], { material, start: 0, end, rings: 16, sides: 28, fillet: .04, shape: s => [ radius * ( 1 + s * .12 ), radius, - .012 + s * .012 ] } );
 
 	}
 

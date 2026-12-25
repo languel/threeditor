@@ -71,7 +71,7 @@ export const materials = {
 	// Lacquer over a hard form: colour under a clear, slightly wavy skin.
 	lacquer: ( colour, more ) => surface( { ...ink( colour ), roughness: .34, clearcoat: 1, clearcoatRoughness: .07, side: DoubleSide, ...more }, { grain: .01, bump: 0, waves: .0004, stain: .025, wear: .05 } ),
 	// Bronzed or silvered papier-mache and beaten metal.
-	metal: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .33, side: DoubleSide, ...more }, { grain: .008, bump: .00005, wave: .03, waves: .0007, stain: .1, wear: .22 } ),
+	metal: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .33, side: DoubleSide, ...more }, { grain: .02, bump: 0, wave: .07, waves: .00035, stain: .04, wear: .06 } ),
 	wire: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .28, ...more }, { grain: .02, stain: .06, wear: .1 } ),
 	leather: ( colour, more ) => surface( { ...ink( colour ), roughness: .6, sheen: .2, side: DoubleSide, ...more }, { grain: .004, bump: .0001, waves: .0006, stain: .06 } ),
 	skin: more => surface( { roughness: .55, sheen: .25, sheenRoughness: .5, sheenColor: new Color( .4, .3, .28 ), ...more }, { grain: .002, bump: .00003, stain: .03, wear: .1 } ),

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+	<title>Triadic Ballet</title>
+	<style>
+		* { box-sizing: border-box; }
+		html, body { height: 100%; overflow: hidden; }
+		body { margin: 0; background: #08070a; color: #e9e4d8; font: 14px/1.4 "Avenir Next", "Century Gothic", system-ui, sans-serif; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+		main { position: relative; min-height: 0; display: grid; place-items: center; }
+		#screen { position: relative; }
+		canvas { display: block; }
+		#hand { position: absolute; inset: 0; cursor: grab; touch-action: none; }
+		footer { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
+		button, footer a { height: 40px; color: inherit; background: none; border: 1px solid #47424c; border-radius: 20px; padding: 0 16px; font: inherit; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+		button:hover, footer a:hover { border-color: #b9b1a2; }
+		button[aria-pressed=true] { background: #e9e4d8; color: #15121a; border-color: #e9e4d8; }
+		button:disabled { opacity: .45; cursor: default; }
+		:focus-visible { outline: 2px solid #f2c40f; outline-offset: 2px; }
+		[hidden] { display: none !important; }
+		#play { min-width: 84px; justify-content: center; }
+		#line { flex: 1 1 260px; position: relative; height: 40px; }
+		#line input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+		#rows { position: absolute; left: 0; right: 0; top: 17px; height: 6px; display: flex; gap: 2px; }
+		#rows i { height: 100%; opacity: .55; border-radius: 1px; }
+		#line:hover #rows i { opacity: .85; }
+		#head { position: absolute; top: 10px; width: 2px; height: 20px; background: #fff; pointer-events: none; }
+		#line input:focus-visible ~ #head { outline: 2px solid #f2c40f; outline-offset: 2px; }
+		#now { min-width: 220px; }
+		#now b { font-weight: 500; display: block; }
+		#now span { color: #9c9589; font-size: 12px; font-variant-numeric: tabular-nums; }
+		#note { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; color: #9c9589; font-size: 12px; pointer-events: none; }
+		#error { position: absolute; top: 40%; left: 24px; right: 24px; text-align: center; color: #ffb3a4; }
+		@media (max-width: 700px) { #now { min-width: 0; flex: 1 1 60%; } #line { order: 9; flex-basis: 100%; } }
+	</style>
+	<script type="importmap">{"imports":{"three":"../../build/three.module.js","three/webgpu":"../../build/three.webgpu.js","three/tsl":"../../build/three.tsl.js","three/addons/":"../../examples/jsm/"}}</script>
+</head>
+<body>
+	<main><div id="screen"><div id="hand" hidden></div></div><p id="note">Making the costumes…</p><p id="error" role="alert" hidden></p></main>
+	<footer>
+		<button id="play" disabled>Play</button>
+		<div id="now"><b id="title">Triadic Ballet</b><span id="time">0:00</span></div>
+		<div id="line"><div id="rows"></div><input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Position"><div id="head"></div></div>
+		<button id="sound" aria-pressed="true" title="A placeholder beat in each dance’s tempo. It is not the film’s music.">Placeholder beat</button>
+		<button id="look" aria-pressed="false">Look around</button>
+		<button id="record">Record video</button>
+		<a href="../../editor/#file=../demos/triadic-ballet/scene.json">Edit scene</a>
+	</footer>
+	<script type="module" src="./main.js"></script>
+</body>
+</html>

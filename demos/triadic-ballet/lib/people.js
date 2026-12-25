@@ -48,9 +48,9 @@ export const headGeometry = () => once( 'head', () => {
 } );
 
 // Stage make-up: a white face, darkened eyes, drawn brows and a small mouth. Colours can be given for skin and white.
-export function facePaint( { skin = '#c99a80', white = '#ebe8de', lips = '#a8574c', brow = '#2c211d', eye = '#3b4a44', closed = false } = {} ) {
+export function facePaint( { skin = '#c99a80', white = '#ebe8de', lips = '#a8574c', brow = '#2c211d', eye = '#3b4a44', closed = false, dark = false } = {} ) {
 
-	return once( JSON.stringify( [ skin, white, lips, brow, eye, closed ] ), () => {
+	return once( JSON.stringify( [ skin, white, lips, brow, eye, closed, dark ] ), () => {
 
 		const N = 1024, data = new Uint8Array( N * N * 4 ), pixel = FACE.size / N;
 		const colours = Object.fromEntries( Object.entries( { skin, white, lips, brow, eye, ball: '#f3f0ea', line: '#1b1413', pupil: '#0b0808', shade: '#9c8378', deep: '#7c3a34' } ).map( ( [ k, v ] ) => [ k, new Color( v ).getRGB( {}, SRGBColorSpace ) ] ) );
@@ -98,6 +98,8 @@ export function facePaint( { skin = '#c99a80', white = '#ebe8de', lips = '#a8574
 			lay( 'lips', .92 * cover( Math.max( y - ( .0335 + .0068 * mouth ** .6 - .0022 * Math.exp( - ( ( x / .004 ) ** 2 ) ) ), .0335 - .0082 * mouth ** .7 - y ), .0009 ) * ( x < .0205 ? 1 : 0 ) );
 			lay( 'deep', .8 * cover( Math.abs( y - .0334 ) - .0005 - ( x > .02 ? - 1 : 0 ) ) );
 			lay( 'deep', .6 * cover( Math.hypot( ( x - .0062 ) / 1.5, y - .0552 ) - .0016, .0015 ) ); // nostrils
+			// Seen from the house the eyes are two dark holes.
+			if ( dark ) { lay( 'shade', .4 * cover( Math.hypot( ( x - .032 ) / 1.7, y - .087 ) - .0095, .006 ) ); lay( 'pupil', .97 * cover( Math.hypot( ( x - .032 ) / 1.6, y - .0868 ) - .0078, .0014 ) ); }
 			data.set( [ out.r * 255, out.g * 255, out.b * 255, 255 ], ( j * N + i ) * 4 );
 
 		}
@@ -135,7 +137,7 @@ export const handGeometry = ( kind, side ) => once( kind + side, () => {
 	} else if ( kind === 'mitten' ) {
 
 		// Knitted and padded: one rounded paddle with a thumb that hardly shows.
-		form = join( .03, ellipsoid( 0, - .098, - .002, .038, .082, .019 ), bar( [ 0, .015, 0 ], [ 0, - .05, 0 ], .031, .031 ), bar( [ - .02, - .035, - .008 ], [ - .034, - .085, - .016 ], .014, .0125 ) );
+		form = join( .03, ellipsoid( 0, - .098, - .002, .038, .082, .019 ), bar( [ 0, .0, 0 ], [ 0, - .05, 0 ], .0375, .031 ), bar( [ - .02, - .035, - .008 ], [ - .034, - .085, - .016 ], .014, .0125 ) );
 
 	} else {
 
@@ -161,11 +163,12 @@ export const shoeGeometry = ( kind, ankle, foot ) => once( [ kind, ankle, foot ]
 	const L = foot * 1.05, a = ankle;
 	const tip = kind === 'shoe' ? .021 : kind === 'pointe' ? .0165 : .013, wide = kind === 'shoe' ? .034 : .029;
 	const upper = join( .03,
-		ellipsoid( 0, - a + .034, - .03, .03, .034, .036 ), // heel
+		kind === 'pointe' ? ellipsoid( 0, - a + .034, - .02, .027, .031, .031 ) : ellipsoid( 0, - a + .034, - .03, .03, .034, .036 ), // heel
 		ellipsoid( 0, - a + .024, L * .55, wide, .026, L * .3 ), // ball
 		bar( [ 0, - a + .048, .0 ], [ 0, - a + .03, L * .45 ], .029, .026 ),
 		bar( [ 0, - a + .022, L * .6 ], [ 0, - a + tip, L - tip ], .022, tip ),
-		bar( [ 0, .035, - .008 ], [ 0, - .012, - .006 ], .031, .031 )
+		// A slipper ends at the ankle, so that the foot can stand on its tip below a straight leg.
+ellipsoid( 0, - .004, - .004, kind === 'pointe' ? .0325 : .035, .03, .0345 )
 	);
 	// Flat below.
 	const form = ( x, y, z ) => { const d = upper( x, y, z ), f = - a - y + .0012, h = Math.max( .006 - Math.abs( d - f ), 0 ) / .006; return Math.max( d, f ) + h * h * .0015; };

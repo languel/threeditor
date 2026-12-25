@@ -20,8 +20,8 @@ const DOWN = V( 0, - 1, 0 ), UP = V( 0, 1, 0 ), FORWARD = V( 0, 0, 1 ), RIGHT = 
 
 // Proportions as parts of the body height. After the usual artist's canon; the film's dancers are of ordinary build.
 export const PROPORTIONS = {
-	height: 1.7, ankle: .042, shin: .24, thigh: .243, hips: .05, pelvis: .545, waist: .61, chest: .70, shoulder: .818, shoulders: .1,
-	neck: .84, head: .887, upperArm: .165, foreArm: .148, foot: .1
+	height: 1.7, ankle: .042, shin: .24, thigh: .243, hips: .05, pelvis: .545, waist: .61, chest: .70, shoulder: .806, shoulders: .09,
+	neck: .832, head: .868, upperArm: .165, foreArm: .148, foot: .1
 };
 
 // What can be keyed, and what it is when it isn't. Angles in degrees, lengths in metres, times in seconds.
@@ -32,7 +32,7 @@ export const CHANNELS = {
 	rise: 0, // 0 flat, 1 on the toes
 	plie: 0, // how far the knees bend, 0..1
 	stance: .07, // each foot's distance from the middle; less than 0 crosses them
-	turnout: 25, step: .5, lift: .04, reach: 0, // seconds for a step, height of the free foot, how far ahead it lands
+	turnout: 25, step: .5, lift: .04, reach: 0, // seconds for a step (more than 3: the feet stay where they are), height of the free foot, how far ahead it lands
 	hop: 0, // the whole figure above the floor, for jumps
 	bend: 0, lean: 0, twist: 0, // the trunk: forward, to its left side, turned to its left
 	nod: 0, tilt: 0, look: 0, // the head: down, to its left shoulder, turned to its left
@@ -88,15 +88,18 @@ function basis( x, y, z, out ) {
 
 }
 
+// The balls that stand for the arm when it meets the costume: between two joints, at a place 0..1, with a radius.
+const PROBES = [ [ 'wrist', 'fingers', 1, .016 ], [ 'wrist', 'fingers', .45, .026 ], [ 'wrist', 'fingers', 0, .03 ], [ 'elbow', 'wrist', .5, .036 ], [ 'elbow', 'wrist', 0, .044 ] ];
+
 export class Figure extends Object3D {
 
 	// score: { start, end, sample( time ) => { x, z, turn, ...channels } }, turn in degrees and never wrapped.
-	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, colliders = [], ground = () => 0 } = {} ) {
+	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, colliders = [], probes = PROBES, ground = () => 0 } = {} ) {
 
 		super();
 		const p = { ...PROPORTIONS, ...proportions }, H = p.height;
 		this.size = Object.fromEntries( Object.entries( p ).map( ( [ key, value ] ) => [ key, key === 'height' ? value : value * H ] ) );
-		Object.assign( this, { limits, hipShare, pointe, colliders, ground } );
+		Object.assign( this, { limits, hipShare, pointe, colliders, probes, ground } );
 		this.joints = {};
 		for ( const name of JOINTS ) this.joints[ name ] = this.add2( name );
 		this.score = null;
@@ -139,10 +142,15 @@ export class Figure extends Object3D {
 		for ( let time = score.start; time < score.end; ) {
 
 			const now = score.sample( time ), step = Math.max( .08, now.step );
+			// Feet that stay rooted while the body turns above them.
+			if ( step > 3 ) { time += .1; continue; }
 			const wanted = foot( score.sample( Math.min( score.end, time + step * ( 1.5 + now.reach ) ) ), side ), stands = plan[ side ].at( - 1 );
 			const free = score.sample( time + step / 2 )[ side + 'free' ] > .02;
 			const moved = Math.hypot( wanted.x - stands.x, wanted.z - stands.z ), turned = Math.abs( wanted.yaw - stands.yaw );
-			if ( free || moved > .012 || turned > 5 ) {
+			// At a cut the dancer simply stands somewhere else.
+			const here = foot( now, side );
+			if ( Math.hypot( here.x - stands.x, here.z - stands.z ) > .9 ) for ( const one of [ 'L', 'R' ] ) plan[ one ].push( { from: time, to: time + 1e-4, ...foot( now, one ) } );
+			else if ( free || moved > .012 || turned > 5 ) {
 
 				// A free leg comes down where it is needed when it is free no longer.
 				if ( ! free ) plan[ side ].push( { from: time, to: time + step * .92, ...wanted } );
@@ -344,8 +352,9 @@ export class Figure extends Object3D {
 		for ( let pass = 0; pass < 5; pass ++ ) {
 
 			let worst = 0;
-			for ( const [ from, to, at, radius ] of [ [ wrist, fingers, 1, .016 ], [ wrist, fingers, .45, .026 ], [ wrist, fingers, 0, .03 ], [ elbow, wrist, .5, .036 ], [ elbow, wrist, 0, .044 ] ] ) {
+			for ( const [ first, second, at, radius ] of this.probes ) {
 
+				const from = first === 'elbow' ? elbow : wrist, to = second === 'fingers' ? fingers : wrist;
 				_g.lerpVectors( from, to, at );
 				const deep = this.inside( _g, radius, _h, side );
 				if ( deep <= 0 ) continue;
