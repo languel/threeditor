@@ -1,6 +1,6 @@
 # Triadic Ballet
 
-A study for a reconstruction of Oskar Schlemmer's Triadic Ballet: 3 minutes of highlights from all twelve dances, with all nineteen costumes, stages and movement made in code. The first dance, Yellow 1, is also there whole.
+A study for a reconstruction of Oskar Schlemmer's Triadic Ballet: 3 minutes of highlights from all twelve dances, with all nineteen costumes, stages and movement made in code. The first two dances, Yellow 1 and Yellow 2, are also there whole.
 
 It follows the television film of about 1968–70, which is itself a reconstruction. [The dossier](DOSSIER.md) says what is documented, what we read off the film, and what we inferred or invented. **The film's choreography is in copyright. Read [Rights](DOSSIER.md#7-rights) before showing this in public.**
 
@@ -8,7 +8,7 @@ It follows the television film of about 1968–70, which is itself a reconstruct
 
 From the repository root, run `python3 -m http.server 5300` and open `http://localhost:5300/demos/triadic-ballet/`.
 
-- **The list beside the buttons** chooses the highlights or a whole dance. `?dance=yellow-1` opens the whole Yellow 1.
+- **The list beside the buttons** chooses the highlights or a whole dance. `?dance=yellow-1` opens the whole Yellow 1, `?dance=yellow-2` the whole Yellow 2.
 - **Play** or the space bar starts and pauses. Drag the line to go anywhere. The clock also shows the film's own time, so you can lay the two side by side.
 - **Placeholder beat** turns the sound on and off. It is not the film's music.
 - **Look around** gives you the camera.

@@ -40,7 +40,7 @@ The order and the composers of 1922 come from the [printed programme](https://co
 | --- | --- | --- | --- | --- | --- |
 | **Yellow** | | | | | |
 | 0:36–2:25 | 1 Round Skirt, in a yellow corridor | woman | 123 | 1, Tarenghi | 0:50–1:09, and whole |
-| 2:25–4:17 | 2 Round Skirt and Diver, in a corner with a pale disc | woman, man | 121.5 | 2, Bossi | 2:25–2:44 |
+| 2:25–4:17 | 2 Round Skirt and Diver, in a corner with a pale disc | woman, man | 121.5 | 2, Bossi | 2:25–2:44, and whole |
 | 4:17–6:19 | 3 Cylinder Man and a woman in a pink ball skirt | woman, man | 122 | 3, Bossi | 4:38–4:45 |
 | 6:19–8:24 | 4 Ball Hands | man | about 122, weak | 4, Bossi | 6:31–6:41 |
 | 8:24–10:00 | 5 Padded dancer in many colours, in a black cage | man | 125 | 5, Debussy | 8:35–8:45 |
@@ -68,7 +68,7 @@ The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, f
 | Costume | Documented | Seen in the film | Inferred or invented |
 | --- | --- | --- | --- |
 | Round Skirt | Pale banded skirt on the 1926 plan. Rebuilt by Schlemmer | Bell of white, blue and yellow rings with an orange hem; blue bodice; brimmed hat; white face, a little green in the film's colour; hard bodice with a proud breastplate | How the skirt tips and swings; her height (1.75 m) |
-| Diver | [Papier-mâché, fabric, celluloid; 190 cm, Ø 90](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taucher)†. Reported as one Schlemmer kept, so probably an original | Round helmet with portholes, orange cords, banded legs, tiny steps | Number of cords (92), their swing |
+| Diver | [Papier-mâché, fabric, celluloid; 190 cm, Ø 90](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taucher)†. Reported as one Schlemmer kept, so probably an original | Round helmet with portholes, orange cords, banded legs, tiny steps | Number of cords (58, from their thickness and spacing in the film's near view), their swing. Ours stands about 1.97 m, the height that fits the film's picture; the museum gives 190 cm |
 | Cylinder Man | Nothing beyond the name "Tänzer eins" in Theater Fuchs' list, which we matched to him (inferred) | Blue shining tube round the chest, white collar and skirt like lampshades, ochre trousers, red cap with a dotted ball | How the tube is held; the back |
 | Ball Skirt, pink | The same: "Tänzerin eins" (inferred). Not to be confused with the "Kugelrock" of dance 8, which we call Ball Dress | Pink ball for a skirt, white bodice with five red domes, small dark hat with a tail | What the ball is made of |
 | Ball Hands | One red and one blue sphere on the 1926 plan. Only the head mask is reported to survive | Long silver mask, speckled round chest, orange belt, white conical legs | Ball size, the row of small balls |
@@ -99,6 +99,9 @@ The bodies underneath, the joint limits each costume imposes, and all surface fi
 | Which foot steps when | Partly seen | Feet are small or hidden in many shots. Where we could not see them the engine places the steps, which is inference |
 | Depth on the stage | Inferred | One camera, so distance from it is an estimate |
 | Yellow 1, whole | Seen | Thirteen turns, all to her right, timed three to the second. She slows when her face or her back is to us, and we kept that |
+| Yellow 2, whole | Seen | Her places on the floor come from her feet, his from his feet, in a room solved from the disc in every shot. While she passes behind him (about 3:46–3:48) she is hidden, and her steps there are inferred |
+| The room of Yellow 2 | Inferred from the film | Two walls at a right angle and a ceiling that comes down towards the corner. All sizes hang on one assumption, the height of the dancers: disc 2.4 m across, camera 1.58 m high |
+| How the Diver's cords fly | Seen, by an invented rule | They stand out while he turns and when he sinks from his toes, as in the film. How far is set by eye |
 | How the Diver's head comes up at the end of Yellow 1 | Inferred | It enters from below, very near. The film may lay two pictures over each other. We bend the dancer's knees, and show a version of the head drawn for that one view |
 | Movement of cloth, cords and wire | Invented | Simple swinging that follows the dancer |
 
@@ -113,7 +116,7 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
 
 ## 5. Where the reel differs from the film
 
-- All twelve dances, each as an excerpt of 7 to 19 seconds: 2 minutes 44 of the film's 30. Yellow 1 is also there whole; the rest of the other eleven is not written down yet.
+- All twelve dances, each as an excerpt of 7 to 19 seconds: 2 minutes 44 of the film's 30. Yellow 1 and Yellow 2 are also there whole; the rest of the other ten is not written down yet.
 - All nineteen costumes we count in the film (seventeen designs, two of them worn by a pair).
 - In Yellow 5 the dancer jumps from place to place, and once from back to front in the middle of a turn. That is the film's own editing, not a fault of ours.
 - The six costumes of dances 3, 5, 6 and 7 are only as good as one soft film allows: we found no museum picture of any of them.
