@@ -88,7 +88,7 @@ const source = await readFile( new URL( 'ballet.editor.js', output ), 'utf8' );
 const first = cameras.children[ 0 ];
 await writeFile( new URL( 'scene.json', output ), JSON.stringify( {
 	metadata: {},
-	project: { renderer: 'WebGLRenderer', shadows: true, shadowType: THREE.PCFShadowMap, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: 1, cameraController: 'none', title: 'Triadic Ballet' },
+	project: { renderer: 'WebGLRenderer', shadows: true, shadowType: THREE.PCFShadowMap, toneMapping: THREE.NeutralToneMapping, toneMappingExposure: .92, cameraController: 'none', title: 'Triadic Ballet' },
 	camera: director.toJSON(), viewportCamera: first.uuid, activeSceneCamera: first.uuid, viewportTarget: [ 0, 1, 0 ], controls: { center: [ 0, 1, 0 ] },
 	scene: scene.toJSON(),
 	scripts: { [ ballet.uuid ]: [ serializeScript( { name: 'Ballet', source, enabled: true } ) ] },

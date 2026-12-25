@@ -5,7 +5,7 @@
 		"shadows": true,
 		"shadowType": 1,
 		"toneMapping": 7,
-		"toneMappingExposure": 1,
+		"toneMappingExposure": 0.92,
 		"cameraController": "none",
 		"title": "Triadic Ballet"
 	},
@@ -16,7 +16,7 @@
 			"generator": "Object3D.toJSON"
 		},
 		"object": {
-			"uuid": "7a1ad1c0-0000-4000-8000-000000000031",
+			"uuid": "7a1ad1c0-0000-4000-8000-000000000032",
 			"type": "PerspectiveCamera",
 			"name": "Director",
 			"castShadow": false,
@@ -100,7 +100,7 @@
 						4
 					],
 					"frameStart": 0,
-					"frameEnd": 3825,
+					"frameEnd": 3975,
 					"clips": [
 						{
 							"id": "stage-title",
@@ -660,12 +660,12 @@
 										},
 										{
 											"time": 12.2,
-											"value": 30,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
 											"time": 12.3,
-											"value": 30,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
@@ -958,12 +958,12 @@
 										},
 										{
 											"time": 12.2,
-											"value": 52,
+											"value": 58,
 											"interpolation": "sine"
 										},
 										{
 											"time": 12.3,
-											"value": 52,
+											"value": 58,
 											"interpolation": "sine"
 										},
 										{
@@ -1698,12 +1698,12 @@
 										},
 										{
 											"time": 12.2,
-											"value": 30,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
 											"time": 12.3,
-											"value": 30,
+											"value": 40,
 											"interpolation": "sine"
 										},
 										{
@@ -1996,12 +1996,12 @@
 										},
 										{
 											"time": 12.2,
-											"value": 52,
+											"value": 58,
 											"interpolation": "sine"
 										},
 										{
 											"time": 12.3,
-											"value": 52,
+											"value": 58,
 											"interpolation": "sine"
 										},
 										{
@@ -3496,7 +3496,7 @@
 										{
 											"time": 18.6,
 											"value": [
-												-0.96,
+												-0.84,
 												0,
 												1.9
 											],
@@ -3506,7 +3506,7 @@
 										{
 											"time": 19.6,
 											"value": [
-												-1.34,
+												-1.1,
 												0,
 												1.86
 											],
@@ -3516,7 +3516,7 @@
 										{
 											"time": 20,
 											"value": [
-												-1.4,
+												-1.14,
 												0,
 												1.84
 											],
@@ -3526,7 +3526,7 @@
 										{
 											"time": 21,
 											"value": [
-												-1.4,
+												-1.14,
 												0,
 												1.84
 											],
@@ -3797,27 +3797,71 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.1,
+											"value": 0.2,
 											"interpolation": "sine"
 										},
 										{
 											"time": 14.5,
-											"value": 0.1,
+											"value": 0.2,
 											"interpolation": "sine"
 										},
 										{
 											"time": 15.2,
-											"value": 0.16,
+											"value": 0.26,
 											"interpolation": "sine"
 										},
 										{
 											"time": 19.3,
-											"value": 0.16,
+											"value": 0.26,
 											"interpolation": "sine"
 										},
 										{
 											"time": 21,
 											"value": 0.04,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000004",
+										"property": "dance.trail"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "sine"
+										},
+										{
+											"time": 8.2,
+											"value": 1,
+											"interpolation": "sine"
+										},
+										{
+											"time": 8.95,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 14.5,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 15.2,
+											"value": 1,
+											"interpolation": "sine"
+										},
+										{
+											"time": 19.3,
+											"value": 1,
+											"interpolation": "sine"
+										},
+										{
+											"time": 21,
+											"value": 0,
 											"interpolation": "sine"
 										}
 									]
@@ -16261,92 +16305,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": 90,
+											"value": 80.1577,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": 90,
+											"value": 80.0597,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": -90,
+											"value": -45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": -90,
+											"value": -51.92059999999999,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": -90,
+											"value": -73.1887,
 											"interpolation": "sine"
 										}
 									]
@@ -16479,92 +16523,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": 90,
+											"value": 80.1577,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": 90,
+											"value": 80.0597,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": -90,
+											"value": -45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": -90,
+											"value": -51.92059999999999,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": -90,
+											"value": -73.1887,
 											"interpolation": "sine"
 										}
 									]
@@ -16697,92 +16741,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": 90,
+											"value": 80.1577,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": 90,
+											"value": 80.0597,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": -90,
+											"value": -45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": -90,
+											"value": -51.92059999999999,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": -90,
+											"value": -73.1887,
 											"interpolation": "sine"
 										}
 									]
@@ -16806,7 +16850,7 @@
 										},
 										{
 											"time": 1.2,
-											"value": 12,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -16821,7 +16865,7 @@
 										},
 										{
 											"time": 3.3,
-											"value": 6,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -16876,7 +16920,7 @@
 										},
 										{
 											"time": 9.2,
-											"value": 10,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -16915,92 +16959,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": 90,
+											"value": 40.911699999999996,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": 90,
+											"value": 78.6794,
 											"interpolation": "sine"
 										}
 									]
@@ -17024,7 +17068,7 @@
 										},
 										{
 											"time": 1.2,
-											"value": 12,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17039,7 +17083,7 @@
 										},
 										{
 											"time": 3.3,
-											"value": 6,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17094,7 +17138,7 @@
 										},
 										{
 											"time": 9.2,
-											"value": 10,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17133,92 +17177,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": 90,
+											"value": 40.911699999999996,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": 90,
+											"value": 78.6794,
 											"interpolation": "sine"
 										}
 									]
@@ -17242,7 +17286,7 @@
 										},
 										{
 											"time": 1.2,
-											"value": 12,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17257,7 +17301,7 @@
 										},
 										{
 											"time": 3.3,
-											"value": 6,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17312,7 +17356,7 @@
 										},
 										{
 											"time": 9.2,
-											"value": 10,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17351,92 +17395,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": 90,
+											"value": 40.911699999999996,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": 90,
+											"value": 78.6794,
 											"interpolation": "sine"
 										}
 									]
@@ -17645,7 +17689,7 @@
 										},
 										{
 											"time": 1.2,
-											"value": 12,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17660,7 +17704,7 @@
 										},
 										{
 											"time": 3.3,
-											"value": 6,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17715,7 +17759,7 @@
 										},
 										{
 											"time": 9.2,
-											"value": 10,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17754,92 +17798,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": 90,
+											"value": 40.911699999999996,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": 90,
+											"value": 78.6794,
 											"interpolation": "sine"
 										}
 									]
@@ -17863,7 +17907,7 @@
 										},
 										{
 											"time": 1.2,
-											"value": 12,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17878,7 +17922,7 @@
 										},
 										{
 											"time": 3.3,
-											"value": 6,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17933,7 +17977,7 @@
 										},
 										{
 											"time": 9.2,
-											"value": 10,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -17972,92 +18016,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": 90,
+											"value": 40.911699999999996,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": 90,
+											"value": 78.6794,
 											"interpolation": "sine"
 										}
 									]
@@ -18081,7 +18125,7 @@
 										},
 										{
 											"time": 1.2,
-											"value": 12,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -18096,7 +18140,7 @@
 										},
 										{
 											"time": 3.3,
-											"value": 6,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -18151,7 +18195,7 @@
 										},
 										{
 											"time": 9.2,
-											"value": 10,
+											"value": 13,
 											"interpolation": "sine"
 										},
 										{
@@ -18190,92 +18234,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": -90,
+											"value": -71.2885,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": -90,
+											"value": -40.9117,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": 90,
+											"value": 79.5772,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 73.9709,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": -90,
+											"value": -74.6644,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": 90,
+											"value": 40.911699999999996,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": 90,
+											"value": 79.9095,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": 90,
+											"value": 78.6794,
 											"interpolation": "sine"
 										}
 									]
@@ -18408,92 +18452,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": 90,
+											"value": 80.1577,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": 90,
+											"value": 80.0597,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": -90,
+											"value": -45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": -90,
+											"value": -51.92059999999999,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": -90,
+											"value": -73.1887,
 											"interpolation": "sine"
 										}
 									]
@@ -18626,92 +18670,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": 90,
+											"value": 80.1577,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": 90,
+											"value": 80.0597,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": -90,
+											"value": -45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": -90,
+											"value": -51.92059999999999,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": -90,
+											"value": -73.1887,
 											"interpolation": "sine"
 										}
 									]
@@ -18844,92 +18888,92 @@
 										},
 										{
 											"time": 1.2,
-											"value": 90,
+											"value": 80.1577,
 											"interpolation": "sine"
 										},
 										{
 											"time": 1.8,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 2.6,
-											"value": 90,
+											"value": 77.8699,
 											"interpolation": "sine"
 										},
 										{
 											"time": 3.3,
-											"value": 90,
+											"value": 80.0597,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.1,
-											"value": -90,
+											"value": -56.624,
 											"interpolation": "sine"
 										},
 										{
 											"time": 4.8,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 5.6,
-											"value": -90,
+											"value": -72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.2,
-											"value": -90,
+											"value": -45.3555,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.8,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 6.9,
-											"value": 90,
+											"value": 72.3014,
 											"interpolation": "sine"
 										},
 										{
 											"time": 7.6,
-											"value": 90,
+											"value": 80.2062,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.2,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 8.6,
-											"value": 90,
+											"value": 78.1672,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.2,
-											"value": -90,
+											"value": -51.92059999999999,
 											"interpolation": "sine"
 										},
 										{
 											"time": 9.9,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10,
-											"value": -90,
+											"value": -67.1824,
 											"interpolation": "sine"
 										},
 										{
 											"time": 10.8,
-											"value": -90,
+											"value": -73.1887,
 											"interpolation": "sine"
 										}
 									]
@@ -21024,6 +21068,42 @@
 									]
 								}
 							]
+						},
+						{
+							"id": "stage-credits",
+							"name": "Credits",
+							"start": 153,
+							"duration": 6,
+							"tracks": [
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000002",
+										"property": "triadic.set"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": "card:credits",
+											"interpolation": "hold"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000002",
+										"property": "triadic.light"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 1,
+											"interpolation": "linear"
+										}
+									]
+								}
+							]
 						}
 					],
 					"markers": [
@@ -21096,6 +21176,11 @@
 							"frame": 3375,
 							"name": "Black 4 · The Abstract One",
 							"camera": "7a1ad1c0-0000-4000-8000-000000000030"
+						},
+						{
+							"frame": 3825,
+							"name": "Credits",
+							"camera": "7a1ad1c0-0000-4000-8000-000000000031"
 						}
 					]
 				},
@@ -21159,8 +21244,7 @@
 								},
 								"yellow": {
 									"card": [
-										"Yellow",
-										""
+										"Yellow"
 									],
 									"colours": [
 										"#f2c40f",
@@ -21169,8 +21253,7 @@
 								},
 								"rose": {
 									"card": [
-										"Rose",
-										""
+										"Rose"
 									],
 									"colours": [
 										"#f29fae",
@@ -21179,8 +21262,24 @@
 								},
 								"black": {
 									"card": [
-										"Black",
-										""
+										"Black"
+									],
+									"colours": [
+										"#0b0a0c",
+										"#f1ece0"
+									]
+								},
+								"credits": {
+									"card": [
+										"Triadic Ballet",
+										"Costumes and idea: Oskar Schlemmer",
+										"First danced in 1922 by Elsa Hötzel, Albert Burger and Schlemmer",
+										"",
+										"Movement after the film by Margarete Hasting,",
+										"Franz Schömbs and Georg Verden, about 1970",
+										"",
+										"Study for a reconstruction · sound: placeholder",
+										"Figures and stage: threeditor"
 									],
 									"colours": [
 										"#0b0a0c",
@@ -21303,6 +21402,12 @@
 									1656,
 									1674
 								]
+							},
+							{
+								"id": "credits",
+								"title": "Credits",
+								"start": 153,
+								"duration": 6
 							}
 						]
 					},
@@ -22519,6 +22624,50 @@
 								-0.12,
 								1.12,
 								4.25,
+								1
+							],
+							"up": [
+								0,
+								1,
+								0
+							],
+							"fov": 30.5,
+							"zoom": 1,
+							"near": 0.1,
+							"far": 60,
+							"focus": 10,
+							"aspect": 1.3333333333333333,
+							"filmGauge": 35,
+							"filmOffset": 0
+						},
+						{
+							"uuid": "7a1ad1c0-0000-4000-8000-000000000031",
+							"type": "PerspectiveCamera",
+							"name": "Camera · Credits",
+							"castShadow": false,
+							"receiveShadow": false,
+							"visible": true,
+							"frustumCulled": true,
+							"renderOrder": 0,
+							"static": false,
+							"matrixAutoUpdate": true,
+							"layers": 1,
+							"matrix": [
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								0,
+								0,
+								1,
+								0,
+								0,
+								1,
+								4,
 								1
 							],
 							"up": [

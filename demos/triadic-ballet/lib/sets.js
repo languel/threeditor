@@ -54,8 +54,8 @@ export const SETS = {
 
 		},
 		light: {
-			key: { at: [ - .6, 6.8, 3.4 ], to: [ 0, .4, - .4 ], power: 150, angle: .7, colour: '#fffaf0', soft: 14 },
-			fill: { at: [ 2.4, 3.2, 6.5 ], to: [ 0, 1.1, - .6 ], power: 90, angle: .55, colour: '#f6f8ff', soft: 12 },
+			key: { at: [ - .6, 6.8, 3.4 ], to: [ 0, .4, - .4 ], power: 150, angle: .7, colour: '#fffaf0', soft: 8 },
+			fill: { at: [ 2.4, 3.2, 6.5 ], to: [ 0, 1.1, - .6 ], power: 90, angle: .55, colour: '#f6f8ff', soft: 8 },
 			rim: { at: [ - 1.4, 3.4, - 6 ], to: [ 0, 1.2, 0 ], power: 14, angle: .8, colour: '#fff8dc', soft: 8 },
 			hemisphere: [ '#f4f7ff', '#e6d9ae', .45 ], environment: .72
 		}
@@ -234,8 +234,8 @@ function room( { disc } ) {
 
 		},
 		light: {
-			key: { at: [ - 1.6, 7.2, 4.6 ], to: [ 0, .5, .2 ], power: 150, angle: .62, colour: '#fffaf0', soft: 13 },
-			fill: { at: [ 3, 3, 7 ], to: [ 0, 1.2, 0 ], power: 80, angle: .55, colour: '#f6f8ff', soft: 12 },
+			key: { at: [ - 1.6, 7.2, 4.6 ], to: [ 0, .5, .2 ], power: 150, angle: .62, colour: '#fffaf0', soft: 8 },
+			fill: { at: [ 3, 3, 7 ], to: [ 0, 1.2, 0 ], power: 80, angle: .55, colour: '#f6f8ff', soft: 8 },
 			rim: { at: [ 1.5, 6, - 2 ], to: [ 0, 1.2, .4 ], power: 26, angle: .8, colour: '#fff0b0' },
 			hemisphere: [ '#f4f7ff', '#ece2b8', .45 ], environment: .78
 		}
@@ -259,7 +259,7 @@ function darkFloor( g, colour, from, to ) {
 }
 
 // A title, filling the view of a camera at [ 0, 1, 4 ] that looks at [ 0, 1, 0 ].
-export function titleCard( [ word, line ], [ ground, ink ] ) {
+export function titleCard( [ word, ...lines ], [ ground, ink ] ) {
 
 	const material = new MeshBasicMaterial( { color: ground, toneMapped: false } );
 	if ( typeof document !== 'undefined' ) {
@@ -271,10 +271,11 @@ export function titleCard( [ word, line ], [ ground, ink ] ) {
 		c.fillRect( 0, 0, 2048, 1536 );
 		c.fillStyle = ink;
 		c.textAlign = 'center';
-		c.font = `500 ${ line ? 170 : 190 }px "Futura", "Century Gothic", "Avenir Next", "Helvetica Neue", sans-serif`;
-		c.fillText( word.toLowerCase(), 1024, line ? 760 : 820 );
-		c.font = '400 58px "Futura", "Century Gothic", "Avenir Next", "Helvetica Neue", sans-serif';
-		c.fillText( line.toLowerCase(), 1024, 900 );
+		const font = '"Futura", "Century Gothic", "Avenir Next", "Helvetica Neue", sans-serif', few = lines.length < 2;
+		c.font = `500 ${ few ? 180 : 90 }px ${ font }`;
+		c.fillText( word.toLowerCase(), 1024, lines[ 0 ] ? ( few ? 760 : 420 ) : 820 );
+		c.font = `400 ${ few ? 58 : 50 }px ${ font }`;
+		lines.forEach( ( line, i ) => c.fillText( line.toLowerCase(), 1024, ( few ? 900 : 560 ) + i * 78 ) );
 		material.map = new CanvasTexture( canvas );
 		material.map.colorSpace = SRGBColorSpace;
 		material.map.anisotropy = 8;

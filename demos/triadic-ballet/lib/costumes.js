@@ -111,7 +111,7 @@ export const COSTUMES = {
 		figure: () => ( {
 			proportions: { ...MAN, height: 1.72, hips: .056, shoulder: .8, shoulders: .085, upperArm: .1, foreArm: .1 }, hipShare: .5,
 			// The hands are inside the great balls, and it is these that meet the chest.
-			probes: [ [ 'wrist', 'wrist', 0, .216 ] ],
+			probes: [ [ 'wrist', 'wrist', 0, .222 ] ],
 			colliders: [ { joint: 'chest', outline: [ [ 0, .2 ], [ .1, .2 ], [ .175, .15 ], [ .212, .045 ], [ .197, - .055 ], [ .152, - .14 ], [ .15, - .235 ], [ 0, - .235 ] ] }, { joint: 'hips', outline: [ [ 0, .1 ], [ .2, .1 ], [ .252, .055 ], [ .2, .01 ], [ 0, .01 ] ] } ],
 			limits: { bend: [ - 6, 12 ], lean: [ - 8, 8 ], twist: [ - 30, 30 ], nod: [ - 8, 8 ], tilt: [ - 8, 8 ], look: [ - 45, 45 ], stance: [ .036, .06 ], plie: [ 0, .1 ] }
 		} ),

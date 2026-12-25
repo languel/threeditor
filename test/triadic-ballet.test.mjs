@@ -1,0 +1,86 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { ObjectLoader } from 'three';
+import { COSTUMES } from '../demos/triadic-ballet/lib/costumes.js';
+import { CHANNELS, Figure } from '../demos/triadic-ballet/lib/figure.js';
+import { Costume } from '../demos/triadic-ballet/lib/kit.js';
+import { beats, TEMPO } from '../demos/triadic-ballet/lib/music.js';
+import { REEL } from '../demos/triadic-ballet/lib/reel.js';
+import { readPart } from '../demos/triadic-ballet/lib/score.js';
+import { SETS } from '../demos/triadic-ballet/lib/sets.js';
+import { check } from '../tools/check-triadic.mjs';
+
+const json = JSON.parse( await readFile( new URL( '../demos/triadic-ballet/scene.json', import.meta.url ) ) );
+
+test( 'moves become keys, and a new move takes over from one that is not over', () => {
+
+	const { bend, Lur, Rur } = readPart( [ [ 10, { bend: 4 } ], [ 11, 13, { bend: 24, arms: { ur: 90 } }, 'linear' ], [ 12, 14, { bend: 0 }, 'linear' ] ], 10 );
+	assert.deepEqual( bend.map( key => [ key.time, key.value ] ), [ [ 0, 4 ], [ 1, 4 ], [ 2, 14 ], [ 4, 0 ] ] );
+	assert.deepEqual( Lur, Rur );
+	assert.throws( () => readPart( [ [ 0, { knee: 3 } ] ], 0 ), /no channel/ );
+
+} );
+
+test( 'every costume can be made without a screen, and all its points are finite', () => {
+
+	for ( const [ id, { figure, measure, build } ] of Object.entries( COSTUMES ) ) {
+
+		const body = new Figure( figure( measure ) ), costume = new Costume( body );
+		build( costume, measure );
+		body.perform( { start: 0, end: 1, sample: defaults } );
+		costume.update( 0, body.pose( 0 ) );
+		let points = 0;
+		body.traverse( ( { geometry } ) => {
+
+			if ( ! geometry ) return;
+			const { array } = geometry.attributes.position;
+			points += array.length / 3;
+			assert.ok( array.every( Number.isFinite ), `${ id } has a broken surface` );
+
+		} );
+		assert.ok( points > 5000, id );
+
+	}
+
+} );
+const defaults = () => ( { ...CHANNELS, x: 0, z: 0, turn: 0 } );
+
+test( 'the scene file is the notation, built', () => {
+
+	const scene = new ObjectLoader().parse( json.scene ), { sections, triadic } = scene.getObjectByName( 'Ballet' ).userData;
+	assert.deepEqual( sections.map( one => one.id ), REEL.map( one => one.id ) );
+	for ( const { id, start, film, duration } of sections ) {
+
+		const { set, card, film: written } = REEL.find( one => one.id === id );
+		assert.ok( card ? triadic.cards[ id ] : SETS[ set ], id );
+		assert.deepEqual( film, written );
+		assert.ok( Math.abs( start * 25 - Math.round( start * 25 ) ) < 1e-6 && Math.abs( duration * 25 - Math.round( duration * 25 ) ) < 1e-6, `${ id } starts and ends on a frame` );
+
+	}
+	const { clips, markers } = scene.userData.timeline;
+	assert.ok( markers.length >= REEL.length );
+	for ( const { tracks } of clips ) for ( const { target } of tracks ) assert.ok( scene.getObjectByProperty( 'uuid', target.object ), 'a track moves an object of the scene' );
+
+} );
+
+test( 'the placeholder beat follows the film’s tempo and stays inside each dance', () => {
+
+	const { sections } = json.scene.object.children.find( one => one.name === 'Ballet' ).userData, notes = beats( sections );
+	assert.ok( notes.length > 100 );
+	for ( const { id, start, duration, film } of sections ) if ( film ) {
+
+		const own = notes.filter( ( [ time ] ) => time >= start && time < start + duration );
+		assert.ok( own.length && TEMPO[ id ], id );
+
+	}
+
+} );
+
+// Five looks a second; tools/check-triadic.mjs takes any number.
+test( 'nobody slides, breaks, or walks through anybody', async () => {
+
+	const { slide, stretch, arm, touch, broken } = await check( { fps: 5 } );
+	assert.deepEqual( { slide, stretch, arm, touch, broken }, { slide: [], stretch: [], arm: [], touch: [], broken: [] } );
+
+} );

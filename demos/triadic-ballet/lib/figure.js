@@ -32,7 +32,7 @@ export const CHANNELS = {
 	rise: 0, // 0 flat, 1 on the toes
 	plie: 0, // how far the knees bend, 0..1
 	stance: .07, // each foot's distance from the middle; less than 0 crosses them
-	turnout: 25, step: .5, lift: .04, reach: 0, // seconds for a step (more than 3: the feet stay where they are), height of the free foot, how far ahead it lands
+	turnout: 25, step: .5, lift: .04, reach: 0, trail: 0, // seconds for a step (more than 3: the feet stay where they are), height of the free foot, how far ahead it lands, how long it stays lifted behind
 	hop: 0, // the whole figure above the floor, for jumps
 	bend: 0, lean: 0, twist: 0, // the trunk: forward, to its left side, turned to its left
 	nod: 0, tilt: 0, look: 0, // the head: down, to its left shoulder, turned to its left
@@ -139,7 +139,16 @@ export class Figure extends Object3D {
 		const first = score.sample( score.start );
 		for ( const side of [ 'L', 'R' ] ) plan[ side ].push( { from: - Infinity, to: - Infinity, ...foot( first, side ) } );
 		let side = 'L';
+		const cuts = this.cuts();
 		for ( let time = score.start; time < score.end; ) {
+
+			// At a cut the dancer simply stands somewhere else.
+			if ( cuts.length && cuts[ 0 ] <= time + Math.min( .5, score.sample( time ).step ) ) {
+
+				time = cuts.shift();
+				for ( const one of [ 'L', 'R' ] ) plan[ one ].push( { from: time - 1e-4, to: time, ...foot( score.sample( time ), one ) } );
+
+			}
 
 			const now = score.sample( time ), step = Math.max( .08, now.step );
 			// Feet that stay rooted while the body turns above them.
@@ -147,10 +156,7 @@ export class Figure extends Object3D {
 			const wanted = foot( score.sample( Math.min( score.end, time + step * ( 1.5 + now.reach ) ) ), side ), stands = plan[ side ].at( - 1 );
 			const free = score.sample( time + step / 2 )[ side + 'free' ] > .02;
 			const moved = Math.hypot( wanted.x - stands.x, wanted.z - stands.z ), turned = Math.abs( wanted.yaw - stands.yaw );
-			// At a cut the dancer simply stands somewhere else.
-			const here = foot( now, side );
-			if ( Math.hypot( here.x - stands.x, here.z - stands.z ) > .9 ) for ( const one of [ 'L', 'R' ] ) plan[ one ].push( { from: time, to: time + 1e-4, ...foot( now, one ) } );
-			else if ( free || moved > .012 || turned > 5 ) {
+			if ( free || moved > .012 || turned > 5 ) {
 
 				// A free leg comes down where it is needed when it is free no longer.
 				if ( ! free ) plan[ side ].push( { from: time, to: time + step * .92, ...wanted } );
@@ -165,21 +171,38 @@ export class Figure extends Object3D {
 
 	}
 
+	// Times at which the path jumps.
+	cuts() {
+
+		const { score } = this, out = [], far = ( a, b ) => { const p = score.sample( a ), q = score.sample( b ); return Math.hypot( p.x - q.x, p.z - q.z ); };
+		for ( let t = score.start; t < score.end; t += .05 ) {
+
+			if ( far( t, t + .05 ) < .4 ) continue;
+			let a = t, b = t + .05;
+			while ( b - a > 1e-4 ) { const m = ( a + b ) / 2; if ( far( a, m ) > far( m, b ) ) b = m; else a = m; }
+			out.push( b + 5e-4 );
+
+		}
+		return out;
+
+	}
+
 	// The foot at a time: { x, z, y, yaw, air } with air 0 while it stands.
-	footAt( side, time, lift, out ) {
+	footAt( side, time, { lift, trail }, out ) {
 
 		const plan = this.steps[ side ];
 		let i = plan.length - 1;
 		while ( i > 0 && plan[ i ].from > time ) i --;
 		const to = plan[ i ], from = plan[ Math.max( 0, i - 1 ) ];
-		const t = to.from === - Infinity ? 1 : clamp( ( time - to.from ) / ( to.to - to.from ) ), e = smooth( t );
+		const t = to.from === - Infinity ? 1 : clamp( ( time - to.from ) / ( to.to - to.from ) ), late = .45 * trail, e = smooth( clamp( ( t - late ) / ( 1 - late ) ) );
 		out.x = from.x + ( to.x - from.x ) * e;
 		out.z = from.z + ( to.z - from.z ) * e;
 		out.yaw = from.yaw + ( to.yaw - from.yaw ) * e;
 		out.air = t < 1 ? Math.sin( Math.PI * t ) : 0;
 		out.phase = t;
 		const far = Math.hypot( to.x - from.x, to.z - from.z );
-		out.y = lift * out.air * out.air * clamp( .35 + far * 2 );
+		const high = trail > 0 && t < 1 ? Math.sin( Math.PI * t ** ( 1 - .4 * trail ) ) : out.air;
+		out.y = lift * high * high * clamp( .35 + far * 2 );
 		out.push = t < 1 ? Math.sin( Math.PI * Math.min( 1, t * 1.6 ) ) * clamp( far * 2.2 ) : 0; // the heel leaves first
 		out.floor = this.ground( from.x, from.z ) + ( this.ground( to.x, to.z ) - this.ground( from.x, from.z ) ) * smooth( clamp( t * 1.4 ) );
 		return out;
@@ -201,7 +224,7 @@ export class Figure extends Object3D {
 		const feet = this.feet ??= { L: { target: V(), toe: V(), heel: V() }, R: { target: V(), toe: V(), heel: V() } };
 		for ( const side of [ 'L', 'R' ] ) {
 
-			const f = this.footAt( side, time, c.lift, feet[ side ] );
+			const f = this.footAt( side, time, c, feet[ side ] );
 			const dx = f.x - c.x, dz = f.z - c.z;
 			f.lx = dx * cos - dz * sin;
 			f.lz = dx * sin + dz * cos;
@@ -275,6 +298,8 @@ export class Figure extends Object3D {
 				pitch += ( c[ side + 'point' ] * RAD - pitch ) * f.free;
 
 			}
+			// A foot in the air never leaves the leg behind.
+			reach( hip.position, target, size.thigh + size.shin );
 			solve( hip.position, target, size.thigh, size.shin, front, knee.position );
 			ankle.position.copy( target );
 			toHang( hip.quaternion, hip.position, knee.position, front );

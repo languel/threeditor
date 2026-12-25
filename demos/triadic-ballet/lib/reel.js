@@ -17,8 +17,9 @@ const AHEAD = { ur: 44, us: 62, fr: 82, fs: 84, hr: 118, hs: 84, palm: 0 };
 
 // Black 2: straight arms with a ball and a spike. Raised sideways, or ahead along the disk.
 const side = raise => ( { ur: raise, us: 0, fr: raise, fs: 0, hr: raise, hs: 0 } );
-const ahead = raise => ( { ur: raise, us: 90, fr: raise, fs: 90, hr: raise, hs: 90 } );
-const behind = raise => ( { ur: raise, us: - 90, fr: raise, fs: - 90, hr: raise, hs: - 90 } );
+// Always a little out from the side, so that the ball passes the thigh.
+const swung = ( raise, way ) => { const r = Math.max( 13, raise ), s = way * Math.acos( Math.min( 1, .17 / Math.sin( r * Math.PI / 180 ) ) ) * 180 / Math.PI; return { ur: r, us: s, fr: r, fs: s, hr: r, hs: s }; };
+const ahead = raise => swung( raise, 1 ), behind = raise => swung( raise, - 1 );
 
 const HOLD_CYMBALS = { L: { ur: 38, us: 58, fr: 88, fs: 104, hr: 84, hs: 92, palm: 90 }, R: { ur: 34, us: 50, fr: 70, fs: 92, hr: 66, hs: 90, palm: 90 } };
 const CLASH = { L: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 }, R: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 } };
@@ -48,7 +49,7 @@ const line = ( from, to, [ x0, z0 ], [ x1, z1 ], n = 4 ) => Array.from( { length
 export const REEL = [
 
 	{ id: 'title', title: 'Title', card: [ 'Triadic Ballet', 'after Oskar Schlemmer, 1922' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 3.4 },
-	{ id: 'yellow', title: 'Yellow', card: [ 'Yellow', '' ], colours: [ '#f2c40f', '#191308' ], length: 1.8 },
+	{ id: 'yellow', title: 'Yellow', card: [ 'Yellow' ], colours: [ '#f2c40f', '#191308' ], length: 1.8 },
 
 	{
 		id: 'yellow-1', title: 'Yellow 1 · Round Skirt', set: 'corridor', film: [ 50, 73.2 ],
@@ -77,7 +78,7 @@ export const REEL = [
 				[ 59.55, 60, { arms: RAISED } ],
 				[ 60.5, 61, { arms: LOW } ],
 				// To the right side: a bow in profile, skirt and all.
-				[ 61.55, 62.2, { turn: - 62, arms: { ...LOW, ur: 30, us: 34, fs: 48, hs: 60 } } ],
+				[ 61.55, 62.2, { turn: - 62, arms: { ...LOW, ur: 40, us: 34, fr: 58, fs: 48, hs: 60 } } ],
 				[ 62.3, 63, { turn: - 80, bend: 34, plie: .16, nod: - 16, R: { ...AHEAD, fr: 74 }, L: { ...AHEAD, fr: 60, hr: 90 } } ],
 				[ 63.1, 63.55, { bend: 0, plie: 0, nod: 0 } ],
 				[ 63.55, 64.05, { turn: - 4, arms: { ...LOW, us: 40, fs: 66, hs: 70 } } ],
@@ -120,16 +121,16 @@ export const REEL = [
 				[ 161, 164, { turn: - 26 } ]
 			],
 			rundrock: [
-				[ 145, { x: 3.6, z: 1.7, turn: - 90, rise: .35, stance: .045, turnout: 10, step: .5, lift: .1, arms: { ...LOW, us: 24, fs: 34 } } ],
-				{ path: [ [ 150.6, 2.75, 1.72 ], [ 151.2, 2.42, 1.74 ], [ 152, 1.86, 1.78 ], [ 152.8, 1.22, 1.8 ], [ 153.4, .92, 1.8 ], [ 153.9, .78, 1.8 ], [ 160.2, .78, 1.8 ], [ 160.8, .56, 1.82 ], [ 161.6, .1, 1.86 ], [ 162.6, - .46, 1.9 ], [ 163.6, - .96, 1.9 ], [ 164.6, - 1.34, 1.86 ], [ 165, - 1.4, 1.84 ], [ 166, - 1.4, 1.84 ] ] },
-				[ 153.2, 153.95, { turn: 0, arms: WIDE, rise: .8, step: .2, stance: .035 } ],
+				[ 145, { x: 3.6, z: 1.7, turn: - 90, rise: .35, stance: .045, turnout: 10, step: .5, lift: .2, trail: 1, arms: { ...LOW, us: 24, fs: 34 } } ],
+				{ path: [ [ 150.6, 2.75, 1.72 ], [ 151.2, 2.42, 1.74 ], [ 152, 1.86, 1.78 ], [ 152.8, 1.22, 1.8 ], [ 153.4, .92, 1.8 ], [ 153.9, .78, 1.8 ], [ 160.2, .78, 1.8 ], [ 160.8, .56, 1.82 ], [ 161.6, .1, 1.86 ], [ 162.6, - .46, 1.9 ], [ 163.6, - .84, 1.9 ], [ 164.6, - 1.1, 1.86 ], [ 165, - 1.14, 1.84 ], [ 166, - 1.14, 1.84 ] ] },
+				[ 153.2, 153.95, { turn: 0, arms: WIDE, rise: .8, trail: 0, step: .2, stance: .035 } ],
 				[ 154.5, 155, { rise: 0, turnout: 44, bend: 42, lean: - 6, plie: .28, nod: - 4, arms: { ur: 66, us: - 14, fr: 78, fs: - 8, hr: 90, hs: 0 } } ],
 				[ 155, 156.6, { lean: 5, bend: 40 } ],
 				[ 156.6, 158.2, { lean: - 4, bend: 42 } ],
 				[ 158.3, 158.95, { bend: 0, lean: 0, plie: 0, nod: 0 } ],
 				// She turns to him, hands before her, and struts past.
 				[ 158.8, 159.5, { turn: - 86, turnout: 14, stance: .04, arms: AHEAD, step: .3 } ],
-				[ 159.5, 160.2, { step: .5, lift: .16, rise: .3, arms: { ...AHEAD, fr: 92, hr: 138 } } ],
+				[ 159.5, 160.2, { step: .5, lift: .26, trail: 1, rise: .3, arms: { ...AHEAD, fr: 92, hr: 138 } } ],
 				[ 160.4, 160.9, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
 				[ 160.9, 161.4, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
 				[ 161.4, 161.9, { arms: { ...AHEAD, ur: 34, fr: 70, hr: 104 }, bend: 6 } ],
@@ -138,7 +139,7 @@ export const REEL = [
 				[ 162.9, 163.4, { arms: { ...AHEAD, fr: 92, hr: 138 }, bend: 0 } ],
 				[ 163.4, 164.2, { arms: { ...LOW, us: 30, fs: 40, hs: 40 } } ],
 				// Round with her back to us, until she faces him again.
-				[ 164.3, 166, { turn: - 268, step: .2, stance: .035, lift: .04, rise: .5 } ]
+				[ 164.3, 166, { turn: - 268, trail: 0, step: .2, stance: .035, lift: .04, rise: .5 } ]
 			]
 		}
 	},
@@ -158,7 +159,7 @@ export const REEL = [
 		}
 	},
 
-	{ id: 'rose', title: 'Rose', card: [ 'Rose', '' ], colours: [ '#f29fae', '#2a0d14' ], length: 1.8 },
+	{ id: 'rose', title: 'Rose', card: [ 'Rose' ], colours: [ '#f29fae', '#2a0d14' ], length: 1.8 },
 
 	{
 		id: 'rose-3', title: 'Rose 3 · Clubs, Ball Dress and Cymbals', set: 'rose', film: [ 956, 973.2 ],
@@ -194,7 +195,7 @@ export const REEL = [
 		}
 	},
 
-	{ id: 'black', title: 'Black', card: [ 'Black', '' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 1.8 },
+	{ id: 'black', title: 'Black', card: [ 'Black' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 1.8 },
 
 	{
 		id: 'black-1', title: 'Black 1 · Spiral', set: 'spiral', film: [ 1140, 1157 ],
@@ -312,7 +313,12 @@ export const REEL = [
 				[ 1671.4, 1673.4, { R: { ur: 54, us: 8, fr: 74, fs: 8, hr: 76, hs: 8 } } ]
 			]
 		}
-	}
+	},
+
+	{ id: 'credits', title: 'Credits', length: 6, colours: [ '#0b0a0c', '#f1ece0' ], card: [
+		'Triadic Ballet', 'Costumes and idea: Oskar Schlemmer', 'First danced in 1922 by Elsa Hötzel, Albert Burger and Schlemmer', '',
+		'Movement after the film by Margarete Hasting,', 'Franz Schömbs and Georg Verden, about 1970', '',
+		'Study for a reconstruction · sound: placeholder', 'Figures and stage: threeditor' ] }
 
 ];
 
