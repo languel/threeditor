@@ -13,6 +13,8 @@ const wave = ( t, speed = 1 ) => .5 - .5 * Math.cos( t * speed * Math.PI );
 const both = values => Object.fromEntries( Object.entries( values ).flatMap( ( [ key, value ] ) => [ [ 'L' + key, value ], [ 'R' + key, value ] ] ) );
 const POSES = {
 	stand: () => ( {} ),
+	pointe: () => ( { rise: 1, stance: .05, turnout: 12 } ),
+	point: () => ( { rise: 0, stance: .05, Rfree: 1, Rtr: 34, Rkr: 34, Rts: 60, Rpoint: 62 } ),
 	arms: t => both( { ur: 5 + 165 * wave( t, .5 ), fr: 5 + 170 * wave( t, .5 ), hr: 5 + 170 * wave( t, .5 ), us: 5, fs: 10, hs: 10 } ),
 	cross: t => both( { ur: 30 + 40 * wave( t ), us: 90 * wave( t, .5 ), fr: 30 + 60 * wave( t ), fs: 130 * wave( t, .5 ), hr: 60, hs: 130 * wave( t, .5 ) } ),
 	bow: t => ( { bend: 70 * wave( t, .5 ), plie: .4 * wave( t, .5 ), nod: - 15 * wave( t, .5 ) } ),

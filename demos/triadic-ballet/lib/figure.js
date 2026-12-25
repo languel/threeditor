@@ -21,8 +21,13 @@ const DOWN = V( 0, - 1, 0 ), UP = V( 0, 1, 0 ), FORWARD = V( 0, 0, 1 ), RIGHT = 
 // Proportions as parts of the body height. After the usual artist's canon; the film's dancers are of ordinary build.
 export const PROPORTIONS = {
 	height: 1.7, ankle: .042, shin: .24, thigh: .243, hips: .05, pelvis: .545, waist: .61, chest: .70, shoulder: .806, shoulders: .09,
-	neck: .832, head: .868, upperArm: .165, foreArm: .148, foot: .1
+	neck: .832, head: .868, upperArm: .165, foreArm: .148, foot: .1,
+	ball: .06, under: .008 // from the ankle forward to the ball of the foot, and how high the joint lies there
 };
+
+// A foot on pointe. It does not stand upright like a stick: the ankle gives most of the line, the arch and the toes the rest,
+// and the instep goes on where the shin ends. Degrees, read from near frames of the film.
+export const POINTE = { ankle: 62, arch: 18 };
 
 // What can be keyed, and what it is when it isn't. Angles in degrees, lengths in metres, times in seconds.
 // An arm points with two angles for each part: *r is how far it is raised from hanging down (0 down, 90 level, 180 up), and
@@ -52,7 +57,7 @@ const point = ( raise, swing, side, out ) => {
 
 };
 // The rotation of a limb that hangs along -Y at rest, now along direction, with its front (+Z) turned towards front.
-const _x = V(), _y = V(), _z = V(), _m = { elements: null };
+const _x = V(), _y = V(), _z = V(), _m = { elements: null }, _tip = V();
 const hang = ( direction, front, out ) => {
 
 	_y.copy( direction ).negate();
@@ -97,12 +102,12 @@ const PROBES = [ [ 'wrist', 'fingers', 1, .016 ], [ 'wrist', 'fingers', .45, .02
 export class Figure extends Object3D {
 
 	// score: { start, end, sample( time ) => { x, z, turn, ...channels } }, turn in degrees and never wrapped.
-	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, bodied = false, colliders = [], probes = bodied ? HAND : PROBES, ground = () => 0 } = {} ) {
+	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, bodied = false, ahead = 0, colliders = [], probes = bodied ? HAND : PROBES, ground = () => 0 } = {} ) {
 
 		super();
 		const p = { ...PROPORTIONS, ...proportions }, H = p.height;
 		this.size = Object.fromEntries( Object.entries( p ).map( ( [ key, value ] ) => [ key, key === 'height' ? value : value * H ] ) );
-		Object.assign( this, { limits, hipShare, pointe, bodied, colliders, probes, ground } );
+		Object.assign( this, { limits, hipShare, pointe, bodied, ahead, colliders, probes, ground } );
 		this.joints = {};
 		for ( const name of JOINTS ) this.joints[ name ] = this.add2( name );
 		this.score = null;
@@ -147,9 +152,9 @@ export class Figure extends Object3D {
 		const { score } = this, plan = { L: [], R: [] };
 		const foot = ( c, side ) => {
 
-			const s = side === 'L' ? 1 : - 1, yaw = c.turn * RAD, out = s * c.stance;
-			return { x: c.x + Math.cos( yaw ) * out + Math.sin( yaw ) * ( side === 'L' ? .5 : - .5 ) * ( c.stance < .03 ? .09 : 0 ),
-				z: c.z - Math.sin( yaw ) * out + Math.cos( yaw ) * ( side === 'L' ? .5 : - .5 ) * ( c.stance < .03 ? .09 : 0 ), yaw: c.turn + s * c.turnout, rise: c.rise };
+			const s = side === 'L' ? 1 : - 1, yaw = c.turn * RAD, out = s * c.stance, ahead = ( side === 'L' ? .5 : - .5 ) * ( c.stance < .03 ? .09 : 0 ) + this.ahead;
+			return { x: c.x + Math.cos( yaw ) * out + Math.sin( yaw ) * ahead,
+				z: c.z - Math.sin( yaw ) * out + Math.cos( yaw ) * ahead, yaw: c.turn + s * c.turnout, rise: c.rise };
 
 		};
 		const first = score.sample( score.start );
@@ -200,7 +205,7 @@ export class Figure extends Object3D {
 
 		if ( ! this.bodied ) return spot;
 		const s = side === 'L' ? 1 : - 1, cos = Math.cos( turn * RAD ), sin = Math.sin( turn * RAD );
-		const at = ( { x, z, yaw, rise = 0 }, out ) => this.ankle( { turn: yaw, pitch: rise * ( this.pointe ? 78 : 42 ) * RAD, lx: x, lz: z, y: 0, floor: 0 }, out ), a = at( spot, _a ), b = at( other, _b );
+		const at = ( { x, z, yaw, rise = 0 }, out ) => this.ankle( { turn: yaw, pitch: rise * ( this.pointe ? POINTE.ankle : 42 ) * RAD, arch: this.pointe ? rise * POINTE.arch * RAD : 0, lx: x, lz: z, y: 0, floor: 0 }, out ), a = at( spot, _a ), b = at( other, _b );
 		const dx = a.x - b.x, dz = a.z - b.z, beside = s * ( dx * cos - dz * sin ), before = Math.abs( dx * sin + dz * cos );
 		const need = .088 - .080 * smooth( clamp( ( before - .04 ) / .085 ) ), more = Math.max( 0, need - beside ) * s;
 		spot.x += cos * more;
@@ -315,7 +320,9 @@ export class Figure extends Object3D {
 			const free = smooth( clamp( c[ side + 'free' ] ) );
 			f.free = free;
 			// On the toes the foot stands nearly upright on its tip; a shoe without a block stops at the ball.
-			f.pitch = ( c.rise * ( this.pointe ? 78 : 42 ) + ( 1 - c.rise ) * f.push * 32 ) * RAD;
+			f.pitch = ( c.rise * ( this.pointe ? POINTE.ankle : 42 ) + ( 1 - c.rise ) * f.push * 32 ) * RAD;
+			// How much further the toes point than the foot; below 0 they stay flat while the heel leaves the floor.
+			f.arch = this.pointe ? ( c.rise * POINTE.arch - ( 1 - c.rise ) * f.push * 32 ) * RAD : 0;
 			this.ankle( f, f.target );
 
 		}
@@ -379,7 +386,7 @@ export class Figure extends Object3D {
 			const open = f.turn * RAD * .85, front = _b.set( Math.sin( open ), 0, Math.cos( open ) );
 			const target = _c.copy( f.target );
 			target.y += c.hop;
-			let pitch = f.pitch;
+			let pitch = f.pitch, arch = f.arch;
 			if ( f.free > 0 ) {
 
 				// A free leg is posed from the hip, and blends into the standing one as it takes weight.
@@ -388,10 +395,13 @@ export class Figure extends Object3D {
 				_f.copy( hip.position ).addScaledVector( _d, size.thigh ).addScaledVector( _e, size.shin );
 				target.lerp( _f, f.free );
 				pitch += ( c[ side + 'point' ] * RAD - pitch ) * f.free;
+				if ( this.pointe ) arch += ( clamp( c[ side + 'point' ] / POINTE.ankle ) * POINTE.arch * RAD - arch ) * f.free;
 
 			}
 			// A foot in the air never leaves the leg behind.
 			// Nor does it go through the floor: where its tip would, the knee gives until it only brushes it.
+			f.bend = arch;
+			this.tip( arch, _tip );
 			for ( let again = 0; again < 5; again ++ ) {
 
 				reach( hip.position, target, size.thigh + size.shin );
@@ -408,7 +418,7 @@ export class Figure extends Object3D {
 
 				}
 				ankle.quaternion.copy( _q );
-				toe.position.set( 0, - size.ankle, size.foot * 1.05 ).applyQuaternion( _q ).add( ankle.position );
+				toe.position.copy( _tip ).applyQuaternion( _q ).add( ankle.position );
 				const under = ( f.floor ?? 0 ) - toe.position.y;
 				if ( f.free === 0 || under < 1e-4 ) break;
 				target.y += under * 1.1;
@@ -461,14 +471,22 @@ export class Figure extends Object3D {
 
 	}
 
+	// Where the tip of the toes lies, seen from the ankle of a level foot, when the toes bend down at the ball by arch (radians).
+	tip( arch, out ) {
+
+		const { size } = this, long = size.foot * 1.05 - size.ball, cos = Math.cos( arch ), sin = Math.sin( arch );
+		return out.set( 0, size.under - size.ankle - size.under * cos - long * sin, size.ball + long * cos - size.under * sin );
+
+	}
+
 	// The ankle over a standing foot. The tip of the toe is what stays: the heel leaves the floor, not the toe.
 	ankle( f, out ) {
 
-		const { size } = this, long = size.foot * 1.05, yaw = f.turn * RAD, flat = this.pointe ? long : long * .78;
-		const back = flat * Math.cos( f.pitch ) - size.ankle * Math.sin( f.pitch ), up = flat * Math.sin( f.pitch ) + size.ankle * Math.cos( f.pitch );
+		const { size } = this, long = size.foot * 1.05, yaw = f.turn * RAD, flat = this.pointe ? long : long * .78, tip = this.pointe ? this.tip( f.arch ?? 0, _tip ) : _tip.set( 0, - size.ankle, flat );
+		const back = tip.z * Math.cos( f.pitch ) + tip.y * Math.sin( f.pitch ), up = tip.z * Math.sin( f.pitch ) - tip.y * Math.cos( f.pitch );
 		// The foot's own middle, not its toe, lies on the path.
-		// On the toes a body stands right above them: the ankle, not the foot, is over the path.
-		const up_ = smooth( clamp( f.pitch / 1.2 ) ), middle = long * .45 * ( 1 - up_ ) + ( this.bodied ? ( flat - back - .02 ) * up_ : 0 ), along = flat - back - middle;
+		// On the toes a body stands right above them: the tip of a shoe with a block, the ankle of any other, is over the path.
+		const up_ = smooth( clamp( f.pitch / ( this.pointe ? POINTE.ankle * RAD : 1.2 ) ) ), middle = long * .45 * ( 1 - up_ ) + ( this.pointe ? ( flat - .02 ) * up_ : this.bodied ? ( flat - back - .02 ) * up_ : 0 ), along = flat - back - middle;
 		out.set( f.lx + Math.sin( yaw ) * along, up + f.y + f.floor, f.lz + Math.cos( yaw ) * along );
 		return out;
 

@@ -66,11 +66,11 @@ def main():
         for side in (1, -1):
             on = foot * (V[:, 0] * side > 0); i = np.where(on > 0)[0]; P = V[i].copy(); P[:, 0] *= side; k = on[i][:, None]
             along = toe - ankle; along[1] = 0; long = np.hypot(*along[[0, 2]]); d = along / long; across = np.array([d[2], 0, -d[0]]); rel = P - ankle; u, v = rel @ d, rel @ across; tip = u.max(); q = np.clip((u - long * .55) / (tip - long * .55), 0, 1)
-            # Seen from above it runs to a rounded point a little inside the middle; from the side it grows thin.
-            mid = np.interp(u, [-.06, 0, long, tip], [0, 0, .004, .006]); half = np.interp(u, [-.07, -.02, long * .6, long], [.024, .029, .033, .036]) * np.sqrt(np.clip(1 - (q * .985) ** 2.6, 0, 1))
+            # Seen from above it runs to a small blunt end a little inside the middle, as a shoe to stand on the toes in; from the side it grows thin.
+            mid = np.interp(u, [-.06, 0, long, tip], [0, 0, .004, .006]); half = np.interp(u, [-.07, -.02, long * .6, long, tip], [.024, .029, .033, .035, .031]) * np.sqrt(np.clip(1 - (q * .965) ** 5, 0, 1))
             now = np.array([np.abs(v[np.abs(u - t) < .009] - m).max() if (np.abs(u - t) < .009).any() else .03 for t, m in zip(u, mid)])
-            v2 = mid + (v - mid) * np.minimum(1, half / np.maximum(now, 1e-4))
-            top = np.interp(u, [-.06, long * .5, long, tip], [.09, .06, .036, .017]); y2 = np.where(P[:, 1] > top, top + (P[:, 1] - top) * .35, P[:, 1])
+            v2 = mid + (v - mid) * np.clip(half / np.maximum(now, 1e-4), 0, 1 + .7 * q)
+            top = np.interp(u, [-.06, long * .5, long, tip], [.09, .06, .037, .024]); y2 = np.where(P[:, 1] > top, top + (P[:, 1] - top) * .35, P[:, 1])
             Q = ankle + d * u[:, None] + across * v2[:, None]; Q[:, 1] = y2; Q[:, 0] *= side; P[:, 0] *= side; V[i] = P + (Q - P) * k
         V = relax(V, np.clip(foot, 0, 1), 60)
         flat = foot * smooth(.02, .004, V[:, 1]); V[:, 1] -= np.minimum(V[:, 1], .02) * flat * .85; V[:, 1] -= V[skin, 1].min()

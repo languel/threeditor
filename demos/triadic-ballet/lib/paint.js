@@ -20,7 +20,7 @@ export function dancerMaterials( body, garments, { skin = '#d9b9a2', paint = {} 
 	const { eye } = body.marks, mark = paint === null ? null : { ...FACE, ...paint };
 	const map = mark && facePicture( body, mark ), KINDS = [ 0, 1, 2, 3, 4, 5, 6, 7 ], tone = ( k, side ) => { const c = garments[ k ]?.colour ?? '#000'; return hex( Array.isArray( c ) ? c[ side ] : c ); }, inks = KINDS.flatMap( k => [ tone( k, 0 ), tone( k, 1 ) ] ), count = garments.length;
 	const main = surface( { color: '#ffffff', roughness: .58, sheen: .3, sheenRoughness: .5, sheenColor: hex( '#6b5f58' ) }, { grain: .0022, bump: .00004, stain: .03, wear: .08, pencil: .55 } ), before = main.onBeforeCompile;
-	const uniforms = { bodyInk: { value: hex( skin ) }, whiteness: { value: hex( mark?.white ?? '#fff' ) }, inks: { value: inks }, gloss: { value: KINDS.map( k => garments[ k ]?.rough ?? .8 ) }, face: { value: map?.texture ?? null }, frame: { value: map ? new Vector3( map.left, map.low, map.size ) : new Vector3() }, eyeAt: { value: new Vector3( ...eye.centre ) }, line: { value: hex( mark?.line ?? '#000' ) } };
+	const uniforms = { bodyInk: { value: hex( skin ) }, whiteness: { value: hex( mark?.white ?? '#fff' ) }, inks: { value: inks }, gloss: { value: KINDS.map( k => garments[ k ]?.rough ?? .8 ) }, face: { value: map?.texture ?? null }, frame: { value: map ? new Vector3( map.left, map.low, map.size ) : new Vector3() }, eyeAt: { value: new Vector3( ...eye.centre ) }, line: { value: hex( mark?.line ?? '#000' ) }, ...( garments.ribbons && { ribbonInk: { value: hex( garments.ribbons.colour ) }, ankleAt: { value: garments.ribbons.at } } ) };
 	main.side = DoubleSide;
 	main.shadowSide = BackSide; // the lit side must not shade itself
 	main.userData.ownTextures = map ? [ map.texture ] : [];
@@ -29,7 +29,7 @@ export function dancerMaterials( body, garments, { skin = '#d9b9a2', paint = {} 
 		before( shader );
 		Object.assign( shader.uniforms, uniforms );
 		shader.vertexShader = shader.vertexShader.replace( '#include <common>', '#include <common>\nattribute vec4 edge, edge2; varying vec4 vEdge, vEdge2;' ).replace( '#include <begin_vertex>', '#include <begin_vertex>\nvEdge = edge; vEdge2 = edge2;' );
-		shader.fragmentShader = shader.fragmentShader.replace( '#include <common>', '#include <common>\nvarying vec4 vEdge, vEdge2; uniform vec3 bodyInk, whiteness, inks[ 16 ], eyeAt, line, frame; uniform float gloss[ 8 ]; uniform sampler2D face; float bodyGloss = .58;' )
+		shader.fragmentShader = shader.fragmentShader.replace( '#include <common>', '#include <common>\nvarying vec4 vEdge, vEdge2; uniform vec3 bodyInk, whiteness, inks[ 16 ], eyeAt, line, frame; ' + ( garments.ribbons ? 'uniform vec3 ribbonInk, ankleAt;' : '' ) + ' uniform float gloss[ 8 ]; uniform sampler2D face; float bodyGloss = .58;' )
 			.replace( '#include <color_fragment>', `#include <color_fragment>
 {
 	vec3 ink = bodyInk;
@@ -48,6 +48,12 @@ export function dancerMaterials( body, garments, { skin = '#d9b9a2', paint = {} 
 	${ garments.map( ( _, k ) => `{ float d = vEdge${ k > 3 ? 2 : '' }[ ${ k % 4 } ], w = max( fwidth( d ), .00012 ), a = smoothstep( w * .7, - w * .7, d );
 		ink *= 1. - .30 * ( 1. - a ) * exp( - max( d, 0. ) / .0016 ); // the little shadow beside its edge
 		ink = mix( ink, ( vGrain.x > 0. ? inks[ ${ k * 2 } ] : inks[ ${ k * 2 + 1 } ] ) * ( 1. - .16 * exp( min( d, 0. ) / .0012 ) ), a ); bodyGloss = mix( bodyGloss, gloss[ ${ k } ], a ); }` ).join( '\n' ) }
+	${ garments.ribbons ? `
+	// Ribbons: two bands cross over the instep, and one goes round the ankle.
+	if ( vGrain.y < .2 ) { vec2 way = normalize( vec2( abs( vGrain.x ) - ankleAt.x, vGrain.z - ankleAt.z ) ); float d = abs( vGrain.y - .134 - .003 * way.y );
+		if ( way.y > -.1 ) d = min( d, min( abs( vGrain.y - .106 - .029 * way.x ), abs( vGrain.y - .106 + .029 * way.x ) ) );
+		float w = max( fwidth( vGrain.y ), .0003 ), a = smoothstep( .0052 + w, .0052 - w, d ) * smoothstep( .066, .070, vGrain.y );
+		ink *= 1. - .22 * exp( - max( d - .0052, 0. ) / .0014 ); ink = mix( ink, ribbonInk, a ); bodyGloss = mix( bodyGloss, .42, a ); }` : '' }
 	// Seen from inside, as the nostrils are, it is dark.
 	if ( ! gl_FrontFacing ) ink *= .06;
 	diffuseColor.rgb = ink;
@@ -57,7 +63,7 @@ export function dancerMaterials( body, garments, { skin = '#d9b9a2', paint = {} 
 
 	};
 	const own = main.customProgramCacheKey();
-	main.customProgramCacheKey = () => [ own, 'dancer', count, Boolean( mark ), eye.radius, eye.centre[ 2 ] ].join( '|' );
+	main.customProgramCacheKey = () => [ own, 'dancer', count, Boolean( mark ), Boolean( garments.ribbons ), eye.radius, eye.centre[ 2 ] ].join( '|' );
 	( main.defines ??= {} ).GRAIN_ATTRIBUTE = '';
 	return { skin: main, eye: eyeMaterial( eye, mark?.eye ?? '#3c443e' ), cornea: new MeshPhysicalMaterial( { color: '#000', roughness: .04, ior: 1.376, blending: AdditiveBlending, transparent: true, depthWrite: false } ) };
 

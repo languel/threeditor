@@ -7,6 +7,7 @@
 
 import { Color, Bone, BufferAttribute, BufferGeometry, Group, Matrix4, Quaternion, Skeleton, SkinnedMesh, Vector3 } from 'three';
 import { dancerMaterials } from './paint.js';
+import { POINTE } from './figure.js';
 
 const RAD = Math.PI / 180, FORWARD = new Vector3( 0, 0, 1 ), DOWN = new Vector3( 0, - 1, 0 );
 const clamp = ( x, a = 0, b = 1 ) => Math.min( b, Math.max( a, x ) );
@@ -57,10 +58,11 @@ export function person( who ) {
 	// The figure's proportions, as this body has them.
 	const proportions = Object.fromEntries( Object.entries( {
 		ankle: at.left_foot.y, shin: far( 'left_knee', 'left_foot' ), thigh: far( 'left_leg', 'left_knee' ), hips: at.left_leg.x, pelvis: at.left_leg.y + .02,
-		shoulders: at.left_arm.x - .008, shoulder: at.left_arm.y - .016, neck: at.neck.y, head: at.head.y, upperArm: far( 'left_arm', 'left_elbow' ), foreArm: far( 'left_elbow', 'left_hand' ), foot: ( tip - at.left_foot.z ) / 1.05
+		shoulders: at.left_arm.x - .008, shoulder: at.left_arm.y - .016, neck: at.neck.y, head: at.head.y, upperArm: far( 'left_arm', 'left_elbow' ), foreArm: far( 'left_elbow', 'left_hand' ), foot: ( tip - at.left_foot.z ) / 1.05, ball: at.left_toe_base.z - at.left_foot.z, under: at.left_toe_base.y
 	} ).map( ( [ key, value ] ) => [ key, value / height ] ) );
 	people[ who ] = { who, position, height, joints: at, marks, proportions, normal: normals( position, FACES[ 0 ] ), girth: girth( position, at ) };
 	people[ who ].lifted = lifted( people[ who ] );
+	people[ who ].stretched = {};
 	return people[ who ];
 
 }
@@ -157,6 +159,65 @@ function lifted( body ) {
 
 }
 
+// A foot that points. Turned at one joint it would break there: a knuckle in front, the heel out behind, the sole a plank. A
+// dancer's foot shares the bend out over ankle, instep and toes. So the foot is pointed once with the bend spread along it, and
+// the difference is kept as a shape that comes in as the foot points. arch: how much further the toes go, radians.
+export function stretched( body, ankle, arch ) {
+
+	const key = ankle.toFixed( 3 ) + arch.toFixed( 3 );
+	if ( body.stretched[ key ] ) return body.stretched[ key ];
+	const { position, joints: J, normal } = body, faces = FACES[ 0 ];
+	return body.stretched[ key ] = [ 'left', 'right' ].map( side => {
+
+		const A = J[ side + '_foot' ], B = J[ side + '_toe_base' ], along = B.clone().sub( A ).setY( 0 ).normalize(), axis = new Vector3( 0, 1, 0 ).cross( along ), p = new Vector3();
+		const list = [], at = new Map(), beside = new Map(), foot = new Map(), toes = new Map(), blend = new Map();
+		for ( let i = 0; i < COUNT; i ++ ) if ( share.leg[ i ] > .5 && position[ i * 3 ] * A.x > 0 && position[ i * 3 + 1 ] < A.y + .2 ) { list.push( i ); beside.set( i, new Set() ); }
+		for ( let t = 0; t < faces.length; t += 3 ) for ( const [ m, n ] of [ [ 0, 1 ], [ 1, 2 ], [ 2, 0 ] ] ) { const a = faces[ t + m ], b = faces[ t + n ]; if ( beside.has( a ) && beside.has( b ) ) { beside.get( a ).add( b ); beside.get( b ).add( a ); } }
+		const part = ( i, test ) => { let sum = 0; for ( let k = 0; k < 4; k ++ ) if ( test.test( NAMES[ JOINTS[ i * 4 + k ] ] ) ) sum += WEIGHTS[ i * 4 + k ] / 255; return sum; };
+		const spread = ( from, passes ) => { let now = from; for ( let n = 0; n < passes; n ++ ) { const next = new Map(); for ( const i of list ) { let sum = 0; const near = beside.get( i ); for ( const j of near ) sum += now.get( j ); next.set( i, near.size ? now.get( i ) * .4 + sum / near.size * .6 : now.get( i ) ); } now = next; } return now; };
+		for ( const i of list ) { foot.set( i, part( i, /_(foot|toe)/ ) ); toes.set( i, part( i, /_toe/ ) ); }
+		const bent = spread( foot, 46 ), curled = spread( toes, 30 );
+		// Beyond the ball the shoe is stiff, so its tip lies where the figure says it does.
+		const reach = i => p.fromArray( position, i * 3 ).sub( A ).dot( along ), ball = B.clone().sub( A ).dot( along );
+		const turn = ( to, centre, angle ) => to.sub( centre ).applyAxisAngle( axis, angle ).add( centre );
+		for ( const i of list ) {
+
+			const stiff = ramp( ball * .9, ball * 1.25, reach( i ) ), high = ramp( A.y + .19, A.y + .12, position[ i * 3 + 1 ] );
+			const w = MIX( bent.get( i ), 1, stiff ) * high, c = MIX( curled.get( i ), 1, stiff );
+			// The heel is drawn up towards the calf and stands out less.
+			const from = new Vector3().fromArray( position, i * 3 ), back = Math.max( 0, - .004 - reach( i ) ) * ramp( A.y + .05, A.y - .02, from.y );
+			from.y += .014 * ramp( - .012, - .045, reach( i ) ) * ramp( .035, 0, from.y );
+			// A shoe with a block is nearly as wide at its end as at the ball.
+			if ( arch > 0 ) from.addScaledVector( axis, ( p.fromArray( position, i * 3 ).sub( A ).dot( axis ) - .004 * Math.sign( A.x ) ) * .55 * ramp( ball * 1.1, ball * 1.5, reach( i ) ) );
+			from.addScaledVector( along, back * .42 );
+			at.set( i, turn( turn( from, B, arch * c ), A, ankle * w ) );
+			// What the joints alone make of it, to be undone.
+			const f = foot.get( i ), t = toes.get( i ), pitch = new Matrix4().makeTranslation( A ).multiply( new Matrix4().makeRotationAxis( axis, ankle ) ).multiply( new Matrix4().makeTranslation( - A.x, - A.y, - A.z ) ), curl = pitch.clone().multiply( new Matrix4().makeTranslation( B ) ).multiply( new Matrix4().makeRotationAxis( axis, arch ) ).multiply( new Matrix4().makeTranslation( - B.x, - B.y, - B.z ) ), m = new Matrix4(), e = m.elements;
+			for ( let n = 0; n < 16; n ++ ) e[ n ] = e[ n ] * ( 1 - f ) + pitch.elements[ n ] * ( f - t ) + curl.elements[ n ] * t;
+			blend.set( i, m );
+
+		}
+		// The skin settles over ankle and instep.
+		const easy = i => ramp( ball * 1.15, ball * .8, reach( i ) ) * ramp( A.y + .17, A.y + .08, position[ i * 3 + 1 ] );
+		for ( let pass = 0; pass < 36; pass ++ ) { const was = new Map( at ); for ( const i of list ) { const near = beside.get( i ), k = easy( i ) * ( pass % 2 ? - .53 : .5 ); if ( ! k || ! near.size ) continue; const mean = new Vector3(); for ( const j of near ) mean.add( was.get( j ) ); at.set( i, was.get( i ).clone().lerp( mean.divideScalar( near.size ), k ) ); } }
+		// Where the heel meets the calf the skin would fold.
+		const heel = i => ramp( .0, - .022, reach( i ) ) * ramp( A.y + .11, A.y + .04, position[ i * 3 + 1 ] );
+		for ( let pass = 0; pass < 30; pass ++ ) { const was = new Map( at ); for ( const i of list ) { const near = beside.get( i ), k = .55 * heel( i ); if ( ! k || ! near.size ) continue; const mean = new Vector3(); for ( const j of near ) mean.add( was.get( j ) ); at.set( i, was.get( i ).clone().lerp( mean.divideScalar( near.size ), k ) ); } }
+		// The block: the end of the shoe is a small flat face to stand on.
+		let low = Infinity;
+		for ( const i of list ) low = Math.min( low, at.get( i ).y );
+		if ( arch > 0 ) for ( const i of list ) { const q = at.get( i ), h = q.y - low; if ( h < BLOCK ) q.y = low + h * h / BLOCK; }
+		const shape = new Float32Array( COUNT * 3 ), light = new Float32Array( COUNT * 3 ), posed = position.slice(), q = new Vector3();
+		for ( const i of list ) { at.get( i ).toArray( posed, i * 3 ); at.get( i ).clone().applyMatrix4( blend.get( i ).clone().invert() ).sub( p.fromArray( position, i * 3 ) ).toArray( shape, i * 3 ); }
+		const lit = normals( posed, faces );
+		for ( const i of list ) if ( position[ i * 3 + 1 ] < A.y + .17 ) p.fromArray( lit, i * 3 ).transformDirection( blend.get( i ).clone().invert() ).sub( q.fromArray( normal, i * 3 ) ).toArray( light, i * 3 );
+		return { shape, light };
+
+	} );
+
+}
+const BLOCK = .014, MIX = ( a, b, t ) => a + ( b - a ) * t;
+
 // --- Hands -----------------------------------------------------------------
 
 const FINGERS = [ 'index', 'middle', 'ring', 'pinky' ];
@@ -164,6 +225,7 @@ const FINGERS = [ 'index', 'middle', 'ring', 'pinky' ];
 export const HANDS = {
 	soft: { index: [ - 4, 6, 3 ], middle: [ 6, 10, 6 ], ring: [ 8, 11, 6 ], pinky: [ 1, 8, 4 ], close: .92, thumb: [ 20, 6, 8 ] },
 	flat: { index: [ 2, 2, 1 ], middle: [ 3, 2, 1 ], ring: [ 3, 2, 1 ], pinky: [ 2, 2, 1 ], close: .95, thumb: [ 14, 2, 2 ] },
+	mitten: { index: [ 1, 3, 2 ], middle: [ 3, 3, 2 ], ring: [ 3, 3, 2 ], pinky: [ 1, 3, 2 ], close: 1.1, thumb: [ 10, 4, 4 ] },
 	fist: { index: [ 62, 88, 48 ], middle: [ 66, 90, 50 ], ring: [ 70, 90, 50 ], pinky: [ 74, 88, 46 ], close: .8, thumb: [ 26, 30, 38 ] }
 };
 
@@ -222,7 +284,7 @@ export class Dancer extends Group {
 			if ( ( hide || headless ) && ! k ) faces = faces.filter( ( _, n ) => { const t = n - n % 3; return ! [ 0, 1, 2 ].every( m => { const i = faces[ t + m ]; return headless && ( position[ i * 3 + 1 ] > body.joints.head.y - .055 && share.arm[ i ] < .1 || position[ i * 3 + 1 ] > body.joints.neck.y + .03 && position[ i * 3 + 2 ] > .062 ) || hide?.( { x: position[ i * 3 ], y: position[ i * 3 + 1 ], z: position[ i * 3 + 2 ], arm: share.arm[ i ], leg: share.leg[ i ], head: share.head[ i ], neck: share.neck[ i ] } ); } ); } );
 			geometry.setIndex( new BufferAttribute( faces, 1 ) );
 			if ( k ) geometry.setAttribute( 'normal', new BufferAttribute( normals( position, faces ), 3 ) );
-			if ( ! k ) { geometry.morphAttributes = { position: body.lifted.map( one => new BufferAttribute( one.shape, 3 ) ), normal: body.lifted.map( one => new BufferAttribute( one.light, 3 ) ) }; geometry.morphTargetsRelative = true; }
+			if ( ! k ) { const shapes = [ ...body.lifted, ...stretched( body, ( figure.pointe ? POINTE.ankle : 42 ) * RAD, ( figure.pointe ? POINTE.arch : - 42 ) * RAD ) ]; geometry.morphAttributes = { position: shapes.map( one => new BufferAttribute( one.shape, 3 ) ), normal: shapes.map( one => new BufferAttribute( one.light, 3 ) ) }; geometry.morphTargetsRelative = true; }
 			const mesh = this.dress( geometry, materials[ name ] );
 			mesh.name = 'Body · ' + name;
 			mesh.castShadow = k === 0;
@@ -357,9 +419,9 @@ export class Dancer extends Group {
 			R[ at( side + '_shoulder' ) ].setFromUnitVectors( _a, _b.normalize() ).multiply( j.chest.quaternion );
 			// Toes stay on the floor when the heel leaves it; a pointed foot goes on in its line.
 			hang( side + '_toe_base', side + '_foot' );
-			const f = figure.feet?.[ S ], flat = f && ! figure.pointe ? f.pitch * ( 1 - f.free ) : 0;
+			const f = figure.feet?.[ S ], bend = ! f ? 0 : figure.pointe ? f.bend : - f.pitch * ( 1 - f.free );
 			_a.set( 1, 0, 0 ).applyQuaternion( ankle.quaternion );
-			R[ at( side + '_toe_base' ) ].copy( R[ at( side + '_foot' ) ] ).premultiply( _q.setFromAxisAngle( _a, - flat ) );
+			R[ at( side + '_toe_base' ) ].copy( R[ at( side + '_foot' ) ] ).premultiply( _q.setFromAxisAngle( _a, bend ) );
 			for ( const [ finger, turn ] of Object.entries( rest[ side + '_hand' ].turns ) ) {
 
 				const name = `${ side }_hand_${ finger }`, n = Number( finger.at( - 1 ) ), parent = n === 1 ? side + '_hand' : `${ side }_hand_${ finger.slice( 0, - 1 ) }${ n - 1 }`;
@@ -410,6 +472,9 @@ export class Dancer extends Group {
 
 			}
 			for ( const [ name, end ] of [ [ '_elbow', '_hand' ], [ '_knee', '_foot' ] ] ) { const own = rest[ side + name ]; own.turned = twistOf( _s.copy( R[ index[ side + name ] ] ).invert().multiply( R[ index[ side + end ] ] ), own.d ); }
+			// How far the foot points, seen from the shin.
+			_a.copy( this.body.joints[ side + '_toe_base' ] ).sub( this.body.joints[ side + '_foot' ] ).setY( 0 ).normalize().applyQuaternion( R[ index[ side + '_foot' ] ] ).applyQuaternion( _s.copy( R[ index[ side + '_knee' ] ] ).invert() );
+			this.meshes[ 0 ].morphTargetInfluences[ side === 'left' ? 2 : 3 ] = clamp( Math.asin( clamp( - _a.y, - 1, 1 ) ) / ( ( this.figure.pointe ? POINTE.ankle : 42 ) * RAD ), 0, 1.1 );
 
 		}
 		for ( let i = 0; i < bones.length; i ++ ) {
@@ -439,8 +504,9 @@ export class Dancer extends Group {
 // The usual garments, cut on the body: what they cover is said in metres on the body as it stands in the file.
 //   leotard: { colour, neck, to }  trunk and arms: neck is how wide the opening is, to where the sleeve ends, along the arm
 //   sleeves: { colour, from, to }  arms alone      tights: { colour, top }     gloves: { colour, from }
-//   slippers: a colour or [ left, right ]          hood: { colour, cheeks, neck, brow }: with cheeks it frames the face, with hair it covers the ears
-export function dressed( who, { leotard, sleeves, tights, gloves, slippers, hood } = {} ) {
+//   slippers: a colour or [ left, right ]          ribbons: a colour, for shoes tied at the ankle
+//   hood: { colour, cheeks, neck, brow }: with cheeks it frames the face, with hair it covers the ears
+export function dressed( who, { leotard, sleeves, tights, gloves, slippers, ribbons, hood } = {} ) {
 
 	const { marks: { eye: { centre: [ , ey, ez ] } }, joints: J } = person( who ), out = [], reach = J.left_arm.distanceTo( J.left_elbow ) + J.left_elbow.distanceTo( J.left_hand ), neckAt = J.neck.y + .035;
 	const line = points => x => { let i = 1; while ( i < points.length - 1 && x > points[ i ][ 0 ] ) i ++; const [ x0, y0 ] = points[ i - 1 ], [ x1, y1 ] = points[ i ], t = clamp( ( x - x0 ) / ( x1 - x0 ) ); return y0 + ( y1 - y0 ) * t; };
@@ -449,9 +515,9 @@ export function dressed( who, { leotard, sleeves, tights, gloves, slippers, hood
 	const locks = line( [ [ - .06, - .112 ], [ - .03, - .1 ], [ .0, - .082 ], [ .03, - .05 ], [ .046, - .012 ], [ .062, .03 ], [ .12, .05 ] ] );
 	const arm = ( from, to ) => p => p.arm > .25 ? Math.max( from - p.along, p.along - to ) : from < 0 ? .06 - p.arm * .24 : .2;
 	if ( tights ) out.push( { cover: p => p.arm < .5 ? p.y - ( tights.top ?? 1.0 ) : .2, colour: tights.colour, rough: tights.rough ?? .84 } );
-	if ( leotard ) { const { neck = .085, to = reach } = leotard, sleeve = arm( - 1, to ); out.push( { cover: p => p.head > .3 ? .2 : p.leg > .85 && ! leotard.legs ? .2 : Math.max( neck - Math.hypot( p.x, ( p.y - neckAt ) * 1.05, p.z + .012 ), p.y - neckAt, p.arm > .25 ? sleeve( p ) : - 1 ), colour: leotard.colour, rough: leotard.rough ?? .86 } ); }
-	if ( sleeves ) out.push( { cover: arm( sleeves.from ?? 0, sleeves.to ?? reach ), colour: sleeves.colour, rough: .84 } );
-	if ( gloves ) { const from = gloves.from ?? reach - .02; out.push( { cover: p => p.arm > .5 ? from - p.along : .2, colour: gloves.colour, rough: .72, thick: .0008 } ); }
+	if ( leotard ) { const { neck = .085, to = reach } = leotard, sleeve = arm( - 1, to ); out.push( { cover: p => p.head > .3 ? .2 : p.leg > .85 && ! leotard.legs ? .2 : Math.max( neck - Math.hypot( p.x, ( p.y - neckAt ) * 1.05, p.z + .012 ), p.y - neckAt, p.arm > .25 ? sleeve( p ) : - 1 ), colour: leotard.colour, rough: leotard.rough ?? .86, thick: leotard.thick, pure: leotard.pure } ); }
+	if ( sleeves ) out.push( { cover: arm( sleeves.from ?? 0, sleeves.to ?? reach ), colour: sleeves.colour, rough: .84, thick: sleeves.thick, pure: sleeves.pure } );
+	if ( gloves ) { const from = gloves.from ?? reach - .02; out.push( { cover: p => p.arm > .5 ? from - p.along : .2, colour: gloves.colour, rough: .72, thick: gloves.thick ?? .0008, pure: gloves.pure } ); }
 	if ( slippers ) out.push( { cover: p => p.foot > .02 ? p.y - throat( p.sole ) : .2, colour: slippers, rough: .55, thick: .0016 } );
 	if ( hood ) {
 
@@ -468,7 +534,8 @@ export function dressed( who, { leotard, sleeves, tights, gloves, slippers, hood
 	}
 	// The same water in the colour as in the rest of the costume; see surface.
 	const washed = colour => { const c = new Color( colour ), grey = c.r * .3 + c.g * .55 + c.b * .15; return c.lerp( new Color( grey * 1.06, grey, grey * .9 ), .24 ); };
-	for ( const one of out ) one.colour = Array.isArray( one.colour ) ? one.colour.map( washed ) : washed( one.colour );
+	if ( ribbons ) out.ribbons = { colour: ribbons, at: J.left_foot };
+	for ( const one of out ) if ( ! one.pure ) one.colour = Array.isArray( one.colour ) ? one.colour.map( washed ) : washed( one.colour );
 	return out;
 
 }
