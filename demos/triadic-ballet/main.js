@@ -1,4 +1,5 @@
 import { Player } from '../../engine/index.js';
+import { canFilm, film } from './lib/film.js';
 
 // The page round the highlights: play, scrub, look around, record. The dance is scene.json's timeline, and the costumes
 // and sets are made by its script (ballet.editor.js), which says "ballet.ready" on the stream bus when they are done.
@@ -58,7 +59,7 @@ try {
 
 	}
 	const clock = s => `${ Math.floor( s / 60 ) }:${ String( Math.floor( s % 60 ) ).padStart( 2, '0' ) }`;
-	const toggle = () => transport.playing ? transport.pause() : transport.play();
+	const toggle = () => recording ? null : transport.playing ? transport.pause() : transport.play();
 	$( 'play' ).disabled = false;
 	$( 'play' ).addEventListener( 'click', toggle );
 	addEventListener( 'keydown', event => {
@@ -84,37 +85,39 @@ try {
 
 	} );
 
-	// Records what is played, picture and sound, from the start to the end.
+	// Writes the reel to a file, picture by picture.
+	$( 'record' ).disabled = ! canFilm();
 	$( 'record' ).addEventListener( 'click', async () => {
 
-		if ( recording ) return recording.stop();
-		const type = [ 'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm' ].find( one => MediaRecorder.isTypeSupported( one ) );
+		if ( recording ) return recording.abort();
+		recording = new AbortController();
+		transport.pause();
+		player.renderer.setAnimationLoop( null ); // the film draws its own pictures
 		player.setPixelRatio( 1 );
 		player.setSize( 1440, 1080 );
 		Object.assign( player.canvas.style, { width: '100%', height: '100%' } );
-		await ballet.music.prepare();
-		transport.pause();
-		transport.seek( 0 );
-		const picture = player.canvas.captureStream( 60 ), chunks = [];
-		if ( ! ballet.music.muted ) for ( const track of ballet.music.stream.getAudioTracks() ) picture.addTrack( track );
-		recording = new MediaRecorder( picture, { mimeType: type, videoBitsPerSecond: 24e6 } );
-		recording.ondataavailable = event => chunks.push( event.data );
-		recording.onstop = () => {
+		try {
 
-			recording = null;
-			transport.pause();
-			$( 'record' ).textContent = 'Record video';
+			const { blob } = await film( {
+				canvas: player.canvas, draw: time => player.render( time ), duration, signal: recording.signal,
+				sound: ballet.music.muted ? null : await ballet.music.render(),
+				progress: part => { $( 'record' ).textContent = `Stop · ${ Math.round( part * 100 ) } %`; }
+			} );
 			const link = document.createElement( 'a' );
-			link.href = URL.createObjectURL( new Blob( chunks, { type } ) );
-			link.download = `triadic-ballet.${ type.includes( 'mp4' ) ? 'mp4' : 'webm' }`;
+			link.href = URL.createObjectURL( blob );
+			link.download = 'triadic-ballet.mp4';
 			link.click();
 			setTimeout( () => URL.revokeObjectURL( link.href ), 60000 );
-			resize();
 
-		};
-		$( 'record' ).textContent = 'Stop recording';
-		recording.start( 1000 );
-		transport.play();
+		} catch ( error ) {
+
+			if ( error.name !== 'AbortError' ) { console.error( error ); $( 'note' ).textContent = `The video could not be made: ${ error.message }`; $( 'note' ).hidden = false; }
+
+		}
+		recording = null;
+		$( 'record' ).textContent = 'Record video';
+		resize();
+		player.play();
 
 	} );
 
@@ -127,7 +130,6 @@ try {
 		$( 'time' ).textContent = `${ clock( time ) } / ${ clock( duration ) }${ here.film ? ` · film ${ clock( here.film[ 0 ] + time - here.start ) }` : '' }`;
 		$( 'head' ).style.left = `${ time / duration * 100 }%`;
 		if ( document.activeElement !== $( 'seek' ) || transport.playing ) $( 'seek' ).value = time;
-		if ( recording && ! transport.playing && time >= duration - .05 ) recording.stop();
 
 	}
 	refresh();

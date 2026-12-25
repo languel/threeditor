@@ -75,22 +75,35 @@ export class Music {
 
 		if ( ! this.context && typeof AudioContext !== 'undefined' ) {
 
-			const context = this.context = new AudioContext( { latencyHint: 'interactive' } );
-			this.out = context.createGain();
-			this.out.gain.value = this.quiet ? 0 : .8;
-			this.out.connect( context.destination );
-			this.capture = context.createMediaStreamDestination();
-			this.out.connect( this.capture );
-			const noise = this.noise = context.createBuffer( 1, context.sampleRate * .4, context.sampleRate ), data = noise.getChannelData( 0 );
-			let seed = 7;
-			for ( let i = 0; i < data.length; i ++ ) data[ i ] = ( ( seed = seed * 16807 % 2147483647 ) / 1073741823.5 - 1 );
+			this.context = new AudioContext( { latencyHint: 'interactive' } );
+			this.connect( this.quiet ? 0 : .8 );
 
 		}
 		if ( this.context?.state === 'suspended' ) await Promise.race( [ this.context.resume(), new Promise( done => setTimeout( done, 400 ) ) ] );
 
 	}
 
-	get stream() { return this.capture?.stream; }
+	connect( loud ) {
+
+		const { context } = this;
+		this.out = context.createGain();
+		this.out.gain.value = loud;
+		this.out.connect( context.destination );
+		const noise = this.noise = context.createBuffer( 1, context.sampleRate * .4, context.sampleRate ), data = noise.getChannelData( 0 );
+		let seed = 7;
+		for ( let i = 0; i < data.length; i ++ ) data[ i ] = ( ( seed = seed * 16807 % 2147483647 ) / 1073741823.5 - 1 );
+
+	}
+
+	// The whole sound at once, for a film: an AudioBuffer.
+	async render( sampleRate = 48000 ) {
+
+		const copy = Object.assign( Object.create( Music.prototype ), { context: new OfflineAudioContext( 2, Math.round( this.duration * sampleRate ), sampleRate ) } );
+		copy.connect( .8 );
+		for ( const note of this.notes ) copy.strike( ...note );
+		return copy.context.startRendering();
+
+	}
 
 	async play() {
 

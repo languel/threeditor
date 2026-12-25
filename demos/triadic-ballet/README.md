@@ -11,7 +11,7 @@ From the repository root, run `python3 -m http.server 5300` and open `http://loc
 - **Play** or the space bar starts and pauses. Drag the line to go anywhere. The clock also shows the film's own time, so you can lay the two side by side.
 - **Placeholder beat** turns the sound on and off. It is not the film's music.
 - **Look around** gives you the camera.
-- **Record video** plays the reel from the start and saves it with sound at 1440 × 1080. Keep the tab in front until it ends.
+- **Record video** writes the reel to an MP4 with sound, 1440 × 1080 at 50 pictures a second. It is made picture by picture, so none is dropped. It needs a browser with WebCodecs.
 - **Edit scene** opens the project in threeditor.
 
 `workshop.html` shows one costume at a time, from any side and in any pose.
