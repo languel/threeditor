@@ -277,11 +277,11 @@ Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_g
 
 [`addons/gnm-character.js`](../addons/gnm-character.js) makes a character from [GNM](https://github.com/google/GNM), Google's parametric human (Apache-2.0). It reads the published model files in the browser. No server or Python is involved. In Play, your webcam can drive the character's body, hands, fingers and face together.
 
-> **Not yet tried on Google's real model files.** It has been tested on made-up models in the same format. Check the look, the colors, and that each left and right expression moves the correct side.
+> **Tried on Google's real model files** for the average person: head, whole body and expressions, each on the correct side. Not yet tried on them: other people (**Variation** above zero) and a live webcam performance.
 
 1. Enable **GNM Character** in **File → Add-on Manager…** and open **N → GNM**.
 2. Pick a **Person** number and a **Variation**, and click **Make character**. The same number makes the same person. Zero variation is the average person.
-3. The first time, the button tells you the size of the model and downloads it from [google/gnm-v4](https://huggingface.co/google/gnm-v4) when you click again. The browser keeps it. You can also choose files you already have: `gnm_openxr_head.npz` alone makes a head, and with `gnm_head.npz` and `gnm_body.npz` it makes a whole body.
+3. The first time, the button tells you the size of the model and downloads it from [google/gnm-v4](https://huggingface.co/google/gnm-v4) when you click again. The browser keeps it. If the download fails, the panel links to the files. You can also choose files you already have: `gnm_openxr_head.npz` alone makes a head, and with `gnm_head.npz` and `gnm_body.npz` it makes a whole body.
 4. Select the character, click **Perform with body and face**, and press **Play**. The controls are those of the [capture examples](phone.md#capture): start the camera, hold still for a moment with a resting face, and record takes.
 
 **Perform with body and face** moves the armature and the face shapes from one tracker, which looks closer at the face and hands once it has found the body. The face therefore still works when you stand far enough back to show your legs. A take is keys on the bones and face shapes. **Follow face tracker** only connects the face shapes to the camera streams, for a head without a body or for your own capture setup.

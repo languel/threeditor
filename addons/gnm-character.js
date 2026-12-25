@@ -12,7 +12,8 @@
 
 const SOURCE = 'https://huggingface.co/google/gnm-v4';
 const FILES = [ 'gnm_openxr_head.npz', 'gnm_head.npz', 'gnm_body.npz' ];
-const fileURL = name => `${ SOURCE }/resolve/main/${ name }`;
+const FOLDER = 'v4_0'; // each release of the model has its own
+export const fileURL = name => `${ SOURCE }/resolve/main/${ FOLDER }/${ name }`;
 
 // ---- .npz: a zip of .npy arrays. Each array is read only when asked for, since a file can hold
 // hundreds of megabytes of bases that a character doesn't need.
@@ -522,6 +523,16 @@ export function performance( rig, mesh ) {
 
 const openCache = () => globalThis.caches?.open( 'threeditor-gnm-v4' ).catch( () => null );
 
+async function request( name, options ) {
+
+	let response;
+	try { response = await fetch( fileURL( name ), options ); } catch { /* offline or blocked */ }
+	if ( response?.ok ) return response;
+	const reason = response ? `Hugging Face answered ${ response.status } for ${ name }.` : `${ name } could not be reached.`;
+	throw Object.assign( new Error( `The download failed: ${ reason }` ), { download: true } );
+
+}
+
 /** Which model files this browser still has to download, and their size in bytes when the server tells. */
 async function pendingFiles() {
 
@@ -529,8 +540,7 @@ async function pendingFiles() {
 	for ( const name of FILES ) if ( ! await cache?.match( fileURL( name ) ) ) pending.push( name );
 	const sizes = await Promise.all( pending.map( async name => {
 
-		const response = await fetch( fileURL( name ), { method: 'HEAD' } );
-		if ( ! response.ok ) throw new Error( `${ name } answered ${ response.status }.` );
+		const response = await request( name, { method: 'HEAD' } );
 		return Number( response.headers.get( 'content-length' ) );
 
 	} ) );
@@ -545,17 +555,20 @@ async function modelFiles( progress ) {
 
 		const kept = await cache?.match( fileURL( name ) );
 		if ( kept ) { blobs.push( await kept.blob() ); continue; }
-		const response = await fetch( fileURL( name ) );
-		if ( ! response.ok ) throw new Error( `${ name } answered ${ response.status }.` );
+		const response = await request( name );
 		const chunks = [], reader = response.body.getReader();
 		let size = 0;
-		for ( let part = await reader.read(); ! part.done; part = await reader.read() ) {
+		try {
 
-			chunks.push( part.value );
-			size += part.value.length;
-			progress( `Downloading ${ name }: ${ Math.round( size / 1e6 ) } MB` );
+			for ( let part = await reader.read(); ! part.done; part = await reader.read() ) {
 
-		}
+				chunks.push( part.value );
+				size += part.value.length;
+				progress( `Downloading ${ name }: ${ Math.round( size / 1e6 ) } MB` );
+
+			}
+
+		} catch { throw Object.assign( new Error( `The download failed: the connection broke during ${ name }.` ), { download: true } ); }
 		const blob = new Blob( chunks );
 		await cache?.put( fileURL( name ), new Response( blob ) ).catch( () => {} ); // a full disk only costs the next visit a download
 		blobs.push( blob );
@@ -658,6 +671,13 @@ export default {
 					<p class="gnm-status" role="status" style="margin-top:8px"></p>`;
 				const $ = selector => element.querySelector( selector );
 				const status = text => { $( '.gnm-status' ).textContent = text; };
+				// The browser can often download what the page could not.
+				const offerFiles = () => {
+
+					const links = FILES.map( name => `<a href="${ fileURL( name ) }" target="_blank" rel="noopener">${ name }</a>` ).join( ', ' );
+					$( '.gnm-status' ).insertAdjacentHTML( 'beforeend', `<br>Try again, or download ${ links } yourself and choose them under <b>Model files</b>. They are also on <a href="${ SOURCE }/tree/main/${ FOLDER }" target="_blank" rel="noopener">the model page</a>.` );
+
+				};
 				const makeButton = $( '.gnm-make' );
 				let agreed = false; // to the size of the download
 				const refresh = () => {
@@ -702,7 +722,7 @@ export default {
 						editor.focus( editor.scene.getObjectByProperty( 'uuid', made.uuid ) );
 						status( `${ made.vertices.toLocaleString() } vertices, ${ made.joints } joints, ${ made.shapes } face shapes.` );
 
-					} catch ( error ) { reset(); status( error.message ); }
+					} catch ( error ) { reset(); status( error.message ); if ( error.download ) offerFiles(); }
 					makeButton.disabled = false;
 					refresh();
 
