@@ -254,7 +254,8 @@ export class Figure extends Object3D {
 
 		}
 		out.push = t < 1 ? Math.sin( Math.PI * Math.min( 1, t * 1.6 ) ) * clamp( far * 2.2 ) : 0; // the heel leaves first
-		out.floor = this.ground( from.x, from.z ) + ( this.ground( to.x, to.z ) - this.ground( from.x, from.z ) ) * smooth( clamp( ( this.ground( to.x, to.z ) < this.ground( from.x, from.z ) ? t - .35 : t ) * 1.5 ) );
+		const low = this.ground( from.x, from.z, time ), above = this.ground( to.x, to.z, time );
+		out.floor = low + ( above - low ) * smooth( clamp( ( above < low ? t - .35 : t ) * 1.5 ) );
 		return out;
 
 	}

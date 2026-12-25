@@ -4,7 +4,7 @@
 //
 //   { title, dance, performer, measure, figure( m ), build( costume, m ) }
 
-import { BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, MathUtils, Matrix4, Mesh, Object3D, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
+import { BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, MathUtils, Matrix4, Mesh, MeshStandardMaterial, Object3D, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
 import { bands, domed, picture, profile, sheet, tubeAlong } from './kit.js';
 import { BALL_ARM } from './arms.js';
 import { materials as M } from './materials.js';
@@ -503,16 +503,17 @@ export const COSTUMES = {
 		build( c, m ) {
 
 			const light = new Color( '#e6dabb' ), dark = new Color( '#3a302b' ), white = M.painted( '#ece8dc' );
-			c.dress( 'woman', { leotard: { colour: '#1a1516', neck: .105, to: .19 }, tights: { colour: '#d9cba9' }, hood: { colour: '#e6d9b4' }, slippers: '#d9cba9' }, { skin: '#e2cfae', paint: { white: '#efe9d9', lips: '#a3604f' }, hands: 'soft' } );
+			c.dress( 'woman', { leotard: { colour: '#1a1516', neck: .105, to: .19 }, tights: { colour: '#d9cba9' }, hood: { colour: '#dfcf9c', cheeks: true, hair: true }, slippers: '#d9cba9' }, { skin: '#e2cfae', paint: { white: '#efe9d9', lips: '#b98d7a' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .78 && p.y < 1.03 } );
 			// A bald cap, and a crest of balls that grows from one ear over the head to the other shoulder.
-			const crest = [ .0068, .0076, .0088, .0102, .0122, .0145, .0168, .019, .0218, .0244, .0262, .0285, .0325, .037 ];
-			let a = - 2.0;
+			const crest = [ .0082, .0092, .0106, .0122, .0145, .0172, .02, .0226, .0258, .0288, .031, .034, .0385, .0435 ];
+			// The balls touch one another and the cap: round the skull, then straight down past the ear beside the neck.
+			const place = ( a, r ) => { const k = Math.min( a, 1.95 ), down = Math.max( 0, a - 1.95 ) * .1; return new Vector3( Math.sin( k ) * ( .074 + r * .94 ) + down * .22, .09 + Math.cos( k ) * ( .07 + r * .94 ) - down, .006 - down * .1 ); };
+			let a = - 2.15, last = place( a, crest[ 0 ] );
 			crest.forEach( ( r, i ) => {
 
-				// Round the skull as long as there is one, then down past the ear beside the neck.
-				const next = crest[ i + 1 ] ?? r, below = Math.max( 0, a - 1.75 ), reach = 1 + below * .1;
-				c.ball( 'head', r, white, [ Math.sin( Math.min( a, 1.75 + below * .5 ) ) * ( .08 + r ) * reach, .1 + Math.cos( a ) * ( .098 + r ) - below * .035, .044 - below * .02 ], 36 );
-				a += ( r + next ) / ( .094 + r );
+				if ( i ) while ( place( a, r ).distanceTo( last ) < ( r + crest[ i - 1 ] ) * .985 ) a += .004;
+				last = place( a, r );
+				c.ball( 'head', r, white, last.toArray(), 36 );
 
 			} );
 			// A leotard with a round neck in front. Below the waist the body is inside the skirt, so it is drawn slim enough to stay there.
@@ -547,14 +548,14 @@ export const COSTUMES = {
 
 	scheibe: {
 		title: 'Disk Dancer', dance: 'Black 2', performer: 'man',
-		measure: { disk: .55, front: '#d9683a', back: '#7f6da8', height: 1.31 },
-		figure: () => ( { proportions: { ...MAN, hips: .052 }, bodied: true, hipShare: .5, limits: { bend: [ - 4, 6 ], lean: [ - 6, 6 ], nod: [ - 4, 4 ], tilt: [ - 4, 4 ], look: [ - 6, 6 ], twist: [ - 10, 10 ] } } ),
+		measure: { disk: .55, front: '#d84300', back: '#6a2f8c', height: 1.31 },
+		figure: () => ( { proportions: { ...MAN, hips: .052 }, bodied: true, hipShare: .5, limits: { bend: [ - 4, 6 ], lean: [ - 6, 6 ], nod: [ - 4, 4 ], tilt: [ - 4, 4 ], look: [ - 60, 60 ], twist: [ - 10, 10 ] } } ),
 		build( c, m ) {
 
-			const black = M.sleeve( BLACK, LEOTARD ), silver = M.metal( '#e2e1d8', { roughness: .3 } );
-			c.dress( 'man', { tights: { colour: BLACK, top: 1.05 }, leotard: { colour: BLACK, neck: .055 }, slippers: '#150f10' }, { skin: '#a9a7a0', paint: { white: '#bdbbb3', shade: '#6d6a66', lips: '#7d7a75', brow: '#4b4846' }, hands: 'fist' } );
-			ironMask( c, silver );
-			disk( c, m, silver );
+			const suit = '#080607', silver = M.metal( '#dfe0d6', { roughness: .32 } );
+			c.dress( 'man', { tights: { colour: suit, top: 1.05 }, leotard: { colour: suit, neck: .05 }, slippers: '#150c0b' }, { skin: suit, paint: null, headless: true, hands: 'fist' } );
+			ironMask( c );
+			disk( c, m, silver, M.leather( '#170b0a', { roughness: .46 } ) );
 			// Hands: a silver ball that ends in a long spike.
 			for ( const side of [ 'L', 'R' ] ) {
 
@@ -1018,57 +1019,113 @@ function buttons( c, [ a, b, d ], { count, radius, from, to, out, only, up = fal
 
 }
 
-function ironMask( c, silver ) {
+function ironMask( c ) {
 
-	// The dancer's own head is silvered; a comb runs over the skull and carries the point.
-	const comb = Array.from( { length: 40 }, ( _, i ) => { const a = - .55 + i / 39 * 3.1; return [ 0, .082 + .115 * Math.sin( a ), .046 + .104 * Math.cos( a ) ]; } );
-	c.on( 'head', new Mesh( tubeAlong( comb, .0055, { segments: 90, sides: 12 } ), silver ) );
-	c.turned( 'head', [ [ .009, .19 ], [ .006, .215 ], [ .0045, .26 ], [ .011, .285 ], [ .017, .315 ], [ .011, .36 ], [ .004, .4 ], [ 0, .405 ] ], silver, { sides: 32, at: [ 0, 0, .046 ] } );
+	// The whole head is a mask of beaten silver: a narrow ridge for the nose that goes over the skull as a comb, bosses for
+	// cheeks and chin, and two holes to look out of. Read from the two near views of the film.
+	const side = ( x, y, z, r ) => mirror( ellipsoid( x, y, z, r, r, r ) );
+	const head = join( .034, ellipsoid( 0, .108, .026, .0765, .09, .1 ), ellipsoid( 0, .05, .05, .064, .076, .07 ) );
+	const ridge = Array.from( { length: 27 }, ( _, i ) => { const a = .02 + i / 26 * 2.9; return [ 0, .108 + .091 * Math.sin( a ), .026 + .101 * Math.cos( a ) ]; } );
+	const relief = join( .013, head,
+		mirror( bar( [ .012, .1, .12 ], [ .034, .1085, .1125 ], .0036, .005 ) ), mirror( bar( [ .034, .1085, .1125 ], [ .058, .097, .094 ], .005, .002 ) ),
+		side( .026, .054, .105, .0125 ), side( .044, .058, .094, .012 ), side( .0125, - .0125, .1, .0085 ), ellipsoid( 0, - .0105, .1035, .008, .009, .0085 ) );
+	const lips = join( .003, ellipsoid( 0, .0225, .1155, .0195, .0036, .007 ), ellipsoid( 0, .0125, .1155, .0165, .0044, .0072 ), ellipsoid( 0, .0035, .1125, .012, .003, .006 ), mirror( ellipsoid( .0085, .0425, .1235, .0062, .0052, .008 ) ) );
+	const comb = i => .0045 + .0038 * Math.sin( Math.min( 1, i / 26 ) * Math.PI );
+	const nose = join( .004, bar( [ 0, .112, .124 ], [ 0, .045, .133 ], .0038, .0072 ), ...ridge.slice( 1 ).map( ( p, i ) => bar( ridge[ i ], p, comb( i ), comb( i + 1 ) ) ), bar( [ 0, .192, .03 ], [ 0, .222, .026 ], .012, .0045 ) );
+	const eye = ( x, y, z ) => { x = Math.abs( x ) - .033; const u = x, v = y - .0815 + x * .1; return Math.max( ( Math.hypot( u / .0195, ( v + .0012 ) / ( .0108 - .006 * Math.abs( u ) / .0195 ) ) - 1 ) * .009, .07 - z ); };
+	const silver = beaten();
+	c.on( 'head', new Mesh( mesh( carve( .003, join( .005, relief, nose, lips ), eye ), [ - .1, - .06, - .1, .1, .25, .165 ], .0026 ), silver ) );
+	// Behind the holes it is dark.
+	const dark = new MeshStandardMaterial( { color: '#170a08', roughness: 1 } );
+	for ( const x of [ - .032, .032 ] ) c.on( 'head', new Mesh( new SphereGeometry( .03, 32, 24 ).scale( 1, .8, .5 ), dark ), x, .082, .087 );
+	// The point stands on a thin rod.
+	c.turned( 'head', [ [ .0035, .2 ], [ .0035, .272 ], [ .009, .285 ], [ .016, .315 ], [ .011, .36 ], [ .004, .4 ], [ 0, .405 ] ], silver, { sides: 32, at: [ 0, 0, .026 ] } );
 
 }
 
-// The disk lies in the plane that divides the body into left and right: seen from the front it is only a line. It is cut
-// away round the head and along the body, and its two halves have a colour each.
-function disk( c, m, silver ) {
+// Silver beaten by hand over a dark ground: bright where it stands out, brown where the hammer left it.
+function beaten() {
+
+	const material = M.metal( '#dfe3d6', { roughness: .3 } ), inner = material.onBeforeCompile;
+	material.onBeforeCompile = shader => {
+
+		inner( shader );
+		shader.fragmentShader = shader.fragmentShader.replace( 'roughnessFactor = clamp', `
+float worn = smoothstep( .48, .72, grainNoise( vGrain * 34. ) * .55 + grainNoise( vGrain * 95. + 7. ) * .3 + grainNoise( vGrain * 260. ) * .15 );
+diffuseColor.rgb = mix( diffuseColor.rgb, vec3( .19, .125, .1 ), worn * .72 );
+roughnessFactor += worn * .16;
+roughnessFactor = clamp` );
+
+	};
+	material.customProgramCacheKey = () => 'beaten';
+	return material;
+
+}
+
+// The disk lies in the plane that divides the body into left and right: seen from the front it is only a line. Three
+// curves are cut out of it, round the head, the breast and the hips, with sharp points between them; the body under it is
+// padded to fill them, so that from the side the dancer has the outline of a violin. Its two halves have a colour each.
+function disk( c, m, silver, black ) {
 
 	const R = m.disk, size = c.figure.size, middle = m.height - size.chest;
-	// The outline of the body from the side, as [ height above the chest joint, front, back ].
-	const rows = [ [ - .5, .0, .0 ], [ - .41, .07, .1 ], [ - .33, .118, .142 ], [ - .24, .118, .128 ], [ - .16, .106, .1 ], [ - .06, .128, .108 ], [ .05, .144, .12 ], [ .13, .126, .118 ], [ .185, .092, .092 ], [ .2, .09, .09 ], [ .24, .135, .13 ], [ .31, .168, .16 ], [ .4, .178, .168 ], [ .5, .15, .145 ], [ .57, .085, .085 ], [ .6, .012, .012 ], [ .7, .005, .005 ] ].map( ( [ y, a, b ] ) => [ y, a, b ] );
-	// Where the trunk is, the edge follows this dancer's own back and breast.
-	const { girth, joints } = c.body.body, k = size.height / c.body.body.height, chest = c.figure.size.chest / k;
-	for ( const row of rows ) if ( row[ 0 ] > - .35 && row[ 0 ] < .19 ) { const y = chest + row[ 0 ] / k; row[ 1 ] = ( girth.middle( y ) + girth.reach( y, Math.PI / 2 ) - joints.spine_3.z ) * k + .02; row[ 2 ] = ( - girth.middle( y ) + girth.reach( y, - Math.PI / 2 ) + joints.spine_3.z ) * k + .02; } else if ( row[ 0 ] > .2 && row[ 0 ] < .6 ) { row[ 1 ] += .02; row[ 2 ] -= .03; }
-	const front = profile( rows.map( r => [ r[ 0 ], r[ 1 ] ] ) ), back = profile( rows.map( r => [ r[ 0 ], r[ 2 ] ] ) );
-	const g = new Group();
-	for ( const [ sign, inner, colour ] of [ [ 1, front, m.front ], [ - 1, back, m.back ] ] ) {
+	// How far the cut goes from the axis of the body, at a height above the middle of the disk. Read from the near view.
+	const dome = ( y, mid, half ) => Math.sqrt( Math.max( 0, 1 - ( ( y - mid ) / half ) ** 2 * .82 ) );
+	const cut = sign => y => {
 
-		const at = ( u, v, off ) => { const y = middle - R * Math.cos( Math.PI * ( .003 + v * .994 ) ), far = Math.sqrt( Math.max( 0, R * R - ( y - middle ) ** 2 ) ), near = Math.min( far, inner( y ) ); return [ off, y, sign * ( near + ( far - near ) * u ) ]; };
-		const paint = cloudy( colour );
-		for ( const face of [ - .003, .003 ] ) g.add( new Mesh( sheet( ( u, v ) => at( u, v, face ), 14, 140 ), paint ) );
-		const line = u => Array.from( { length: 90 }, ( _, i ) => at( u, i / 89, 0 ) );
-		g.add( new Mesh( tubeAlong( line( 1 ), .0042, { segments: 200 } ), silver ) );
-		// Along the body the edge is a broad band of metal.
-		const band = sheet( ( u, v ) => { const p = at( 0, v, ( u - .5 ) * .05 ); return p; }, 4, 160 );
+		if ( y > .117 ) return Math.sqrt( Math.max( 0, .22 ** 2 - ( y - .3 ) ** 2 ) ) + sign * .016;
+		if ( y > - .245 ) return sign > 0 ? .04 + .152 * dome( y, - .064, .181 ) : .052 + .124 * dome( y, - .064, .181 );
+		return sign > 0 ? .04 + .146 * dome( y, - .39, .145 ) : .052 + .117 * dome( y, - .39, .145 );
+
+	};
+	const g = new Group();
+	for ( const [ sign, colour, cloud ] of [ [ 1, m.front, .07 ], [ - 1, m.back, .62 ] ] ) {
+
+		const inner = cut( sign );
+		const at = ( u, v, off, more = 0 ) => { const y = - R * Math.cos( Math.PI * ( .003 + v * .994 ) ), far = Math.sqrt( Math.max( 0, R * R - y * y ) ), near = Math.min( far, inner( y ) + more ); return [ off, middle + y, sign * ( near + ( far - near ) * u ) ]; };
+		const paint = cloudy( colour, cloud );
+		for ( const face of [ - .003, .003 ] ) g.add( new Mesh( sheet( ( u, v ) => at( u, v, face ), 14, 320 ), paint ) );
+		const line = Array.from( { length: 120 }, ( _, i ) => at( 1, i / 119, 0 ) );
+		g.add( new Mesh( tubeAlong( line, .0045, { segments: 240 } ), silver ) );
+		// Along the cut runs a broad moulding of metal.
+		const from = Math.acos( .52 / R ) / Math.PI, band = sheet( ( u, v ) => { const a = ( u - .5 ) * Math.PI * 1.1; return at( 0, from + v * ( .985 - from ), Math.sin( a ) * .027, Math.cos( a ) * .013 ); }, 12, 420 );
 		g.add( new Mesh( band, silver ) );
 
 	}
 	c.on( 'chest', g );
+	// The padding under it, one skin from the neck to the hips.
+	const front = cut( 1 ), back = cut( - 1 );
+	const wide = profile( [ [ - .56, .05 ], [ - .5, .118 ], [ - .4, .15 ], [ - .3, .132 ], [ - .235, .118 ], [ - .15, .136 ], [ - .03, .158 ], [ .06, .15 ], [ .115, .1 ], [ .15, .07 ], [ .19, .058 ], [ .215, .056 ] ] );
+	const deep = cutAt => y => y > .1 ? MathUtils.lerp( cutAt( .1 ) - .012, .062, MathUtils.smoothstep( y, .1, .17 ) ) : ( cutAt( y ) - .012 ) * ( y < - .46 ? MathUtils.lerp( .62, 1, MathUtils.smoothstep( y, - .56, - .46 ) ) : 1 );
+	const f = deep( front ), b = deep( back );
+	const trunk = sheet( ( u, v ) => {
+
+		const y = - .56 + v * .775, a = u * TAU, s = Math.sin( a ), k = Math.cos( a );
+		// A shallow furrow on each side of the middle, as in a cuirass.
+		const furrow = 1 - .05 * Math.exp( - ( ( ( Math.abs( s ) - .32 ) / .12 ) ** 2 ) ) * ( y < .08 && k > 0 ? 1 : 0 );
+		return [ s * wide( y ), middle + y, k * ( k > 0 ? f( y ) : b( y ) ) * furrow ];
+
+	}, 72, 200 );
+	trunk.computeVertexNormals();
+	c.on( 'chest', new Mesh( trunk, black ) );
+	// A high collar goes up under the mask.
+	c.turned( 'neck', [ [ .096, - .055 ], [ .084, - .02 ], [ .077, .012 ], [ .07, .05 ], [ .064, .1 ], [ .06, .106 ] ], black, { sides: 64, scale: [ 1, 1, 1.08 ], at: [ 0, 0, .006 ] } );
 
 }
 // Paint laid on in clouds, as on the film's disks.
-function cloudy( colour ) {
+function cloudy( colour, amount = .75 ) {
 
-	const material = M.painted( colour, { roughness: .45 } );
+	const material = M.painted( colour, { roughness: .55, specularIntensity: .3, sheen: 0, clearcoat: 0 } );
 	const inner = material.onBeforeCompile, light = new Color( colour ).lerp( new Color( '#cfd6e6' ), .55 );
 	material.onBeforeCompile = shader => {
 
 		inner( shader );
 		shader.fragmentShader = shader.fragmentShader.replace( 'roughnessFactor = clamp', `
 float cloud = smoothstep( .3, .85, grainNoise( vGrain * vec3( 1., 3.1, 3.7 ) + 3. ) * .62 + grainNoise( vGrain.xzy * vec3( 1., 7.3, 6.1 ) + 9. ) * .27 + grainNoise( vGrain * vec3( 1., 19., 23. ) ) * .11 );
-diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${ light.toArray().map( v => v.toFixed( 4 ) ).join() } ), cloud * .75 );
+diffuseColor.rgb = mix( diffuseColor.rgb, vec3( ${ light.toArray().map( v => v.toFixed( 4 ) ).join() } ), cloud * ${ amount.toFixed( 2 ) } );
 roughnessFactor = clamp` );
 
 	};
-	material.customProgramCacheKey = () => 'cloudy' + colour;
+	material.customProgramCacheKey = () => 'cloudy' + colour + amount;
 	return material;
 
 }

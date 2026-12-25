@@ -49,12 +49,12 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 
 	};
 
-	// How high the floor is under a dancer's clip: that of the set which stands there when it begins.
+	// How high the floor is under a dancer's clip: that of the set which stands there at the time.
 	const groundOf = ( clips, { start } ) => {
 
 		const on = clips.find( clip => start >= clip.start - 1e-3 && start < clip.start + clip.duration - 1e-3 && clip.tracks?.some( ( { target } ) => target.object === group.uuid && target.property === 'triadic.set' ) );
-		const keys = on?.tracks.find( ( { target } ) => target.property === 'triadic.set' ).keys, set = SETS[ keys && valueAt( keys, start - on.start + 1e-3 ) ];
-		return ( x, z ) => set?.ground?.( x, z ) ?? 0;
+		const keys = on?.tracks.find( ( { target } ) => target.property === 'triadic.set' ).keys;
+		return ( x, z, time = start ) => SETS[ keys && valueAt( keys, Math.min( on.duration, Math.max( 0, time - on.start ) ) + 1e-3 ) ]?.ground?.( x, z ) ?? 0;
 
 	};
 

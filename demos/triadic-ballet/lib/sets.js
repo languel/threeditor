@@ -279,10 +279,10 @@ export const SETS = {
 	// Black 1: a spiral drawn on a dark floor. Every turn is about twice as wide as the one before.
 	spiral: {
 		sky: [ '#1c1a26', '#0a0608' ], dark: true,
-		measure: { turns: 3.75, start: .237, growth: 2.084, line: .034, tail: 9 },
+		measure: { turns: 3.75, start: .237, growth: 2.084, line: .042, tail: 9 },
 		build( g, m ) {
 
-			darkFloor( g, '#34262a', 1.2, 7 );
+			darkFloor( g, '#382c38', 1.2, 7 );
 			const points = SETS.spiral.path( m ), left = new Vector3(), way = new Vector3(), position = [], index = [];
 			points.forEach( ( [ x, z ], i ) => {
 
@@ -328,7 +328,7 @@ export const SETS = {
 	void: {
 		sky: [ '#15131c', '#080406' ], dark: true,
 		measure: {},
-		build( g ) { darkFloor( g, '#43191f', .2, 6.2 ); },
+		build( g ) { darkFloor( g, '#2a1412', .2, 6.2 ); },
 		light: {
 			key: { at: [ - 2.5, 6.2, 6.5 ], to: [ 0, .9, 0 ], power: 330, angle: .5, colour: '#fff3e6' },
 			fill: { at: [ 4.2, 3.2, 7 ], to: [ 0, 1.2, 0 ], power: 130, angle: .5, colour: '#eaf0ff' },
@@ -384,6 +384,39 @@ export const SETS = {
 };
 // His near view shows the ramp and nothing else.
 SETS.pink = { ...SETS.rose, build: g => seamless( g, ROSE ) }; // the same space without the steps
+// Black 2: three steps to the right and a ramp to the left, seen only by their white edges. Solved from the lines in the film.
+SETS.climb = {
+	...SETS.void,
+	measure: { rise: .14, run: .372, first: .7, front: .7, back: - .5, foot: - .9, slope: .131, edge: - 1.3 },
+	build( g, m ) {
+
+		darkFloor( g, '#2a1412', .2, 6.2 );
+		const paint = wall( '#f0ece2', { emissive: '#f0ece2', emissiveIntensity: .3 } ), dark = wall( '#16090c', { roughness: 1 } );
+		const bar = ( x0, y0, x1, y1, z, thick = .016 ) => { const long = Math.hypot( x1 - x0, y1 - y0 ), mesh = put( g, new Mesh( new BoxGeometry( long + thick, thick, thick ), paint ), ( x0 + x1 ) / 2, ( y0 + y1 ) / 2, z ); mesh.rotation.z = Math.atan2( y1 - y0, x1 - x0 ); };
+		for ( let i = 0; i < 3; i ++ ) {
+
+			const x = m.first + i * m.run, y = i * m.rise, end = i < 2 ? x + m.run : 7;
+			put( g, new Mesh( new BoxGeometry( 7 - x, m.rise, m.front - m.back ), dark ), ( x + 7 ) / 2, y + m.rise / 2 - .004, ( m.front + m.back ) / 2 );
+			if ( i ) bar( x, y, x, y + m.rise, m.front );
+			bar( x, y + m.rise, end, y + m.rise, m.front );
+
+		}
+		// The front of the first step is white.
+		put( g, new Mesh( new BoxGeometry( .008, m.rise, m.front - m.back ), wall( '#cfe0bc', { emissive: '#cfe0bc', emissiveIntensity: .25 } ) ), m.first - .004, m.rise / 2, ( m.front + m.back ) / 2 );
+		const long = 5, ramp = put( g, new Mesh( new BoxGeometry( long, .02, 1.3 ), dark ), m.foot - long / 2, long / 2 * m.slope - .012, m.edge - .65 );
+		ramp.rotation.z = - Math.atan( m.slope );
+		bar( m.foot, .004, m.foot - long, long * m.slope, m.edge, .036 );
+
+	},
+	ground: ( x, z ) => {
+
+		const m = SETS.climb.measure;
+		if ( z < m.front && z > m.back - .3 && x > m.first ) return m.rise * Math.min( 3, 1 + Math.floor( ( x - m.first ) / m.run ) );
+		return z < m.edge && x < m.foot ? ( m.foot - x ) * m.slope : 0;
+
+	}
+};
+SETS.dark = { ...SETS.night, build() {} }; // no floor at all, for near views
 SETS.ramp = { ...SETS.cords, measure: { ...SETS.cords.measure, cords: 0 } };
 
 // Its walls meet at a right angle. The ceiling comes down towards the corner, by rises along the walls and by ridge in

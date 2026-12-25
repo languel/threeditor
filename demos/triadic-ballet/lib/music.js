@@ -14,8 +14,7 @@ export const TEMPO = {
 	'rose-2': { bpm: 110.8, beat: 702.55, voice: 'soft', bar: 4 },
 	'rose-3': { bpm: 120.5, beat: 956, voice: 'drum', bar: 2 },
 	'black-1': { bpm: 40, beat: 1140.4, voice: 'bell', bar: 4 },
-	'black-2a': { bpm: 77, beat: 1217.6, voice: 'soft', bar: 2 },
-	'black-2b': { bpm: 77, beat: 1229.9, voice: 'soft', bar: 2 },
+	'black-2': { bpm: 77, beat: 1217.6, voice: 'soft', bar: 2 },
 	'black-3': { bpm: 118, beat: 1486.2, voice: 'glass', bar: 4 },
 	'black-4': { bpm: 30, beat: 1656.6, voice: 'bell', bar: 4 }
 };

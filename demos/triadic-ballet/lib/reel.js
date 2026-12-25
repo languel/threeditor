@@ -16,6 +16,8 @@ import { YELLOW_5 } from './dances/yellow-5.js';
 import { ROSE_1 } from './dances/rose-1.js';
 import { ROSE_2 } from './dances/rose-2.js';
 import { ROSE_3 } from './dances/rose-3.js';
+import { BLACK_1 } from './dances/black-1.js';
+import { BLACK_2 } from './dances/black-2.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -43,68 +45,9 @@ export const REEL = [
 
 	{ id: 'black', title: 'Black', card: [ 'Black' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 1.8 },
 
-	{
-		id: 'black-1', title: 'Black 1 · Spiral', set: 'spiral', film: [ 1140, 1154 ],
-		// One lens and one slow pull back, solved from the drawn line itself in 36 frames of the shot (to about 3 pixels in 632).
-		camera: [
-			{ t: 1140, from: [ - .59, 1.72, 2.28 ], to: [ .01, .97, - .55 ], fov: 36.9 },
-			{ t: 1142, from: [ - .53, 1.93, 2.62 ], to: [ - .03, 1.07, - .2 ] },
-			{ t: 1144, from: [ - .47, 2.18, 3.02 ], to: [ - .14, 1.13, .23 ] },
-			{ t: 1146, from: [ - .52, 2.49, 3.57 ], to: [ - .28, 1.26, .85 ] },
-			{ t: 1148, from: [ - .5, 2.86, 4.09 ], to: [ - .28, 1.57, 1.39 ] },
-			{ t: 1150, from: [ - .59, 3.15, 4.61 ], to: [ - .32, 1.82, 1.94 ] },
-			{ t: 1152, from: [ - .76, 3.38, 5.17 ], to: [ - .4, 2.03, 2.5 ] },
-			{ t: 1154, from: [ - .77, 3.72, 5.66 ], to: [ - .43, 2.33, 3.02 ] },
-			{ t: 1157, from: [ - .79, 4.25, 6.5 ], to: [ - .46, 2.85, 3.85 ] }
-		],
-		parts: {
-			spirale: [
-				[ 1140, { turn: - 28, rise: 1, stance: .03, turnout: 14, step: .17, lift: .04, nod: 14, arms: { ur: 32, us: 22, fr: 54, fs: 32, hr: 82, hs: 30, palm: 0 } } ],
-				// She winds out from the middle between the drawn turns, and comes to the line itself at the end.
-				{ path: [ [ 1140, - .1, .5 ], [ 1141, - .11, .5 ], [ 1141.6, - .12, .52 ], [ 1142.4, - .18, .56 ], [ 1143.2, - .26, .59 ], [ 1144, - .39, .6 ], [ 1144.8, - .57, .5 ], [ 1145.6, - .69, .27 ], [ 1146.4, - .64, - .1 ], [ 1147.2, - .47, - .42 ], [ 1148, - .16, - .54 ], [ 1148.8, .24, - .49 ], [ 1149.6, .61, - .45 ], [ 1150.4, .83, - .29 ], [ 1151.2, .84, .14 ], [ 1152, .68, .54 ], [ 1152.8, .44, .81 ], [ 1153.6, .09, 1.04 ], [ 1154.4, - .35, 1.18 ], [ 1155.6, - 1, 1.1 ], [ 1157, - 1.4, .5 ] ] },
-				// She turns to her right the whole time, three times round and more.
-				[ 1140, 1140.8, { turn: - 53 }, 'linear' ], [ 1140.8, 1141.6, { turn: - 82 }, 'linear' ], [ 1141.6, 1142.4, { turn: - 137 }, 'linear' ], [ 1142.4, 1143.2, { turn: - 190 }, 'linear' ],
-				[ 1143.2, 1144, { turn: - 248 }, 'linear' ], [ 1144, 1144.8, { turn: - 307 }, 'linear' ], [ 1144.8, 1145.6, { turn: - 362 }, 'linear' ], [ 1145.6, 1146.4, { turn: - 453 }, 'linear' ],
-				[ 1146.4, 1147.2, { turn: - 543 }, 'linear' ], [ 1147.2, 1148, { turn: - 630 }, 'linear' ], [ 1148, 1148.8, { turn: - 748 }, 'linear' ], [ 1148.8, 1149.6, { turn: - 864 }, 'linear' ],
-				[ 1149.6, 1150.4, { turn: - 957 }, 'linear' ], [ 1150.4, 1151.2, { turn: - 1047 }, 'linear' ], [ 1151.2, 1152, { turn: - 1127 }, 'linear' ], [ 1152, 1152.8, { turn: - 1230 }, 'linear' ],
-				[ 1152.8, 1153.6, { turn: - 1343 }, 'linear' ], [ 1153.6, 1154.4, { turn: - 1440 }, 'linear' ], [ 1154.4, 1157, { turn: - 1812 }, 'linear' ],
-				[ 1143, 1146, { nod: 5 } ],
-				[ 1150, 1153, { nod: 8 } ]
-			]
-		}
-	},
+	excerpt( BLACK_1, [ 1140, 1154 ] ),
 
-	{
-		id: 'black-2a', title: 'Black 2 · Disk Dancers', set: 'void', film: [ 1216.5, 1224.9 ],
-		camera: [ { t: 1216.5, from: [ 0, 1.1, 6.35 ], to: [ 0, 1.06, 0 ], fov: FOV } ],
-		parts: Object.fromEntries( [ [ 'scheibe1', - 1.1, 0, 1 ], [ 'scheibe2', 1, - .22, - 1 ] ].map( ( [ id, x, z, s ] ) => [ id, [
-			[ 1216.5, { x, z, turn: 10 * s, stance: .06, turnout: 30, step: .24, lift: .02, arms: side( 36 ) } ],
-			[ 1217.8, 1218.15, { arms: side( 136 ) }, 'cubic' ],
-			[ 1220.3, 1221.1, { arms: side( 36 ) }, 'sine' ],
-			// A quarter turn towards each other, and the line becomes a disk.
-			[ 1223.25, 1224.05, { turn: 90 * s, turnout: 12, arms: { ur: 14, us: 0, fr: 12, fs: 0, hr: 10, hs: 0 } }, 'cubic' ]
-		] ] ) )
-	},
-	{
-		id: 'black-2b', title: 'Black 2 · Disk Dancers, passing', set: 'void', film: [ 1229.4, 1240.4 ],
-		camera: [ { t: 1229.4, from: [ 0, 1.1, 6 ], to: [ 0, 1.05, 0 ], fov: FOV } ],
-		parts: Object.fromEntries( [ [ 'scheibe1', 1, - .34, [ - 1.2, - .62, - .04, .74 ], 'L', 'R' ], [ 'scheibe2', - 1, .5, [ 1.14, .56, .02, - .86 ], 'R', 'L' ] ].map( ( [ id, s, z, xs, far, near ] ) => [ id, [
-			[ 1229.4, { turn: 90 * s, stance: .055, turnout: 10, step: .85, lift: .05, plie: .06, arms: { ur: 14, us: 0, fr: 12, fs: 0, hr: 10, hs: 0 } } ],
-			{ path: [ [ 1229.4, xs[ 0 ], 0 ], [ 1230.1, xs[ 0 ], 0 ], [ 1231.8, xs[ 0 ] + ( xs[ 1 ] - xs[ 0 ] ) * .5, z * .55 ], [ 1233.3, xs[ 1 ], z ], [ 1236.2, xs[ 2 ], z ], [ 1239.2, xs[ 2 ] + ( xs[ 3 ] - xs[ 2 ] ) * .72, z ], [ 1240.6, xs[ 3 ], z ] ] },
-			[ 1230.1, 1230.8, { [ far ]: ahead( 84 ), [ near ]: behind( 12 ), plie: .1 } ],
-			[ 1230.8, 1231.4, { [ far ]: ahead( 126 ), [ near ]: behind( 32 ) } ],
-			[ 1232.2, 1232.9, { [ far ]: ahead( 80 ), [ near ]: behind( 6 ) } ],
-			[ 1232.9, 1233.6, { [ far ]: behind( 18 ), [ near ]: ahead( 70 ) } ],
-			[ 1233.7, 1234.4, { [ near ]: ahead( 142 ), [ far ]: behind( 34 ) } ],
-			[ 1235.2, 1235.8, { [ near ]: ahead( 88 ), [ far ]: behind( 14 ) } ],
-			[ 1235.8, 1236.4, { [ near ]: ahead( 38 ), [ far ]: ahead( 34 ) } ],
-			[ 1236.5, 1237.2, { [ near ]: ahead( 14 ), [ far ]: ahead( 92 ) } ],
-			[ 1237.2, 1237.8, { [ near ]: behind( 40 ), [ far ]: ahead( 124 ) } ],
-			[ 1238.2, 1238.8, { [ near ]: ahead( 10 ), [ far ]: behind( 16 ) } ],
-			[ 1238.8, 1239.5, { [ near ]: ahead( 76 ), [ far ]: behind( 26 ) } ],
-			[ 1239.6, 1240.4, { [ near ]: ahead( 120 ), [ far ]: behind( 36 ) } ]
-		] ] ) )
-	},
+	excerpt( BLACK_2, [ 1229.4, 1240.4 ] ),
 
 	{
 		id: 'black-3', title: 'Black 3 · Wire Figure and Golden Spheres', set: 'tiles', film: [ 1486, 1502.4 ],
