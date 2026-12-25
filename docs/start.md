@@ -34,6 +34,12 @@ What is selected is orange, in the scene and in the timeline.
 
 To record a gesture instead, turn on **Auto Key**, press **Space** so that the timeline loops, then grab the object with **G** and move it while it plays. See [Record and key](interactive-scenes.md#record-and-key).
 
+## First physics
+
+1. Add a box and a sphere above the ground, select both, right-click and choose **Physics → Make Dynamic**.
+2. Press play on the timeline. They fall. Drag one while it plays to throw it.
+3. Rewind, choose the **Joint Pen** in the toolbar and draw a loose line from one to the other. That is a rope. A tap pins an object, a zigzag is a spring. [More about physics](interactive-scenes.md#rigid-bodies-and-sensors)
+
 ## First code
 
 1. Select an object and open the **Scripting** workspace.

@@ -74,6 +74,13 @@ const ICONS = {
 
 	// Viewport tools and transform settings, adapted from ThreeGrease and AMS.
 	toolSelect: svg( '<path d="m4.5 4.5 6.05 15.15a.563.563 0 0 0 1.048.014l1.902-4.735a.563.563 0 0 1 .315-.315l4.735-1.902a.563.563 0 0 0-.014-1.048L4.5 4.5Z"/>' ),
+	jointPen: svg( '<circle cx="6" cy="18" r="3"/><circle cx="6" cy="18" r=".6" fill="currentColor"/><path d="m8.5 16 1.5-3 3 1-1-4 4 0-1-4 3-1"/><path d="M16 3.5 20.5 8"/>' ),
+	jointHinge: svg( '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>' ),
+	jointWeld: svg( '<path d="m6 6 12 12M18 6 6 18"/>' ),
+	jointBall: svg( '<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="7" ry="2.6"/><ellipse cx="12" cy="12" rx="2.6" ry="7"/>' ),
+	jointSlider: svg( '<path d="M3 12h18M3 8v8M21 8v8"/><rect x="8" y="9" width="5" height="6" fill="currentColor"/>' ),
+	jointSpring: svg( '<path d="M2 12h3l2-5 3 10 3-10 3 10 2-5h4"/>' ),
+	jointRope: svg( '<path d="M3 6c2 14 16 14 18 0"/><circle cx="3" cy="6" r="1.2"/><circle cx="21" cy="6" r="1.2"/>' ),
 	toolMask: svg( '<path d="M12 3l7.5 4.5v9L12 21l-7.5-4.5v-9Z"/>' ),
 	toolMeasure: svg( '<path d="M3.5 16.5 16.5 3.5a1.5 1.5 0 0 1 2.1 0l1.9 1.9a1.5 1.5 0 0 1 0 2.1L7.5 20.5a1.5 1.5 0 0 1-2.1 0l-1.9-1.9a1.5 1.5 0 0 1 0-2.1ZM8 12l2 2m2-6 2 2m-8 8 2 2"/>' ),
 	placePlane: svg( '<path d="m3 16 7-8 11 2-7 8Z"/><circle cx="12" cy="13" r="1.4" fill="currentColor"/><path d="m12 13 2.5-8.5m-3 1.5 3-1.5 1.5 3"/>' ),

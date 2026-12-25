@@ -1,10 +1,10 @@
-import { glyphButton } from '../modeling/ModelControls.js?v=loops';
+import { glyphButton } from '../modeling/ModelControls.js?v=physics';
 import { TSL } from 'three/webgpu';
 import { SetMaterialValueCommand } from '../commands/SetMaterialValueCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=loops';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=loops';
+import { bindGraphHistory } from './GraphWorkspace.js?v=physics';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=physics';
 import { compileShaderGraph, createShaderGraph, SHADER_DOMAIN } from '../../../engine/nodes/ShaderNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 

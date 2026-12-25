@@ -255,6 +255,34 @@ Import asset files and their companion files together. Use literal asset paths s
 
 ### Rigid bodies and sensors
 
-Select a mesh and choose **Object → Rigid Body**. **Dynamic** bodies respond to gravity, impulses and contacts, **Kinematic** bodies follow their authored or animated transforms, and **Fixed** bodies stay in place. Choose a box, sphere, or Y-axis capsule fitted to the mesh bounds. Enable **Sensor** to detect overlaps without pushing bodies away. Meshes and armature bones share the Rapier world during Play Scene.
+Physics runs on the timeline while you edit, in Play Scene and in published pages, with the same Rapier engine. To make things fall, select meshes or Pencil strokes and choose **Physics → Make Dynamic** from the right-click menu, then press play. The first dynamic object also turns on **Physics Ground** in the Scene tab, an endless floor at height 0, next to **Physics Gravity**.
+
+The **Rigid Body** setting in the Object tab says how a mesh takes part. **Dynamic** bodies respond to gravity, joints, impulses and contacts. **Kinematic** bodies follow their keyframes and push what is dynamic. **Fixed** bodies stay in place. **Collider Shape** starts as the one that fits the mesh: a box, sphere, capsule or cylinder, **Convex Hull** for other solids, **Solid Parts** for hollow and drawn shapes, or **Exact Mesh** for scenery. **Release Frame** lets a dynamic object follow its keyframes up to that frame and fly on from there with the speed it has. **Sensor** detects overlaps without pushing bodies away.
+
+#### Physics on the timeline
+
+A simulation is recorded as it runs. The green line on the ruler shows how far. Scrubbing over it is instant and always shows the same motion. Changing an object, a joint or a keyframe that the simulation depends on records it again from the first frame. Your scene keeps the pose that everything starts from: rewind to edit it.
+
+While the timeline plays, drag a dynamic object with the Select tool to pull it, and let go to throw it. The pull is recorded too, so the throw is still there when you scrub back. Pull again on the next loop to replace it. While the timeline is paused, moving a simulated object with **G** or the gizmo puts it there from that frame on. A throw lasts as long as the setup stays the same and is not saved in the project. **Bake to Keyframes** in the same menu keeps it: the motion becomes an ordinary strip that you can edit as curves, and the object turns Kinematic. Undo brings the simulation back.
+
+#### Draw joints
+
+Choose the **Joint Pen** in the viewport toolbar and draw on the objects:
+
+| Draw | You get |
+| --- | --- |
+| A tap or a circle | A hinge that pins the object to what is right behind it, or to the world |
+| Two circles or more | A hinge with a motor that turns the way you drew |
+| A scribble in place | A weld |
+| A zigzag or a coil from one object to another | A spring |
+| A loose line | A rope, as long as you drew it |
+| A straight line to another object | A weld that keeps their distance |
+| A straight line into free space | A slider along that line |
+
+Springs and ropes that end in free space hang from that point. Objects that had no Rigid Body become dynamic, except what a hinge pins them to. **What I draw** reads the shape. The glyphs next to it, **Hinge**, **Weld**, **Ball Joint**, **Slider**, **Spring** and **Rope**, make every stroke that kind instead. **Physics → Join with Hinge** and its siblings in the right-click menu join the selected objects without drawing.
+
+A joint is an object in the Outliner, so you can move, turn, duplicate and delete it. The Object tab shows its **Joint Type** and what it connects, **Joined Object** and **Joined To**. Hinges and sliders have a **Motor** with **Motor Speed** or **Motor Position** and **Motor Strength**, which can be keyframed, and **Joint Limits** with **Lowest** and **Highest**. Springs have **Stiffness** and **Spring Damping**, ropes a **Rope Length**. **Collide Together** lets the two objects hit each other. Hinges are measured in degrees, sliders in meters.
+
+Agents use `threeditor_physics_joint_add` and `threeditor_physics_bake`. For a machine to take apart, open **File → Examples → lessons → A machine of joints**.
 
 In Logic Nodes, use **On Physics Contact** to route Enter or Exit into an interaction. The target defaults to the graph’s host and the other collider is optional. **Apply Impulse**, **Set Linear Velocity**, and **Linear Velocity** work with the physics world. Connect keyboard, gamepad, MIDI, serial, or other stream values using the existing input nodes. WebMCP exposes `threeditor_rigid_body_get` and `threeditor_rigid_body_set`.

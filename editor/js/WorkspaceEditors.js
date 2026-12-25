@@ -1,4 +1,4 @@
-import { icon } from './Glyphs.js?v=loops';
+import { icon } from './Glyphs.js?v=physics';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 
 export const EDITOR_GROUPS = [

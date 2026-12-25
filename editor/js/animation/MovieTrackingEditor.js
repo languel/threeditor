@@ -1,5 +1,5 @@
 import { MathUtils } from 'three';
-import { glyphButton } from '../modeling/ModelControls.js?v=loops';
+import { glyphButton } from '../modeling/ModelControls.js?v=physics';
 import { mediaSourceTime } from './MovieSequence.js?v=structure-solve';
 import { defaultStabilization, insertMovieTrackPoint, MAX_MOVIE_TRACKS, sampleMovieTrack, STABILIZATION_MODES } from '../../../engine/animation/MovieTrackingData.js';
 import { trackMovieFeature } from './MovieTrackingJob.js?v=structure-solve';

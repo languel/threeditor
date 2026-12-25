@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=physics';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIColor, UISelect, UIText, UINumber, UICheckbox } from './libs/ui.js';
@@ -9,7 +9,8 @@ import { changeParent, canParentSelection } from './ObjectParenting.js?v=midipar
 import { isProjector } from '../../engine/assets/Projector.js';
 import { ASSET_MIME } from './assets/AssetLibrary.js';
 import { DEFAULT_POSTPROCESSING } from '../../engine/render/PostProcessing.js';
-import { icon } from './Glyphs.js?v=loops';
+import { icon } from './Glyphs.js?v=physics';
+import { addWorldFields } from './physics/PhysicsFields.js?v=physics';
 
 const outlinerGlyphs = {
 	Scene: 'M2 12l4-7 3 4 2-3 3 6zM10.5 3.5h.01',
@@ -34,6 +35,7 @@ const outlinerGlyphs = {
 
 function glyph( type ) {
 
+	if ( type === 'Joint' ) return icon( 'jointPen' );
 	if ( type === 'Camera' ) return icon( 'camera' );
 	if ( type === 'Material' ) return icon( 'shadingMaterial' );
 	return `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ outlinerGlyphs[ type ] }"/></svg>`;
@@ -271,6 +273,7 @@ function SidebarScene( editor, revealScene ) {
 		if ( isProjector( object ) ) return 'Projector';
 		if ( reference === 'image' ) return 'ImageReference';
 		if ( reference === 'volume' ) return 'VolumeReference';
+		if ( object.userData.physicsJoint ) return 'Joint';
 		if ( object.userData.emptyDisplay ) return 'Empty';
 		if ( object.userData.armature ) return 'Armature';
 		if ( object.isBone ) return 'Bone';
@@ -1135,6 +1138,9 @@ function SidebarScene( editor, revealScene ) {
 		}
 
 	} );
+
+	const updateWorld = addWorldFields( editor, container );
+	for ( const signal of [ signals.historyChanged, signals.projectLoaded, signals.editorCleared ] ) signal.add( updateWorld );
 
 	return { outlinerArea, settings: container };
 

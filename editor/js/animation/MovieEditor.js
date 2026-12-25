@@ -1,11 +1,11 @@
-import { glyphButton } from '../modeling/ModelControls.js?v=loops';
+import { glyphButton } from '../modeling/ModelControls.js?v=physics';
 import { MathUtils } from 'three';
 import { storeSourceFiles } from '../ProjectAssets.js';
-import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=loops';
+import { bindGraphHistory } from '../nodes/GraphWorkspace.js?v=physics';
 import { loadMovieMedia, movieMetadata } from '../../../engine/animation/MovieMedia.js';
 import { MoviePlayback } from './MoviePlayback.js?v=planar-overlays';
 import { editMovieStrip, movieEnd, movieMediaKind, movieSequence, setMovieSequence } from './MovieSequence.js?v=structure-solve';
-import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=loops';
+import { createMovieTrackingEditor } from './MovieTrackingEditor.js?v=physics';
 import { moviePlaneOptions, resolveMoviePlane } from '../../../engine/animation/MoviePlanes.js';
 
 export function openMovieEditor( editor ) {

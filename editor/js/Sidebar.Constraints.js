@@ -1,9 +1,9 @@
 import { MathUtils } from 'three';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=loops';
+import { icon } from './Glyphs.js?v=physics';
 import { armatureOf } from '../../engine/rigging/Armature.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=physics';
 import {
 	AXES, canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint,
 	stretchRotationModes, stretchVolumeModes, trackAxes

@@ -1,8 +1,11 @@
 import { createUVWarpControls } from './modeling/UVWarpControls.js?v=midiparams';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
-import { showProjectorOutput } from './ProjectorOutputView.js?v=loops';
+import { addJointFields } from './physics/PhysicsFields.js?v=physics';
+import { setBodies, shapeNames } from './physics/PhysicsTools.js?v=physics';
+import { timelineData } from '../../engine/animation/TimelineData.js';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=physics';
+import { showProjectorOutput } from './ProjectorOutputView.js?v=physics';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=midiparams';
@@ -10,14 +13,14 @@ import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
 import { createUserDataSection } from './UserDataSection.js';
-import { addElementProperties } from './modeling/ElementProperties.js?v=loops';
+import { addElementProperties } from './modeling/ElementProperties.js?v=physics';
 import { UIBoolean } from './libs/ui.three.js?v=param-links';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js?v=smooth-simplify';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
 import { chooseImageReference } from './assets/ReferenceAssets.js?v=midiparams';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { ObjectTransformControls } from './ObjectTransformControls.js?v=loops';
+import { ObjectTransformControls } from './ObjectTransformControls.js?v=physics';
 
 import { SetUuidCommand } from './commands/SetUuidCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
@@ -562,15 +565,19 @@ function SidebarObject( editor ) {
 	container.add( referenceRow );
 
 	const bodyMode = new UISelect().setOptions( { off: 'Off', dynamic: 'Dynamic', fixed: 'Fixed', kinematic: 'Kinematic' } );
-	const bodyShape = new UISelect().setOptions( { box: 'Box', sphere: 'Sphere', capsule: 'Capsule' } );
+	const bodyShape = new UISelect().setOptions( shapeNames );
 	const bodySensor = new UICheckbox();
 	const bodyFields = [
 		[ 'mass', 'Mass', .01, 1e4 ], [ 'damping', 'Damping', 0, 100 ], [ 'gravity', 'Gravity', -10, 10 ],
 		[ 'friction', 'Friction', 0, 4 ], [ 'restitution', 'Bounciness', 0, 1 ]
 	].map( ( [ key, label, min, max ] ) => [ key, label, new UINumber().setRange( min, max ) ] );
+	const bodyRelease = new UINumber().setRange( 0, 1e6 ).setPrecision( 0 ).setStep( 1 );
+	bodyRelease.dom.title = 'The frame at which physics takes over. Until then the object follows its keyframes';
 	function changeBody() {
 
-		const settings = { mode: bodyMode.getValue(), shape: bodyShape.getValue(), sensor: bodySensor.getValue() };
+		const object = editor.selected, mode = bodyMode.getValue();
+		if ( mode !== 'off' && ! object.userData.rigidBody && ! object.userData.armatureCollider ) return setBodies( editor, [ object ], mode );
+		const settings = { release: bodyRelease.getValue() / timelineData( editor.scene ).fps, mode: bodyMode.getValue(), shape: bodyShape.getValue(), sensor: bodySensor.getValue() };
 		for ( const [ key, , field ] of bodyFields ) settings[ key ] = field.getValue();
 		setRigidBody( editor, editor.selected, settings );
 
@@ -586,6 +593,8 @@ function SidebarObject( editor ) {
 	const bodyModeRow = bodyRow( 'Rigid Body', bodyMode );
 	const bodyRows = [ bodyRow( 'Collider Shape', bodyShape ), bodyRow( 'Sensor', bodySensor ),
 		...bodyFields.map( ( [ , label, field ] ) => bodyRow( label, field ) ) ];
+	const bodyReleaseRow = bodyRow( 'Release Frame', bodyRelease );
+	const updateJoint = addJointFields( editor, container );
 
 	function updateBody( object ) {
 
@@ -596,6 +605,9 @@ function SidebarObject( editor ) {
 		bodyModeRow.setDisplay( supported ? '' : 'none' );
 		bodyMode.setValue( settings?.mode ?? 'off' ).setDisabled( locked );
 		for ( const row of bodyRows ) row.setDisplay( supported && settings ? '' : 'none' );
+		bodyReleaseRow.setDisplay( supported && settings?.mode === 'dynamic' ? '' : 'none' );
+		bodyRelease.setValue( defaults.release * timelineData( editor.scene ).fps ).setDisabled( locked );
+		updateJoint();
 		bodyShape.setValue( defaults.shape ).setDisabled( locked );
 		bodySensor.setValue( defaults.sensor ).setDisabled( locked );
 		for ( const [ key, , field ] of bodyFields ) field.setValue( defaults[ key ] ).setDisabled( locked );

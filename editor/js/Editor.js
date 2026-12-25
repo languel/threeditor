@@ -468,7 +468,8 @@ Editor.prototype = {
 
 					helper = createBoneHelper( this, object );
 
-				} else if ( helper = createSceneHelper( object, () => this.viewportCamera ) ) {
+				} else if ( helper = createSceneHelper( object, () => this.viewportCamera, {
+					ends: joint => this.timeline?.physics?.jointEnds( joint ), selected: joint => this.selector.selection.includes( joint ) } ) ) {
 
 					// a light, a camera, a projector or an empty
 
@@ -1162,6 +1163,7 @@ Editor.prototype = {
 
 	execute: function ( cmd, optionalName ) {
 
+		this.timeline?.rebase?.( cmd );
 		this.history.execute( this.timeline?.autoKeyCommand?.( cmd ) ?? cmd, optionalName );
 
 	},

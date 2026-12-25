@@ -1,7 +1,8 @@
+import { physicsActions } from './physics/PhysicsTools.js?v=physics';
 import { extraTransformPivots, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { originActions } from './modeling/OriginActions.js?v=midiparams';
 import { outlineActions, simplifyActions } from './modeling/OutlineActions.js?v=midiparams';
-import { formatCombo } from './Keymap.js?v=loops';
+import { formatCombo } from './Keymap.js?v=physics';
 import { changeParent } from './ObjectParenting.js?v=midiparams';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=midiparams';
@@ -509,6 +510,7 @@ function ContextMenu( editor, viewport ) {
 		} else actions.unshift( { label: 'Add…', run: () => openAdd( position ) }, ...outlineActions( editor, editor.selected ), ...simplifyActions( editor, position ?? pointer ) );
 		if ( canApplyObjectTransforms( editor ) ) actions.push( { label: 'Apply', children: applyActions() } );
 		if ( ! edit && canRunMeshOperation( editor ) && ! editor.viewTools.mode ) actions.push( { label: 'Mesh', children: meshOperationActions( editor ) } );
+		if ( ! edit ) actions.push( ...physicsActions( editor ) );
 		actions.push( ...originActions( editor ) );
 		if ( ! edit && editor.selected ) actions.push( ...editor.addons?.contextActions( [ ...editor.selector.selection ] ) ?? [] );
 		if ( editor.selected ) for ( const [ value, label ] of [ ...transformPivots, ...extraTransformPivots ] ) actions.push( {

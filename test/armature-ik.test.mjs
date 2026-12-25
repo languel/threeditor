@@ -160,7 +160,7 @@ test( 'Rapier kinematic capsules initialize and step from the solved pose', asyn
 			withArmaturePose( THREE, scene, () => {
 
 				assert.ok( tip.getWorldPosition( vector() ).distanceTo( vector().copy( position ) ) < 1e-6 );
-				assert.ok( tip.getWorldQuaternion( new THREE.Quaternion() ).angleTo( new THREE.Quaternion().copy( rotation ).normalize() ) < 1e-6 );
+				assert.ok( tip.getWorldQuaternion( new THREE.Quaternion() ).angleTo( new THREE.Quaternion().copy( rotation ).multiply( physics.bodies.get( tip ).boneFromBody ).normalize() ) < 1e-6 );
 
 			} );
 			assert.ok( tip.quaternion.equals( authored ) );

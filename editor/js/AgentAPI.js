@@ -15,7 +15,7 @@ import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=walzer';
-import { exportEditorHtml } from './EditorHtml.js?v=loops';
+import { exportEditorHtml } from './EditorHtml.js?v=physics';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
 import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=midiparams';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from '../../engine/rigging/ArmatureConstraints.js';
@@ -39,8 +39,9 @@ import { addNode, connectNodes } from '../../engine/nodes/NodeGraph.js';
 import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=midiparams';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=loops';
-import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=physics';
+import { addJoint, bakePhysics } from './physics/PhysicsTools.js?v=physics';
+import { jointMotors, physicsJointTypes, rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineTools } from './animation/TimelineTools.js';
 import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=structure-solve';
@@ -53,7 +54,7 @@ import { createMovieCamera, createStructureMovieCamera } from './animation/Movie
 import { cameraLensFields, cameraLensSettings } from '../../engine/modeling/CameraLens.js';
 import { setCameraLens } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { LENS_PROJECTIONS } from '../../engine/nodes/LensProjection.js';
-import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=loops';
+import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=physics';
 import { createLogicGraph, planLogicGraph } from '../../engine/nodes/LogicNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../engine/nodes/NodeComponents.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
@@ -111,7 +112,7 @@ function AgentAPI( editor ) {
   const { rigidBody, armatureCollider } = object( uuid ).userData;
   return rigidBodySettings( rigidBody ?? armatureCollider );
  }, true );
- add( 'rigid_body_set', 'Configure a mesh collider, dynamic rigid body, or sensor for Play Scene with undo.', {
+ add( 'rigid_body_set', 'Configure a mesh collider, dynamic rigid body, or sensor for the timeline and Play Scene, with undo.', {
   uuid: str, mode: { type: 'string', enum: [ 'off', ...rigidBodyModes ] },
   shape: { type: 'string', enum: rigidBodyShapes }, mass: float( 'Mass' ), damping: float( 'Velocity damping' ),
   gravity: float( 'Gravity multiplier' ), friction: float( 'Surface friction' ), restitution: float( 'Bounciness from 0 to 1' ),
@@ -121,6 +122,19 @@ function AgentAPI( editor ) {
   const current = rigidBodySettings( mesh.userData.rigidBody ?? mesh.userData.armatureCollider );
   return setRigidBody( editor, mesh, { mode: 'dynamic', ...current, ...settings } );
  } );
+ add( 'physics_joint_add', 'Join a mesh to another one, or to the world, with a physics joint. pivot, end and axis are in world space, where the scene starts. Supports undo.', {
+  type: { type: 'string', enum: physicsJointTypes }, a: str, b: str, ...Object.fromEntries( [ 'pivot', 'end', 'axis' ].map( key => [ key, { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 } ] ) ),
+  motor: { type: 'string', enum: jointMotors }, speed: float( 'Degrees or meters per second' ), position: float( 'Degrees or meters' ), strength: float( 'Motor strength' ),
+  limits: { type: 'boolean' }, min: float( 'Lowest angle or distance' ), max: float( 'Highest angle or distance' ),
+  stiffness: float( 'Spring stiffness' ), damping: float( 'Spring damping' ), length: float( 'Rope length' ), collide: { type: 'boolean' }
+ }, [ 'type', 'a', 'pivot' ], ( { a, b, pivot, end, axis, ...settings } ) => {
+  const point = value => value && new THREE.Vector3().fromArray( value );
+  const joint = addJoint( editor, { ...settings, a: object( a ), b: b ? object( b ) : undefined, pivot: point( pivot ), end: point( end ), axis: point( axis ) } );
+  return { uuid: joint.uuid, ...joint.userData.physicsJoint };
+ } );
+ add( 'physics_bake', 'Turn simulated motion into keyframes, for some objects or for everything that physics moves. Supports undo.', {
+  uuids: { type: 'array', items: str }
+ }, [], ( { uuids = [] } ) => bakePhysics( editor, uuids.map( uuid => object( uuid ) ) ) );
  add( 'spreadsheet_get', 'Read up to 100 rows of mesh vertices, triangles, or instances for a scene object or Geometry Nodes host.', {
   uuid: str, domain: { type: 'string', enum: [ 'vertices', 'triangles', 'instances' ] },
   page: { type: 'integer', minimum: 0 }, evaluated: { type: 'boolean' }

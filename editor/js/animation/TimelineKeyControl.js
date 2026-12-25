@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=loops';
+import { icon } from '../Glyphs.js?v=physics';
 import { targetId } from '../../../engine/animation/TimelineData.js';
 
 const controls = new WeakMap();

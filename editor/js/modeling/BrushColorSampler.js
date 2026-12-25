@@ -1,4 +1,4 @@
-import { pencilBrush } from './PencilBrush.js?v=loops';
+import { pencilBrush } from './PencilBrush.js?v=physics';
 
 export function createBrushColorSampler( editor ) {
 

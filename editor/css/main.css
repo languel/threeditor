@@ -3131,6 +3131,8 @@ body:not([data-ui-style="compact"]) .scene-timeline-group label > .scene-timelin
 .scene-timeline-speed:empty { display: none; }
 .scene-timeline-status { opacity: .75; font-size: 11px; white-space: nowrap; }
 .scene-timeline-outside { position: absolute; top: 0; bottom: 0; background: rgb(0 0 0 / .28); pointer-events: none; }
+.scene-timeline-recorded { position: absolute; left: 0; bottom: 0; height: 2px; background: color-mix(in srgb, #6fd0c0, transparent 30%); pointer-events: none; }
+.scene-timeline-recorded[hidden] { display: none; }
 .scene-timeline-loop {
 	position: absolute; bottom: 0; height: 6px; z-index: 1; box-sizing: border-box; min-width: 3px; border: 1px solid color-mix(in srgb, var(--theme-text), transparent 50%);
 	border-radius: 3px; background: transparent; cursor: grab; touch-action: none;

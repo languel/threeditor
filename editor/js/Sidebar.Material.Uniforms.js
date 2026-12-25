@@ -1,5 +1,5 @@
 import { UICheckbox, UIColor, UIDiv, UINumber, UIRow, UIText } from './libs/ui.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=physics';
 import { SetMaterialUniformCommand, uniformValue } from './commands/SetMaterialUniformCommand.js';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { stockLookFields } from './StockMaterialLooks.js?v=look-controls';

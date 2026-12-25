@@ -1,18 +1,20 @@
 import { createChannelChooser } from './animation/ChannelChooser.js';
 import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=loops';
+import { icon } from './Glyphs.js?v=physics';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=midiparams';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
-import { createHeaderPopover } from './HeaderPopover.js?v=loops';
+import { createHeaderPopover } from './HeaderPopover.js?v=physics';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
 import { clipRepeat, clipSceneTime, clipSceneTimes, clipSourceTime, clipTracks, editTimelineClip, markerCamera, putKey, targetId, timelineData, timelineEnd, timelineFrameRange } from '../../engine/animation/TimelineData.js';
 import { MotionTrace } from '../../engine/animation/MotionTrace.js';
-import { TimelineRuntime } from '../../engine/animation/TimelineRuntime.js';
+import { usesArmaturePhysics } from '../../engine/rigging/ArmaturePhysicsConfig.js';
+import { registerJointTargets } from './physics/PhysicsFields.js?v=physics';
+import { PhysicsTimeline } from './physics/PhysicsTimeline.js?v=physics';
 import { BLEND_MODES } from '../../engine/animation/StripBlend.js';
 import { addStrip, duplicateLinked, editStrip, editTrack, findStrip, makeAction, stripValues, unlinkAction } from '../../engine/animation/TimelineEdit.js';
 import { bringsTransport } from '../../engine/player/Controls.js';
@@ -26,14 +28,14 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, findKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { pencilBrush } from './modeling/PencilBrush.js?v=loops';
+import { pencilBrush } from './modeling/PencilBrush.js?v=physics';
 import { createCurveEditor } from './animation/CurveEditor.js?v=key-menu';
 import { animationBrushes } from './animation/CurveSculpt.js?v=key-menu';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=loops';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=physics';
 
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
@@ -142,7 +144,11 @@ function Animation( editor ) {
 		getParam: ( uuid, index, property ) => editor.streams.getParam?.( uuid, index, property ) ?? authoredParam( editor.scripts, uuid, index, property ),
 		setParam: ( ...args ) => editor.assetBrowser?.runtime?.setPreviewParam?.( ...args )
 	};
-	const runtime = new TimelineRuntime( context );
+	let showRecorded = () => {}; // how far the simulation is recorded, on the ruler
+	registerJointTargets();
+	const runtime = new PhysicsTimeline( context, {
+		active: () => previewing && ! editor.streams.playing, changed: () => { if ( previewing ) pulse(); }
+	} );
 	const trace = new MotionTrace( runtime );
 	let chainOverlap = .5, chainPlants = true;
 	const refineSize = { smooth: .25, exaggerate: 1, loop: 1 }; // seconds
@@ -1984,6 +1990,13 @@ function Animation( editor ) {
 	// evaluated every frame, without keyframes unless the playhead is previewing.
 	function evaluateDrivers() {
 
+		// A simulation can take a few frames to reach the playhead.
+		if ( runtime.behind && previewing && ! recording ) {
+
+			pulse();
+			return true;
+
+		}
 		if ( playing || recording || ! data().drivers?.length ) return false;
 		const errors = [ ...runtime.driverErrors.keys() ].join();
 		const changed = runtime.apply( previewing ? data() : { ...data(), clips: [] }, time, gesture?.held );
@@ -2049,7 +2062,7 @@ function Animation( editor ) {
 	function playbackEnd() {
 
 		if ( music ) return music.duration || timelineEnd( data() );
-		return Math.max( timelineEnd( data() ), ...[ ...songs ].map( song => song.duration ), movieEnd( movieSequence( editor.scene ) ) ) || ( data().drivers?.length ? 10 : 0 );
+		return Math.max( timelineEnd( data() ), ...[ ...songs ].map( song => song.duration ), movieEnd( movieSequence( editor.scene ) ) ) || ( data().drivers?.length || usesArmaturePhysics( editor.scene ) ? 10 : 0 );
 
 	}
 
@@ -2481,6 +2494,8 @@ function Animation( editor ) {
 	// Returns { end( accept ) }, which is true once the gesture has become keys.
 	function hold( read ) {
 
+		const bodies = previewing && ! recording && ! gesture && ! editor.streams.playing && runtime.hold( read().objects, isPlaying(), () => time );
+		if ( bodies ) return bodies;
 		if ( ! playing || recording || gesture || music || editor.streams.playing ) return null;
 		const { start, end } = playBounds(), rate = data().fps;
 		const first = Math.round( start * rate );
@@ -2662,7 +2677,7 @@ function Animation( editor ) {
 		} else if ( time === before && playing === was ) return evaluateDrivers();
 		refreshTransport();
 		refreshTimelineKeyControls( editor.timeline );
-		if ( ! data().clips.length ) return evaluateDrivers();
+		if ( ! data().clips.length && ! runtime.simulated ) return evaluateDrivers();
 		runtime.apply( data(), time );
 		applyMarkerCamera();
 		return true;
@@ -2758,6 +2773,7 @@ function Animation( editor ) {
 
 		}
 		runtime.apply( data(), time, recording?.ids ?? gesture?.held );
+		showRecorded();
 		applyMarkerCamera();
 		if ( ( recording || gesture?.lanes.size ) && Math.floor( time * 10 ) !== Math.floor( ( time - delta ) * 10 ) ) drawLanes();
 		refreshTransport();
@@ -2810,6 +2826,7 @@ function Animation( editor ) {
 		}
 		for ( const marker of lanes.querySelectorAll( '.scene-timeline-playhead' ) ) marker.style.left = viewLeft( time );
 		showPlayheadLabel();
+		showRecorded();
 
 	}
 
@@ -2931,6 +2948,17 @@ function Animation( editor ) {
 		}
 		element( 'div', ruler ).className = 'scene-timeline-playhead-label';
 		showPlayheadLabel();
+		const recorded = element( 'div', ruler );
+		recorded.className = 'scene-timeline-recorded';
+		recorded.title = 'Recorded simulation · Scrubbing here is instant';
+		showRecorded = () => {
+
+			const to = Math.min( end, runtime.recorded );
+			recorded.hidden = to <= viewStart;
+			recorded.style.width = Math.max( 0, to - viewStart ) / span * 100 + '%';
+
+		};
+		showRecorded();
 		const frames = rangeFrames();
 		ruler.parentElement.classList.toggle( 'preview', Boolean( data().usePreview ) );
 		for ( const [ from, to ] of [ [ viewStart, frames.start / fps ], [ Math.max( viewStart, frames.end / fps ), end ] ] ) if ( to > from ) {
@@ -3534,6 +3562,7 @@ function Animation( editor ) {
 
 		view = null;
 		stop();
+		runtime.drop();
 		armed.clear();
 		selectClip();
 		refresh();
@@ -3541,9 +3570,17 @@ function Animation( editor ) {
 	}
 	signals.projectLoaded.add( reset );
 	signals.editorCleared.add( reset );
+	signals.historyChanged.add( () => {
+
+		// An edit can change what a simulation depends on.
+		runtime.invalidate();
+		if ( previewing && ! isPlaying() && ! recording && ! gesture && runtime.simulated !== usesArmaturePhysics( editor.scene ) || runtime.shown.size && ! isPlaying() ) pulse();
+
+	} );
 	signals.startPlayer.add( stop );
 	UINumber.evaluate = text => evaluateNumber( text, { scene: editor.scene } );
 	editor.timeline = {
+		physics: runtime, rebase: command => runtime.rebase( command ),
 		context, tick, hold, insertKey, toggleKey, autoKeyCommand, keyState: inspectorKeyState, toggleArmed,
 		canEditSelection: () => ! recording && Boolean( clip() ), clearSelection, deleteSelection,
 		compact: () => stageHeight( compactHeight ),
@@ -3577,6 +3614,7 @@ function Animation( editor ) {
 		get meter() { return meter(); },
 		setMeter,
 		get end() { return playbackEnd(); },
+		get range() { return playBounds(); },
 		// Edit the timeline document as one undo step, for agent tools and add-ons.
 		edit: ( name, change ) => {
 

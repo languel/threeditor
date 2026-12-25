@@ -1,5 +1,5 @@
 import { drawProjectorOutput } from '../../engine/modeling/ProjectorOutput.js';
-import { openOutputLayer } from './OutputLayer.js?v=loops';
+import { openOutputLayer } from './OutputLayer.js?v=physics';
 
 // A projector's masked texture output, filling a layer over the editor rather than a popup window.
 // To feed a physical projector, move the editor window to its display and double-click for fullscreen.

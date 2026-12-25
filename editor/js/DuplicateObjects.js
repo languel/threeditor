@@ -197,6 +197,7 @@ export function duplicateObjects( editor, move ) {
 			if ( constraint?.target ) constraint.target = uuid( constraint.target );
 
 		}
+		if ( copy.userData.physicsJoint ) for ( const end of [ 'a', 'b' ] ) copy.userData.physicsJoint[ end ] = uuid( copy.userData.physicsJoint[ end ] );
 		if ( copy.userData.threeditor?.cameraFollow ) copy.userData.threeditor.cameraFollow = uuid( copy.userData.threeditor.cameraFollow );
 		for ( const point of copy.userData.measurement?.points || [] ) if ( point.target ) point.target = uuid( point.target );
 		remapLogicObjects( copy.userData.logicGraph, uuid );

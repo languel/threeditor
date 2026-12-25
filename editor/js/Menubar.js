@@ -1,13 +1,13 @@
-import { WorkspaceTabs } from './WorkspaceTabs.js?v=loops';
+import { WorkspaceTabs } from './WorkspaceTabs.js?v=physics';
 import { UIPanel } from './libs/ui.js';
 
 import { MenubarAdd } from './Menubar.Add.js?v=midiparams';
-import { MenubarEdit } from './Menubar.Edit.js?v=loops';
-import { MenubarFile } from './Menubar.File.js?v=loops';
+import { MenubarEdit } from './Menubar.Edit.js?v=physics';
+import { MenubarFile } from './Menubar.File.js?v=physics';
 import { MenubarView } from './Menubar.View.js?v=transform-gizmos';
-import { MenubarRender } from './Menubar.Render.js?v=loops';
+import { MenubarRender } from './Menubar.Render.js?v=physics';
 import { MenubarHelp } from './Menubar.Help.js';
-import { formatCombo } from './Keymap.js?v=loops';
+import { formatCombo } from './Keymap.js?v=physics';
 
 function Menubar( editor, { sidebar, sidebarDock, timelineDock } ) {
 

@@ -2,10 +2,25 @@ import * as THREE from 'three';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { createCameraHelper, createProjectorHelper } from './modeling/OpticsHelpers.js';
 import { createEmptyHelper } from './modeling/ReferenceObjects.js';
+import { createJointHelper } from './physics/JointHelper.js?v=physics';
 
 // The guide that shows an object with nothing of its own to draw, such as a
 // light, a camera or an empty. viewCamera() is the camera it is seen through.
-export function createSceneHelper( object, viewCamera ) {
+// joints: { ends( object ), selected( object ) } about joints that are simulated.
+export function createSceneHelper( object, viewCamera, { ends, selected } = {} ) {
+
+	if ( object.userData.physicsJoint ) {
+
+		const eye = new THREE.Vector3();
+		return createJointHelper( object, { ends, selected: () => selected?.( object ) ?? false,
+			scale: point => {
+
+				const view = viewCamera();
+				return view.isOrthographicCamera ? ( view.top - view.bottom ) / view.zoom / 60 : eye.setFromMatrixPosition( view.matrixWorld ).distanceTo( point ) / 50;
+
+			} } );
+
+	}
 
 	if ( object.userData.emptyDisplay ) return createEmptyHelper( object );
 	if ( object.isCamera ) return createCameraHelper( THREE, object );

@@ -1,4 +1,4 @@
-import { openOutputLayer } from './OutputLayer.js?v=loops';
+import { openOutputLayer } from './OutputLayer.js?v=physics';
 import { withViewportShading } from './ViewportShading.js';
 import { releaseArmatureGeometry, withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
 import { NodeComponentRuntime } from '../../engine/nodes/NodeComponents.js';

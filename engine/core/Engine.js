@@ -119,7 +119,12 @@ export class Engine {
 		this.scriptSources = scripts;
 		if ( camera !== this.camera ) this.setCamera( camera );
 		this.setScene( scene );
-		const prepared = physics ? await prepareArmaturePhysics( THREE, scene ) : undefined;
+		const prepared = physics ? await prepareArmaturePhysics( THREE, scene, { evaluate: at => {
+
+			const data = timelineData( scene );
+			if ( data.clips.length ) this.timeline.apply( data, at );
+
+		} } ) : undefined;
 		if ( this.scene !== scene ) {
 
 			prepared?.dispose();

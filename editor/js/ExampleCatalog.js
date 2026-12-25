@@ -61,6 +61,7 @@ const exampleCatalog = [
 		{ title: 'Reusable ripple groups', file: 'examples/lessons/15-reusable-ripples.app.json' },
 		{ title: 'A generative Empty', file: 'examples/lessons/16-generative-empty.app.json' },
 		{ title: 'A bending signal flag', file: 'examples/lessons/17-armature-flag.app.json' },
+		{ title: 'A machine of joints', file: 'examples/lessons/24-joint-machine.app.json' },
 		{ title: 'A Rapier pendulum', file: 'examples/lessons/18-rapier-pendulum.app.json' },
 		{ title: 'A reach-controlled arm', file: 'examples/lessons/19-inverse-kinematics.app.json' },
 		{ title: 'A tracking boom', file: 'examples/lessons/20-bone-constraints.app.json' },
