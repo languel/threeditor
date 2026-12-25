@@ -19,6 +19,9 @@ PEOPLE = dict(
     man=dict(body_000=-1.3, body_001=-1.7, body_004=.2, neck=.35, legs=.9),
 )
 
+# Other faces for the same bodies: a throw of the dice within GNM's range of faces, and how far from the middle it goes.
+FACES = {f'woman-{i}': ('woman', 30 + i, 1.) for i in range(2, 8)} | {f'man-{i}': ('man', 50 + i, 1.) for i in range(2, 8)}
+
 smooth = lambda lo, hi, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - lo) / (hi - lo), 0, 1))
 
 
@@ -89,7 +92,16 @@ def main():
         return out
 
     made = {n: person(**k) for n, k in PEOPLE.items()}
-    keep = skin | eyes; new = np.cumsum(keep) - 1
+    # A face changes between the hairline, the ears and the throat, so that every hood and hat still fits.
+    faces = [i for i, n in enumerate(names) if n.startswith('face_')][:40]; faced = {}; moved = np.zeros(len(skin), bool)
+    for name, (like, seed, strength) in FACES.items():
+        V, J = made[like]; w = np.random.default_rng(seed).normal(size=len(faces)) * strength; D = np.tensordot(w, b['vertex_identity_basis'][faces], 1); D = (D + D[mirror] * [-1, 1, 1]) / 2; eye = J[at('left_eye')]
+        mask = np.where(eyes, 1, region('head') * smooth(eye[2] - .075, eye[2] - .035, V[:, 2]) * smooth(eye[1] + .075, eye[1] + .045, V[:, 1]) * smooth(J[at('neck'), 1] + .02, J[at('neck'), 1] + .05, V[:, 1]))
+        E = np.tensordot(w, b['joint_identity_basis'][faces], 1); J2 = J.copy()
+        for l, r in pairs:
+            if joints[l] == 'left_eye': m = (E[l] + E[r] * [-1, 1, 1]) / 2; J2[l] += m; J2[r] += m * [-1, 1, 1]
+        D = D * mask[:, None]; faced[name] = (V + D, J2, D); moved |= np.abs(D).max(1) > 2e-5
+    keep = skin | eyes; moved &= keep; new = np.cumsum(keep) - 1
     skins = F[skin[F].all(1)]; inner, outer = (F[(groups[g] & eyes)[F].all(1)] for g in ('eye_interiors', 'eye_exteriors'))
     rig = b['deformation_rig/skinning_weights'].T[keep]; order = np.argsort(-rig, 1, kind='stable')[:, :4]; w = np.take_along_axis(rig, order, 1); w /= w.sum(1, keepdims=True)
     w8 = np.floor(w * 255).astype(int); w8[:, 0] += 255 - w8.sum(1)
@@ -97,9 +109,10 @@ def main():
     chunks, views, accessors = [], [], []
     def store(array, kind, element=False, **more):
         data = array.tobytes(); data += b'\0' * (-len(data) % 4); views.append(dict(buffer=0, byteOffset=sum(map(len, chunks)), byteLength=len(data), target=34963 if element else 34962)); chunks.append(data)
-        accessors.append(dict(bufferView=len(views) - 1, componentType={'f': 5126, 'H': 5123, 'B': 5121}[array.dtype.char], count=len(array), type=kind, **more)); return len(accessors) - 1
+        accessors.append(dict(bufferView=len(views) - 1, componentType={'f': 5126, 'h': 5122, 'H': 5123, 'B': 5121}[array.dtype.char], count=len(array), type=kind, **more)); return len(accessors) - 1
     P = {n: V[keep].astype('f') for n, (V, J) in made.items()}; box = lambda p: dict(min=p.min(0).tolist(), max=p.max(0).tolist())
     shape = dict(POSITION=store(P['woman'], 'VEC3', **box(P['woman'])), JOINTS_0=store(order.astype('B'), 'VEC4'), WEIGHTS_0=store(w8.astype('B'), 'VEC4', normalized=True))
+    spots = store(new[moved].astype('H'), 'SCALAR'); step = 1e-6; looks = {n: dict(like=FACES[n][0], move=store(np.round(D[moved] / step).astype('h'), 'VEC3')) for n, (_, _, D) in faced.items()}
     d = P['man'] - P['woman']; man = [dict(POSITION=store(d, 'VEC3', **box(d)))]
     materials = [dict(name=n, pbrMetallicRoughness=dict(baseColorFactor=[*c, 1], metallicFactor=0, roughnessFactor=r)) for n, c, r in (('Skin', (.8, .75, .68), .6), ('Eye', (.8, .8, .78), .4), ('Cornea', (1, 1, 1), .05))]
     primitives = [dict(attributes=shape, indices=store(new[f].astype('H').ravel(), 'SCALAR', True), material=i, targets=man) for i, f in enumerate((skins, inner, outer))]
@@ -109,7 +122,7 @@ def main():
     for i in range(1, len(nodes)): nodes[int(parents[i]) if i < n else int(control[i])].setdefault('children', []).append(i)
     bind = np.tile(np.eye(4, dtype='f'), (len(nodes), 1, 1)); bind[:, 3, :3] = -J[control]
     views_of_bind = store(bind.reshape(-1, 16), 'MAT4'); views[-1].pop('target')
-    extras = dict(people={k: landmarks(*v) for k, v in made.items()}, twist=[[int(control[i]), int(driver[i]), round(float(share[i]), 4)] for i in range(len(nodes))])
+    extras = dict(people={k: landmarks(*v) for k, v in made.items()}, faces=dict(points=spots, step=step, people={n: dict(**looks[n], **landmarks(V, J)) for n, (V, J, _) in faced.items()}), twist=[[int(control[i]), int(driver[i]), round(float(share[i]), 4)] for i in range(len(nodes))])
     glb = dict(asset=dict(version='2.0', generator='threeditor tools/triadic-dancers.py', copyright='Body shape: GNM, Copyright Google LLC, Apache-2.0'), scene=0, scenes=[dict(nodes=[0, len(nodes)])], nodes=nodes + [dict(name='Dancer', mesh=0, skin=0)],
                meshes=[dict(name='Dancer', primitives=primitives, extras=dict(targetNames=['man']))], skins=[dict(joints=list(range(len(nodes))), inverseBindMatrices=views_of_bind, skeleton=0)], materials=materials, accessors=accessors, bufferViews=views, buffers=[dict(byteLength=sum(map(len, chunks)))], extras=extras)
     text = json.dumps(glb, separators=(',', ':')).encode(); text += b' ' * (-len(text) % 4); body = b''.join(chunks)

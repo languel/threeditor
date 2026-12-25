@@ -24,7 +24,7 @@ async function bytes( url ) {
 }
 const file = await bytes( new URL( '../models/dancers.glb', import.meta.url ) ), view = new DataView( file.buffer, file.byteOffset ), textLength = view.getUint32( 12, true );
 const gltf = JSON.parse( new TextDecoder().decode( file.subarray( 20, 20 + textLength ) ) );
-const KINDS = { 5121: Uint8Array, 5123: Uint16Array, 5126: Float32Array }, SIZES = { SCALAR: 1, VEC3: 3, VEC4: 4 };
+const KINDS = { 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5126: Float32Array }, SIZES = { SCALAR: 1, VEC3: 3, VEC4: 4 };
 const read = index => { const { bufferView, componentType, count, type } = gltf.accessors[ index ], part = gltf.bufferViews[ bufferView ], from = 28 + textLength + part.byteOffset, Kind = KINDS[ componentType ], length = count * SIZES[ type ]; return new Kind( file.slice( from, from + length * Kind.BYTES_PER_ELEMENT ).buffer ); };
 const primitives = gltf.meshes[ 0 ].primitives, shared = primitives[ 0 ].attributes;
 const JOINTS = read( shared.JOINTS_0 ), WEIGHTS = read( shared.WEIGHTS_0 ), FACES = primitives.map( one => read( one.indices ) );
@@ -46,7 +46,10 @@ const people = {};
 export function person( who ) {
 
 	if ( people[ who ] ) return people[ who ];
-	const position = who === 'man' ? woman.map( ( x, i ) => x + change[ i ] ) : woman, { height, joints, ...marks } = gltf.extras.people[ who ];
+	// 'man-2' is the same man with another face.
+	const { people: others, points, step } = gltf.extras.faces, other = others[ who ];
+	const position = ( other?.like ?? who ) === 'man' ? woman.map( ( x, i ) => x + change[ i ] ) : woman.slice(), { height, joints, ...marks } = other ?? gltf.extras.people[ who ];
+	if ( other ) { const move = read( other.move ); read( points ).forEach( ( at, i ) => { for ( let k = 0; k < 3; k ++ ) position[ at * 3 + k ] += move[ i * 3 + k ] * step; } ); }
 	const at = Object.fromEntries( Object.entries( joints ).map( ( [ name, p ] ) => [ name, new Vector3( ...p ) ] ) );
 	const far = ( a, b ) => at[ a ].distanceTo( at[ b ] );
 	let tip = - 1;

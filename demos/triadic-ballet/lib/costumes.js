@@ -48,7 +48,7 @@ export const COSTUMES = {
 
 			// After the first figure of the plan: a grey bodice shaded like a vase, bare arms, a bell of painted rings, a blue cap
 			// with a rolled orange brim and a red ball, blue shoes.
-			const grey = '#a3a29d', body = c.dress( 'woman', { tights: { colour: '#d8c6ae' }, hood: { colour: '#33211b', hair: true }, slippers: '#3f64a8' }, { skin: '#dfc4ab', paint: { lips: '#a2453a' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .98 && p.y < 1.28 } );
+			const grey = '#a3a29d', body = c.dress( 'woman-2', { tights: { colour: '#d8c6ae' }, hood: { colour: '#33211b', hair: true }, slippers: '#3f64a8' }, { skin: '#dfc4ab', paint: { lips: '#a2453a' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .98 && p.y < 1.28 } );
 			bodice( body, { top: a => 1.352 - .016 * Math.exp( - (( a / .5 ) ** 2) ) - .03 * ramp( 1.6, 2.6, Math.abs( a ) ), low: 1.015, waist: .1, off: s => .006 + .014 * ramp( .25, 0, s ), paint: ( a, s ) => [ grey, .74 + .26 * Math.cos( a ) ** 2 * ramp( .1, .6, s ) + .06 * s ] } );
 			c.turned( 'waist', [ [ .085, .012 ], [ m.base - .02, .006 ], [ m.base - .006, - .02 ], [ m.base, - .05, 1 ], [ m.base, - .08 ] ], M.painted( '#8d8c88' ), { scale: [ 1, 1, .9 ] } );
 			// Cream, ochre and rose, each ring drawn round with a fine dark line.
@@ -123,7 +123,7 @@ export const COSTUMES = {
 				mesh.geometry.computeVertexNormals();
 
 			};
-			c.dress( 'man', { sleeves: { colour: '#e9dfc9' }, gloves: { colour: '#ecdcc2' }, hood: { colour: '#b5682f', cheeks: true, brow: .012 }, slippers: '#3f64a8' }, { skin: '#cf9a66', paint: { white: '#dba873', shade: '#8d5a34', lips: '#8f3f2c' }, hands: 'flat', hide: p => p.leg > .5 && p.y > .25 || ! p.head && p.y > .8 && ( Math.abs( p.x ) > .07 && p.y > 1.2 ? Math.abs( p.x ) < .3 : p.arm < .3 && p.y < 1.4 ) } );
+			c.dress( 'man-2', { sleeves: { colour: '#e9dfc9' }, gloves: { colour: '#ecdcc2' }, hood: { colour: '#b5682f', cheeks: true, brow: .012 }, slippers: '#3f64a8' }, { skin: '#cf9a66', paint: { white: '#dba873', shade: '#8d5a34', lips: '#8f3f2c' }, hands: 'flat', hide: p => p.leg > .5 && p.y > .25 || ! p.head && p.y > .8 && ( Math.abs( p.x ) > .07 && p.y > 1.2 ? Math.abs( p.x ) < .3 : p.arm < .3 && p.y < 1.4 ) } );
 			// The cap rises to a dotted ball.
 			c.ball( 'head', .034, M.painted( '#bf3a24' ), [ 0, .204, .036 ] );
 			c.ring( 'head', .0165, .005, M.painted( '#7d3b1e' ), [ 0, .178, .036 ], { sides: 32 } );
@@ -160,7 +160,7 @@ export const COSTUMES = {
 			// After the plan: a black cap with a bow on its tail, a black ribbon at the neck, red half balls down a cream bodice,
 			// soft sleeves to the elbow, a skirt like a ball, red shoes.
 			const cream = '#e8dfca', ink = M.cloth( '#1d1716' );
-			const body = c.dress( 'woman', { leotard: { colour: cream, neck: .062, to: .1 }, tights: { colour: '#e2d8c6' }, hood: { colour: '#1d1716', hair: true }, slippers: '#b8371f' }, { skin: '#e3c8af', paint: { lips: '#a83a30' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .85 && p.y < 1.2 } );
+			const body = c.dress( 'woman-3', { leotard: { colour: cream, neck: .062, to: .1 }, tights: { colour: '#e2d8c6' }, hood: { colour: '#1d1716', hair: true }, slippers: '#b8371f' }, { skin: '#e3c8af', paint: { lips: '#a83a30' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .85 && p.y < 1.2 } );
 			bodice( body, { top: a => 1.345 + .02 * Math.cos( a * 2 ), low: 1.0, waist: .08, off: ( s, a ) => .005 + .012 * ramp( .2, 0, s ) + .0014 * Math.cos( a * 6 ), paint: ( a, s ) => [ s < .27 ? '#b8371f' : cream, .84 + .16 * Math.cos( a * 3 ) ** 2 ] } );
 			for ( const [ turn, y, r ] of [ [ 0, 1.312, .037 ], [ - .7, 1.232, .039 ], [ 0, 1.222, .041 ], [ .7, 1.232, .039 ], [ 0, 1.134, .037 ] ] ) dome( body, { turn, y, radius: r, colour: '#c23a22', waist: .08 } );
 			c.ring( 'neck', .061, .006, ink, [ 0, .052, .012 ], { sides: 64 } );
@@ -238,7 +238,7 @@ export const COSTUMES = {
 		build( c, m ) {
 
 			const cream = '#ece2c8', beige = '#dfa483', terra = '#bf4a2a', olive = '#c9854a', lilac = '#3f5f9e', plum = '#2f4a86', moss = '#5a78ab', pink = '#d58a6c', pale = '#eee5d0', wine = '#b23c26', slate = '#3a5a9a', teal = '#e6dac0';
-			const body = c.dress( 'man', { leotard: { colour: [ '#ece2c8', '#bf4a2a' ], neck: .07 }, gloves: { colour: '#d9bd3c' }, hood: { colour: '#33528f', cheeks: true }, slippers: [ '#3f5f9e', '#bf4a2a' ] }, { skin: '#d2ab90', paint: { white: '#e9dfcf' }, hands: 'flat', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.26 } );
+			const body = c.dress( 'man-3', { leotard: { colour: [ '#ece2c8', '#bf4a2a' ], neck: .07 }, gloves: { colour: '#d9bd3c' }, hood: { colour: '#33528f', cheeks: true }, slippers: [ '#3f5f9e', '#bf4a2a' ] }, { skin: '#d2ab90', paint: { white: '#e9dfcf' }, hands: 'flat', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.26 } );
 			// A jester's cap: two horns that curl outwards, one blue, one orange, each with its bell.
 			for ( const [ s, colour ] of [ [ - 1, '#3f5f9e' ], [ 1, '#cc6a2e' ] ] ) {
 
@@ -301,7 +301,7 @@ export const COSTUMES = {
 
 			// Stiff paper lets some of the light through.
 			const paper = M.cloth( '#bfe8a6', { roughness: .7, emissive: '#8fbf7a', emissiveIntensity: .16 } ), sand = '#dcc79c';
-			const body = c.dress( 'woman', { tights: { colour: sand }, hood: { colour: '#cfdcaa', hair: true }, slippers: '#d8c294' }, { skin: '#e8d4b4', paint: { white: '#efe9d8', lips: '#a4604c' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.neck < .3 && p.y > 1.0 && p.y < 1.28 } );
+			const body = c.dress( 'woman-4', { tights: { colour: sand }, hood: { colour: '#cfdcaa', hair: true }, slippers: '#d8c294' }, { skin: '#e8d4b4', paint: { white: '#efe9d8', lips: '#a4604c' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.neck < .3 && p.y > 1.0 && p.y < 1.28 } );
 			// Long folded points stand out from the back of the head like the rays of a star.
 			starburst( c, { reach: .2, points: 34 }, paper );
 			// The bodice is sewn all over with little round scales.
@@ -325,7 +325,7 @@ export const COSTUMES = {
 
 			// The plan of 1926 leaves the suit without colour; the green and the violet grey are the film's.
 			const pale = '#a9cc92', dark = '#5d5568', light = '#c6dfa6';
-			const body = c.dress( 'man', { leotard: { colour: '#a6c690', neck: .06 }, gloves: { colour: '#d6d8b0' }, hood: { colour: '#a6c690', cheeks: true, neck: true }, slippers: '#c4d2a4' }, { skin: '#e2cdae', paint: { white: '#ece6d2', lips: '#a47a68' }, hands: 'soft', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.26 } );
+			const body = c.dress( 'man-4', { leotard: { colour: '#a6c690', neck: .06 }, gloves: { colour: '#d6d8b0' }, hood: { colour: '#a6c690', cheeks: true, neck: true }, slippers: '#c4d2a4' }, { skin: '#e2cdae', paint: { white: '#ece6d2', lips: '#a47a68' }, hands: 'soft', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.26 } );
 			// The turban curls over the brow like a snail's shell; a disc covers each ear.
 			const coil = [ [ .165, .0, .078 ], [ .205, - .012, .07 ], [ .25, .0, .06 ], [ .285, .035, .049 ], [ .288, .08, .039 ], [ .262, .108, .03 ], [ .234, .096, .021 ], [ .234, .076, .013 ] ];
 			const turban = join( .016, ellipsoid( 0, .125, .03, .1, .078, .114 ), ...coil.slice( 1 ).map( ( [ y, z, r ], i ) => bar( [ 0, coil[ i ][ 0 ], coil[ i ][ 1 ] ], [ 0, y, z ], coil[ i ][ 2 ], r ) ) );
@@ -375,7 +375,7 @@ export const COSTUMES = {
 		build( c, m ) {
 
 			const mint = '#e2d8bf', soft = M.sleeve( mint );
-			const body = c.dress( 'man', { leotard: { colour: '#3f63aa', neck: .062 }, hood: { colour: '#1a1614', hair: true }, slippers: [ '#3f63aa', '#c0402a' ] }, { skin: '#dcbda4', paint: {}, hands: m.held ? 'fist' : 'soft', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.28 } );
+			const body = c.dress( 'man-5', { leotard: { colour: '#3f63aa', neck: .062 }, hood: { colour: '#1a1614', hair: true }, slippers: [ '#3f63aa', '#c0402a' ] }, { skin: '#dcbda4', paint: {}, hands: m.held ? 'fist' : 'soft', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.28 } );
 			// A flat black hat, stacked with rings that end in a red knob.
 			const cap = new Group(), felt = M.cloth( '#1a1614' );
 			cap.add( mesh2( [ [ .086, - .02 ], [ .11, - .018 ], [ .146, - .008 ], [ .165, .01 ], [ .166, .026 ], [ .15, .042 ], [ .12, .05 ], [ .07, .053 ], [ 0, .054 ] ], felt ) );
@@ -416,7 +416,7 @@ export const COSTUMES = {
 		} ),
 		build( c, m ) {
 
-			const body = c.dress( 'man', { leotard: { colour: '#1d1817', neck: .062 }, hood: { colour: '#1a1614', cheeks: true, brow: .02 }, slippers: [ '#3f63aa', '#c0402a' ] }, { skin: '#dcbda4', paint: { lips: '#93564c' }, hands: m.held ? 'fist' : 'soft', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.28 } );
+			const body = c.dress( 'man-6', { leotard: { colour: '#1d1817', neck: .062 }, hood: { colour: '#1a1614', cheeks: true, brow: .02 }, slippers: [ '#3f63aa', '#c0402a' ] }, { skin: '#dcbda4', paint: { lips: '#93564c' }, hands: m.held ? 'fist' : 'soft', hide: p => p.arm > .5 && Math.abs( p.x ) < .47 || p.leg > .5 && p.y > .16 || p.arm < .3 && ! p.head && p.neck < .3 && p.y > .8 && p.y < 1.28 } );
 			// A tall cone of stuffed cloth.
 			c.turned( 'head', [ [ .09, .115 ], [ .101, .117 ], [ .106, .128 ], [ .102, .165 ], [ .089, .23 ], [ .066, .31 ], [ .038, .37 ], [ .016, .392 ], [ 0, .396 ] ], M.cloth( '#e3d8bd' ), { at: [ 0, 0, .036 ], scale: [ 1, 1, 1.08 ] } ).rotation.x = - .06;
 			// A black breastplate, narrow above and broad below.
@@ -455,7 +455,7 @@ export const COSTUMES = {
 		} ),
 		build( c, m ) {
 
-						c.dress( 'woman', { leotard: { colour: '#cc5a34', neck: .112 }, tights: { colour: '#e2d5bd' }, hood: { colour: '#5a3524', hair: true }, slippers: [ '#3f63aa', '#c0402a' ] }, { skin: '#e0c4ae', paint: {}, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.neck < .3 && p.y > .9 && p.y < 1.0 } );
+						c.dress( 'woman-5', { leotard: { colour: '#cc5a34', neck: .112 }, tights: { colour: '#e2d5bd' }, hood: { colour: '#5a3524', hair: true }, slippers: [ '#3f63aa', '#c0402a' ] }, { skin: '#e0c4ae', paint: {}, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.neck < .3 && p.y > .9 && p.y < 1.0 } );
 			// The skirt is a white cone that carries three rows of balls.
 			c.turned( 'hips', [ [ .115, .135 ], [ .16, .1 ], [ m.skirt * .62, - .08 ], [ m.skirt * .97, - m.drop + .04 ], [ m.skirt, - m.drop, 1 ], [ m.skirt - .012, - m.drop ], [ m.skirt * .6, - .09 ], [ .14, .08 ] ], M.cloth( '#e4ddca' ) );
 			const paints = { r: '#cc5030', b: '#7791b8', u: '#3a5a9c', y: '#d4bb34' }, sets = {}, base = new Object3D();
@@ -503,7 +503,7 @@ export const COSTUMES = {
 		build( c, m ) {
 
 			const light = new Color( '#e6dabb' ), dark = new Color( '#3a302b' ), white = M.painted( '#ece8dc' );
-			c.dress( 'woman', { leotard: { colour: '#1a1516', neck: .105, to: .19 }, tights: { colour: '#d9cba9' }, hood: { colour: '#dfcf9c', cheeks: true, hair: true }, slippers: '#d9cba9' }, { skin: '#e2cfae', paint: { white: '#efe9d9', lips: '#b98d7a' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .78 && p.y < 1.03 } );
+			c.dress( 'woman-6', { leotard: { colour: '#1a1516', neck: .105, to: .19 }, tights: { colour: '#d9cba9' }, hood: { colour: '#dfcf9c', cheeks: true, hair: true }, slippers: '#d9cba9' }, { skin: '#e2cfae', paint: { white: '#efe9d9', lips: '#b98d7a' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .78 && p.y < 1.03 } );
 			// A bald cap, and a crest of balls that grows from one ear over the head to the other shoulder.
 			const crest = [ .0082, .0092, .0106, .0122, .0145, .0172, .02, .0226, .0258, .0288, .031, .034, .0385, .0435 ];
 			// The balls touch one another and the cap: round the skull, then straight down past the ear beside the neck.
@@ -576,7 +576,7 @@ export const COSTUMES = {
 		build( c, m ) {
 
 			const black = M.sleeve( BLACK, LEOTARD ), wire = M.wire( '#efeadb' );
-			c.dress( 'woman', { tights: { colour: BLACK, top: 1.05 }, leotard: { colour: BLACK, neck: .055 }, gloves: { colour: '#e8dfc6' }, hood: { colour: '#17110f', hair: true }, slippers: '#17100f' }, { skin: '#ddc8a6', paint: { white: '#efe8d4' }, hands: 'soft' } );
+			c.dress( 'woman-7', { tights: { colour: BLACK, top: 1.05 }, leotard: { colour: BLACK, neck: .055 }, gloves: { colour: '#e8dfc6' }, hood: { colour: '#17110f', hair: true }, slippers: '#17100f' }, { skin: '#ddc8a6', paint: { white: '#efe8d4' }, hands: 'soft' } );
 			// White buttons along the shoulders and down the outside of the arms and legs.
 			buttons( c, [ 'neck', 'shoulder', 'elbow' ], { count: 3, radius: .0095, from: .13, to: .35, out: [ .03, .038, .04, .04 ], up: true } );
 			buttons( c, [ 'shoulder', 'elbow', 'wrist' ], { count: 11, radius: .0095, from: .06, to: .97, out: [ .036, .043, .035, .035, .025 ], up: true } );
@@ -616,7 +616,7 @@ export const COSTUMES = {
 				c.on( side + 'wrist', frill( .05, cream ), 0, - .014, 0 );
 
 			}
-			c.dress( 'man', { tights: { colour: '#17110f' }, leotard: { colour: '#2a1d14', neck: .045 }, gloves: { colour: '#efe5c9' }, hood: { colour: '#2a1d14', cheeks: true, neck: true }, slippers: '#1b1413' }, { skin: '#c39a5c', paint: { white: '#d0a765', shade: '#8a6430', lips: '#8a4a2a' }, hands: 'flat', hide: p => p.arm > .1 && p.along < .5 || p.y > .95 && ! p.head && p.arm < .5 && ( p.y < 1.4 || Math.abs( p.x ) > .07 ) } );
+			c.dress( 'man-7', { tights: { colour: '#17110f' }, leotard: { colour: '#2a1d14', neck: .045 }, gloves: { colour: '#efe5c9' }, hood: { colour: '#2a1d14', cheeks: true, neck: true }, slippers: '#1b1413' }, { skin: '#c39a5c', paint: { white: '#d0a765', shade: '#8a6430', lips: '#8a4a2a' }, hands: 'flat', hide: p => p.arm > .1 && p.along < .5 || p.y > .95 && ! p.head && p.arm < .5 && ( p.y < 1.4 || Math.abs( p.x ) > .07 ) } );
 
 		}
 	},
