@@ -399,7 +399,7 @@ export const COSTUMES = {
 			buttons( c, [ 'shoulder', 'elbow', 'wrist' ], { count: 11, radius: .0085, from: .02, to: .97, out: [ .049, .046, .038, .039, .027 ] } );
 			buttons( c, [ 'hip', 'knee', 'ankle' ], { count: 15, radius: .0095, from: .1, to: .97, out: [ .082, .07, .053, .052, .036 ] } );
 			c.turned( 'waist', [ [ .118, .035 ], [ .124, .03 ], [ .124, - .03 ], [ .118, - .035 ] ], M.leather( '#241a1c' ), { scale: [ 1, 1, .78 ] } );
-			hoops( c, 'waist', { count: m.hoops, radius: m.hoop, wire: m.wire, material: wire, waist: .1, deep: .78, sizes: [ 1, .82, 1.12, .92, .74 ], tilt: .5, lift: .02, soft: 1 } );
+			hoops( c, 'waist', { count: m.hoops, radius: m.hoop, wire: m.wire, material: wire, waist: .1, deep: .78, sizes: [ 1, .82, 1.12, .92, .74 ], tilt: .5, lift: .02, soft: 1, yields: true } );
 			hoops( c, 'head', { count: m.hair, radius: m.curl, wire: m.wire * .8, material: wire, waist: .03, deep: 1, sizes: [ 1, 1.18, .84 ], tilt: .35, lift: .235, rise: .92, soft: .5 } );
 
 		}
@@ -703,7 +703,7 @@ function puffed( c, material, m ) {
 }
 
 // Hoops of wire that all start at the waist (or the crown) and stand out round it like petals.
-function hoops( c, joint, { count, radius, wire, material, waist, deep, sizes, tilt, lift, rise = 0, soft } ) {
+function hoops( c, joint, { count, radius, wire, material, waist, deep, sizes, tilt, lift, rise = 0, soft, yields = false } ) {
 
 	const group = new Group(), parts = [];
 	for ( let i = 0; i < count; i ++ ) {
@@ -718,7 +718,7 @@ function hoops( c, joint, { count, radius, wire, material, waist, deep, sizes, t
 		petal.position.set( Math.cos( a ) * waist, lift + ( rise ? 0 : ( i % 3 - 1 ) * .012 ), - Math.sin( a ) * waist * deep );
 		petal.rotation.set( 0, a, 0 );
 		ring.rotation.x = uneven * tilt;
-		parts.push( { lean, a, uneven, up: rise * ( .72 + .5 * ( i % 2 ) ) + uneven * tilt * .25 } );
+		parts.push( { lean, petal, r, twist: uneven * tilt, a, uneven, up: rise * ( .72 + .5 * ( i % 2 ) ) + uneven * tilt * .25 } );
 		group.add( petal );
 
 	}
@@ -730,15 +730,53 @@ function hoops( c, joint, { count, radius, wire, material, waist, deep, sizes, t
 		const spin = lag( t => { const s = at( t ); return ( s.turn + s.twist ) * Math.PI / 180; } ), rise = lag( t => at( t ).rise + at( t ).hop * 4 );
 		const cos = Math.cos( figure.state.turn * Math.PI / 180 ), sin = Math.sin( figure.state.turn * Math.PI / 180 );
 		const vx = lag( t => at( t ).x ), vz = lag( t => at( t ).z ), side = vx * cos - vz * sin, ahead = vx * sin + vz * cos;
-		for ( const { lean, a, uneven, up } of parts ) {
+		const arms = yields ? armPoints( figure, joint ) : [];
+		for ( const { lean, petal, r, twist, a, uneven, up } of parts ) {
 
 			const flutter = Math.sin( time * ( 9 + uneven * 3 ) + a * 5 ) * .012;
 			lean.rotation.z = up + soft * ( - rise * .12 + flutter + ( - Math.cos( a ) * side + Math.sin( a ) * ahead ) * .1 );
 			lean.rotation.y = soft * Math.max( - .4, Math.min( .4, - spin * .055 * ( 1 + uneven * .4 ) ) );
+			lean.rotation.z = pressed( arms, petal.position, a + lean.rotation.y, twist, r, lean.rotation.z );
 
 		}
 
 	} );
+
+}
+
+// Points down the middle of both arms, as a joint sees them, each with the arm's thickness there.
+const ARM = [ [ 'shoulder', 'elbow', .056, .046 ], [ 'elbow', 'wrist', .046, .034 ], [ 'wrist', 'fingers', .036, .03 ] ];
+function armPoints( figure, joint ) {
+
+	const { joints: j } = figure, here = j[ joint ], back = here.quaternion.clone().invert(), out = [];
+	for ( const side of [ 'L', 'R' ] ) for ( const [ from, to, thick, thin ] of ARM ) {
+
+		const a = j[ side + from ].position, b = j[ side + to ].position;
+		for ( let i = 1; i <= 8; i ++ ) out.push( { at: new Vector3().lerpVectors( a, b, i / 8 ).sub( here.position ).applyQuaternion( back ), radius: thick + ( thin - thick ) * i / 8 } );
+
+	}
+	return out;
+
+}
+
+// How far a hoop can stand up before it meets an arm. The hoop goes through its own root, so from there it is the circle
+// ρ = 2r cos( θ − lean ), and a point of the arm at ρ, θ says directly how low the hoop has to lean.
+function pressed( arms, root, turn, twist, r, lean ) {
+
+	let low = lean;
+	const cos = Math.cos( turn ), sin = Math.sin( turn ), up = Math.cos( twist ), across = Math.sin( twist );
+	for ( const { at, radius } of arms ) {
+
+		const x = at.x - root.x, h = at.y - root.y, z = at.z - root.z;
+		const out = x * cos - z * sin, beside = x * sin + z * cos, y = h * up + beside * across, off = Math.abs( beside * up - h * across );
+		const room = radius + .034, far = Math.hypot( out, y );
+		if ( out < .02 || far > 2 * r + room || off > room + .09 ) continue;
+		const most = Math.atan2( y, out ) - Math.acos( Math.min( 1, far / ( 2 * r ) ) ) - Math.asin( Math.min( 1, room / far ) );
+		const near = Math.min( 1, ( room + .09 - off ) / .05 );
+		if ( most < lean ) low = Math.min( low, lean + ( most - lean ) * near * near * ( 3 - 2 * near ) );
+
+	}
+	return Math.max( - 1.25, low );
 
 }
 
