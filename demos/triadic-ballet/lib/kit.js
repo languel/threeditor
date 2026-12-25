@@ -3,6 +3,7 @@
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DataTexture, Group, LatheGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
 import { materials as M } from './materials.js';
 import { facePaint, handGeometry, headGeometry, shoeGeometry } from './people.js';
+import { Dancer } from './dancer.js';
 import { Tube, profile } from './tube.js';
 
 export { profile };
@@ -94,6 +95,15 @@ export class Costume extends Group {
 
 	}
 
+	// A whole dancer's body; see Dancer. It goes first, because it says where the head is.
+	dancer( options ) {
+
+		const dancer = this.body = new Dancer( this.figure, options );
+		this.add( dancer );
+		return dancer;
+
+	}
+
 	head( { paint, scale = 1, hidden = false, skin } = {} ) {
 
 		const head = this.on( 'head', new Mesh( headGeometry(), M.skin( { map: facePaint( { ...paint, ...( skin ? { skin } : {} ) } ) } ) ) );
@@ -166,6 +176,7 @@ export class Costume extends Group {
 
 	update( time, state ) {
 
+		if ( this.body ) { this.body.time = time; this.body.update(); }
 		for ( const tube of this.tubes ) if ( tube.visible ) tube.follow( this.figure );
 		for ( const move of this.moving ) move( time, state );
 

@@ -73,7 +73,7 @@ The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, f
 | Ball Skirt, pink | The same: "Tänzerin eins" (inferred). Not to be confused with the "Kugelrock" of dance 8, which we call Ball Dress | Pink ball for a skirt, white bodice with five red domes, small dark hat with a tail | What the ball is made of |
 | Ball Hands | One red and one blue sphere on the 1926 plan. Only the head mask is reported to survive | Long silver mask laced down both sides, speckled round chest, orange belt, white conical legs, three small balls growing out of each great one | The scale: a ball is .44 m across if the dancer is of ordinary height. The arms inside the sleeves and balls |
 | Patchwork Dancer, called "Debussy" after the composer | On both plans. **The 1926 plan shows it in red, white and blue**, not in the film's colours | Padded limbs sewn from orange, cream, olive, wine and lilac pieces, lobed cap in two colours | The run of the seams; the colours of the back |
-| Dancer in White | Listed as "Tänzerin in Weiß" with a fan skirt. One of those Schlemmer is said to have rebuilt | Round pale green pleated plate standing aslant behind her, orange bodice with dark lines that draw together at the waist, short red pins and pale points in the hair | 60 pleats; the plate's angle (63°, from how round it looks) |
+| Dancer in White | Listed as "Tänzerin in Weiß" with a fan skirt. One of those Schlemmer is said to have rebuilt. **His coloured plan of 1926** (Harvard Art Museums, BR50.428) shows her as a flower: long petals in red, yellow, orange and cream over a pleated disc, the same petals as a crown, bare arms, ochre slippers. Ours follows that drawing | In the film she is simpler: a pale green disc, an orange bodice with dark lines, short pins in the hair. From the film we took how the disc stands (63°, from how round it looks) and how it is worn | The petals behind her (the plan shows only the front) and that none stands where the disc comes through at the sides; 54 pleats; the corset under the petals; how the disc lifts before a raised leg |
 | Woman and man of the duet, pale green | Theater Fuchs' list gives this dance a woman and a man **in white** | Fan of stiff folds for a skirt, folded bonnet; padded suit in pale green and grey, helmet curled like a snail, black goggles | The seams of the suit; the number of folds. The green may be the film's own idea, or its colour |
 | Clubs (Turkish dancer) | [Padded laminated fabric; 194 × 142 × 56](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taenzer-tuerkisch)† for one of the two. Which one we did not establish | Striped padded limbs, tall white cap, clubs | Order of the stripes |
 | Cymbals (Turkish dancer) | On both plans | Cymbals, dark ring at the hips, coiled cap | Cap details, the back |
@@ -128,8 +128,10 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
 - The six costumes of dances 3, 5, 6 and 7 are only as good as one soft film allows: we found no museum picture of any of them.
 - Skin, cloth and paint are cleaner and more even than on film. There is no grain, fading or lens softness.
 - Faces are masks or simplified faces, not likenesses of the dancers.
+- **The Dancer in White is the first figure with a whole dancer's body**, made from a statistical body model and nobody's likeness. Her face is painted as Schlemmer draws faces on the 1926 plan: white, thin straight brows, one running on into the line of the nose, a small mouth. She also follows the plan where the film's costume differs. The other sixteen designs still have the older, simpler bodies.
+- Her breath, the moment by which hand follows arm, the eyes that go ahead of the head and the weight that moves over the standing leg are ours. The film is too soft to read them from (invented).
 - The duet's figures and the Golden Spheres' hats and trousers are approximations. So is which foot the Round Skirt steps on in her turns.
-- Hands are simple. Fingers do not move separately.
+- Hands are simple. Fingers do not move separately; the Dancer in White holds hers in one soft shape.
 - The sound is a placeholder.
 
 ## 6. Music

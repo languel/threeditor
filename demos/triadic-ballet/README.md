@@ -26,7 +26,9 @@ From the repository root, run `python3 -m http.server 5300` and open `http://loc
 | Arm positions the dances share | `lib/arms.js` |
 | Which pieces there are | `lib/pieces.js` |
 | A costume | `lib/costumes.js`. `measure` holds its sizes in metres |
+| The Dancer in White | `lib/figurines/white.js`. The other figures will move to files of their own like this one |
 | What a body can do | `lib/figure.js` |
+| The dancer's body inside a costume, hands, tights and slippers | `lib/dancer.js`; stage paint in `lib/paint.js`; the shape itself comes from `tools/triadic-dancers.py` |
 | A stage or its light | `lib/sets.js` |
 | The placeholder sound | `lib/music.js` |
 
@@ -44,4 +46,8 @@ In the editor, every move is an ordinary clip with keys on the timeline. The dan
 node --import ./tools/node/import-map.mjs tools/check-triadic.mjs 12.5 yellow
 ```
 
-This dances a row without a picture (`yellow`, `rose` or `black`) and lists sliding feet, legs longer than they are, arms inside a costume and dancers inside each other. All of those should be 0. For a whole dance, add its file and, if you like, two times of the film: `12.5 yellow yellow-1.json 35 62`. `near` lists hands within about 2 cm of the dancer's own costume, which is often meant. `test/triadic-ballet.test.mjs` runs the same check with fewer looks a second.
+This dances a row without a picture (`yellow`, `rose` or `black`) and lists sliding feet, feet in the floor, legs longer than they are, arms inside a costume and dancers inside each other. All of those should be 0. For a whole dance, add its file and, if you like, two times of the film: `12.5 yellow yellow-1.json 35 62`. `near` lists hands within about 2 cm of the dancer's own costume, which is often meant. `test/triadic-ballet.test.mjs` runs the same check with fewer looks a second.
+
+## The dancers' bodies
+
+`models/dancers.glb` holds a woman and a man on one skeleton. `python3 tools/triadic-dancers.py` makes it from [GNM Body](https://github.com/google/GNM) (Google LLC, Apache License 2.0; see `models/NOTICE.md`). You need Python with numpy and the GNM Body file, and only if you want other bodies: the page itself loads the finished `.glb`. The way twist is shared along a limb, clothes that take their movement from the skin under them, and the soft light on skin are ideas from the iz character.

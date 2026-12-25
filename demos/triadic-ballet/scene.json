@@ -13792,12 +13792,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 8,
+											"value": 24,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.91,
-											"value": 8,
+											"value": 24,
 											"interpolation": "sine"
 										},
 										{
@@ -13836,12 +13836,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": -118,
+											"value": 52,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.91,
-											"value": -118,
+											"value": 52,
 											"interpolation": "sine"
 										},
 										{
@@ -13880,12 +13880,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 58,
+											"value": -52,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.91,
-											"value": 58,
+											"value": -52,
 											"interpolation": "sine"
 										},
 										{

@@ -94,12 +94,12 @@ const PROBES = [ [ 'wrist', 'fingers', 1, .016 ], [ 'wrist', 'fingers', .45, .02
 export class Figure extends Object3D {
 
 	// score: { start, end, sample( time ) => { x, z, turn, ...channels } }, turn in degrees and never wrapped.
-	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, colliders = [], probes = PROBES, ground = () => 0 } = {} ) {
+	constructor( { proportions = {}, limits = {}, hipShare = .45, pointe = false, bodied = false, colliders = [], probes = PROBES, ground = () => 0 } = {} ) {
 
 		super();
 		const p = { ...PROPORTIONS, ...proportions }, H = p.height;
 		this.size = Object.fromEntries( Object.entries( p ).map( ( [ key, value ] ) => [ key, key === 'height' ? value : value * H ] ) );
-		Object.assign( this, { limits, hipShare, pointe, colliders, probes, ground } );
+		Object.assign( this, { limits, hipShare, pointe, bodied, colliders, probes, ground } );
 		this.joints = {};
 		for ( const name of JOINTS ) this.joints[ name ] = this.add2( name );
 		this.score = null;
@@ -122,6 +122,19 @@ export class Figure extends Object3D {
 
 		this.score = score;
 		this.steps = this.planSteps();
+		this.heights = null;
+		if ( this.bodied ) this.heights = this.planHeights();
+
+	}
+
+	// How high the hips are, thirty times a second, with every jolt of the steps taken out: the knees give before it comes and
+	// straighten after it. Never higher than the legs reach.
+	planHeights() {
+
+		const { start, end } = this.score, count = Math.ceil( ( end - start ) * 30 ) + 1, raw = Float32Array.from( { length: count }, ( _, i ) => { this.pose( Math.min( end - 1e-3, start + i / 30 ) ); return this.standing; } );
+		const over = ( list, reach, by ) => list.map( ( _, i ) => { let out = null; for ( let k = - reach; k <= reach; k ++ ) out = by( out, list[ clamp( i + k, 0, count - 1 ) ], k ); return out; } );
+		const low = over( raw, 2, ( out, h ) => out === null ? h : Math.min( out, h ) );
+		return { start, values: over( low, 4, ( out, h, k ) => ( out ?? 0 ) + h * [ .2, .175, .125, .07, .03 ][ Math.abs( k ) ] ) };
 
 	}
 
@@ -137,7 +150,13 @@ export class Figure extends Object3D {
 
 		};
 		const first = score.sample( score.start );
-		for ( const side of [ 'L', 'R' ] ) plan[ side ].push( { from: - Infinity, to: - Infinity, ...foot( first, side ) } );
+		for ( const side of [ 'L', 'R' ] ) {
+
+			const spot = foot( first, side );
+			if ( side === 'R' ) this.keepApart( side, spot, plan.L[ 0 ], first.turn );
+			plan[ side ].push( { from: - Infinity, to: - Infinity, ...spot } );
+
+		}
 		let side = 'L';
 		const cuts = this.cuts();
 		for ( let time = score.start; time < score.end; ) {
@@ -154,7 +173,7 @@ export class Figure extends Object3D {
 			// Feet that stay rooted while the body turns above them.
 			if ( step > 3 ) { time += .1; continue; }
 			// No step looks beyond a cut.
-			const wanted = foot( score.sample( Math.min( score.end, ( cuts[ 0 ] ?? Infinity ) - 6e-3, time + step * ( 1.5 + now.reach ) ) ), side ), stands = plan[ side ].at( - 1 );
+			const then = score.sample( Math.min( score.end, ( cuts[ 0 ] ?? Infinity ) - 6e-3, time + step * ( 1.5 + now.reach ) ) ), wanted = this.keepApart( side, foot( then, side ), plan[ side === 'L' ? 'R' : 'L' ].at( - 1 ), then.turn ), stands = plan[ side ].at( - 1 );
 			const free = score.sample( time + step / 2 )[ side + 'free' ] > .02;
 			const moved = Math.hypot( wanted.x - stands.x, wanted.z - stands.z ), turned = Math.abs( wanted.yaw - stands.yaw );
 			if ( free || moved > .012 || turned > 5 ) {
@@ -169,6 +188,21 @@ export class Figure extends Object3D {
 
 		}
 		return plan;
+
+	}
+
+	// Legs with flesh on them do not pass through one another. The ankle of a foot that is put down stays on its own side of the
+	// other, close by only when one foot is well before the other.
+	keepApart( side, spot, other, turn ) {
+
+		if ( ! this.bodied ) return spot;
+		const s = side === 'L' ? 1 : - 1, cos = Math.cos( turn * RAD ), sin = Math.sin( turn * RAD );
+		const at = ( { x, z, yaw, rise = 0 }, out ) => this.ankle( { turn: yaw, pitch: rise * ( this.pointe ? 78 : 42 ) * RAD, lx: x, lz: z, y: 0, floor: 0 }, out ), a = at( spot, _a ), b = at( other, _b );
+		const dx = a.x - b.x, dz = a.z - b.z, beside = s * ( dx * cos - dz * sin ), before = Math.abs( dx * sin + dz * cos );
+		const need = .088 - .080 * smooth( clamp( ( before - .04 ) / .085 ) ), more = Math.max( 0, need - beside ) * s;
+		spot.x += cos * more;
+		spot.z -= sin * more;
+		return spot;
 
 	}
 
@@ -221,11 +255,40 @@ export class Figure extends Object3D {
 
 	}
 
+	// What a body does without being told. None of it changes a step or a pose of the score; it is how a dancer arrives in one.
+	enliven( c, time ) {
+
+		const { score } = this, before = back => score.sample( Math.max( score.start, time - back ) ), near = before( .05 ), late = before( .11 );
+		for ( const side of [ 'L', 'R' ] ) {
+
+			// An arm moves from the shoulder; forearm and hand follow, the hand last, trailing a little against the way it goes.
+			for ( const key of [ 'fr', 'fs' ] ) c[ side + key ] = near[ side + key ];
+			for ( const key of [ 'hr', 'hs', 'palm' ] ) c[ side + key ] = late[ side + key ];
+
+		}
+		// Breath, slower at rest than in the dance, and quite small: the ribs lift, the shoulders with them, the hands float.
+		const slow = Math.sin( time * 1.55 ) + .25 * Math.sin( time * 2.37 + 1 );
+		c.breath = slow;
+		c.bend -= slow * .35;
+		c.nod += .3 * Math.sin( time * 1.55 - .8 );
+		for ( const side of [ 'L', 'R' ] ) { c[ side + 'ur' ] += slow * .7; c[ side + 'fr' ] += .9 * Math.sin( time * 1.55 - .4 ); c[ side + 'hr' ] += 1.4 * Math.sin( time * 1.55 - .9 ); }
+		// The weight goes over the leg that stands, a moment before the other leaves the floor, and the trunk answers it.
+		let over = 0;
+		for ( const [ ahead, share ] of [ [ - .14, .1 ], [ - .06, .2 ], [ .02, .25 ], [ .10, .25 ], [ .18, .2 ] ] ) { const near_ = score.sample( clamp( time + ahead, score.start, score.end - 1e-3 ) ); over += share * ( smooth( clamp( near_.Rfree ) ) - smooth( clamp( near_.Lfree ) ) ); }
+		c.sway = over * .035;
+		c.lean += over * 1.6;
+		c.tilt -= over * 1.2;
+		// The head comes to its place a little after the eyes.
+		c.look = near.look;
+
+	}
+
 	// --- Pose ----------------------------------------------------------------
 
 	pose( time ) {
 
 		const c = this.score.sample( time ), { joints: j, size } = this, { limits } = this;
+		if ( this.bodied ) this.enliven( c, time );
 		for ( const key in limits ) if ( key in c ) c[ key ] = clamp( c[ key ], ...limits[ key ] );
 		this.state = c;
 		this.position.set( c.x, 0, c.z );
@@ -237,6 +300,8 @@ export class Figure extends Object3D {
 		for ( const side of [ 'L', 'R' ] ) {
 
 			const f = this.footAt( side, time, c, feet[ side ] );
+			// Passing the other leg, the foot swings a little out around it.
+			if ( this.bodied && f.air > 0 ) { f.rise = c.rise; this.keepApart( side, f, Object.assign( _pass, this.footAt( side === 'L' ? 'R' : 'L', time, c, _pass ), { rise: c.rise } ), c.turn ); }
 			const dx = f.x - c.x, dz = f.z - c.z;
 			f.lx = dx * cos - dz * sin;
 			f.lz = dx * sin + dz * cos;
@@ -252,7 +317,7 @@ export class Figure extends Object3D {
 		// The trunk. The pelvis takes its share of a bend, and the hips go back to keep the weight over the feet.
 		const pelvis = j.hips, hipBend = c.bend * this.hipShare, hipLean = c.lean * this.hipShare;
 		turnOf( pelvis.quaternion, 0, hipBend, hipLean );
-		pelvis.position.set( - Math.sin( hipLean * RAD ) * - .1, 0, - Math.sin( hipBend * RAD ) * .15 );
+		pelvis.position.set( - Math.sin( hipLean * RAD ) * - .1 + ( c.sway ?? 0 ), 0, - Math.sin( hipBend * RAD ) * .15 );
 		// Halfway between the feet, as far as the path has not said so already.
 		let height = Infinity;
 		const legs = size.thigh + size.shin;
@@ -267,7 +332,16 @@ export class Figure extends Object3D {
 			const reach = legs * ( .9985 - c.plie * .32 );
 			const top = f.target.y + Math.sqrt( Math.max( .01, reach * reach - flat * flat ) ) - hip.y;
 			f.top = top + free * free * .12;
-			height = height === Infinity ? f.top : smoothLow( height, f.top, .03 );
+			// A dancer keeps the height of the hips from step to step: a foot that carries nothing neither lifts nor lowers them.
+			if ( this.bodied ) f.top += ( f.target.y - f.y + reach - hip.y - f.top ) * smooth( free );
+			height = height === Infinity ? f.top : smoothLow( height, f.top, this.bodied ? .01 : .03 );
+
+		}
+		this.standing = height;
+		if ( this.heights ) {
+
+			const { start, values } = this.heights, at = clamp( ( time - start ) * 30, 0, values.length - 1.001 ), i = Math.floor( at );
+			height = Math.min( height + .004, values[ i ] + ( values[ i + 1 ] - values[ i ] ) * ( at - i ) );
 
 		}
 		pelvis.position.y = height + c.hop;
@@ -311,21 +385,29 @@ export class Figure extends Object3D {
 
 			}
 			// A foot in the air never leaves the leg behind.
-			reach( hip.position, target, size.thigh + size.shin );
-			solve( hip.position, target, size.thigh, size.shin, front, knee.position );
-			ankle.position.copy( target );
-			toHang( hip.quaternion, hip.position, knee.position, front );
-			toHang( knee.quaternion, knee.position, ankle.position, front );
-			// A lifted foot follows its shin; a standing one lies on the floor.
-			_q.setFromAxisAngle( UP, f.turn * RAD ).multiply( _r.setFromAxisAngle( RIGHT, pitch ) );
-			if ( f.free > 0 ) {
+			// Nor does it go through the floor: where its tip would, the knee gives until it only brushes it.
+			for ( let again = 0; again < 5; again ++ ) {
 
-				_s.copy( knee.quaternion ).multiply( _r.setFromAxisAngle( RIGHT, c[ side + 'point' ] * RAD ) );
-				_q.slerp( _s, f.free );
+				reach( hip.position, target, size.thigh + size.shin );
+				solve( hip.position, target, size.thigh, size.shin, front, knee.position );
+				ankle.position.copy( target );
+				toHang( hip.quaternion, hip.position, knee.position, front );
+				toHang( knee.quaternion, knee.position, ankle.position, front );
+				// A lifted foot follows its shin; a standing one lies on the floor.
+				_q.setFromAxisAngle( UP, f.turn * RAD ).multiply( _r.setFromAxisAngle( RIGHT, pitch ) );
+				if ( f.free > 0 ) {
+
+					_s.copy( knee.quaternion ).multiply( _r.setFromAxisAngle( RIGHT, c[ side + 'point' ] * RAD ) );
+					_q.slerp( _s, f.free );
+
+				}
+				ankle.quaternion.copy( _q );
+				toe.position.set( 0, - size.ankle, size.foot * 1.05 ).applyQuaternion( _q ).add( ankle.position );
+				const under = ( f.floor ?? 0 ) - toe.position.y;
+				if ( f.free === 0 || under < 1e-4 ) break;
+				target.y += under * 1.1;
 
 			}
-			ankle.quaternion.copy( _q );
-			toe.position.set( 0, - size.ankle, size.foot * 1.05 ).applyQuaternion( _q ).add( ankle.position );
 			toe.quaternion.copy( _q );
 
 		}
@@ -336,7 +418,7 @@ export class Figure extends Object3D {
 			const s = side === 'L' ? 1 : - 1, shoulder = j[ side + 'shoulder' ], elbow = j[ side + 'elbow' ], wrist = j[ side + 'wrist' ], fingers = j[ side + 'fingers' ];
 			// A raised arm lifts its shoulder.
 			const raised = smooth( clamp( ( c[ side + 'ur' ] - 60 ) / 110 ) );
-			from( shoulder, s * ( size.shoulders - raised * .025 ), size.shoulder - size.chest + raised * .045, 0 );
+			from( shoulder, s * ( size.shoulders - raised * .025 ), size.shoulder - size.chest + raised * .045 + ( c.breath ?? 0 ) * .0045, 0 );
 			const upper = point( c[ side + 'ur' ], c[ side + 'us' ], s, _a ).applyQuaternion( chest.quaternion );
 			const fore = point( c[ side + 'fr' ], c[ side + 'fs' ], s, _b ).applyQuaternion( chest.quaternion );
 			const hand = point( c[ side + 'hr' ], c[ side + 'hs' ], s, _c ).applyQuaternion( chest.quaternion );
@@ -360,6 +442,12 @@ export class Figure extends Object3D {
 			_f.set( 0, 1, - .2 ).applyQuaternion( chest.quaternion );
 			hang( hand, _f, wrist.quaternion );
 			wrist.quaternion.multiply( _q.setFromAxisAngle( UP, - s * c[ side + 'palm' ] * RAD ) );
+			// A forearm turns the hand a quarter turn either way from thumb forward, no more; what is asked beyond that fades out.
+			_r.copy( elbow.quaternion ).invert().multiply( wrist.quaternion );
+			let roll = 2 * Math.atan2( _r.y, _r.w ) / RAD - s * 90;
+			roll -= Math.round( roll / 360 ) * 360;
+			const far = Math.abs( roll );
+			if ( this.bodied && far > 55 ) wrist.quaternion.multiply( _q.setFromAxisAngle( UP, Math.sign( roll ) * ( rollable( far ) - far ) * RAD ) );
 			fingers.quaternion.copy( wrist.quaternion );
 
 		}
@@ -373,7 +461,8 @@ export class Figure extends Object3D {
 		const { size } = this, long = size.foot * 1.05, yaw = f.turn * RAD, flat = this.pointe ? long : long * .78;
 		const back = flat * Math.cos( f.pitch ) - size.ankle * Math.sin( f.pitch ), up = flat * Math.sin( f.pitch ) + size.ankle * Math.cos( f.pitch );
 		// The foot's own middle, not its toe, lies on the path.
-		const middle = long * .45 * ( 1 - smooth( clamp( f.pitch / 1.2 ) ) ), along = flat - back - middle;
+		// On the toes a body stands right above them: the ankle, not the foot, is over the path.
+		const up_ = smooth( clamp( f.pitch / 1.2 ) ), middle = long * .45 * ( 1 - up_ ) + ( this.bodied ? ( flat - back - .02 ) * up_ : 0 ), along = flat - back - middle;
 		out.set( f.lx + Math.sin( yaw ) * along, up + f.y + f.floor, f.lz + Math.cos( yaw ) * along );
 		return out;
 
@@ -453,9 +542,12 @@ export class Figure extends Object3D {
 }
 
 const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _f = V(), _g = V(), _h = V(), _i = V(), _j = V(), _k = V(), _l = V();
+const _pass = {};
 const _q = new Quaternion(), _r = new Quaternion(), _s = new Quaternion();
 
 const smoothLow = ( a, b, k ) => { const h = Math.max( k - Math.abs( a - b ), 0 ) / k; return Math.min( a, b ) - h * h * k / 4; };
+
+const rollable = far => ( 55 + 20 * smooth( clamp( ( far - 55 ) / 40 ) ) ) * ( 1 - smooth( clamp( ( far - 130 ) / 50 ) ) );
 
 function turnOf( out, twist, bend, lean ) {
 

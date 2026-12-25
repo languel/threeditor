@@ -19,7 +19,7 @@ const GATHER = { ur: 34, us: 44, fr: 48, fs: 92, hr: 58, hs: 112, palm: 0 };
 // A leg off the floor: the foot behind the other calf; before the other shin; out to its side after it was behind.
 const leg = ( side, tr, ts, kr, point = 62 ) => ( { [ side + 'free' ]: 1, [ side + 'tr' ]: tr, [ side + 'ts' ]: ts, [ side + 'kr' ]: kr, [ side + 'point' ]: point } );
 const home = side => ( { [ side + 'free' ]: 0 } );
-const behind = ( t, side ) => [ [ t, t + .18, leg( side, 8, - 118, 58 ) ], [ t + .26, t + .44, home( side ) ] ];
+const behind = ( t, side ) => [ [ t, t + .22, leg( side, 24, 52, - 52 ) ], [ t + .26, t + .48, home( side ) ] ];
 const before = ( t, side ) => [ [ t, t + .2, leg( side, 28, 8, - 44 ) ], [ t + .28, t + .48, home( side ) ] ];
 const aside = ( t, side ) => [ [ t, t + .24, leg( side, 14, 8, 34 ) ], [ t + .32, t + .56, leg( side, 34, 8, 32 ) ], [ t + .68, t + .92, home( side ) ] ];
 
@@ -72,7 +72,7 @@ export const ROSE_1 = {
 			...before( 666.2, 'L' ), ...behind( 667.02, 'R' ),
 
 			// Down from the toes: a deep bend on one leg with the other foot behind it, and the foot out along the floor.
-			[ 667.6, 667.95, { rise: 0, turnout: 46, stance: .03, step: .3 } ], [ 667.72, 668.02, leg( 'R', 6, - 125, 34, 50 ) ], [ 667.8, 668.1, { plie: .5 } ], [ 668.45, 668.85, { plie: 0 } ],
+			[ 667.6, 667.95, { rise: 0, turnout: 46, stance: .03, step: .3 } ], [ 667.72, 668.02, leg( 'R', 34, 48, - 42, 50 ) ], [ 667.8, 668.1, { plie: .5 } ], [ 668.45, 668.85, { plie: 0 } ],
 			[ 668.6, 669.05, leg( 'R', 16, 56, 14, 58 ) ], [ 669.6, 669.95, { ...leg( 'R', 38, 6, - 22 ), plie: .4 } ], [ 670.25, 670.6, { ...home( 'R' ), plie: 0 } ],
 			[ 670.75, 671.05, leg( 'L', 16, 40, 14, 58 ) ], [ 671.9, 672.15, { ...leg( 'L', 38, 6, - 24 ), plie: .35 } ], [ 672.25, 672.5, { ...home( 'L' ), plie: 0 } ],
 			// On the toes backwards through the hoop, the arms sinking, and still.

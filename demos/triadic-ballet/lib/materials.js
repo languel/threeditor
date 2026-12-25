@@ -18,12 +18,13 @@ float grainAt( vec3 p, vec3 scale ) {
 }`;
 
 // grain: size of the unevenness in metres (or [ x, y, z ] for brushed and woven surfaces), bump: its depth in metres,
-// stain: how much the colour varies, wear: how much the shine varies.
-export function surface( parameters, { grain = .003, bump = 0, wave = .05, waves = 0, stain = .04, wear = .08 } = {} ) {
+// stain: how much the colour varies, wear: how much the shine varies. pencil: how far a form darkens where it turns away from
+// the eye, with the grain of a soft pencil, as Schlemmer shades every figure on his plan of 1926.
+export function surface( parameters, { grain = .003, bump = 0, wave = .05, waves = 0, stain = .04, wear = .08, pencil = .4 } = {} ) {
 
 	const material = new MeshPhysicalMaterial( parameters );
 	const fine = ( Array.isArray( grain ) ? grain : [ grain, grain, grain ] ).map( size => ( 1 / size ).toFixed( 3 ) ).join();
-	const [ BUMP, WAVE, WAVES, STAIN, WEAR ] = [ bump, 1 / wave, waves, stain, wear ].map( value => value.toFixed( 6 ) );
+	const [ BUMP, WAVE, WAVES, STAIN, WEAR, PENCIL ] = [ bump, 1 / wave, waves, stain, wear, pencil ].map( value => value.toFixed( 6 ) );
 	material.onBeforeCompile = shader => {
 
 		shader.vertexShader = shader.vertexShader
@@ -49,10 +50,15 @@ roughnessFactor = clamp( roughnessFactor + ${ WEAR } * ( grainMid * 1.6 + grainF
 	float det = dot( sx, r1 );
 	vec3 slope = sign( det ) * ( dFdx( high ) * r1 + dFdy( high ) * r2 );
 	normal = normalize( abs( det ) * normal - slope );
-}` );
+}` )
+			.replace( '#include <opaque_fragment>', `{
+	float away = 1. - abs( dot( normalize( vNormal ), normalize( vViewPosition ) ) );
+	outgoingLight *= mix( vec3( 1. ), vec3( .44, .39, .37 ), clamp( ${ PENCIL } * smoothstep( .30, 1., away ) * ( 1. + 1.6 * grainMid ), 0., 1. ) );
+}
+#include <opaque_fragment>` );
 
 	};
-	material.customProgramCacheKey = () => [ 'triadic', fine, BUMP, WAVE, WAVES, STAIN, WEAR ].join( '|' );
+	material.customProgramCacheKey = () => [ 'triadic', fine, BUMP, WAVE, WAVES, STAIN, WEAR, PENCIL ].join( '|' );
 	return material;
 
 }

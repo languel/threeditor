@@ -1,5 +1,5 @@
 // Dances the Triadic Ballet, the reel or a whole dance, without a picture and looks for what must not happen: a foot that slides, a leg
-// longer than it is, an arm inside the costume, two dancers in the same place.
+// longer than it is, a foot in the floor, an arm inside the costume, two dancers in the same place.
 //
 //   node --import ./tools/node/import-map.mjs tools/check-triadic.mjs [frames per second] [yellow | rose | black | one dance] [scene.json | yellow-1.json …] [from] [to]
 //
@@ -24,8 +24,9 @@ function cloud( meshes, each ) {
 		for ( let k = 0; k < copies; k ++ ) for ( let i = 0; i < count; i += stride ) {
 
 			v.fromArray( array, i * 3 );
+			if ( mesh.isSkinnedMesh ) mesh.applyBoneTransform( i, v );
 			if ( mesh.isInstancedMesh ) v.applyMatrix4( matrixAt( mesh, k ) );
-			each( v.applyMatrix4( mesh.matrixWorld ) );
+			each( v.applyMatrix4( mesh.matrixWorld ), i );
 
 		}
 
@@ -46,7 +47,7 @@ export async function check( { fps = 12.5, contacts = true, only = '', file = 's
 
 	const json = JSON.parse( await readFile( new URL( '../demos/triadic-ballet/' + file, import.meta.url ) ) );
 	const scene = new ObjectLoader().parse( json.scene ), group = scene.getObjectByName( 'Ballet' ), ballet = createBallet( { scene, group } );
-	const report = { frames: 0, slide: [], stretch: [], arm: [], near: [], touch: [], broken: [] };
+	const report = { frames: 0, slide: [], stretch: [], arm: [], near: [], touch: [], floor: [], broken: [] };
 	const { sections } = group.userData, end = sections.at( - 1 ).start + sections.at( - 1 ).duration, feet = new Map();
 	for ( let frame = 0; frame / fps < end - .01; frame ++ ) {
 
@@ -68,6 +69,9 @@ export async function check( { fps = 12.5, contacts = true, only = '', file = 's
 				const tip = j[ side + 'toe' ].getWorldPosition( new Vector3() ), key = id + figure.uuid + side + section.id, last = feet.get( key ), still = f[ side ].air === 0 && f[ side ].free === 0;
 				if ( still && last?.still && last.frame === frame - 1 && last.rise === state.rise && last.x === f[ side ].x && last.z === f[ side ].z && last.yaw === f[ side ].yaw ) { const way = Math.hypot( tip.x - last.tip.x, tip.z - last.tip.z ); if ( way > .004 ) say( 'slide', way ); }
 				feet.set( key, { x: f[ side ].x, z: f[ side ].z, yaw: f[ side ].yaw, tip, still, frame, rise: state.rise } );
+				const under = figure.position.y + ( f[ side ].floor ?? 0 ) - tip.y;
+				// (A foot on its ball has its tip bent up by the body that wears it.)
+				if ( under > .006 && ( figure.pointe || f[ side ].free > .5 ) ) say( 'floor', under );
 				const deep = figure.colliders.length ? Math.max( ...figure.probes.map( ( [ a, b, at, radius ] ) => figure.inside( v.lerpVectors( j[ side + a ].position, j[ side + b ].position, at ), radius, new Vector3(), side ) ) ) : 0;
 				if ( deep > .006 ) say( 'arm', deep );
 
@@ -96,11 +100,14 @@ export async function check( { fps = 12.5, contacts = true, only = '', file = 's
 
 			}
 			const body = new Set(), left = new Set();
-			cloud( rest, p => body.add( cell( p.x, p.y, p.z ) ) );
+			// One mesh is the whole body: its points know which limb they belong to.
+			const limb = mesh => mesh.userData.limb;
+			for ( const mesh of rest ) cloud( [ mesh ], ( p, i ) => { if ( ! limb( mesh )?.[ i ] ) body.add( cell( p.x, p.y, p.z ) ); } );
 			for ( const side of [ 'L', 'R' ] ) {
 
 				let into = 0, other = 0;
-				cloud( arms[ side ], p => { const c = cell( p.x, p.y, p.z ); if ( body.has( c ) ) into ++; if ( side === 'L' ) left.add( c ); else if ( left.has( c ) ) other ++; } );
+				const own_ = [ ...arms[ side ], ...rest.filter( limb ) ], number = side === 'L' ? 1 : 2;
+				for ( const mesh of own_ ) cloud( [ mesh ], ( p, i ) => { if ( limb( mesh ) && limb( mesh )[ i ] !== number ) return; const c = cell( p.x, p.y, p.z ); if ( body.has( c ) ) into ++; if ( side === 'L' ) left.add( c ); else if ( left.has( c ) ) other ++; } );
 				if ( into ) report.near.push( { at: `${ section.id } ${ film }`, id: id + ' ' + side, value: into } );
 				if ( other ) report.near.push( { at: `${ section.id } ${ film }`, id: id + ' hands', value: other } );
 

@@ -11,6 +11,7 @@ import { materials as M } from './materials.js';
 import { bar, carve, ellipsoid, join, mesh, mirror, smoothMin, sphere } from './sdf.js';
 import { fanBonnet, fanSkirt, patchwork, pleatedDisc } from './sewn.js';
 import { swing } from './figure.js';
+import { white } from './figurines/white.js';
 
 const WOMAN = { height: 1.68 }, MAN = { height: 1.76, shoulders: .096, hips: .05 };
 // Black tricot is meant to vanish against the dark, so it has next to no edge light.
@@ -319,85 +320,7 @@ export const COSTUMES = {
 
 	// ----- Rose -------------------------------------------------------------
 
-	faltenrock: {
-		title: 'Dancer in White', dance: 'Rose 1', performer: 'woman',
-		measure: { disc: .485, high: .1, tilt: 63, roll: - 11, pleats: 60, fold: .011 },
-		figure: m => ( {
-			proportions: WOMAN, pointe: true, hipShare: .85,
-			limits: { bend: [ - 10, 14 ], lean: [ - 10, 10 ] },
-			// The skirt is one stiff plate that stands up behind her: the arms stay before it.
-			colliders: [ { joint: 'hips', tilt: [ m.tilt, m.roll ], at: m.high, outline: [ [ 0, .02 ], [ m.disc, .02 ], [ m.disc, - .6 ], [ 0, - .6 ] ] }, { joint: 'chest', outline: [ [ 0, .15 ], [ .11, .14 ], [ .135, .04 ], [ .11, - .14 ], [ 0, - .16 ] ] } ]
-		} ),
-		build( c, m ) {
-
-			const flesh = '#dfc4b2', pale = '#d8dace', skin = M.sleeve( pale );
-			c.head( { paint: { skin: flesh, white: '#f0ece2', brow: '#2b1d19', lips: '#b04a3c' } } );
-			// Pale curls, and a crown of short red pins that end in balls, with pale points between them.
-			const curls = {}, base = new Object3D(), golden = Math.PI * ( 3 - Math.sqrt( 5 ) );
-			for ( let i = 0; i < 130; i ++ ) {
-
-				const y = 1 - ( i + .5 ) / 130 * 2, ring = Math.sqrt( 1 - y * y ), a = i * golden, x = Math.cos( a ) * ring, z = Math.sin( a ) * ring;
-				if ( z > .42 && y < .66 || y < - .66 ) continue;
-				base.position.set( x * .092, .118 + y * .1, - .016 + z * .104 );
-				base.scale.setScalar( .0165 + .004 * ( i * 7 % 3 ) );
-				base.updateMatrix();
-				( curls.c ??= [] ).push( base.matrix.clone() );
-
-			}
-			many( c, 'head', curls, { c: '#e9dcc0' }, 18, colour => M.cloth( colour ) );
-			hood( c, '#d9c8a6', { neck: false } );
-			const red = M.lacquer( '#c22c1c' ), gold = M.lacquer( '#dd8a2a' );
-			const point = M.cloth( '#f3c79e' );
-			for ( const [ a, back ] of [ [ - 82, .1 ], [ - 42, .22 ], [ 0, .3 ], [ 42, .22 ], [ 82, .1 ], [ - 62, - .9 ], [ 0, - .9 ], [ 62, - .9 ] ] ) {
-
-				const pin = new Group(), stem = new Mesh( new CylinderGeometry( .015, .0075, .04, 20 ), red ), ball = new Mesh( new SphereGeometry( .0165, 28, 20 ), M.lacquer( '#b81f3c' ) ), dot = new Mesh( new SphereGeometry( .007, 16, 12 ), gold );
-				stem.position.y = .112;
-				ball.position.y = .138;
-				dot.position.y = .1555;
-				pin.add( stem, ball, dot );
-				pin.rotation.set( back, 0, - a / 180 * Math.PI, 'XZY' );
-				c.on( 'head', pin, 0, .122, - .012 );
-
-			}
-			for ( const [ a, back ] of [ [ - 62, .15 ], [ - 21, .27 ], [ 21, .27 ], [ 62, .15 ], [ - 30, - .9 ], [ 30, - .9 ] ] ) {
-
-				const petal = new Group(), one = new Mesh( new ConeGeometry( .024, .058, 28 ), point );
-				one.position.y = .122;
-				one.scale.z = .5;
-				petal.add( one );
-				petal.rotation.set( back, 0, - a / 180 * Math.PI, 'XZY' );
-				c.on( 'head', petal, 0, .122, - .012 );
-
-			}
-			c.throat( '#dccdbd', .046, .62 );
-			c.ring( 'neck', .0525, .0055, M.cloth( '#c23322' ), [ 0, .026, - .025 ], { sides: 64 } );
-			// The bodice: orange, with dark lines that draw together at the waist, scalloped above, pointed below, a bead at each end.
-			const ground = new Color( '#ee9a58' ), gilt = new Color( '#e9b469' ), dark = new Color( '#8a3216' ), core = new Color( '#c65f28' ), bead = new Color( '#4f1a10' ), shine = new Color( '#d9a04a' );
-			const run = [ () => 0, profile( [ [ .1, .56 ], [ .3, .42 ], [ .52, .27 ], [ .66, .34 ], [ .8, .5 ] ] ), profile( [ [ .1, 1.12 ], [ .3, .92 ], [ .52, .68 ], [ .66, .78 ], [ .8, 1.0 ] ] ), profile( [ [ .1, 1.75 ], [ .52, 1.35 ], [ .8, 1.7 ] ] ), () => 2.4 ];
-			const silk = picture( M.sleeve( '#ffffff', { roughness: .6 } ), 1024, 768, ( u, v ) => {
-
-				const turned = ( ( u - .25 + 1.5 ) % 1 - .5 ) * TAU, a = Math.abs( turned ), at = run.map( line => line( v ) ), k = at.reduce( ( best, x, i ) => Math.abs( a - x ) < Math.abs( a - at[ best ] ) ? i : best, 0 ), off = Math.abs( a - at[ k ] ) * .145;
-				const upper = .152 + .012 * Math.cos( Math.min( 1, off / .033 ) * Math.PI + Math.PI ) - .012, lower = Math.max( .66, .775 - a * .07 );
-				for ( const [ place, size ] of [ [ upper + .012, .0088 ], [ lower - .012, .0078 ] ] ) { const d = Math.hypot( off, ( v - place ) * .58 ); if ( k < 4 && d < size ) return d < size * .42 ? shine : bead; }
-				if ( v < upper ) return pale;
-				if ( v > lower ) return '#c3dcd3';
-				return off < .003 ? core : off < .0092 ? dark : a > at[ Math.min( 2, at.length - 1 ) ] ? gilt : ground;
-
-			} );
-			const trunk = c.trunk( silk, { rows: BODY.woman, start: .06 } );
-			trunk.name = 'Bodice';
-			c.arms( skin, { yoke: true, upper: .04, elbow: .033, fore: .033, wrist: .022 } );
-			c.hands( 'flat', M.skin( { color: new Color( pale ) } ), undefined, .94 );
-			// The skirt.
-			const plate = new Group(), pleated = new Mesh( pleatedDisc( m.disc, .085, m.pleats, m.fold ), M.cloth( '#c3dcd3', { roughness: .8 } ) );
-			plate.add( pleated );
-			plate.rotation.set( m.tilt / 180 * Math.PI, 0, m.roll / 180 * Math.PI, 'ZXY' );
-			c.on( 'hips', plate, 0, m.high, .06 );
-			c.legs( M.sleeve( '#d2bbb4' ), { start: .06 } );
-			c.shoes( 'pointe', M.leather( '#dba77a' ) );
-
-		}
-	},
+	faltenrock: white,
 
 	faecher: {
 		title: 'Dancer in Green', dance: 'Rose 2', performer: 'woman',

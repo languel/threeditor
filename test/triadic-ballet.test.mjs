@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { ObjectLoader } from 'three';
+import { ObjectLoader, Vector3 } from 'three';
 import { COSTUMES } from '../demos/triadic-ballet/lib/costumes.js';
 import { CHANNELS, Figure } from '../demos/triadic-ballet/lib/figure.js';
 import { Costume } from '../demos/triadic-ballet/lib/kit.js';
@@ -45,6 +45,30 @@ test( 'every costume can be made without a screen, and all its points are finite
 
 } );
 const defaults = () => ( { ...CHANNELS, x: 0, z: 0, turn: 0 } );
+
+test( 'the body inside a costume follows the figure, and the figure rides smoothly', () => {
+
+	const { figure, measure, build } = COSTUMES.faltenrock, body = new Figure( figure( measure ) ), costume = new Costume( body );
+	build( costume, measure );
+	// Up on the toes, a foot lifted, arms overhead, then down into a deep bend: all within four seconds.
+	const channels = readPart( [ [ 0, { rise: 1, stance: .01, turnout: 3, step: .21, lift: .05, arms: { ur: 30, us: 20, fr: 30, fs: 20, hr: 30, hs: 20 } } ], [ .5, 1.2, { arms: { ur: 160, fr: 176, hr: 176 } } ], [ 1, 1.2, { Lfree: 1, Ltr: 24, Lts: 52, Lkr: - 52 } ], [ 1.3, 1.5, { Lfree: 0 } ], [ 2, 2.4, { rise: 0, plie: .5 } ] ], 0 );
+	const sample = time => { const out = defaults(); for ( const name in channels ) { const keys = channels[ name ], i = keys.findLastIndex( key => key.time <= time ), a = keys[ Math.max( 0, i ) ], b = keys[ Math.min( keys.length - 1, i + 1 ) ], t = b.time > a.time ? Math.min( 1, Math.max( 0, ( time - a.time ) / ( b.time - a.time ) ) ) : 1; out[ name ] = a.value + ( b.value - a.value ) * t * t * ( 3 - 2 * t ); } out.x = time * .2; return out; };
+	body.perform( { start: 0, end: 4, sample } );
+	const dancer = costume.body, at = name => new Vector3().setFromMatrixPosition( dancer.bones.find( bone => bone.name === name ).matrix ), last = {};
+	for ( let time = 0; time < 3.9; time += .04 ) {
+
+		costume.update( time, body.pose( time ) );
+		for ( const [ bone, joint ] of [ [ 'left_arm', 'Lshoulder' ], [ 'right_hand', 'Rwrist' ], [ 'left_knee', 'Lknee' ], [ 'right_foot', 'Rankle' ] ] ) assert.ok( at( bone ).distanceTo( body.joints[ joint ].position ) < 1e-4, `${ bone } at ${ time }` );
+		assert.ok( at( 'left_leg' ).distanceTo( body.joints.Lhip.position ) < .02, `the legs leave the trunk at ${ time }` );
+		// Toes stay above the floor, and the hips never jolt.
+		for ( const side of [ 'L', 'R' ] ) assert.ok( body.joints[ side + 'toe' ].position.y > - .006, `a foot goes through the floor at ${ time.toFixed( 2 ) }` );
+		const { y } = body.joints.hips.position, speed = y - ( last.y ?? y );
+		assert.ok( Math.abs( speed - ( last.speed ?? speed ) ) < .012, `the hips jolt at ${ time.toFixed( 2 ) }` );
+		Object.assign( last, { y, speed } );
+
+	}
+
+} );
 
 for ( const { title, json, passages } of files ) test( `the project file is the notation, built: ${ title }`, () => {
 
