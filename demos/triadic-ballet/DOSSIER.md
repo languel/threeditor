@@ -39,19 +39,19 @@ The order and the composers of 1922 come from the [printed programme](https://co
 | Film | Dance (seen) | Dancers | Tempo | In 1922 | Reel |
 | --- | --- | --- | --- | --- | --- |
 | **Yellow** | | | | | |
-| 0:36–2:25 | 1 Round Skirt, in a yellow corridor | woman | 123 | 1, Tarenghi | 0:50–1:13 |
-| 2:25–4:17 | 2 Round Skirt and Diver, in a corner with a pale disc | woman, man | 121.5 | 2, Bossi | 2:25–2:46 |
-| 4:17–6:19 | 3 Cylinder Man and a woman in a pink ball skirt | woman, man | 122 | 3, Bossi | not yet |
-| 6:19–8:24 | 4 Ball Hands | man | about 122, weak | 4, Bossi | 6:31–6:42 |
-| 8:24–10:00 | 5 Padded dancer in many colours, in a black cage | man | 125 | 5, Debussy | not yet |
+| 0:36–2:25 | 1 Round Skirt, in a yellow corridor | woman | 123 | 1, Tarenghi | 0:50–1:09 |
+| 2:25–4:17 | 2 Round Skirt and Diver, in a corner with a pale disc | woman, man | 121.5 | 2, Bossi | 2:25–2:44 |
+| 4:17–6:19 | 3 Cylinder Man and a woman in a pink ball skirt | woman, man | 122 | 3, Bossi | 4:38–4:45 |
+| 6:19–8:24 | 4 Ball Hands | man | about 122, weak | 4, Bossi | 6:31–6:41 |
+| 8:24–10:00 | 5 Padded dancer in many colours, in a black cage | man | 125 | 5, Debussy | 8:35–8:45 |
 | **Rose** | | | | | |
-| 10:04–11:24 | 6 Dancer in White, tilted pleated disc | woman | 124.5 | 6, Haydn | not yet |
-| 11:24–14:42 | 7 Duet in pale green | woman, man | 111 | 7, Mozart | not yet |
-| 14:42–18:30 | 8 Clubs, ball dress and cymbals, on steps | all three | 120.5 | 8, Mozart | 15:56–16:13 |
+| 10:04–11:24 | 6 Dancer in White, tilted pleated disc | woman | 124.5 | 6, Haydn | 10:21–10:29 |
+| 11:24–14:42 | 7 Duet in pale green | woman, man | 111 | 7, Mozart | 11:45–11:54 |
+| 14:42–18:30 | 8 Clubs, ball dress and cymbals, on steps | all three | 120.5 | 8, Mozart | 15:56–16:09 |
 | **Black** | | | | | |
-| 18:50–19:56 | 9 Spiral, walking a drawn spiral | woman | none | **10**, Paradies | 19:00–19:17 |
+| 18:50–19:56 | 9 Spiral, walking a drawn spiral | woman | none | **10**, Paradies | 19:00–19:14 |
 | 19:56–22:54 | 10 Disc Dancers | two men | about 77, weak | **11**, Galuppi | 20:16–20:25, 20:29–20:40 |
-| 22:54–about 26:45 | 11 Wire Figure and two Golden Spheres, on a tiled round floor | all three | 118 | **12**, Handel | 24:46–25:03 |
+| 22:54–about 26:45 | 11 Wire Figure and two Golden Spheres, on a tiled round floor | all three | 118 | **12**, Handel | 24:46–25:02 |
 | about 26:40–28:50 | 12 The Abstract One | man | none | **9**, Haydn | 27:36–27:54 |
 
 The film's order is that of the [1925 line plan](https://commons.wikimedia.org/wiki/File:Oskar_Schlemmer_Triadisches_Ballett_100.jpg) and [Harvard's coloured plan of 1926](https://harvardartmuseums.org/art/304377) (documented).
@@ -69,7 +69,12 @@ The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, f
 | --- | --- | --- | --- |
 | Round Skirt | Pale banded skirt on the 1926 plan. Rebuilt by Schlemmer | Bell of white, blue and yellow rings with an orange hem; blue bodice; brimmed hat; white mask | How the skirt tips and swings |
 | Diver | [Papier-mâché, fabric, celluloid; 190 cm, Ø 90](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taucher)†. Reported as one Schlemmer kept, so probably an original | Round helmet with portholes, orange cords, banded legs, tiny steps | Number of cords (92), their swing |
+| Cylinder Man | Nothing beyond the name "Tänzer eins" in Theater Fuchs' list, which we matched to him (inferred) | Blue shining tube round the chest, white collar and skirt like lampshades, ochre trousers, red cap with a dotted ball | How the tube is held; the back |
+| Ball Skirt, pink | The same: "Tänzerin eins" (inferred). Not to be confused with the "Kugelrock" of dance 8, which we call Ball Dress | Pink ball for a skirt, white bodice with five red domes, small dark hat with a tail | What the ball is made of |
 | Ball Hands | One red and one blue sphere on the 1926 plan. Only the head mask is reported to survive | Long silver mask, speckled round chest, orange belt, white conical legs | Ball size, the row of small balls |
+| Patchwork Dancer, called "Debussy" after the composer | On both plans. **The 1926 plan shows it in red, white and blue**, not in the film's colours | Padded limbs sewn from orange, cream, olive, wine and lilac pieces, lobed cap in two colours | The run of the seams; the colours of the back |
+| Dancer in White | Listed as "Tänzerin in Weiß" with a fan skirt. One of those Schlemmer is said to have rebuilt | Round pleated plate standing aslant behind her, striped bodice, crown of red pins | 54 pleats; the plate's angle (52°) |
+| Woman and man of the duet, pale green | Theater Fuchs' list gives this dance a woman and a man **in white** | Fan of stiff folds for a skirt, folded bonnet; padded suit in pale green and grey, helmet curled like a snail, black goggles | The seams of the suit; the number of folds. The green may be the film's own idea, or its colour |
 | Clubs (Turkish dancer) | [Padded laminated fabric; 194 × 142 × 56](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taenzer-tuerkisch)† for one of the two. Which one we did not establish | Striped padded limbs, tall white cap, clubs | Order of the stripes |
 | Cymbals (Turkish dancer) | On both plans | Cymbals, dark ring at the hips, coiled cap | Cap details, the back |
 | Ball Dress | Red bodice and balls of many colours on the 1926 plan. The object is presumed destroyed | Rows of balls, red bodice | Colour order of the balls |
@@ -88,7 +93,7 @@ The bodies underneath, the joint limits each costume imposes, and all surface fi
 | Element | Mark | Notes |
 | --- | --- | --- |
 | Rows of lemon yellow, rose and black | Documented | Coloured hangings were the only set in 1922, according to Seibt |
-| Corridor, corner with disc, steps, drawn spiral, tiled round floor | Seen | Built for the film. Measured from its perspective: the corridor really does narrow, from 7.3 m at the camera to about 2 m at the end |
+| Corridor, corner with disc, ruled floor, black cage, white hoop, hanging cords, steps, drawn spiral, tiled round floor | Seen | Built for the film. Measured from its perspective: the corridor really does narrow, from 7.3 m at the camera to about 2 m at the end |
 | Stage size and light of 1922 | Not found | Ours follow the film |
 | Floor paths, timing, turns, arms and heads | Seen | Read by eye from still frames of the film, then written as notation. No motion capture or automatic tracing |
 | Which foot steps when | Partly seen | Feet are small or hidden in many shots. Where we could not see them the engine places the steps, which is inference |
@@ -106,11 +111,13 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
 
 ## 5. Where the reel differs from the film
 
-- Eight of the twelve dances, each as an excerpt of 8 to 23 seconds. Dances 3, 5, 6 and 7 are missing.
-- Thirteen of the nineteen costumes we count in the film (eleven designs, two of them worn by a pair). The six of the missing dances are not built.
+- All twelve dances, each as an excerpt of 7 to 19 seconds: 2 minutes 44 of the film's 30. The rest of each dance is not written down yet.
+- All nineteen costumes we count in the film (seventeen designs, two of them worn by a pair).
+- In Yellow 5 the dancer jumps from place to place. That is the film's own editing, not a fault of ours.
+- The six costumes of dances 3, 5, 6 and 7 are only as good as one soft film allows: we found no museum picture of any of them.
 - Skin, cloth and paint are cleaner and more even than on film. There is no grain, fading or lens softness.
 - Faces are masks or simplified faces, not likenesses of the dancers.
-- The Golden Spheres' hats and trousers and the Round Skirt's crossed feet in turns are approximations.
+- The duet's figures, the Golden Spheres' hats and trousers and the Round Skirt's crossed feet in turns are approximations.
 - Hands are simple. Fingers do not move separately.
 - The sound is a placeholder.
 

@@ -8009,7 +8009,7 @@
 						},
 						{
 							"id": "yellow-5-harlekin",
-							"name": "Turk · Yellow 5",
+							"name": "Patchwork Dancer · Yellow 5",
 							"start": 60.8,
 							"duration": 9.8,
 							"tracks": [
@@ -27604,7 +27604,7 @@
 						{
 							"uuid": "7a1ad1c0-0000-4000-8000-000000000009",
 							"type": "Group",
-							"name": "Turk",
+							"name": "Patchwork Dancer",
 							"castShadow": false,
 							"receiveShadow": false,
 							"visible": true,

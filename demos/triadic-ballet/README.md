@@ -1,6 +1,6 @@
 # Triadic Ballet
 
-A study for a reconstruction of Oskar Schlemmer's Triadic Ballet: 2 minutes 39 seconds of highlights from eight of its twelve dances, with costumes, stages and movement made in code.
+A study for a reconstruction of Oskar Schlemmer's Triadic Ballet: 3 minutes of highlights from all twelve dances, with all nineteen costumes, stages and movement made in code.
 
 It follows the television film of about 1968–70, which is itself a reconstruction. [The dossier](DOSSIER.md) says what is documented, what we read off the film, and what we inferred or invented. **The film's choreography is in copyright. Read [Rights](DOSSIER.md#7-rights) before showing this in public.**
 
@@ -32,7 +32,7 @@ After changing `reel.js` or `ballet.editor.js`, build the project file again:
 node --import ./tools/node/import-map.mjs tools/build-triadic.mjs
 ```
 
-In the editor, every move is an ordinary clip with keys on the timeline. Building again replaces what you changed there.
+In the editor, every move is an ordinary clip with keys on the timeline. The dancers appear when you play the scene there; while it stands still you see only its cameras and lights. Building again replaces what you changed there.
 
 ## Check it
 

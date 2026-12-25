@@ -251,7 +251,7 @@ export const COSTUMES = {
 	},
 
 	harlekin: {
-		title: 'Turk', dance: 'Yellow 5', performer: 'man',
+		title: 'Patchwork Dancer', dance: 'Yellow 5', performer: 'man',
 		measure: { thigh: .15, calf: .108, upper: .104, fore: .087 },
 		figure: () => ( {
 			proportions: { ...MAN, height: 1.74, hips: .064, shoulders: .116, shoulder: .798 }, hipShare: .4,
