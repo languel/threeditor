@@ -46,13 +46,13 @@ The order and the composers of 1922 come from the [printed programme](https://co
 | 8:24–10:00 | 5 Padded dancer in many colours, in a black cage | man | 125 | 5, Debussy | 8:35–8:45, and whole |
 | **Rose** | | | | | |
 | 10:04–11:24 | 6 Dancer in White, tilted pleated disc | woman | 124.5 | 6, Haydn | 10:21–10:29, and whole |
-| 11:24–14:42 | 7 Duet in pale green | woman, man | 111 | 7, Mozart | 11:45–11:54 |
-| 14:42–18:30 | 8 Clubs, ball dress and cymbals, on steps | all three | 120.5 | 8, Mozart | 15:56–16:09 |
+| 11:24–14:42 | 7 Duet in pale green | woman, man | 111 | 7, Mozart | 11:45–11:54, and whole |
+| 14:42–18:30 | 8 Clubs, ball dress and cymbals, on steps | all three | 120.5 | 8, Mozart | 15:56–16:09, and whole |
 | **Black** | | | | | |
-| 18:50–19:56 | 9 Spiral, walking a drawn spiral | woman | none | **10**, Paradies | 19:00–19:14 |
-| 19:56–22:54 | 10 Disc Dancers | two men | about 77, weak | **11**, Galuppi | 20:16–20:25, 20:29–20:40 |
-| 22:54–about 26:45 | 11 Wire Figure and two Golden Spheres, on a tiled round floor | all three | 118 | **12**, Handel | 24:46–25:02 |
-| about 26:40–28:50 | 12 The Abstract One | man | none | **9**, Haydn | 27:36–27:54 |
+| 18:37–19:56 | 9 Spiral, walking a drawn spiral | woman | none | **10**, Paradies | 19:00–19:14, and whole |
+| 19:56–22:54 | 10 Disc Dancers | two men | about 77, weak | **11**, Galuppi | 20:29–20:40, and whole |
+| 22:55–26:45 | 11 Wire Figure and two Golden Spheres, on a tiled round floor | all three | 118 | **12**, Handel | 24:46–25:02, and whole |
+| 26:45–28:48 | 12 The Abstract One | man | none | **9**, Haydn | 27:36–27:54, and whole |
 
 The film's order is that of the [1925 line plan](https://commons.wikimedia.org/wiki/File:Oskar_Schlemmer_Triadisches_Ballett_100.jpg) and [Harvard's coloured plan of 1926](https://harvardartmuseums.org/art/304377) (documented).
 
@@ -80,9 +80,9 @@ The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, f
 | Ball Dress | Red bodice and balls of many colours on the 1926 plan. The object is presumed destroyed | Rows of balls, red bodice | Colour order of the balls |
 | Spiral | [Velvet, leather, aluminium foil, celluloid; 191.5 × 118.5 × 104.5](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-spirale)†. Probably a rebuild | Blue strip with a white edge, winding three times round a black cone; black leotard. Ring heights and widths measured from the film (1.14 m across; the museum's figurine is 1.19 m) | The curve of the spiral out of view |
 | Disc Dancers | One blue and orange, one orange and violet on the 1926 plan | Upright disc round the body, helmet, mask | Thickness, how the disc is carried |
-| Wire Figure | [Nickel wire, metal; 205 × 155 × 120](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-drahtfigur)†. Probably a rebuild | Hoops at the waist and head, white egg mask, white buttons | 36 and 23 hoops; how they yield to the arms |
-| Golden Spheres | One is in the [gallery photograph](https://commons.wikimedia.org/wiki/File:Triadisches_Ballett_by_Oskar_Schlemmer_-_Staatsgalerie_-_Stuttgart_-_Germany_2017.jpg) | Golden ball for a trunk, no arms, brim with cords, tall hat | What the legs look like under the cords |
-| The Abstract One | Black, white and red with a metallic disc on the 1926 plan. In the gallery photograph | Split head, half a silver chest, one great white leg, bell with dagger, club | The back |
+| Wire Figure | [Nickel wire, metal; 205 × 155 × 120](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-drahtfigur)†. Probably a rebuild | Hoops at the waist and head, white egg mask, white buttons | The number of hoops; how they yield to the arms |
+| Golden Spheres | One is in the [gallery photograph](https://commons.wikimedia.org/wiki/File:Triadisches_Ballett_by_Oskar_Schlemmer_-_Staatsgalerie_-_Stuttgart_-_Germany_2017.jpg) | Golden ball for a trunk, arms held inside it, brim with cords, tall hat | 44 cords, small dark balls at thighs and knees; that the hands come out in frills where the ball is widest, which is how we read the plan |
+| The Abstract One | Black, white and red with a metallic disc on the 1926 plan. In the gallery photograph | Split head with a metal band, silver chest, one great white leg with red buttons, bell with dagger, a padded club with a second one standing in the hand | The back; the black dots' order |
 
 The middle column describes the film. Where ours follows the plan of 1926 instead, [section 5](#5-where-the-reel-differs-from-the-film) says so.
 
@@ -107,6 +107,12 @@ The bodies underneath, the joint limits each costume imposes, and all surface fi
 | Yellow 4, whole | Seen | The balls are all of one size, so the size of a ball in the picture gives its distance. The places of balls and mask were read from single frames in all nine views, and the last walk is his own: the camera stands still, turns and rises while he goes backwards into the corner. Not seen, so inferred: the feet whenever the picture ends above them (7:04–7:21, 7:34–8:10), how much of the turning from side to side (7:53–8:03) is hips and how much waist, and that his chest turns with a ball that goes before him (8:04–8:18) |
 | Yellow 5, whole | Seen | Position, height of the jumps and depth of the knees were measured frame by frame against the plain yellow. The cage is a cube, and its place was solved from its wires in every view: behind him, to the right, to the left, far off, and hung between him and the camera. Its size, 2.02 m, is inferred from the dancer's height. Inferred: the distance of the camera in the very near shot (8:59–9:02), where the feet are out of the picture; the feet where a wire hides them; and the small crossing steps on his way back (9:26–9:36), which we made simpler than they are. His forearms turn in their sleeves and ours do not, so with his hands at his hips other panels of the forearm show than in the film |
 | Rose 1, whole | Seen | One camera that never moves. The empty stage was taken away from every other frame, and what remained gave her place on the floor. A check: worked out that way she is 1.71 m tall flat on her feet and 1.85 m on her toes wherever she stands, near or far. She goes through the hoop four times, the last time backwards, and twice round the outside of it to the back. Inferred: the single small steps on the toes, which are too quick and too close together to read one by one, and her legs where the skirt hides them |
+| Rose 2, whole | Seen | One camera that never moves and twice looks closer through a longer lens. Places read from feet and heads after taking the empty stage away. Inferred: her legs under the skirt, and small steps between two readings. The two are kept a little farther apart than measured where their costumes would touch |
+| Rose 3, whole | Seen | Read two frames a second, with places from the feet, so a gesture can be up to about a quarter of a second off. Inferred: the steps of whoever is hidden when the three wind through each other |
+| Black 1, whole | Seen | Camera and path solved from the drawn line, to about a pixel. She turns to her right about once in three seconds. Inferred: her feet under the skirt, and the camera of the near shots at the start |
+| Black 2, whole | Seen | Places from single frames, arms from frames less than a second apart. The steps and the ramp to the left were measured from their white edges: each step .14 m high and .37 m deep, the ramp rising .13 for each metre. Inferred: the cameras of the near shots, and the legs, which are black on black |
+| Black 3, whole | Seen | One wide lens (about 64 degrees high) and an eye .9 to 1.9 m above the floor explain every shot. A tile is .69 m if the dancers are of ordinary height. The floor of the film is not quite flat, so we took the camera from the figures and not from the tiles. She turns once in about 3.7 seconds. Inferred: single steps on the toes; the turn of the tiles, which differs from shot to shot. The spheres are kept a little farther apart than measured at two crossings |
+| Black 4, whole | Seen | Nothing moves but head, bell, club and camera. The double exposure at the start is made as in the film: he stands, more than twice as large, over the last picture of Black 3. The camera was read from the size and place of head, breast, leg and bell. **Changed:** in the near view (27:00–27:31) the film turns a head on a stand. Ours is on a dancer, so the whole body turns with it, out of the light |
 | The room of Yellow 4 | Seen; its size inferred | One square corner. Its edges and the dancer were solved together: the corner is about 1.5 m high and the ceiling rises from it by .46 for each metre. Two lenses fit: a long one from the front (about 24 degrees high) and a short one for the two views from the side (about 59) |
 | The net of Yellow 3 | Seen; its size inferred | Six squares by five. A square is .80 m if the dancers are of ordinary height. The lens follows from the net: about 48 degrees high, and 62 in the last shot. The film's slight tilt of the camera, under a degree, is left out |
 | How the Diver's cords fly | Seen, by an invented rule | They stand out while he turns and when he sinks from his toes, as in the film. How far is set by eye |
@@ -124,13 +130,12 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
 
 ## 5. Where the reel differs from the film
 
-- All twelve dances, each as an excerpt of 7 to 19 seconds: 2 minutes 44 of the film's 30. Yellow 1 to Yellow 5 and Rose 1 are also there whole; the rest of the other six is not written down yet.
+- The highlights show each of the twelve dances for 7 to 19 seconds. All twelve are also there whole, from 0:36 to 28:48 of the film without its titles.
 - All nineteen costumes we count in the film (seventeen designs, two of them worn by a pair).
 - In Yellow 5 the dancer jumps from place to place, and once from back to front in the middle of a turn. That is the film's own editing, not a fault of ours.
 - The six costumes of dances 3, 5, 6 and 7 are only as good as one soft film allows: we found no museum picture of any of them.
 - Skin, cloth and paint are cleaner and more even than on film. There is no grain, fading or lens softness.
-- Faces are masks or simplified faces, not likenesses of the dancers.
-- **All dancers have whole bodies**, made from a statistical body model and nobody's likeness. Faces are painted as Schlemmer draws them on the 1926 plan: white (ochre for the Cylinder Man and the Golden Spheres, silver for the Disc Dancers), thin straight brows, one running on into the line of the nose, a small mouth.
+- **All dancers have whole bodies**, made from a statistical body model and nobody's likeness. Every costume has a face of its own, thrown by dice, although in 1922 three dancers wore them all. Faces are painted as Schlemmer draws them on the 1926 plan: white (ochre for the Cylinder Man and the Golden Spheres, silver for the Disc Dancers), thin straight brows, one running on into the line of the nose, a small mouth.
 - **The costumes follow Schlemmer's coloured plan of 1926** (Harvard Art Museums, BR50.428) wherever it differs from the film, and the movement follows the film. From the plan, and not in the film:
   - Round Skirt: grey bodice, bare arms, cream, ochre and rose rings, blue cap with an orange brim and a red ball.
   - Cylinder Man: ochre head with a red ball, orange trousers. Ball Skirt: cream instead of pink, cap with a bow, ribbon at the neck.
@@ -138,12 +143,14 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
   - Patchwork Dancer: red, white and blue, a heart for a breast, a jester's cap with two horns, yellow hands.
   - The duet: a bodice of scales, a headdress like a star and a skirt of long pointed folds for her; a wrapped suit, a snail-shell turban and discs over the ears for him. The plan leaves both nearly uncoloured. The pale green is the film's.
   - Clubs and Cymbals: rings in blue, red, yellow, orange and cream; a flat black hat stacked with rings.
-  - Spiral: short sleeves, striped cuffs, light rings. Wire Figure: a painted face instead of an egg mask. Golden Spheres: white collar, pale dome under the ball. Their hands, which the plan shows at the sides of the ball, are missing.
-  - The Abstract One: a silver disc with a spiral on the breast, black dots on the white leg, a blue and white bell.
+  - Spiral: short sleeves, striped cuffs, light rings. Wire Figure: a painted face instead of an egg mask. Golden Spheres: white collar, pale dome under the ball, brown balls at the ears, hands in frills at the sides of the ball.
+  - The Abstract One: a silver disc with a spiral on the breast, where the film has a silver half-ball; black dots on the white leg; a blue and white bell; the club in the hand brown instead of silver.
+  - The Disk Dancers: beaten silver masks and padded black trunks, with the disks cut as in the film.
   - The Diver keeps the film's form.
 - Hidden or unclear on the plan, so invented: all backs, the order of most stripes and panels, hair under the small hats, and how a flat drawing turns into a form.
 - Her breath, the moment by which hand follows arm, the eyes that go ahead of the head and the weight that moves over the standing leg are ours. The film is too soft to read them from (invented).
-- The duet's figures and the Golden Spheres' hats and trousers are approximations. So is which foot the Round Skirt steps on in her turns.
+- The gold shines as in the film's near views. In the far views the film's gold is duller.
+- The duet's figures are approximations. So is which foot the Round Skirt steps on in her turns.
 - Hands are simple. Fingers do not move separately; the Dancer in White holds hers in one soft shape.
 - The sound is a placeholder.
 

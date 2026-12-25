@@ -1,6 +1,6 @@
 # Triadic Ballet
 
-A study for a reconstruction of Oskar Schlemmer's Triadic Ballet: 3 minutes of highlights from all twelve dances, with all nineteen costumes, stages and movement made in code. The first six dances, Yellow 1 to Yellow 5 and Rose 1, are also there whole.
+A study for a reconstruction of Oskar Schlemmer's Triadic Ballet: 3 minutes of highlights from all twelve dances, with all nineteen costumes, stages and movement made in code. All twelve dances are also there whole, 28 minutes together.
 
 It follows the television film of about 1968–70, which is itself a reconstruction. [The dossier](DOSSIER.md) says what is documented, what we read off the film, and what we inferred or invented. **The film's choreography is in copyright. Read [Rights](DOSSIER.md#7-rights) before showing this in public.**
 
@@ -8,7 +8,7 @@ It follows the television film of about 1968–70, which is itself a reconstruct
 
 From the repository root, run `python3 -m http.server 5300` and open `http://localhost:5300/demos/triadic-ballet/`.
 
-- **The list beside the buttons** chooses the highlights or a whole dance. `?dance=yellow-1` opens the whole Yellow 1, `?dance=yellow-2` the whole Yellow 2, `?dance=yellow-3` the whole Yellow 3, `?dance=yellow-4` the whole Yellow 4, `?dance=yellow-5` the whole Yellow 5, `?dance=rose-1` the whole Rose 1.
+- **The list beside the buttons** chooses the highlights or a whole dance. A link can open one, for example `?dance=yellow-1`. The names are `yellow-1` to `yellow-5`, `rose-1` to `rose-3` and `black-1` to `black-4`.
 - **Play** or the space bar starts and pauses. Drag the line to go anywhere. The clock also shows the film's own time, so you can lay the two side by side.
 - **Placeholder beat** turns the sound on and off. It is not the film's music.
 - **Look around** gives you the camera.
@@ -33,7 +33,7 @@ From the repository root, run `python3 -m http.server 5300` and open `http://loc
 | A stage or its light | `lib/sets.js` |
 | The placeholder sound | `lib/music.js` |
 
-After changing the notation or `ballet.editor.js`, build the project files (`scene.json`, `yellow-1.json`) again:
+After changing the notation or `ballet.editor.js`, build the project files (`scene.json` and one for each dance, such as `yellow-1.json`) again:
 
 ```bash
 node --import ./tools/node/import-map.mjs tools/build-triadic.mjs
@@ -51,4 +51,4 @@ This dances a row without a picture (`yellow`, `rose` or `black`) and lists slid
 
 ## The dancers' bodies
 
-`models/dancers.glb` holds a woman and a man on one skeleton. `python3 tools/triadic-dancers.py` makes it from [GNM Body](https://github.com/google/GNM) (Google LLC, Apache License 2.0; see `models/NOTICE.md`). You need Python with numpy and the GNM Body file, and only if you want other bodies: the page itself loads the finished `.glb`. The way twist is shared along a limb, clothes that take their movement from the skin under them, and the soft light on skin are ideas from the iz character.
+`models/dancers.glb` holds a woman and a man on one skeleton, and other faces for both, so that no two costumes share one. The faces are thrown by dice and are nobody's likeness. `python3 tools/triadic-dancers.py` makes it from [GNM Body](https://github.com/google/GNM) (Google LLC, Apache License 2.0; see `models/NOTICE.md`). You need Python with numpy and the GNM Body file, and only if you want other bodies: the page itself loads the finished `.glb`. The way twist is shared along a limb, clothes that take their movement from the skin under them, and the soft light on skin are ideas from the iz character.
