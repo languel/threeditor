@@ -12,11 +12,12 @@
 //   110.4  From afar: up, and backwards out of the picture's middle.
 //   116.5  The Diver's head comes up before us. It looks to one side and to the other, and Yellow 2 begins.
 
-import { AHEAD, FOV, LOW, RAISED, WIDE } from '../arms.js';
+import { AHEAD, FOV, LOW, RAISED as UP, WIDE } from '../arms.js';
 
 // A camera at a height of 1.55 m: how far forward it stands, how much it looks down and how much to our right (as slopes).
 const eye = ( t, z, down, right = 0, more ) => ( { t, from: [ .02, 1.55, z ], to: [ .02 + right * 5, 1.55 - down * 5, z - 5 ], ...more } );
 // Arms rounded before her, hands nearly meeting; forearms ahead beside the waist; and low across the skirt.
+const RAISED = { ...UP, palm: 75 }; // the palm turned outwards, so that we see the hand from its edge
 const ROUND = { ur: 40, us: 52, fr: 88, fs: 112, hr: 90, hs: 128, palm: 0 }, NEAR = { ur: 16, us: 48, fr: 112, fs: 94, hr: 156, hs: 92, palm: 0 }, ACROSS = { ur: 46, us: 78, fr: 68, fs: 114, hr: 84, hs: 116, palm: 0 };
 
 export const YELLOW_1 = {

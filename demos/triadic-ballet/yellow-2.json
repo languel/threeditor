@@ -1350,6 +1350,26 @@
 											"time": 71.88,
 											"value": 0.05,
 											"interpolation": "sine"
+										},
+										{
+											"time": 79.64,
+											"value": 0.05,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80.04,
+											"value": 0.05,
+											"interpolation": "sine"
+										},
+										{
+											"time": 88.44,
+											"value": 0.05,
+											"interpolation": "sine"
+										},
+										{
+											"time": 88.94,
+											"value": 0.05,
+											"interpolation": "sine"
 										}
 									]
 								},
@@ -1382,37 +1402,57 @@
 										},
 										{
 											"time": 42.64,
-											"value": 0.32,
+											"value": 0.2,
 											"interpolation": "sine"
 										},
 										{
 											"time": 49.439,
-											"value": 0.32,
+											"value": 0.2,
 											"interpolation": "hold"
 										},
 										{
 											"time": 49.44,
-											"value": 0.3,
+											"value": 0.18,
 											"interpolation": "sine"
 										},
 										{
 											"time": 65.799,
-											"value": 0.3,
+											"value": 0.18,
 											"interpolation": "hold"
 										},
 										{
 											"time": 65.8,
-											"value": 0.3,
+											"value": 0.18,
 											"interpolation": "sine"
 										},
 										{
 											"time": 71.879,
-											"value": 0.3,
+											"value": 0.18,
 											"interpolation": "hold"
 										},
 										{
 											"time": 71.88,
-											"value": 0.3,
+											"value": 0.18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.64,
+											"value": 0.18,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80.04,
+											"value": 0.14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 88.44,
+											"value": 0.14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 88.94,
+											"value": 0.18,
 											"interpolation": "sine"
 										}
 									]
@@ -1426,6 +1466,26 @@
 									"keys": [
 										{
 											"time": 0,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 79.64,
+											"value": 34,
+											"interpolation": "sine"
+										},
+										{
+											"time": 80.04,
+											"value": 8,
+											"interpolation": "sine"
+										},
+										{
+											"time": 88.44,
+											"value": 8,
+											"interpolation": "sine"
+										},
+										{
+											"time": 88.94,
 											"value": 34,
 											"interpolation": "sine"
 										}

@@ -102,6 +102,8 @@ export const materials = {
 	painted: ( colour, more ) => surface( { ...ink( colour ), roughness: .6, sheen: .2, sheenRoughness: .5, side: DoubleSide, ...more }, { grain: .006, bump: .00012, waves: .0007, stain: .1, wear: .16, pencil: .62, wash: .24 } ),
 	// Papier-mache painted and waxed: a broad soft shine, never the hard dot of light that plastic has.
 	lacquer: ( colour, more ) => surface( { ...ink( colour ), roughness: .5, clearcoat: .22, clearcoatRoughness: .42, side: DoubleSide, ...more }, { grain: .005, bump: .00008, waves: .0006, stain: .1, wear: .16, pencil: .66, wash: .2 } ),
+	// The same with a clear varnish over clean colour, for a figure that has to stand out from its room.
+	varnished: ( colour, more ) => surface( { ...ink( colour ), roughness: .42, clearcoat: .5, clearcoatRoughness: .24, sheen: .12, sheenRoughness: .5, side: DoubleSide, ...more }, { grain: .006, bump: .00005, waves: .0004, wave: .07, stain: .05, wear: .1, pencil: .4, wash: 0 } ),
 	// Bronzed or silvered papier-mache and beaten metal.
 	metal: ( colour, more ) => surface( { ...ink( colour ), metalness: 1, roughness: .42, side: DoubleSide, ...more }, { grain: .006, bump: .00005, wave: .06, waves: .0005, stain: .07, wear: .07, pencil: .5 } ),
 	// Gold leaf. A mirror is only as good as what it sees, and a dark stage is nothing, so it gets a room of its own.

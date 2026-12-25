@@ -67,7 +67,7 @@ The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, f
 
 | Costume | Documented | Seen in the film | Inferred or invented |
 | --- | --- | --- | --- |
-| Round Skirt | Pale banded skirt on the 1926 plan. Rebuilt by Schlemmer | Bell of white, blue and yellow rings with an orange hem; blue bodice; brimmed hat; white face, a little green in the film's colour; hard bodice with a proud breastplate | How the skirt tips and swings; her height (1.75 m) |
+| Round Skirt | Pale banded skirt on the 1926 plan. Rebuilt by Schlemmer | Bell of rings from full blue to white with thin lines and an orange hem; hard light-blue bodice with a round breastplate on a white yoke; blue hat with a thick yellow roll; white stuffed sleeves, closed mittens; mauve pointe shoes with ribbons; white face, a little green in the film's colour | How the skirt tips and swings; her height (1.75 m); the back of the bodice; the exact blues, since the film's colours have shifted |
 | Diver | [Papier-mâché, fabric, celluloid; 190 cm, Ø 90](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taucher)†. Reported as one Schlemmer kept, so probably an original | Round helmet with portholes, orange cords, banded legs, tiny steps | Number of cords (58, from their thickness and spacing in the film's near view), their swing. Ours stands about 1.97 m, the height that fits the film's picture; the museum gives 190 cm |
 | Cylinder Man | Nothing beyond the name "Tänzer eins" in Theater Fuchs' list, which we matched to him (inferred) | Blue shining tube round the chest with thin dark lines down it, a little flat; white collar and skirt like lampshades, oval: from the side little more than half as wide as from the front; stiff ochre trousers, red cap with a dotted ball | How the tube is held |
 | Ball Skirt, pink | The same: "Tänzerin eins" (inferred). Not to be confused with the "Kugelrock" of dance 8, which we call Ball Dress | Pink ball for a skirt, white bodice with five red domes, small dark hat with a tail | What the ball is made of |
@@ -136,8 +136,7 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
 - The six costumes of dances 3, 5, 6 and 7 are only as good as one soft film allows: we found no museum picture of any of them.
 - Skin, cloth and paint are cleaner and more even than on film. There is no grain, fading or lens softness.
 - **All dancers have whole bodies**, made from a statistical body model and nobody's likeness. Every costume has a face of its own, thrown by dice, although in 1922 three dancers wore them all. Faces are painted as Schlemmer draws them on the 1926 plan: white (ochre for the Cylinder Man and the Golden Spheres, silver for the Disc Dancers), thin straight brows, one running on into the line of the nose, a small mouth.
-- **The costumes follow Schlemmer's coloured plan of 1926** (Harvard Art Museums, BR50.428) wherever it differs from the film, and the movement follows the film. From the plan, and not in the film:
-  - Round Skirt: grey bodice, bare arms, cream, ochre and rose rings, blue cap with an orange brim and a red ball.
+- **The costumes follow Schlemmer's coloured plan of 1926** (Harvard Art Museums, BR50.428) wherever it differs from the film, and the movement follows the film. Two costumes are the exception: the Round Skirt and the Diver keep the film's form. From the plan, and not in the film:
   - Cylinder Man: ochre head with a red ball, orange trousers. Ball Skirt: cream instead of pink, cap with a bow, ribbon at the neck.
   - Ball Hands: matt grey mask with outlined eyes, dark and rust-coloured dots. On the plan the small balls stand above the great ones; ours keep the film's place.
   - Patchwork Dancer: red, white and blue, a heart for a breast, a jester's cap with two horns, yellow hands.
@@ -146,10 +145,12 @@ What sources say about Schlemmer's movement: a floor geometry of circle, straigh
   - Spiral: short sleeves, striped cuffs, light rings. Wire Figure: a painted face instead of an egg mask. Golden Spheres: white collar, pale dome under the ball, brown balls at the ears, hands in frills at the sides of the ball.
   - The Abstract One: a silver disc with a spiral on the breast, where the film has a silver half-ball; black dots on the white leg; a blue and white bell; the club in the hand brown instead of silver.
   - The Disk Dancers: beaten silver masks and padded black trunks, with the disks cut as in the film.
-  - The Diver keeps the film's form.
+- **The Round Skirt follows the film, not the plan.** The plan gives her a grey bodice, bare arms, cream, ochre and rose rings and a blue cap with an orange brim and a red ball. Those colours sink into the yellow; the film's light blue and white stand against it.
 - Hidden or unclear on the plan, so invented: all backs, the order of most stripes and panels, hair under the small hats, and how a flat drawing turns into a form.
 - Her breath, the moment by which hand follows arm, the eyes that go ahead of the head and the weight that moves over the standing leg are ours. The film is too soft to read them from (invented).
 - The gold shines as in the film's near views. In the far views the film's gold is duller.
+- The light in Yellow 1 and Yellow 2 is shaped more than in the film: one lamp leads, and shade gathers in the corners. The film lights its rooms almost evenly (our choice).
+- On pointe, foot and instep share the bend, the shoe stands on its flat tip, and the leg runs into the foot in one line. The amount (62 degrees at the ankle, 18 in the instep) is our estimate.
 - The duet's figures are approximations. So is which foot the Round Skirt steps on in her turns.
 - Hands are simple. Fingers do not move separately; the Dancer in White holds hers in one soft shape.
 - The sound is a placeholder.

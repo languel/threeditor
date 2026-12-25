@@ -26,6 +26,16 @@ const HANDS = [ [ 'wrist', 'fingers', 1, .016 ], [ 'wrist', 'fingers', .45, .026
 // Rows of [ place, across, deep, forward ] as the outline of a trunk.
 const across = rows => { const lines = [ 1, 2, 3 ].map( k => profile( rows.map( row => [ row[ 0 ], row[ k ] ?? 0 ] ) ) ); return s => lines.map( line => line( s ) ); };
 
+// The Round Skirt's outline from the waist to the edge, [ radius, height ], after its silhouette in the film; with its steps, if asked for.
+const STEPS = [ .436, .5515, .632 ];
+function bell( { base, skirt, drop }, stepped = false ) {
+
+	const line = profile( [ [ base, - .078 ], [ .24, - .094 ], [ .327, - .128 ], [ .4, - .163 ], [ .472, - .205 ], [ .569, - .270 ], [ .64, - .322 ], [ .675, - .350 ], [ skirt, - drop ] ] ), out = [ [ .11, - .068 ], [ base, - .078 ] ];
+	for ( let r = base + .02; r < skirt - .004; r += .02 ) if ( ! stepped || STEPS.every( at => Math.abs( at - r ) > .009 ) ) out.push( [ r, line( r ) ] );
+	if ( stepped ) for ( const at of STEPS ) out.push( [ at - .0045, line( at - .0045 ) + .0012, 1 ], [ at + .003, line( at + .003 ) - .0024, 1 ] );
+	return [ ...out.sort( ( a, b ) => a[ 0 ] - b[ 0 ] ), [ skirt, - drop, 1 ] ];
+
+}
 
 export const COSTUMES = {
 
@@ -33,37 +43,82 @@ export const COSTUMES = {
 
 	rundrock: {
 		title: 'Round Skirt', dance: 'Yellow 1 and 2', performer: 'woman',
-		// Read from the close view at 1:43–1:50 of the film, taking 62 mm between the pupils. base is the bodice's lower edge.
-		measure: { height: 1.75, skirt: .69, drop: .31, base: .166, waist: .121, bust: .163, across: .1725, brim: .148, sleeve: .054 },
+		// Read from the close view at 1:43–1:50 of the film, taking 62 mm between the pupils; the skirt's outline from 0:37.
+		// base is the bodice's lower edge.
+		measure: { height: 1.75, skirt: .69, drop: .362, base: .166, waist: .121, bust: .163, across: .183, brim: .15 },
 		figure: m => ( {
 			proportions: { ...WOMAN, height: m.height, shoulder: .765, shoulders: .108 }, pointe: true, bodied: true, hipShare: .85,
 			limits: { bend: [ - 8, 50 ], twist: [ - 25, 25 ], Lus: [ - 20, 115 ], Rus: [ - 20, 115 ] },
 			// The bodice and the skirt are one stiff piece: where the trunk goes, the skirt goes.
 			colliders: [
-				{ joint: 'waist', outline: [ [ 0, - .05 ], [ m.base, - .07 ], [ m.skirt * .5, - .108 ], [ m.skirt * .8, - .19 ], [ m.skirt, - m.drop + .02 ], [ m.skirt, - m.drop - .03 ], [ 0, - m.drop ] ] },
+				{ joint: 'waist', outline: [ [ 0, - .05 ], ...bell( m ).map( ( [ r, y ] ) => [ r, y + .004 ] ), [ m.skirt, - m.drop - .03 ], [ 0, - m.drop ] ] },
 				{ joint: 'chest', outline: [ [ 0, .22 ], [ .07, .22 ], [ m.across, .16 ], [ m.bust, .06 ], [ .135, - .05 ], [ m.waist + .004, - .12 ], [ m.base, - .2 ], [ m.base, - .236 ], [ 0, - .236 ] ] }
 			]
 		} ),
 		build( c, m ) {
 
-			// After the first figure of the plan: a grey bodice shaded like a vase, bare arms, a bell of painted rings, a blue cap
-			// with a rolled orange brim and a red ball, blue shoes.
-			const grey = '#a3a29d', body = c.dress( 'woman-2', { tights: { colour: '#d8c6ae' }, hood: { colour: '#33211b', hair: true }, slippers: '#3f64a8' }, { skin: '#dfc4ab', paint: { lips: '#a2453a' }, hands: 'soft', hide: p => p.arm < .3 && ! p.head && p.y > .98 && p.y < 1.28 } );
-			bodice( body, { top: a => 1.352 - .016 * Math.exp( - (( a / .5 ) ** 2) ) - .03 * ramp( 1.6, 2.6, Math.abs( a ) ), low: 1.015, waist: .1, off: s => .006 + .014 * ramp( .25, 0, s ), paint: ( a, s ) => [ grey, .74 + .26 * Math.cos( a ) ** 2 * ramp( .1, .6, s ) + .06 * s ] } );
-			c.turned( 'waist', [ [ .085, .012 ], [ m.base - .02, .006 ], [ m.base - .006, - .02 ], [ m.base, - .05, 1 ], [ m.base, - .08 ] ], M.painted( '#8d8c88' ), { scale: [ 1, 1, .9 ] } );
-			// Cream, ochre and rose, each ring drawn round with a fine dark line.
-			const ringed = [ [ .13, '#c8743a' ], [ .24, '#e5d8b6' ], [ .33, '#c9a77e' ], [ .43, '#ece2c8' ], [ .52, '#b98a78' ], [ .63, '#ece2c8' ], [ .72, '#d3b27c' ], [ .84, '#e9dcbb' ], [ .93, '#a99c92' ], [ 1, '#cfc42f' ] ], tone = bands( ringed ), line = new Color( '#3a2e2a' );
-			const top = [ [ .11, - .066 ], [ m.base, - .076 ], [ m.skirt * .5, - .114 ], [ m.skirt * .8, - .2 ], [ m.skirt * .95, - .272 ], [ m.skirt, - m.drop, 1 ] ];
-			c.turned( 'waist', top, M.painted(), { paint: t => ringed.some( ( [ to ] ) => Math.abs( t - to ) < .0042 ) ? line : tone( t ), sides: 160, detail: 16 } );
-			c.turned( 'waist', [ ...top ].reverse().map( ( [ r, y ] ) => [ Math.max( 0, r - .008 ), y - .012 ] ), M.painted( '#d8cdb6' ), { sides: 96 } );
-			c.ring( 'waist', m.skirt - .001, .007, M.painted( '#cfc42f' ), [ 0, - m.drop - .003, 0 ], { sides: 160 } );
-			const hat = new Group(), roll = lying( .092, .029, M.cloth( '#d07a34' ) );
-			roll.scale.set( 1, .8, 1.1 );
-			hat.add( roll, mesh2( Array.from( { length: 25 }, ( _, i ) => [ .092 * Math.cos( i * Math.PI / 48 ) ** .9, .004 + .084 * Math.sin( i * Math.PI / 48 ) ] ), M.cloth( '#4468ad' ) ) );
-			const knob = new Mesh( new SphereGeometry( .026, 40, 28 ), M.painted( '#c23a26' ) );
-			knob.position.y = .108;
-			hat.add( knob );
-			c.on( 'head', hat, 0, .142, .03 ).rotation.x = - .2;
+			// As the film has her: light blue and white, so that she stands against the yellow. Schlemmer's plan of 1926 gives this
+			// figure a grey bodice and rings of ochre and rose, which the yellow swallows.
+			const blue = '#78a9ee', white = '#d6dce6', cloth = '#b7becd';
+			c.dress( 'woman-2', { leotard: { colour: cloth, neck: .046, thick: .004, pure: true }, tights: { colour: '#e0d5d0' }, hood: { colour: '#33211b', hair: true }, slippers: '#8c7f9c', ribbons: '#cfc6d6' }, { skin: '#d9ab90', paint: { lips: '#a2574b' }, hide: p => p.arm > .1 || p.y > .98 && ( Math.abs( p.x ) > .06 ? p.y < 1.56 && ! ( p.head > .3 ) : p.y < 1.452 ) } );
+			// The bodice: a hard shell cut straight down at the arms, narrow at the waist and flared below. A round breastplate
+			// stands proud of it, blue, on a white yoke. Seen from behind it has the same colours.
+			const half = profile( [ [ - .24, m.base - .012 ], [ - .2, .146 ], [ - .165, .128 ], [ - .124, m.waist ], [ - .056, .133 ], [ .006, .152 ], [ .064, m.bust ], [ .16, m.across ], [ .24, m.across ] ] );
+			const shell = ( x, y, z ) => {
+
+				const w = half( y ), d = ( Math.hypot( x / w, z / ( w * .8 ) ) - 1 ) * w * .8, yoke = .2 - Math.max( 0, Math.abs( x ) - .07 ) * .36 - z * z * 1.5;
+				const plate = ( Math.hypot( x / .157, ( y - .06 ) / ( y > .06 ? .15 : .16 ), ( z - .01 ) / .142 ) - 1 ) * .142;
+				const trunk = smoothMin( Math.max( d, - .235 - y ), plate, .0025 );
+				return smoothMin( smoothMax( trunk, y - yoke, .009 ), Math.max( Math.hypot( x, z - .02 ) - .074, Math.abs( y - .2 ) - .024 ) - .002, .003 );
+
+			};
+			flatPicture( mesh( shell, [ - .19, - .24, - .16, .19, .235, .175 ], .004 ), M.varnished(), [ - .19, - .24, .38, .48 ], ( x, y ) => y < .06 || Math.hypot( x / .156, ( y - .06 ) / .137 ) < 1 ? blue : white, c, 'chest' );
+			// Stuffed sleeves, that bend softly and narrow to the hand.
+			const arm = profile( [ [ - .1, .054 ], [ 0, .057 ], [ .12, .059 ], [ .3, .056 ], [ .5, .049 ], [ .62, .049 ], [ .85, .038 ], [ .96, .0305 ], [ 1.02, .02 ] ] );
+			for ( const side of [ 'L', 'R' ] ) c.tube( [ side + 'shoulder', side + 'elbow', side + 'wrist' ], { material: M.sleeve( cloth, { sheenColor: new Color( '#8d93a3' ) } ), start: - .1, end: 1.02, rings: 72, sides: 40, fillet: .1, dome: true, shape: s => { const r = domed( arm, s, - .1 ); return [ r, r * 1.04 ]; } } );
+			// Closed mittens: a flat stuffed hand, the thumb laid against it.
+			for ( const [ side, s ] of [ [ 'L', 1 ], [ 'R', - 1 ] ] ) {
+
+				const wide = profile( [ [ - .2, .003 ], [ - .197, .012 ], [ - .19, .0195 ], [ - .176, .0275 ], [ - .15, .036 ], [ - .1, .041 ], [ - .06, .0385 ], [ - .02, .032 ], [ .006, .029 ], [ .022, .018 ], [ .03, .003 ] ] ), deep = profile( [ [ - .2, .002 ], [ - .195, .0065 ], [ - .18, .0105 ], [ - .15, .0135 ], [ - .09, .0175 ], [ - .04, .023 ], [ .006, .026 ], [ .022, .017 ], [ .03, .003 ] ] );
+				const palm = ( x, y, z ) => { const w = wide( y ), d = deep( y ); return Math.max( ( ( Math.abs( x / w ) ** 2.5 + Math.abs( z / d ) ** 2.5 ) ** .4 - 1 ) * d, - .2 - y, y - .03 ); };
+				const a = [ - s * .026, - .035, - .012 ], b = [ - s * .036, - .112, - .013 ], ab = b.map( ( v, i ) => v - a[ i ] ), long = ab.reduce( ( sum, v ) => sum + v * v, 0 );
+				const thumb = ( x, y, z ) => { const p = [ x - a[ 0 ], y - a[ 1 ], z - a[ 2 ] ], t = MathUtils.clamp( ( p[ 0 ] * ab[ 0 ] + p[ 1 ] * ab[ 1 ] + p[ 2 ] * ab[ 2 ] ) / long, 0, 1 ); return Math.hypot( p[ 0 ] - ab[ 0 ] * t, p[ 1 ] - ab[ 1 ] * t, p[ 2 ] - ab[ 2 ] * t ) - .0145 + .003 * t; };
+				c.on( side + 'wrist', new Mesh( mesh( ( x, y, z ) => smoothMin( palm( x, y, z ), thumb( x, y, z ), .016 ), [ - .065, - .21, - .04, .065, .04, .04 ], .003 ), M.cloth( cloth, { sheenColor: new Color( '#8d93a3' ) } ) ) );
+
+			}
+			c.ring( 'chest', .0735, .0028, M.painted( '#b5452f' ), [ 0, .225, .02 ] );
+			// Small buttons down the seams at the sides.
+			const dark = M.lacquer( '#3a3440' );
+			for ( const s of [ - 1, 1 ] ) for ( const y of [ 0, - .053, - .115, - .168 ] ) c.ball( 'chest', .0042, dark, [ s * ( half( y ) + .0015 ), y, 0 ], 16 );
+			// Its foot, a smooth band, stays with the skirt.
+			c.turned( 'waist', [ [ m.base - .02, - .034 ], [ m.base - .003, - .039 ], [ m.base + .002, - .045, 1 ], [ m.base, - .082 ] ], M.varnished( '#8ab6f2' ), { scale: [ 1, 1, .84 ] } );
+			// The skirt: a round bell, open below. Each ring runs from full blue to white and ends in a fine line; the
+			// papier-mache steps down a little at every line.
+			const inks = [ [ .10, '#7d5cc2' ], [ .185, '#6f5fd0' ], [ .24, '#4a6fe0' ], [ .31, '#6a9bee' ], [ .385, '#c6dcf6' ], [ .432, '#f3f4ee' ], [ .440, '#f6f4e2' ], [ .478, '#dfeaf6' ], [ .515, '#8fb8f2' ], [ .549, '#3f6fe0' ], [ .557, '#7fb0f4' ], [ .592, '#d8e7f6' ], [ .628, '#f6f6f0' ], [ .636, '#ffffff' ], [ m.skirt, '#eef1f0' ] ].map( ( [ r, colour ] ) => [ r, new Color( colour ) ] ), out = new Color();
+			const lines = [ [ STEPS[ 0 ], .0042, new Color( '#ad9340' ) ], [ STEPS[ 1 ], .0036, new Color( '#2f4596' ) ], [ STEPS[ 2 ], .0036, new Color( '#7f8798' ) ], [ .677, .003, new Color( '#7f8798' ) ] ], rim = new Color( '#e8763a' );
+			const paint = ( t, y, r ) => {
+
+				if ( r > .681 ) return rim;
+				for ( const [ at, wide, colour ] of lines ) if ( Math.abs( r - at ) < wide ) return colour;
+				let i = 1;
+				while ( i < inks.length - 1 && r > inks[ i ][ 0 ] ) i ++;
+				return out.lerpColors( inks[ i - 1 ][ 1 ], inks[ i ][ 1 ], MathUtils.smoothstep( r, inks[ i - 1 ][ 0 ], inks[ i ][ 0 ] ) );
+
+			};
+			c.turned( 'waist', bell( m, true ), M.varnished(), { paint, sides: 192, detail: 8 } );
+			c.turned( 'waist', bell( m ).reverse().map( ( [ r, y ] ) => [ Math.max( 0, r - .009 ), y - .012 ] ), M.painted( '#cfd3dc' ), { sides: 96 } );
+			c.ring( 'waist', m.skirt - .002, .0095, M.varnished( '#e8763a' ), [ 0, - m.drop - .003, 0 ], { sides: 192 } );
+			// The hat: a thick yellow roll that stands round the face, and a blue crown with a pale band and a bead, all on one axis.
+			const hat = new Group(), roll = lying( m.brim - .037, .037, M.varnished( '#f8dc3e', { roughness: .3, clearcoat: .9, clearcoatRoughness: .12 } ) ), crown = M.varnished();
+			roll.scale.y = .78;
+			hat.add( roll );
+			const dome = Array.from( { length: 29 }, ( _, i ) => { const a = i * Math.PI / 56; return [ .1 * Math.cos( a ) ** .82, .012 + .112 * Math.sin( a ) ]; } ), high = bands( [ [ .2, '#dbe8f8' ], [ 1, blue ] ], .06 );
+			picture( crown, 1, 256, ( u, v ) => high( v ) );
+			hat.add( mesh2( dome, crown ) );
+			const bead = new Mesh( new SphereGeometry( .0165, 32, 24 ), M.varnished( '#d99a2e' ) );
+			bead.position.y = .134;
+			hat.add( bead );
+			c.on( 'head', hat, 0, .112, - .008 ).rotation.x = - .4;
 
 		}
 	},
@@ -73,7 +128,8 @@ export const COSTUMES = {
 		// far: how large the features of the face are drawn, less than 1 for a close view that should look as through a long lens.
 		// face: how far round the silver goes (radians). near: 1 for the height and the colours of the film's one close view.
 		measure: { head: .26, far: 1, face: 1.05, near: 0, shoulder: .32, fringe: .37, count: 58, girth: .315, hem: .152, rings: 7 },
-		figure: m => ( { proportions: { ...MAN, height: m.near ? 1.7 : 1.83, foot: .118 }, bodied: true, hipShare: .3, limits: { bend: [ - 5, 14 ], lean: [ - 6, 6 ], stance: [ .02, .08 ], reach: [ 0, 0 ] } } ),
+		// ahead: the cone hides the legs only if the ankles, not the balls of the feet, stand below the middle of it.
+		figure: m => ( { proportions: { ...MAN, height: m.near ? 1.7 : 1.83, foot: .118 }, bodied: true, ahead: .055, hipShare: .3, limits: { bend: [ - 5, 14 ], lean: [ - 6, 6 ], stance: [ .02, .08 ], reach: [ 0, 0 ] } } ),
 		build( c, m ) {
 
 			const dark = M.cloth( '#17132a' ), R = m.head;
@@ -95,7 +151,7 @@ export const COSTUMES = {
 			c.on( 'hips', new Mesh( tubeAlong( [ [ 0, from, m.girth ], [ 0, ( from + to ) / 2, m.girth + ( m.hem - m.girth ) * .5 ** 1.25 + .002 ], [ 0, to, m.hem ] ], .0022 ), cord ) );
 			c.turned( 'hips', [ [ m.hem - .012, to ], [ m.hem - .04, to + .012 ], [ .02, to + .02 ] ], dark );
 			fringe( c, m );
-			c.dress( 'man', { tights: { colour: '#141019' }, leotard: { colour: '#17132a' }, slippers: '#241d28' }, { headless: true, hide: p => p.y > .5 || p.arm > .1 } );
+			c.dress( 'man', { tights: { colour: '#141019' }, leotard: { colour: '#17132a' }, slippers: '#241d28' }, { headless: true, hide: p => p.y > .3 || p.arm > .1 } );
 
 		}
 	},

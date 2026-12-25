@@ -20,7 +20,8 @@ function shaded( width, height, colours ) {
 }
 
 // The same on any four corners: low left, low right, top left, top right, seen from the painted side.
-function skewed( corners, colours ) {
+// tone( u, v ): how light the paint is there, for the shade that gathers in the corners of a room.
+function skewed( corners, colours, tone ) {
 
 	const cloth = shaded( 1, 1, colours ), { position } = cloth.geometry.attributes, [ a, b, c, d ] = corners.map( p => new Vector3( ...p ) ), low = new Vector3(), high = new Vector3();
 	for ( let i = 0; i < position.count; i ++ ) {
@@ -29,6 +30,8 @@ function skewed( corners, colours ) {
 		low.lerpVectors( a, b, u ).lerp( high.lerpVectors( c, d, u ), v ).toArray( position.array, i * 3 );
 
 	}
+	const { uv, color } = cloth.geometry.attributes;
+	if ( tone ) for ( let i = 0; i < color.count; i ++ ) { const k = tone( uv.getX( i ), uv.getY( i ) ); color.setXYZ( i, color.getX( i ) * k, color.getY( i ) * k, color.getZ( i ) * k ); }
 	cloth.geometry.computeVertexNormals();
 	return cloth;
 
@@ -148,26 +151,28 @@ export const SETS = {
 		build( g, { back, narrow, low, front, wide, high } ) {
 
 			const past = 5, k = ( past - back ) / ( front - back ), w = narrow + ( wide - narrow ) * k, h = low + ( high - low ) * k;
-			// Light goes back and forth between the walls of a narrow room; glow stands for it.
-			const sheet = ( corners, colours, glow ) => { const one = put( g, skewed( corners, colours ) ); if ( glow ) one.material.emissive.set( glow ); };
-			sheet( [ [ - w, 0, past ], [ w, 0, past ], [ - narrow, 0, back ], [ narrow, 0, back ] ], [ '#947e11', '#928012', '#977e0a', '#91820f' ] );
-			sheet( [ [ - narrow, low, back ], [ narrow, low, back ], [ - w, h, past ], [ w, h, past ] ], [ '#e0c912', '#dacd21', '#e3d41c', '#ddd92e' ], '#9c9428' );
-			sheet( [ [ - w, 0, past ], [ - narrow, 0, back ], [ - w, h, past ], [ - narrow, low, back ] ], [ '#b79207', '#bc980a', '#bd9c0e', '#bc9b0c' ], '#6c6618' );
-			sheet( [ [ narrow, 0, back ], [ w, 0, past ], [ narrow, low, back ], [ w, h, past ] ], [ '#9d911f', '#9c9224', '#a19726', '#a49e30' ], '#635114' );
-			const end = put( g, new Mesh( new PlaneGeometry( narrow * 2, low ), wall( '#d2d678', { emissive: '#d4da80', emissiveIntensity: .34 } ) ), 0, low / 2, back + .01 );
+			// Light goes back and forth between the walls of a narrow room; glow stands for it. Shade gathers where two sides
+			// meet, the walls are deep in front and brighten towards the pale end, and the floor is lightest where she dances.
+			const near = ( d, reach, much ) => 1 - much * Math.exp( - d / reach ), sheet = ( corners, colours, glow, tone ) => { const one = put( g, skewed( corners, colours, tone ) ); if ( glow ) one.material.emissive.set( glow ); };
+			sheet( [ [ - w, 0, past ], [ w, 0, past ], [ - narrow, 0, back ], [ narrow, 0, back ] ], [ '#b2920f', '#ac9114', '#b2950c', '#ab9314' ], '#2e2600', ( u, v ) => near( u, .07, .34 ) * near( 1 - u, .07, .34 ) * near( 1 - v, .06, .3 ) * ( .72 + .46 * Math.exp( - ( ( ( v - .52 ) / .3 ) ** 2 ) - ( ( u - .5 ) / .42 ) ** 2 ) ) );
+			sheet( [ [ - narrow, low, back ], [ narrow, low, back ], [ - w, h, past ], [ w, h, past ] ], [ '#f2d914', '#ecda24', '#dfc010', '#d8c51e' ], '#968812', ( u, v ) => near( u, .07, .26 ) * near( 1 - u, .07, .26 ) * ( 1.06 - .42 * v ) );
+			sheet( [ [ - w, 0, past ], [ - narrow, 0, back ], [ - w, h, past ], [ - narrow, low, back ] ], [ '#bf8c08', '#dfae0c', '#cd9d0c', '#e8c016' ], '#62500a', ( u, v ) => near( v, .12, .34 ) * near( 1 - v, .1, .2 ) * ( .66 + .5 * u * u ) );
+			sheet( [ [ narrow, 0, back ], [ w, 0, past ], [ narrow, low, back ], [ w, h, past ] ], [ '#b8a51e', '#948514', '#c6b628', '#a2961e' ], '#4e480c', ( u, v ) => near( v, .12, .34 ) * near( 1 - v, .1, .2 ) * ( .66 + .5 * ( 1 - u ) ** 2 ) );
+			const end = put( g, new Mesh( new PlaneGeometry( narrow * 2, low ), wall( '#d2d678', { emissive: '#dfe47a', emissiveIntensity: .52 } ) ), 0, low / 2, back + .01 );
 			end.receiveShadow = false;
 
 		},
 		light: {
-			key: { at: [ - .6, 6.8, 3.4 ], to: [ 0, .4, - .4 ], power: 150, angle: .7, colour: '#fffaf0', soft: 8 },
-			fill: { at: [ 2.4, 3.2, 6.5 ], to: [ 0, 1.1, - .6 ], power: 90, angle: .55, colour: '#f6f8ff', soft: 8 },
-			rim: { at: [ - 1.4, 3.4, - 6 ], to: [ 0, 1.2, 0 ], power: 14, angle: .8, colour: '#fff8dc', soft: 8 },
-			hemisphere: [ '#f4f7ff', '#e6d9ae', .45 ], environment: .72
+			// One lamp high on our left shapes her; from the right only a little cool light, and from the pale wall an edge of it.
+			key: { at: [ - 2.3, 5.6, 3.6 ], to: [ 0, .6, - .5 ], power: 190, angle: .62, colour: '#fffdf8', soft: 8 },
+			fill: { at: [ 2.8, 2.6, 6.2 ], to: [ 0, 1.1, - .8 ], power: 34, angle: .5, colour: '#dfe9ff', soft: 8 },
+			rim: { at: [ 1.0, 3.2, - 7 ], to: [ 0, .9, 0 ], power: 20, angle: .3, colour: '#fff7c8', soft: 8, shadow: 0 },
+			hemisphere: [ '#eef3ff', '#dccb96', .36 ], environment: .5
 		}
 	},
 
 	// Yellow 2: the corner of a room with a pale disc standing in it.
-	disc: { ...room( { disc: 1.2, back: - 2.55, low: 1.65, rises: .4, ridge: .7, bright: .88 } ) },
+	disc: { ...room( { disc: 1.2, back: - 2.55, low: 1.65, rises: .4, ridge: .7, bright: .88, shaped: true } ) },
 	// Yellow 4: the same corner without the disc, solved anew from its lines in five shots.
 	corner: { ...room( { disc: 0, back: - 2.7, low: 1.49, rises: .46, ridge: .75, bright: 1 } ) },
 
@@ -440,17 +445,18 @@ SETS.ramp = { ...SETS.cords, measure: { ...SETS.cords.measure, cords: 0 } };
 
 // Its walls meet at a right angle. The ceiling comes down towards the corner, by rises along the walls and by ridge in
 // the middle, metres to a metre: beside the disc the film shows it lower than the disc is high.
-function room( { disc, back, low, rises, ridge, bright } ) {
+// shaped: one lamp leads, and shade gathers towards the edges and the corner.
+function room( { disc, back, low, rises, ridge, bright, shaped = false } ) {
 
 	return {
 		sky: [ '#fff0a0', '#ecd25a' ],
 		measure: { back, wall: 9, low, rises, ridge, disc },
 		build( g, { back, wall: long, low, rises, ridge, disc: r } ) {
 
-			const deep = long * Math.SQRT1_2, high = low + deep * rises, top = low + deep * ridge, floor = put( g, shaded( 14, 14, [ '#d5b900', '#d3bf04', '#d8c509', '#d8c90b' ] ), 0, 0, back + 6.2 );
+			const deep = long * Math.SQRT1_2, high = low + deep * rises, top = low + deep * ridge, tone = f => shaped ? f : undefined, near = ( d, reach, much ) => 1 - much * Math.exp( - d / reach ), floor = put( g, shaded( 14, 14, [ '#d5b900', '#d3bf04', '#d8c509', '#d8c90b' ] ), 0, 0, back + 6.2 );
 			floor.rotation.x = - Math.PI / 2;
-			put( g, skewed( [ [ - deep, 0, back + deep ], [ 0, 0, back ], [ - deep, high, back + deep ], [ 0, low, back ] ], [ '#e9b005', '#d9bf0a', '#f2c60b', '#dfcf14' ] ) );
-			put( g, skewed( [ [ 0, 0, back ], [ deep, 0, back + deep ], [ 0, low, back ], [ deep, high, back + deep ] ], [ '#b6b718', '#c0b40f', '#bfc324', '#c9c019' ] ) );
+			put( g, skewed( [ [ - deep, 0, back + deep ], [ 0, 0, back ], [ - deep, high, back + deep ], [ 0, low, back ] ], [ '#e9b005', '#d9bf0a', '#f2c60b', '#dfcf14' ], tone( ( u, v ) => near( v, .1, .3 ) * near( 1 - u, .05, .22 ) * ( .7 + .42 * u ) ) ) );
+			put( g, skewed( [ [ 0, 0, back ], [ deep, 0, back + deep ], [ 0, low, back ], [ deep, high, back + deep ] ], [ '#b6b718', '#c0b40f', '#bfc324', '#c9c019' ], tone( ( u, v ) => near( v, .1, .3 ) * near( u, .05, .22 ) * ( 1.08 - .44 * u ) ) ) );
 			const roof = side => skewed( side < 0 ? [ [ - deep, low, back ], [ 0, low, back ], [ - deep, high, back + deep ], [ 0, top, back + deep ] ] : [ [ 0, low, back ], [ deep, low, back ], [ 0, top, back + deep ], [ deep, high, back + deep ] ], [ '#ecd01c', '#ead222', '#f0cd16', '#eecf1c' ] );
 			for ( const side of [ - 1, 1 ] ) { const one = put( g, roof( side ) ); if ( ridge ) one.material.emissive.set( '#8a7400' ); }
 			if ( ridge ) g.traverse( part => { if ( part.isMesh && part !== floor ) part.receiveShadow = false; } );
@@ -459,7 +465,12 @@ function room( { disc, back, low, rises, ridge, bright } ) {
 			plate.rotation.x = Math.PI / 2;
 
 		},
-		light: {
+		light: shaped ? {
+			key: { at: [ - 2.8, 6.2, 4.4 ], to: [ 0, .5, .2 ], power: 178, angle: .6, colour: '#fffdf8', soft: 8 },
+			fill: { at: [ 3.2, 2.8, 7 ], to: [ 0, 1.2, 0 ], power: 34, angle: .55, colour: '#dfe9ff', soft: 8 },
+			rim: { at: [ 1.5, 6, - 2 ], to: [ 0, 1.2, .4 ], power: 26, angle: .8, colour: '#fff0b0' },
+			hemisphere: [ '#eef3ff', '#dccb96', .38 ], environment: .54
+		} : {
 			key: { at: [ - 1.6, 7.2, 4.6 ], to: [ 0, .5, .2 ], power: 150 * bright, angle: .62, colour: '#fffaf0', soft: 8 },
 			fill: { at: [ 3, 3, 7 ], to: [ 0, 1.2, 0 ], power: 80 * bright, angle: .55, colour: '#f6f8ff', soft: 8 },
 			rim: { at: [ 1.5, 6, - 2 ], to: [ 0, 1.2, .4 ], power: 26, angle: .8, colour: '#fff0b0' },
