@@ -1,7 +1,7 @@
 // The stage for each dance, and its light. Schlemmer asked for coloured hangings: lemon yellow, rose, black. The rooms,
 // steps and floor drawings inside them are from the television film of about 1968–70 (see ../DOSSIER.md). Lengths in metres, taken from its frames.
 
-import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PMREMGenerator, RepeatWrapping, RingGeometry, Scene, SpotLight, SRGBColorSpace, Vector3 } from 'three';
+import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PMREMGenerator, RepeatWrapping, RingGeometry, Scene, SpotLight, SRGBColorSpace, TorusGeometry, Vector3 } from 'three';
 import { picture } from './kit.js';
 
 const wall = ( colour, more ) => new MeshStandardMaterial( { color: colour, roughness: .95, ...more } );
@@ -33,6 +33,54 @@ function skewed( corners, colours ) {
 	return cloth;
 
 }
+
+// Floor, a wide curve and wall in one sheet of cloth, coloured from the floor up.
+// right: other colours for its right side. gain: how much brighter than paint, for a cloth with light of its own.
+function seamless( g, colours, { y: floor = 0, back = - 4.2, round = 3, right = colours, gain = 1 } = {} ) {
+
+	const outline = [ [ 9, 0 ], [ back, 0 ] ];
+	for ( let i = 1; i <= 16; i ++ ) { const a = i / 16 * Math.PI / 2; outline.push( [ back - Math.sin( a ) * round, round - Math.cos( a ) * round ] ); }
+	outline.push( [ back - round, 11 ] );
+	const position = [], colour = [], index = [], ink = new Color(), places = [ - 14, - 5, - 3, - 1, 1, 3, 5, 14 ], n = places.length;
+	const at = ( [ low, mid, high ], y ) => y === 0 ? new Color( low ) : new Color( mid ).lerp( new Color( high ), Math.min( 1, y / 5 ) );
+	outline.forEach( ( [ z, y ], i ) => places.forEach( ( x, k ) => {
+
+		ink.copy( at( colours, y ) ).lerp( at( right, y ), Math.min( 1, Math.max( 0, x / 10 + .5 ) ) );
+		position.push( x, y, z );
+		colour.push( ...ink.toArray() );
+		if ( i && k ) { const p = i * n + k; index.push( p - n - 1, p - n, p, p - n - 1, p, p - 1 ); }
+
+	} ) );
+	const cloth = new BufferGeometry();
+	cloth.setAttribute( 'position', new BufferAttribute( new Float32Array( position ), 3 ) );
+	cloth.setAttribute( 'color', new BufferAttribute( new Float32Array( colour ), 3 ) );
+	cloth.setIndex( index );
+	cloth.computeVertexNormals();
+	const material = wall( '#ffffff', { vertexColors: true, side: DoubleSide } );
+	// The gain comes after the light: a paint brighter than white makes the reflection formula divide by zero.
+	if ( gain !== 1 ) {
+
+		material.onBeforeCompile = shader => { shader.fragmentShader = shader.fragmentShader.replace( '#include <opaque_fragment>', `outgoingLight *= ${ gain.toFixed( 3 ) };\n#include <opaque_fragment>` ); };
+		material.customProgramCacheKey = () => 'triadic cloth ' + gain;
+
+	}
+	return put( g, new Mesh( cloth, material ), 0, floor, 0 );
+
+}
+
+// The even light of the seamless yellow and pink spaces.
+const YELLOW = {
+	key: { at: [ - 2.6, 7, 6 ], to: [ 0, .5, - .4 ], power: 150, angle: .7, colour: '#fffaf0', soft: 8 },
+	fill: { at: [ 3.6, 4.6, 8.5 ], to: [ 0, 1, - 1 ], power: 95, angle: .8, colour: '#f2f7ff', soft: 8 },
+	rim: { at: [ 2.2, 6.5, - 3.4 ], to: [ 0, .8, .8 ], power: 34, angle: .55, colour: '#fff4c8', soft: 8 },
+	hemisphere: [ '#f2f8ff', '#ddd2a0', .62 ], environment: .55
+};
+const PINK = {
+	key: { at: [ - 3, 7.6, 7 ], to: [ 0, .5, - .4 ], power: 190, angle: .74, colour: '#fff8f4', soft: 8 },
+	fill: { at: [ 4, 4.8, 9.5 ], to: [ 0, 1, - 1 ], power: 130, angle: .85, colour: '#f6f4ff', soft: 8 },
+	rim: { at: [ 2.5, 6.5, - 3.4 ], to: [ 0, .8, .8 ], power: 40, angle: .55, colour: '#ffe6f2', soft: 8 },
+	hemisphere: [ '#f8f6ff', '#e8a8c0', .6 ], environment: .36
+};
 
 export const SETS = {
 
@@ -66,31 +114,100 @@ export const SETS = {
 	// Yellow 4: the bare corner.
 	corner: { ...room( { disc: 0 } ) },
 
+	// Yellow 3: a seamless yellow space with a net of black lines on its floor.
+	grid: {
+		sky: [ '#fff0a0', '#ecd25a' ],
+		measure: { cell: .85, across: 6, rows: 5, left: - 2.47, front: 1.7, line: .017 },
+		build( g, { cell, across, rows, left, front, line } ) {
+
+			seamless( g, [ '#dcc400', '#e6cc00', '#f0dc08' ], { gain: 1.75 } );
+			const ink = wall( '#17130a' ), wide = across * cell, deep = rows * cell;
+			for ( let i = 0; i <= across; i ++ ) put( g, new Mesh( new PlaneGeometry( line, deep + line ), ink ), left + i * cell, .003, front - deep / 2 ).rotation.x = - Math.PI / 2;
+			for ( let i = 0; i <= rows; i ++ ) put( g, new Mesh( new PlaneGeometry( wide + line, line ), ink ), left + wide / 2, .0032, front - i * cell ).rotation.x = - Math.PI / 2;
+
+		},
+		light: YELLOW
+	},
+	// Yellow 5: a cage of wire behind the dancer, open to the front.
+	cage: {
+		sky: [ '#fff0a0', '#ecd25a' ],
+		measure: { size: 2.02, front: - .74, deep: 1.8, parts: 4, wire: .0085, lift: .035 },
+		build( g, { size, front, deep, parts, wire, lift } ) {
+
+			seamless( g, [ '#dcc400', '#e6cc00', '#f0dc08' ], { back: - 4.6, gain: 1.75 } );
+			const ink = wall( '#1a150c', { roughness: .6 } ), back = front - deep, half = size / 2;
+			const rod = ( a, b ) => { const from = new Vector3( ...a ), to = new Vector3( ...b ), one = put( g, new Mesh( new CylinderGeometry( wire, wire, from.distanceTo( to ) + wire, 10 ), ink ) ); one.position.lerpVectors( from, to, .5 ); one.quaternion.setFromUnitVectors( new Vector3( 0, 1, 0 ), to.sub( from ).normalize() ); one.castShadow = true; };
+			for ( const z of [ front, front - deep * .45, back ] ) for ( const s of [ - half, half ] ) { rod( [ s, lift, z ], [ s, lift + size, z ] ); rod( [ - half, lift + half + s, z ], [ half, lift + half + s, z ] ); }
+			for ( let i = 0; i <= parts; i ++ ) {
+
+				const p = - half + size * i / parts, y = p + half + lift;
+				if ( i && i < parts ) { rod( [ p, lift, back ], [ p, lift + size, back ] ); rod( [ - half, y, back ], [ half, y, back ] ); }
+				for ( const s of [ - half, half ] ) { rod( [ s, y, front ], [ s, y, back ] ); rod( [ p, s + half + lift, front ], [ p, s + half + lift, back ] ); }
+
+			}
+
+		},
+		light: YELLOW
+	},
+
+	// Rose 1: a great white hoop, standing free.
+	hoop: {
+		sky: [ '#ffb4dc', '#e98fb8' ],
+		measure: { radius: 1.18, wire: .016, back: - .34 },
+		build( g, { radius, wire, back } ) {
+
+			seamless( g, [ '#d668a4', '#ee6cb4', '#fa80d0' ], { right: [ '#d8709c', '#f4709c', '#fb88c0' ], gain: 2.15 } );
+			const ring = put( g, new Mesh( new TorusGeometry( radius, wire, 16, 200 ), wall( '#f6f2ee', { roughness: .5, emissive: '#f6f2ee', emissiveIntensity: .12 } ) ), 0, radius + wire, back );
+			ring.castShadow = true;
+
+		},
+		light: PINK
+	},
+	// Rose 2: white cords from above, steps at the left, a ramp at the right, all edged in white.
+	cords: {
+		sky: [ '#ffb0d0', '#e87fa6' ],
+		measure: { cords: 11, wide: 1.24, block: .34, steps: 3, front: - .42, deep: 1.1, left: - 1.36, right: 1.46 },
+		build( g, { cords, wide, block, steps, front, deep, left, right } ) {
+
+			seamless( g, [ '#cc6c96', '#ec6cac', '#f684cc' ], { back: - 3.4, right: [ '#cf7088', '#f0708a', '#f7809f' ], gain: 2.15 } );
+			const white = wall( '#fbf3ea', { emissive: '#fbf3ea', emissiveIntensity: .18 } ), red = wall( '#ea5a80' ), top = wall( '#ff86ac' );
+			const thread = ( points, r = .012 ) => { for ( let i = 1; i < points.length; i ++ ) { const from = new Vector3( ...points[ i - 1 ] ), to = new Vector3( ...points[ i ] ), one = put( g, new Mesh( new CylinderGeometry( r, r, from.distanceTo( to ) + r, 8 ), white ) ); one.position.lerpVectors( from, to, .5 ); one.quaternion.setFromUnitVectors( new Vector3( 0, 1, 0 ), to.sub( from ).normalize() ); } };
+			// They hang in a zigzag, and a line on the floor follows it.
+			const feet = Array.from( { length: cords }, ( _, i ) => [ - wide / 2 + wide * i / ( cords - 1 ), .012, front - ( i % 2 ? .42 : .1 ) ] );
+			for ( const [ x, y, z ] of feet ) thread( [ [ x, y, z ], [ x, 7, z ] ], .0125 );
+			thread( feet, .006 );
+			const slab = ( points, material ) => { const shape = new BufferGeometry(); shape.setAttribute( 'position', new BufferAttribute( new Float32Array( points.flat() ), 3 ) ); shape.setIndex( points.length === 4 ? [ 0, 1, 2, 0, 2, 3 ] : [ 0, 1, 2 ] ); shape.computeVertexNormals(); put( g, new Mesh( shape, material ) ).castShadow = true; };
+			// The block and its steps down to the floor.
+			const far = - 7, tread = .19, back = front - deep;
+			for ( let i = 0; i < steps; i ++ ) {
+
+				const h = block * ( 1 - i / steps ), x1 = left - tread * ( steps - 1 - i ), x0 = i ? x1 - tread : far;
+				slab( [ [ x0, 0, front ], [ x1, 0, front ], [ x1, h, front ], [ x0, h, front ] ], red );
+				slab( [ [ x0, h, front ], [ x1, h, front ], [ x1, h, back ], [ x0, h, back ] ], top );
+				slab( [ [ x1, 0, front ], [ x1, 0, back ], [ x1, h, back ], [ x1, h, front ] ], red );
+				thread( [ [ x0, h, front ], [ x1, h, front ], [ x1, h - block / steps, front ] ] );
+
+			}
+			thread( [ [ far, .008, front ], [ left, .008, front ] ], .006 );
+			// The ramp rises out of the picture.
+			const end = 7, high = ( end - right ) * .148;
+			slab( [ [ right, 0, front ], [ end, 0, front ], [ end, high, front ] ], red );
+			slab( [ [ right, 0, front ], [ end, high, front ], [ end, high, back ], [ right, 0, back ] ], top );
+			thread( [ [ right, .006, front ], [ end, high, front ] ] );
+			thread( [ [ right, .008, front ], [ end, .008, front ] ], .006 );
+
+		},
+		light: PINK
+	},
+
 	// Rose 3: a seamless rose space and three low steps along its front.
 	rose: {
 		sky: [ '#ffb9cb', '#f39aa5' ],
 		measure: { width: 4.8, front: 1.75, step: .1, tread: .3 },
 		build( g, { width, front, step, tread } ) {
 
-			// Floor, a wide curve, wall: one sheet of cloth.
-			const outline = [ [ 9, 0 ], [ - 4.2, 0 ] ];
-			for ( let i = 1; i <= 16; i ++ ) { const a = i / 16 * Math.PI / 2; outline.push( [ - 4.2 - Math.sin( a ) * 3, 3 - Math.cos( a ) * 3 ] ); }
-			outline.push( [ - 7.2, 11 ] );
-			const position = [], colour = [], index = [], low = new Color( '#e79a96' ), mid = new Color( '#f2a0ae' ), high = new Color( '#f6b4cd' ), ink = new Color();
-			outline.forEach( ( [ z, y ], i ) => {
-
-				if ( y === 0 ) ink.copy( low ); else ink.copy( mid ).lerp( high, Math.min( 1, y / 5 ) );
-				for ( const x of [ - 14, 14 ] ) { position.push( x, y, z ); colour.push( ...ink.toArray() ); }
-				if ( i ) index.push( i * 2 - 2, i * 2 - 1, i * 2 + 1, i * 2 - 2, i * 2 + 1, i * 2 );
-
-			} );
-			const cloth = new BufferGeometry();
-			cloth.setAttribute( 'position', new BufferAttribute( new Float32Array( position ), 3 ) );
-			cloth.setAttribute( 'color', new BufferAttribute( new Float32Array( colour ), 3 ) );
-			cloth.setIndex( index );
-			cloth.computeVertexNormals();
 			// The dancers stand on the top step, so the floor round the steps lies lower.
-			put( g, new Mesh( cloth, wall( '#ffffff', { vertexColors: true, side: DoubleSide } ) ), 0, - step * 3, 0 );
+			seamless( g, [ '#e79a96', '#f2a0ae', '#f6b4cd' ], { y: - step * 3 } );
 			for ( let i = 0; i < 3; i ++ ) {
 
 				const deep = 5.9 + i * tread, across = width + i * .42, tread_ = put( g, new Mesh( new BoxGeometry( across, step, deep ), [ 0, 0, '#ecaaa6', 0, '#dd6c6a', 0 ].map( c => wall( c || '#df6d6b' ) ) ), 0, - step * ( i + .5 ), front - 5.9 / 2 + i * tread / 2 );
@@ -308,7 +425,7 @@ export class Lights extends Group {
 			lamp.shadow.mapSize.setScalar( size );
 			lamp.shadow.radius = radius;
 			lamp.shadow.camera.near = 1;
-			lamp.shadow.camera.far = 18;
+			lamp.shadow.camera.far = 30; // past the backdrop, which would lie in shadow beyond it
 			lamp.shadow.bias = - .0012;
 			lamp.shadow.normalBias = .035;
 			this.add( lamp, lamp.target );
