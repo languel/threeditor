@@ -1,4 +1,4 @@
-import { glyphButton } from './modeling/ModelControls.js?v=launch';
+import { glyphButton } from './modeling/ModelControls.js?v=loops';
 import { isImportAsset, storeSourceFiles } from './ProjectAssets.js';
 
 export function openProjectFileBrowser( editor ) {

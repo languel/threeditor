@@ -119,9 +119,9 @@ self.onmessage = event => {
 		try {
 			const { program, own, result } = await compileWithPacks( () => {
 				const program = evaluate( data.source ), own = program.bpm;
-				if ( data.tempo || data.signature ) {
+				if ( data.tempo || data.signature || data.speed !== 1 ) {
 					const { numerator, denominator } = data.signature || { numerator: 4, denominator: 4 };
-					program.bpm = ( data.tempo || own ) * denominator / numerator;
+					program.bpm = ( data.tempo || own ) * data.speed * denominator / numerator;
 				}
 				const result = compileProgram( program );
 				return { program, own, result, needs: result.needs, needsMaps: result.needsMaps };
@@ -187,8 +187,9 @@ function startWorker( post ) {
 }
 
 // Song text to { score, sources, deferred, warnings, spans, bpm }. tempo and
-// signature replace the song's own. Errors have a line when it is known.
-async function compile( walzer, request ) {
+// signature replace the song's own, and speed (1) plays it slower or faster at the
+// same pitch. Errors have a line when it is known.
+async function compile( walzer, { speed = 1, ...request } ) {
 
 	const post = await openSandbox( walzer );
 	const worker = spare || startWorker( post );
@@ -211,7 +212,7 @@ async function compile( walzer, request ) {
 				else resolve( data.song );
 
 			};
-			worker.port.postMessage( request );
+			worker.port.postMessage( { ...request, speed } );
 
 		} ) ] );
 		return checkSong( walzer.module, song );
@@ -345,19 +346,23 @@ class Song {
 
 	}
 
-	get duration() { return this.compiled ? this.compiled.score.seconds : 0; }
+	// In seconds of the timeline, which a slower speed fills with more seconds of sound.
+	get duration() { return this.compiled ? this.compiled.score.seconds * this.compiled.speed : 0; }
 
 	get loop() { return this.compiled ? this.compiled.score.loop !== false : true; }
 
 	// Compile this text at the timeline's tempo, or its own when it has none.
 	// text is what to compile: { source, place }, the text with the values of its
 	// controls in it and where its positions are in source.
-	async write( source, { tempo, signature } = {}, text = { source, place: position => position } ) {
+	async write( source, { tempo, signature, speed = 1 } = {}, text = { source, place: position => position } ) {
 
-		const request = JSON.stringify( [ source, text.source, tempo, signature ] );
+		const request = JSON.stringify( [ source, text.source, tempo, signature, speed ] );
 		if ( request === this.request ) return;
 		this.request = request;
 		this.source = source;
+		// Another speed doesn't wait for the next bar: the sound stops, and picks up where the piece is.
+		if ( this.speed !== speed ) this.pause();
+		this.speed = speed;
 		// A knob asks for many versions. Only the newest is compiled after the one at work.
 		while ( this.compiling ) await this.compiling;
 		if ( this.request !== request || this.disposed ) return;
@@ -366,9 +371,10 @@ class Song {
 		try {
 
 			const walzer = await loadLibrary( this.deck.addon );
-			const compiled = await compile( walzer, { source: text.source, tempo, signature } );
+			const compiled = await compile( walzer, { source: text.source, tempo, signature, speed } );
 			if ( this.request !== request ) return;
 			compiled.source = source;
+			compiled.speed = speed;
 			if ( text.source !== source ) compiled.spans = compiled.spans.map( list => list.map( ( [ from, to ] ) => [ text.place( from ), text.place( to ) ] ) );
 			compiled.sounds = soundingCode( compiled );
 			this.compiled = compiled;
@@ -467,7 +473,7 @@ class Song {
 		const now = performance.now();
 		if ( ! playing || ! this.compiled ) {
 
-			if ( this.compiled ) this.at = this.loop ? time % this.duration : time;
+			if ( this.compiled ) this.at = ( this.loop ? time % this.duration : time ) / this.compiled.speed;
 			return this.pause();
 
 		}
@@ -477,6 +483,8 @@ class Song {
 			if ( ! this.player || ! this.sounding ) return;
 
 		}
+		if ( this.sounding.speed !== this.speed ) return this.pause();
+		time /= this.speed;
 		const { score } = this.takeOver(), { seconds } = score, loops = score.loop !== false;
 		if ( ! loops && time >= seconds + ( score.tail || 0 ) ) return this.pause();
 		if ( this.player.intensity !== intensity ) this.player.setIntensity( intensity );
@@ -537,7 +545,7 @@ class Song {
 		// A MIDI clock keeps the time instead.
 		if ( shared.master || ! this.running || shared.context?.state !== 'running' || performance.now() < this.settled - 350 ) return undefined;
 		const gap = this.gap();
-		return Math.abs( gap ) < .15 ? gap : undefined;
+		return Math.abs( gap ) < .15 ? gap * this.speed : undefined;
 
 	}
 
@@ -1096,7 +1104,13 @@ function editorHalf( ctx ) {
 				// What a MIDI clock says goes for the songs here and in Play.
 				const { master, clockTempo } = editor.timeline;
 				shared.master = master;
-				if ( shared.tempo !== clockTempo ) { shared.tempo = clockTempo; queue(); }
+				if ( shared.tempo !== clockTempo || editor.timeline.speed !== speed ) {
+
+					shared.tempo = clockTempo;
+					speed = editor.timeline.speed;
+					queue();
+
+				}
 				if ( playing ) deck.wake(); song.follow( time, playing, songSettings( song.object ) );
 
 			},
@@ -1108,7 +1122,7 @@ function editorHalf( ctx ) {
 
 	}
 
-	let queued = false;
+	let queued = false, speed = editor.timeline.speed ?? 1;
 	function sync() {
 
 		queued = false;
@@ -1126,7 +1140,7 @@ function editorHalf( ctx ) {
 			} );
 
 		}
-		deck.sync( entries, timelineTempo( editor.scene ) );
+		deck.sync( entries, { ...timelineTempo( editor.scene ), speed } );
 
 	}
 	const queue = () => {

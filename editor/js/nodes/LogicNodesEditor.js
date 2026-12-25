@@ -1,8 +1,8 @@
-import { glyphButton } from '../modeling/ModelControls.js?v=launch';
+import { glyphButton } from '../modeling/ModelControls.js?v=loops';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { bindGraphHistory } from './GraphWorkspace.js?v=midiparams';
-import { NodeGraphEditor } from './NodeGraphEditor.js?v=launch';
+import { bindGraphHistory } from './GraphWorkspace.js?v=loops';
+import { NodeGraphEditor } from './NodeGraphEditor.js?v=loops';
 import { createLogicGraph, LOGIC_DOMAIN, planLogicGraph } from '../../../engine/nodes/LogicNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../../engine/nodes/NodeComponents.js';
 import { movieLandmarkOptions, movieTrackOptions } from '../../../engine/nodes/MovieTrackNodes.js';

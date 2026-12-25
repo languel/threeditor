@@ -1,7 +1,7 @@
 import { extraTransformPivots, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { originActions } from './modeling/OriginActions.js?v=midiparams';
 import { outlineActions, simplifyActions } from './modeling/OutlineActions.js?v=midiparams';
-import { formatCombo } from './Keymap.js?v=midiparams';
+import { formatCombo } from './Keymap.js?v=loops';
 import { changeParent } from './ObjectParenting.js?v=midiparams';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=midiparams';

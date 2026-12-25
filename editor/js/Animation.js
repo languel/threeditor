@@ -1,12 +1,12 @@
 import { createChannelChooser } from './animation/ChannelChooser.js';
 import { MathUtils, PropertyBinding } from 'three';
 import { UINumber, UIPanel } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=launch';
+import { icon } from './Glyphs.js?v=loops';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=midiparams';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
-import { createHeaderPopover } from './HeaderPopover.js?v=launch';
+import { createHeaderPopover } from './HeaderPopover.js?v=loops';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';
 import { movieEnd, movieSequence } from './animation/MovieSequence.js?v=structure-solve';
@@ -26,14 +26,14 @@ import { clearFrames, nearestEuler, startEarlier, sweptFrames } from '../../engi
 import { chosenKeys, copyKeys, deleteKeys, findKeys, HANDLE_TYPES, keySpan, moveKeys, pasteKeys, raiseKeys, setHandleSlope, setKeyStyle } from '../../engine/animation/TimelineKeys.js';
 import { EASING_CURVES } from '../../engine/animation/Easing.js';
 import { CYCLE_MODES, MODIFIERS, setModifiers, trackValue } from '../../engine/animation/TimelineCurves.js';
-import { pencilBrush } from './modeling/PencilBrush.js?v=launch';
+import { pencilBrush } from './modeling/PencilBrush.js?v=loops';
 import { createCurveEditor } from './animation/CurveEditor.js?v=key-menu';
 import { animationBrushes } from './animation/CurveSculpt.js?v=key-menu';
 import { buildRows, groupId } from './animation/DopeRows.js';
 import { createBoxSelect, touches } from './animation/BoxSelect.js';
 import { createDopeSheet, mergeSelection, selectionOf } from './animation/DopeSheet.js';
 import { drawStrips } from './animation/StripView.js';
-import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=midiparams';
+import { refreshTimelineKeyControls, watchTimelineFields } from './animation/TimelineKeyControl.js?v=loops';
 
 import { compileExpression } from '../../engine/nodes/MathExpression.js';
 import { expressionMath } from '../../engine/nodes/ValueNodes.js';
@@ -91,6 +91,8 @@ function element( tag, parent, text ) {
 	return node;
 
 }
+
+const SPEEDS = [ .1, .25, .5, 1, 2 ]; // of playback
 
 function Animation( editor ) {
 
@@ -594,6 +596,9 @@ function Animation( editor ) {
 	keyFilter.oninput = () => drawLanes();
 	const playbackMenu = menuButton( bar, 'Playback', ui => {
 
+		ui.heading( 'Speed' );
+		ui.segmented( SPEEDS.map( value => [ value, value + '×' ] ), value => speed() === value, setSpeed, 'Playback speed' );
+		ui.number( 'Speed', speed(), setSpeed, { min: .1, max: 4, step: .05, unit: '×' } );
 		ui.heading( 'Sync' );
 		ui.segmented( [ [ 'every', 'Play Every Frame' ], [ 'drop', 'Frame Dropping' ] ],
 			value => setting( 'timelineSync', 'drop' ) === value, value => set( 'timelineSync', value ), 'Sync' );
@@ -601,10 +606,16 @@ function Animation( editor ) {
 		ui.heading( 'Loop' );
 		ui.segmented( [ [ 'infinite', 'Infinite' ], [ 'pingpong', 'Ping-Pong' ], [ 'once', 'Once' ] ],
 			value => setting( 'timelineLoop', 'infinite' ) === value, value => set( 'timelineLoop', value ), 'Loop' );
+		ui.check( 'Loop Region', Boolean( data().usePreview ), toggleLoop );
+		ui.buttons( [ [ 'Set Loop Start', () => setLoopEdge( 'start' ) ], [ 'Set Loop End', () => setLoopEdge( 'end' ) ] ] );
+		ui.buttons( [ [ 'Loop Selection', loopSelection ], [ 'Clear Loop', clearLoop, ! data().previewRange ] ] );
 		ui.divider();
 		ui.buttons( [ [ 'Set Start Frame', () => setRange( 'start', frameNow() ) ], [ 'Set End Frame', () => setRange( 'end', frameNow() ) ] ] );
 
 	}, { compact: 'playback' } );
+	const speedLabel = element( 'span', playbackMenu );
+	speedLabel.className = 'scene-timeline-speed';
+	playbackMenu.append( playbackMenu.querySelector( 'svg:last-of-type' ) ); // the arrow stays last
 
 	const keying = group( 'scene-timeline-pair' );
 	keying.append( autoKey );
@@ -751,7 +762,7 @@ function Animation( editor ) {
 	}
 
 	const range = group( 'scene-timeline-range' );
-	const previewToggle = button( range, 'Use Preview Range', togglePreview, 'previewRange' );
+	const previewToggle = button( range, 'Loop Region', toggleLoop, 'loopRegion' );
 	const startField = number( range, 'Start', 0, value => setRange( 'start', value ), '1', 'rangeStart' );
 	const endField = number( range, 'End', 0, value => setRange( 'end', value ), '1', 'rangeEnd' );
 	const status = element( 'output', bar );
@@ -775,7 +786,8 @@ function Animation( editor ) {
 
 	}
 
-	// Frames: the scene range, or the preview range while it is on.
+	// Frames: the scene range, or the loop region while it is on. The document
+	// calls the region its preview range, as Blender does.
 	function rangeFrames( doc = data() ) {
 
 		if ( doc.usePreview && doc.previewRange ) return doc.previewRange;
@@ -824,16 +836,103 @@ function Animation( editor ) {
 
 	}
 
-	function togglePreview() {
+	// The part that playback goes round, in frames. On a beat it can end between two.
+	function setLoop( region ) {
 
-		modify( data().usePreview ? 'Clear preview range' : 'Use preview range', doc => {
+		if ( recording || gesture ) return;
+		modify( region ? 'Set loop' : 'Clear loop', doc => {
 
-			doc.usePreview = ! doc.usePreview;
-			if ( doc.usePreview && ! doc.previewRange ) doc.previewRange = { ...rangeFrames( doc ) };
+			doc.usePreview = Boolean( region );
+			if ( region ) doc.previewRange = region;
+			else delete doc.previewRange;
 
 		} );
+		if ( region && setting( 'timelineLoop', 'infinite' ) === 'once' ) set( 'timelineLoop', 'infinite' );
 
 	}
+
+	const clearLoop = () => { if ( data().previewRange ) setLoop(); };
+
+	function toggleLoop() {
+
+		const { usePreview, previewRange } = data();
+		if ( ! usePreview ) return setLoop( previewRange ?? { ...rangeFrames() } );
+		modify( 'Turn loop off', doc => { doc.usePreview = false; } );
+
+	}
+
+	// Mark where the loop starts or ends at the playhead, also while it plays.
+	// An edge that passes the other one takes the loop along.
+	function setLoopEdge( edge ) {
+
+		const doc = data(), scene = rangeFrames( { ...doc, usePreview: false } ), current = doc.previewRange ?? scene;
+		const at = loopFrame( time ), length = Math.max( 1, current.end - current.start );
+		if ( edge === 'start' ) setLoop( { start: at, end: current.end > at ? current.end : at + length } );
+		else if ( at <= 0 ) notice( 'Move the playhead to where the loop ends' );
+		else setLoop( { start: current.start < at ? current.start : Math.max( 0, at - length ), end: at } );
+
+	}
+
+	// Loops fall on the beats of the ruler, or else on whole frames.
+	function loopFrame( at, free = false ) {
+
+		const { fps } = data(), { start, span } = viewWindow();
+		const step = showsBars() && ! free ? barTicks( start, start + span, meter() ).step : 0;
+		return Number( ( step ? Math.max( 0, Math.round( at / step ) * step ) * fps : Math.max( 0, Math.round( at * fps ) ) ).toFixed( 4 ) );
+
+	}
+
+	// Loop what is selected: markers, else keyframes, else clips.
+	function loopSelection() {
+
+		const { fps } = data(), frames = markers().filter( marker => markerSelection.has( marker.id ) ).map( marker => marker.frame );
+		let start = Math.min( ...frames ), end = Math.max( ...frames );
+		if ( frames.length < 2 ) {
+
+			const span = keySelection.size ? keySpan( data(), [ ...keySelection.values() ] ) : undefined;
+			const chosen = data().clips.filter( entry => strips.has( entry.id ) );
+			start = ( span ? span.start : Math.min( ...chosen.map( entry => entry.start ) ) ) * fps;
+			end = ( span ? span.end : Math.max( ...chosen.map( entry => entry.start + entry.duration ) ) ) * fps;
+
+		}
+		if ( ! ( end - start >= 1 - 1e-6 ) ) return notice( 'Select two markers, some keyframes or a clip to loop' );
+		setLoop( { start: Number( start.toFixed( 4 ) ), end: Number( end.toFixed( 4 ) ) } );
+
+	}
+
+	// Fit the loop in the view, or the frame range when there is none.
+	function frameLoop() {
+
+		const { start, end } = data().previewRange ?? rangeFrames(), { fps } = data(), span = Math.max( end - start, 1 ) / fps;
+		setViewWindow( { start: start / fps - span * .05, span: span * 1.1 } );
+
+	}
+
+	function openLoopMenu( position ) {
+
+		if ( recording ) return;
+		const { usePreview, previewRange } = data();
+		editor.contextMenu.show( 'Loop', [
+			{ label: usePreview ? 'Turn Loop Off' : 'Turn Loop On', run: toggleLoop },
+			{ label: 'Set Loop Start', run: () => setLoopEdge( 'start' ) },
+			{ label: 'Set Loop End', run: () => setLoopEdge( 'end' ) },
+			{ label: 'Loop Selection', run: loopSelection },
+			{ label: 'Loop Between Markers', disabled: markers().length < 1, run: previewMarkers },
+			{ label: 'Loop Start to End', run: () => setLoop( { ...rangeFrames( { ...data(), usePreview: false } ) } ) },
+			{ label: 'Start and End to the Loop', disabled: ! previewRange, run: () => modify( 'Set frame range', doc => { doc.frameStart = Math.floor( previewRange.start ); doc.frameEnd = Math.ceil( previewRange.end ); } ) },
+			{ label: 'Clear Loop', disabled: ! previewRange, run: clearLoop },
+			{ label: 'Frame Loop', section: 'View', run: frameLoop },
+			{ label: 'Frame All', section: 'View', run: frameAll }
+		], position );
+
+	}
+
+	// How fast the timeline runs. What is performed at half speed plays back at
+	// full speed. A MIDI clock and the music of a script keep a pace of their own.
+	const speed = () => MathUtils.clamp( Number( setting( 'timelineSpeed', 1 ) ) || 1, .1, 4 );
+	const setSpeed = value => set( 'timelineSpeed', MathUtils.clamp( value, .1, 4 ) );
+	const pace = () => clockRan ? 1 : speed();
+	const stepSpeed = sign => setSpeed( ( sign > 0 ? SPEEDS.find( value => value > speed() + 1e-6 ) : SPEEDS.findLast( value => value < speed() - 1e-6 ) ) ?? speed() );
 
 	function stepFrame( sign ) {
 
@@ -1035,12 +1134,14 @@ function Animation( editor ) {
 		tempo.classList.toggle( 'followed', Boolean( clockTempo ) || doc.tempo === undefined );
 		tempo.disabled = Boolean( clockTempo );
 		tempo.parentElement.title = clockTempo ? 'Tempo of the MIDI clock' : 'Tempo, in beats a minute';
-		for ( const [ field, value ] of [ [ startField, frames.start ], [ endField, frames.end ] ] ) if ( document.activeElement !== field ) field.value = value;
+		for ( const [ field, value ] of [ [ startField, frames.start ], [ endField, frames.end ] ] ) if ( document.activeElement !== field ) field.value = Number( value.toFixed( 1 ) );
 		previewToggle.setAttribute( 'aria-pressed', String( Boolean( doc.usePreview ) ) );
 		range.classList.toggle( 'preview', Boolean( doc.usePreview ) );
-		startField.parentElement.title = doc.usePreview ? 'Preview range start' : 'Start frame';
-		endField.parentElement.title = doc.usePreview ? 'Preview range end' : 'End frame';
+		startField.parentElement.title = doc.usePreview ? 'Loop start' : 'Start frame';
+		endField.parentElement.title = doc.usePreview ? 'Loop end' : 'End frame';
 		snapToggle.setAttribute( 'aria-pressed', String( setting( 'timelineSnap', true ) ) );
+		speedLabel.textContent = speed() === 1 ? '' : Number( speed().toFixed( 2 ) ) + '×';
+		playbackMenu.title = 'Playback' + ( speed() === 1 ? '' : ' · ' + speedLabel.textContent );
 		popover.redraw();
 
 	}
@@ -1406,6 +1507,7 @@ function Animation( editor ) {
 		if ( event.target.closest( 'input, select, textarea' ) || mode === 'drivers' ) return;
 		event.preventDefault();
 		event.stopPropagation();
+		if ( event.target.closest( '.scene-timeline-ruler' ) ) return openLoopMenu( { x: event.clientX, y: event.clientY } );
 		// As in the outliner, a clip that isn't selected becomes the selection first.
 		const id = event.target.closest( '[data-strip]' )?.dataset.strip;
 		if ( id && ! recording && ! strips.has( id ) ) chooseStrips( [ id ] );
@@ -1689,7 +1791,7 @@ function Animation( editor ) {
 		const now = frameNow(), start = chosen.length > 1 ? frames[ 0 ] : frames.findLast( frame => frame <= now );
 		const end = chosen.length > 1 ? frames.at( - 1 ) : frames.find( frame => frame > now ) ?? rangeFrames( { ...data(), usePreview: false } ).end;
 		if ( start === undefined || end <= start ) return notice( 'Select two markers, or place the playhead between them' );
-		modify( 'Preview between markers', doc => {
+		modify( 'Loop between markers', doc => {
 
 			doc.usePreview = true;
 			doc.previewRange = { start, end };
@@ -2523,7 +2625,7 @@ function Animation( editor ) {
 
 	}
 
-	// Show where a script's own music is, and keep it inside the preview range.
+	// Show where a script's own music is, and keep it inside the loop region.
 	function attach( next ) {
 
 		if ( music === next ) return;
@@ -2573,6 +2675,7 @@ function Animation( editor ) {
 
 		const sounds = () => playing && direction > 0 && ! music && ! editor.streams.playing;
 		tickedAt = performance.now();
+		delta *= pace();
 		checkLaunch( delta );
 		delta = followClock( delta );
 		if ( sounds() && ! clockRan ) for ( const song of songs ) {
@@ -2838,6 +2941,73 @@ function Animation( editor ) {
 			shade.style.width = ( to - from ) / span * 100 + '%';
 
 		}
+		// The loop region: a strip along the ruler, filled while it is on.
+		const region = data().previewRange, strip = element( 'div', ruler );
+		strip.className = 'scene-timeline-loop';
+		strip.title = 'Loop region · Drag to move it, or an end to change it · Shift+drag the ruler for a new one';
+		element( 'span', strip );
+		element( 'span', strip );
+		const showLoop = ( { start, end } ) => {
+
+			strip.style.left = left( start / fps );
+			strip.style.width = ( end - start ) / fps / span * 100 + '%';
+
+		};
+		strip.hidden = ! region;
+		if ( region ) showLoop( region );
+		strip.classList.toggle( 'on', Boolean( data().usePreview ) );
+
+		// change( frame, free ) gives the region while the pointer is there.
+		function dragLoop( event, change ) {
+
+			event.stopPropagation();
+			event.preventDefault();
+			const { left: x, width } = ruler.getBoundingClientRect(), { pointerId } = event;
+			const at = event => viewStart + ( event.clientX - x ) / width * span;
+			let next;
+			const move = event => {
+
+				if ( event.pointerId !== pointerId ) return;
+				next = change( at( event ), event.altKey );
+				strip.hidden = ! next;
+				strip.classList.add( 'on' );
+				if ( next ) showLoop( next );
+
+			};
+			const finish = event => {
+
+				if ( event.pointerId !== pointerId ) return;
+				window.removeEventListener( 'pointermove', move );
+				window.removeEventListener( 'pointerup', finish );
+				window.removeEventListener( 'pointercancel', finish );
+				if ( event.type === 'pointerup' && next && ( next.start !== region?.start || next.end !== region?.end ) ) setLoop( next );
+				else drawLanes();
+
+			};
+			window.addEventListener( 'pointermove', move );
+			window.addEventListener( 'pointerup', finish );
+			window.addEventListener( 'pointercancel', finish );
+
+		}
+
+		strip.onpointerdown = event => {
+
+			if ( event.button !== 0 || event.shiftKey ) return;
+			if ( recording || gesture ) return event.stopPropagation();
+			const { start, end } = region, edge = [ ...strip.children ].indexOf( event.target );
+			const from = viewStart + ( event.clientX - ruler.getBoundingClientRect().left ) / ruler.getBoundingClientRect().width * span;
+			dragLoop( event, ( at, free ) => {
+
+				if ( edge === 0 ) return { start: Math.min( loopFrame( at, free ), end - 1 ), end };
+				if ( edge === 1 ) return { start, end: Math.max( loopFrame( at, free ), start + 1 ) };
+				const to = loopFrame( Math.max( 0, start / fps + at - from ), free );
+				return { start: to, end: Number( ( to + end - start ).toFixed( 4 ) ) };
+
+			} );
+
+		};
+		ruler.ondblclick = event => { if ( ! event.shiftKey ) frameAll(); };
+
 		function secondsAt( event, lane ) {
 
 			const rect = lane.getBoundingClientRect();
@@ -2848,6 +3018,18 @@ function Animation( editor ) {
 		ruler.onpointerdown = event => {
 
 			if ( recording || event.button !== 0 ) return;
+			if ( event.shiftKey ) {
+
+				const rect = ruler.getBoundingClientRect(), from = viewStart + ( event.clientX - rect.left ) / rect.width * span;
+				if ( ! gesture ) dragLoop( event, ( at, free ) => {
+
+					const a = loopFrame( from, free ), b = loopFrame( Math.max( 0, at ), free );
+					return Math.abs( b - a ) >= 1 ? { start: Math.min( a, b ), end: Math.max( a, b ) } : undefined;
+
+				} );
+				return;
+
+			}
 			ruler.setPointerCapture( event.pointerId );
 			const at = clampRange( secondsAt( event, ruler ) );
 			if ( music ) {
@@ -3370,12 +3552,14 @@ function Animation( editor ) {
 		get playing() { return playing; },
 		get time() { return time; },
 		// Between frames too, for clocks that run apart from them.
-		get timeNow() { return isPlaying() ? time + ( performance.now() - tickedAt ) / 1000 * direction : time; },
+		get timeNow() { return isPlaying() ? time + ( performance.now() - tickedAt ) / 1000 * direction * editor.timeline.speed : time; },
 		get forward() { return direction > 0; },
 		get waiting() { return Boolean( waiting ); },
 		// A MIDI clock that keeps the time, and its tempo.
 		get master() { return clockRan; },
 		get clockTempo() { return clockTempo; },
+		// How fast it runs: 1 is real time.
+		get speed() { return music ? 1 : pace(); },
 		get previewing() { return previewing; },
 		get view() { return mode; },
 		attach, seek, setView, editClip, setDriver, driverFor, togglePlayback,
@@ -3447,6 +3631,9 @@ function Animation( editor ) {
 			stripMute: () => { if ( mode === 'nla' ) toggleMute(); },
 			markerBindCamera: bindCamera, timelineFrameAll: frameAll, timelineShowSeconds: () => showTimeAs( setting( 'timelineShowSeconds', false ) && ! showsBars() ? 'frames' : 'seconds' ),
 			timelineShowBars: () => showTimeAs( showsBars() ? 'frames' : 'bars' ),
+			loopToggle: toggleLoop, loopSetStart: () => setLoopEdge( 'start' ), loopSetEnd: () => setLoopEdge( 'end' ),
+			loopSelection, loopClear: clearLoop, loopFrame: frameLoop,
+			playbackSlower: () => stepSpeed( - 1 ), playbackFaster: () => stepSpeed( 1 ), playbackNormal: () => setSpeed( 1 ),
 			frameSetStart: () => setRange( 'start', frameNow() ), frameSetEnd: () => setRange( 'end', frameNow() )
 		},
 		withBase: callback => runtime.withBase( callback ),

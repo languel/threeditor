@@ -1,4 +1,4 @@
-import { icon } from '../Glyphs.js?v=launch';
+import { icon } from '../Glyphs.js?v=loops';
 
 function labelContent( node, label, glyph ) {
 

@@ -1,4 +1,4 @@
-import { glyphButton } from './modeling/ModelControls.js?v=launch';
+import { glyphButton } from './modeling/ModelControls.js?v=loops';
 import * as THREE from 'three';
 import { withArmatureDeformation } from '../../engine/rigging/ArmatureDeformation.js';
 

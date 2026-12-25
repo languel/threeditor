@@ -199,6 +199,7 @@ const ICONS = {
 	playback: svg( '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5-5.5 3.5Z" fill="currentColor"/>' ),
 	curveModifiers: svg( '<path d="M3 12c2.5-9 4.5-9 6 0s3.5 9 6 0 3.5-9 6 0"/>' ),
 	tempo: svg( '<ellipse cx="9" cy="17.5" rx="3.5" ry="2.5" fill="currentColor"/><path d="M12.5 17V4"/>' ),
+	loopRegion: svg( '<path d="M7 6h8a5 5 0 0 1 5 5v1M17 18H9a5 5 0 0 1-5-5v-1M10 3 7 6l3 3M14 15l3 3-3 3"/>' ),
 	rangeStart: svg( '<path d="M13 5H8v14h5M12 12h7m-3-3 3 3-3 3"/>' ),
 	rangeEnd: svg( '<path d="M11 5h5v14h-5M5 12h7m-3-3 3 3-3 3"/>' ),
 	launchStep: svg( '<path d="M4 6v12l9-6Z"/><path d="M17 4v16M21 8v8"/>' ),

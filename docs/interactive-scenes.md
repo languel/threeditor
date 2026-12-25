@@ -196,9 +196,17 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
   - **Auto Keying** and the **Keyframing** popover. The popover holds the Keying Set (our armed parameters), the **New Keyframes** type, and the Auto Keying mode: **Replace** keys only properties that are already animated.
   - The transport: jump to start, step back, previous keyframe, play reverse, play, next keyframe, step forward, jump to end. Its menu sets the step unit (frames or seconds), the step size and **Wrap Timeline Navigation**.
   - **Snap** and its menu: snap distance and targets (frames, seconds, markers, keyframes, clips) for dragged keys, clips and markers.
-  - The current frame, the **Use Preview Range** stopwatch, and **Start** and **End**. Without an End frame, the range ends with the last clip. While the preview range is on, Start and End edit it in orange, and playback stays inside it.
+  - The current frame, the **Loop Region** switch, and **Start** and **End**. Without an End frame, the range ends with the last clip. While the loop region is on, Start and End turn blue and edit the loop, and playback stays inside it.
 - Navigate the timeline, Dope Sheet and Nonlinear Animation like the node editors: the mouse wheel, a trackpad pinch or Ctrl/⌘+wheel zooms at the pointer; a two-finger swipe or Shift+wheel pans; the middle button drags (Ctrl+middle drag zooms). **View → Frame All** (**Home** over the timeline) fits everything again. A pinch anywhere in the editor zooms the panel under it, never the page.
 - **Playback** sets the sync (**Play Every Frame**, or **Frame Dropping** to keep real time), **Limit to Frame Range** for scrubbing, and the loop: **Infinite**, **Ping-Pong** or **Once**. **Set Start Frame** and **Set End Frame** use the playhead.
+- **Speed** in the same menu slows playback down or speeds it up, from 0.1 to 4 times. What you perform or record at 0.25× plays back four times as fast at 1×, so a hard move can be done slowly. The menu's button shows the speed when it isn't 1×. Songs slow down with it and keep their pitch. A MIDI clock, the music a script brings, and published pages keep their own time. **Slower Playback**, **Faster Playback** and **Normal Playback Speed** are commands that you can give a shortcut or a MIDI control.
+- The **Loop Region** is the strip along the ruler, filled while it is on and an outline while it is off. It is what Blender calls the preview range. With the pointer over the timeline:
+  - **Shift**+drag the ruler to mark a loop. Drag the strip to move it, or an end to change it. It falls on the beats when the ruler shows bars, and **Alt** frees it.
+  - **Shift+I** is **Set Loop Start** and **Shift+O** is **Set Loop End**, at the playhead, also while it plays.
+  - **Shift+L** turns the loop on and off, and **Alt+Shift+L** is **Clear Loop**.
+  - **Alt+L** is **Loop Selection**: the selected markers, keyframes or clips.
+  - **L** is **Frame Loop**, which fits the loop in the view. Double-click the ruler to fit everything.
+  - Right-click the ruler for all of these, and for **Loop Between Markers**, **Loop Start to End** and **Start and End to the Loop**.
 - As in Blender:
   - **Space** plays and **Ctrl+Shift+Space** plays in reverse.
   - **Left/Right** step a frame, **Up/Down** jump between keyframes of the selected objects, and **Shift+Left/Right** jump to the start or end.
@@ -211,7 +219,7 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
 ### Record and key
 
 - Turn on **Auto Key** in the timeline to insert or update keys at the playhead when you change supported properties. This works with object transforms, numeric and color material settings, shader uniforms, Script parameters, and scene effects. One undo reverses the edit and its keys. Its toggle is remembered across sessions.
-- Record a gesture, as in Blender: turn on **Auto Key**, press play so the timeline loops, then grab an object (**G**, **R** or **S**, or the gizmo) and move it. Every frame gets a key while you hold the object, and each pass of the loop writes over the last. Click or press **Enter** to keep the take as one undo step, or **Esc** to discard it. Only the transform you perform is recorded, so you can record the position on one take and the rotation on the next. Without Auto Key, an object can still be moved during playback, but its keys take over again when you let go.
+- Record a gesture, as in Blender: turn on **Auto Key**, press play so the timeline loops (choose a slower **Speed** in the **Playback** menu for a hard move), then grab an object (**G**, **R** or **S**, or the gizmo) and move it. Every frame gets a key while you hold the object, and each pass of the loop writes over the last. Click or press **Enter** to keep the take as one undo step, or **Esc** to discard it. Only the transform you perform is recorded, so you can record the position on one take and the rotation on the next. Without Auto Key, an object can still be moved during playback, but its keys take over again when you let go.
 - Shift-click an inspector diamond or use **Arm parameter** beside the search field to build a set. The timeline lists the armed properties by object. **Record** captures changes to the armed set, or to the chosen parameter when the set is empty. Click an armed property in the timeline to disarm it. Edit values in the inspector, with a gizmo, or through a routed stream, then stop recording to commit the take as one undoable edit.
 
 ### Music and tempo

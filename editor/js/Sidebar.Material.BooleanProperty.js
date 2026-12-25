@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
 import { UICheckbox, UIRow, UIText } from './libs/ui.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
 

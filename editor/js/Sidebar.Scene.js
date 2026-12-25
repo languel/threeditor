@@ -1,4 +1,4 @@
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
 import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIColor, UISelect, UIText, UINumber, UICheckbox } from './libs/ui.js';
@@ -9,7 +9,7 @@ import { changeParent, canParentSelection } from './ObjectParenting.js?v=midipar
 import { isProjector } from '../../engine/assets/Projector.js';
 import { ASSET_MIME } from './assets/AssetLibrary.js';
 import { DEFAULT_POSTPROCESSING } from '../../engine/render/PostProcessing.js';
-import { icon } from './Glyphs.js?v=launch';
+import { icon } from './Glyphs.js?v=loops';
 
 const outlinerGlyphs = {
 	Scene: 'M2 12l4-7 3 4 2-3 3 6zM10.5 3.5h.01',

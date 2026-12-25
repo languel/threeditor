@@ -1,8 +1,8 @@
 import { createUVWarpControls } from './modeling/UVWarpControls.js?v=midiparams';
 import { rigidBodySettings } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody, supportsRigidBody } from './rigging/RigidBodyTools.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=midiparams';
-import { showProjectorOutput } from './ProjectorOutputView.js?v=launch';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=loops';
+import { showProjectorOutput } from './ProjectorOutputView.js?v=loops';
 import { hasLightView } from '../../engine/modeling/LightView.js';
 import { createCameraLensControls } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { canEditLightMask, canMaskLight } from './modeling/LightMask.js?v=midiparams';
@@ -10,14 +10,14 @@ import * as THREE from 'three';
 
 import { UIPanel, UIRow, UIInput, UIButton, UIColor, UICheckbox, UIInteger, UISelect, UIText, UINumber } from './libs/ui.js';
 import { createUserDataSection } from './UserDataSection.js';
-import { addElementProperties } from './modeling/ElementProperties.js?v=midiparams';
+import { addElementProperties } from './modeling/ElementProperties.js?v=loops';
 import { UIBoolean } from './libs/ui.three.js?v=param-links';
 import { isProjector } from '../../engine/assets/Projector.js';
 import { isPencilStroke } from './modeling/PencilSelection.js?v=smooth-simplify';
 import { emptyDisplays } from './modeling/ReferenceObjects.js';
 import { chooseImageReference } from './assets/ReferenceAssets.js?v=midiparams';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { ObjectTransformControls } from './ObjectTransformControls.js?v=midiparams';
+import { ObjectTransformControls } from './ObjectTransformControls.js?v=loops';
 
 import { SetUuidCommand } from './commands/SetUuidCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';

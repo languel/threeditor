@@ -1,13 +1,13 @@
 import { UITabbedPanel } from './libs/ui.js';
 import { SidebarSearch } from './SidebarSearch.js?v=props-search-2';
-import { icon, KEY_ICONS } from './Glyphs.js?v=launch';
+import { icon, KEY_ICONS } from './Glyphs.js?v=loops';
 
-import { SidebarScene } from './Sidebar.Scene.js?v=midiparams';
-import { SidebarProperties } from './Sidebar.Properties.js?v=midiparams';
+import { SidebarScene } from './Sidebar.Scene.js?v=loops';
+import { SidebarProperties } from './Sidebar.Properties.js?v=loops';
 import { SidebarProject } from './Sidebar.Project.js?v=param-links';
-import { SidebarSettings } from './Sidebar.Settings.js?v=midiparams';
+import { SidebarSettings } from './Sidebar.Settings.js?v=loops';
 import { SidebarStreams } from './Sidebar.Streams.js?v=midiparams';
-import { SidebarAssets } from './Sidebar.Assets.js?v=midiparams';
+import { SidebarAssets } from './Sidebar.Assets.js?v=loops';
 
 function Sidebar( editor ) {
 

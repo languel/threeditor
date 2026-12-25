@@ -3,7 +3,7 @@
 import { AssetPreview, drawTransformedFrame } from './assets/AssetPreview.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { UISpan } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=launch';
+import { icon } from './Glyphs.js?v=loops';
 import { isImageAsset } from './ProjectAssets.js';
 import { AssetLibrary, ASSET_MIME, fileKind, folderPath } from './assets/AssetLibrary.js';
 import { isProjector } from '../../engine/assets/Projector.js';
