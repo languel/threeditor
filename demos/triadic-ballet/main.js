@@ -1,8 +1,9 @@
 import { Player } from '../../engine/index.js';
 import { canFilm, film } from './lib/film.js';
+import { PIECES } from './lib/pieces.js';
 
-// The page round the highlights: play, scrub, look around, record. The dance is scene.json's timeline, and the costumes
-// and sets are made by its script (ballet.editor.js), which says "ballet.ready" on the stream bus when they are done.
+// The page round the highlights and the whole dances: play, scrub, look around, record. The dance is the timeline of a
+// project file, ?dance=yellow-1 for one, and the costumes and sets are made by its script (ballet.editor.js), which says "ballet.ready" on the stream bus when they are done.
 
 const $ = id => document.getElementById( id );
 const player = new Player();
@@ -14,11 +15,15 @@ const fail = error => {
 	$( 'error' ).hidden = false;
 
 };
+const wanted = new URLSearchParams( location.search ).get( 'dance' ), piece = PIECES.find( one => one.id === wanted ) ?? PIECES[ 0 ];
+for ( const { id, title } of PIECES ) $( 'piece' ).add( new Option( title, id, false, id === piece.id ) );
+$( 'piece' ).addEventListener( 'change', () => { location.search = $( 'piece' ).value === PIECES[ 0 ].id ? '' : `?dance=${ $( 'piece' ).value }`; } );
+$( 'edit' ).href = `../../editor/#file=../demos/triadic-ballet/${ piece.file }`;
 const ROWS = { yellow: '#f2c40f', rose: '#f29fae', black: '#6d6675', title: '#e9e4d8' };
 
 try {
 
-	const response = await fetch( './scene.json' );
+	const response = await fetch( `./${ piece.file }` );
 	if ( ! response.ok ) throw new Error( 'Could not load the ballet’s scene.' );
 	const ready = new Promise( ( resolve, reject ) => {
 
@@ -64,7 +69,7 @@ try {
 	$( 'play' ).addEventListener( 'click', toggle );
 	addEventListener( 'keydown', event => {
 
-		if ( event.target.closest?.( 'button, a, input:not(#seek)' ) || event.metaKey || event.ctrlKey ) return;
+		if ( event.target.closest?.( 'button, a, select, input:not(#seek)' ) || event.metaKey || event.ctrlKey ) return;
 		if ( event.code === 'Space' ) { event.preventDefault(); toggle(); }
 
 	} );
@@ -105,7 +110,7 @@ try {
 			} );
 			const link = document.createElement( 'a' );
 			link.href = URL.createObjectURL( blob );
-			link.download = 'triadic-ballet.mp4';
+			link.download = piece === PIECES[ 0 ] ? 'triadic-ballet.mp4' : `triadic-ballet-${ piece.id }.mp4`;
 			link.click();
 			setTimeout( () => URL.revokeObjectURL( link.href ), 60000 );
 

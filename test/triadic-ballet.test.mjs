@@ -6,12 +6,12 @@ import { COSTUMES } from '../demos/triadic-ballet/lib/costumes.js';
 import { CHANNELS, Figure } from '../demos/triadic-ballet/lib/figure.js';
 import { Costume } from '../demos/triadic-ballet/lib/kit.js';
 import { beats, TEMPO } from '../demos/triadic-ballet/lib/music.js';
-import { REEL } from '../demos/triadic-ballet/lib/reel.js';
+import { PIECES } from '../demos/triadic-ballet/lib/pieces.js';
 import { readPart } from '../demos/triadic-ballet/lib/score.js';
 import { SETS } from '../demos/triadic-ballet/lib/sets.js';
 import { check } from '../tools/check-triadic.mjs';
 
-const json = JSON.parse( await readFile( new URL( '../demos/triadic-ballet/scene.json', import.meta.url ) ) );
+const files = await Promise.all( PIECES.map( async piece => ( { ...piece, json: JSON.parse( await readFile( new URL( '../demos/triadic-ballet/' + piece.file, import.meta.url ) ) ) } ) ) );
 
 test( 'moves become keys, and a new move takes over from one that is not over', () => {
 
@@ -46,25 +46,25 @@ test( 'every costume can be made without a screen, and all its points are finite
 } );
 const defaults = () => ( { ...CHANNELS, x: 0, z: 0, turn: 0 } );
 
-test( 'the scene file is the notation, built', () => {
+for ( const { title, json, passages } of files ) test( `the project file is the notation, built: ${ title }`, () => {
 
 	const scene = new ObjectLoader().parse( json.scene ), { sections, triadic } = scene.getObjectByName( 'Ballet' ).userData;
-	assert.deepEqual( sections.map( one => one.id ), REEL.map( one => one.id ) );
+	assert.deepEqual( sections.map( one => one.id ), passages.map( one => one.id ) );
 	for ( const { id, start, film, duration } of sections ) {
 
-		const { set, card, film: written } = REEL.find( one => one.id === id );
+		const { set, card, film: written } = passages.find( one => one.id === id );
 		assert.ok( card ? triadic.cards[ id ] : SETS[ set ], id );
 		assert.deepEqual( film, written );
 		assert.ok( Math.abs( start * 25 - Math.round( start * 25 ) ) < 1e-6 && Math.abs( duration * 25 - Math.round( duration * 25 ) ) < 1e-6, `${ id } starts and ends on a frame` );
 
 	}
 	const { clips, markers } = scene.userData.timeline;
-	assert.ok( markers.length >= REEL.length );
+	assert.ok( markers.length >= passages.length );
 	for ( const { tracks } of clips ) for ( const { target } of tracks ) assert.ok( scene.getObjectByProperty( 'uuid', target.object ), 'a track moves an object of the scene' );
 
 } );
 
-test( 'the placeholder beat follows the film’s tempo and stays inside each dance', () => {
+for ( const { title, json } of files ) test( `the placeholder beat follows the film’s tempo and stays inside each dance: ${ title }`, () => {
 
 	const { sections } = json.scene.object.children.find( one => one.name === 'Ballet' ).userData, notes = beats( sections );
 	assert.ok( notes.length > 100 );
@@ -78,9 +78,9 @@ test( 'the placeholder beat follows the film’s tempo and stays inside each dan
 } );
 
 // Five looks a second; tools/check-triadic.mjs takes any number.
-test( 'nobody slides, breaks, or walks through anybody', async () => {
+for ( const { title, file } of files ) test( `nobody slides, breaks, or walks through anybody: ${ title }`, async () => {
 
-	const { slide, stretch, arm, touch, broken } = await check( { fps: 5 } );
+	const { slide, stretch, arm, touch, broken } = await check( { fps: 5, file } );
 	assert.deepEqual( { slide, stretch, arm, touch, broken }, { slide: [], stretch: [], arm: [], touch: [], broken: [] } );
 
 } );

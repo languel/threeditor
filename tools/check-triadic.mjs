@@ -1,9 +1,9 @@
-// Dances the whole Triadic Ballet reel without a picture and looks for what must not happen: a foot that slides, a leg
+// Dances the Triadic Ballet, the reel or a whole dance, without a picture and looks for what must not happen: a foot that slides, a leg
 // longer than it is, an arm inside the costume, two dancers in the same place.
 //
-//   node --import ./tools/node/import-map.mjs tools/check-triadic.mjs [frames per second] [yellow | rose | black | one dance]
+//   node --import ./tools/node/import-map.mjs tools/check-triadic.mjs [frames per second] [yellow | rose | black | one dance] [scene.json | yellow-1.json …] [from] [to]
 //
-// The rows can be checked at the same time, each in a process of its own.
+// The rows, and pieces of a dance between two times of the film, can be checked at the same time, each in a process of its own.
 
 import { ObjectLoader, Vector3 } from 'three';
 import { readFile } from 'node:fs/promises';
@@ -42,16 +42,16 @@ function matrixAt( mesh, k ) {
 
 }
 
-export async function check( { fps = 12.5, contacts = true, only = '' } = {} ) {
+export async function check( { fps = 12.5, contacts = true, only = '', file = 'scene.json', from = 0, to = Infinity } = {} ) {
 
-	const json = JSON.parse( await readFile( new URL( '../demos/triadic-ballet/scene.json', import.meta.url ) ) );
+	const json = JSON.parse( await readFile( new URL( '../demos/triadic-ballet/' + file, import.meta.url ) ) );
 	const scene = new ObjectLoader().parse( json.scene ), group = scene.getObjectByName( 'Ballet' ), ballet = createBallet( { scene, group } );
 	const report = { frames: 0, slide: [], stretch: [], arm: [], near: [], touch: [], broken: [] };
 	const { sections } = group.userData, end = sections.at( - 1 ).start + sections.at( - 1 ).duration, feet = new Map();
 	for ( let frame = 0; frame / fps < end - .01; frame ++ ) {
 
 		const time = frame / fps, section = sections.findLast( one => time + 1e-4 >= one.start ), film = section.film ? + ( section.film[ 0 ] + time - section.start ).toFixed( 2 ) : null;
-		if ( ! film || ! section.id.startsWith( only ) ) continue;
+		if ( ! film || ! section.id.startsWith( only ) || film < from || film > to ) continue;
 		ballet.update( time );
 		report.frames ++;
 		const on = [ ...ballet.performers.values() ].filter( ( { figure } ) => figure.visible );
@@ -116,7 +116,7 @@ export async function check( { fps = 12.5, contacts = true, only = '' } = {} ) {
 
 if ( import.meta.url === pathToFileURL( process.argv[ 1 ] ).href ) {
 
-	const { frames, ...lists } = await check( { fps: Number( process.argv[ 2 ] ?? 12.5 ), only: process.argv[ 3 ] } );
+	const { frames, ...lists } = await check( { fps: Number( process.argv[ 2 ] ?? 12.5 ), only: process.argv[ 3 ], file: process.argv[ 4 ], from: Number( process.argv[ 5 ] ?? 0 ), to: Number( process.argv[ 6 ] ?? Infinity ) } );
 	console.log( `${ frames } frames` );
 	for ( const [ name, list ] of Object.entries( lists ) ) {
 

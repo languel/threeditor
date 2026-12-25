@@ -6,6 +6,7 @@
 //   [ 62, { turn: - 90 } ]                     it is so at 62 (a start, or a cut)
 //   { path: [ [ 50, 0, - 3 ], [ 53, 0, .4 ] ], face: 'along' | null }   the way across the floor
 //   { circle: [ 0, 0, 1.2 ], from: 0, to: - 360, time: [ 74, 82 ], face: 'along' }
+//   { through: { turn: [ [ 70, 0 ], [ 70.4, - 25 ] ] } }   a smooth run through values read one by one
 //
 // Values are the figure's channels (see figure.js). arms sets both arms at once, L and R one of them.
 
@@ -43,6 +44,7 @@ export function readPart( moves, start ) {
 	for ( const move of moves ) {
 
 		if ( move.path || move.circle ) { readPath( move, key, tracks, start ); continue; }
+		if ( move.through ) { for ( const name in move.through ) for ( const [ time, value ] of move.through[ name ] ) key( name, time, value, 'bezier' ); continue; }
 		const [ from, to, values, interpolation ] = typeof move[ 1 ] === 'number' ? move : [ move[ 0 ], move[ 0 ], move[ 1 ] ];
 		for ( const [ name, value ] of Object.entries( channels( values ) ) ) {
 
@@ -93,6 +95,46 @@ function readPath( { path, circle, from = 0, to = 360, time, face = null, ease =
 		key( 'turn', t, turn = way, 'bezier' );
 
 	} );
+
+}
+
+// A piece of a dance that is written in full, as a passage of its own.
+export function excerpt( dance, [ from, to ] ) {
+
+	const { camera } = dance, mix = t => {
+
+		const next = camera.findIndex( key => key.t > t ), a = camera.at( next < 0 ? - 1 : next - 1 ), b = next < 0 || camera[ next ].cut ? a : camera[ next ], k = b === a ? 0 : ( t - a.t ) / ( b.t - a.t );
+		return { t, from: a.from.map( ( v, i ) => v + ( b.from[ i ] - v ) * k ), to: a.to.map( ( v, i ) => v + ( b.to[ i ] - v ) * k ), fov: camera.findLast( key => key.fov && key.t <= t ).fov };
+
+	};
+	const inside = camera.filter( key => key.t > from + .02 && key.t < to - .02 );
+	return { ...dance, film: [ from, to ], whole: dance.film, camera: [ mix( from ), ...inside, ...( inside.at( - 1 )?.cut ? [] : [ mix( to ) ] ) ] };
+
+}
+
+// The keys between two times, counted from the first of them.
+export function cutTracks( tracks, from, to ) {
+
+	const out = {};
+	for ( const [ name, keys ] of Object.entries( tracks ) ) {
+
+		const before = keys.findLast( key => key.time <= from ) ?? keys[ 0 ], own = keys.filter( key => key.time > from + 1e-3 && key.time < to - 1e-3 ), round = value => Math.round( value * 1e4 ) / 1e4;
+		out[ name ] = [ { ...before, time: 0, value: round( valueAt( keys, from ) ) }, ...own.map( key => ( { ...key, time: Math.round( ( key.time - from ) * 1000 ) / 1000 } ) ), { ...( own.at( - 1 ) ?? before ), time: Math.round( ( to - from ) * 1000 ) / 1000, value: round( valueAt( keys, to ) ) } ];
+
+	}
+	return out;
+
+}
+
+// A part is there for the whole passage, or only from and to a time: { from, to, moves }. Gives its clip's start and end
+// in film seconds and its tracks, cut to the passage; null when it has no share in it.
+export function readShare( part, film, whole = film ) {
+
+	const { from = whole[ 0 ], to = whole[ 1 ], moves } = Array.isArray( part ) ? { moves: part } : part;
+	const start = Math.max( from, film[ 0 ] ), end = Math.min( to, film[ 1 ] );
+	if ( end <= start ) return null;
+	const tracks = readPart( moves, from );
+	return { start, end, tracks: from === start && to === end && whole === film ? tracks : cutTracks( tracks, start - from, end - from ) };
 
 }
 

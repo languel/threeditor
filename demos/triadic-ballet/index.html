@@ -13,12 +13,13 @@
 		canvas { display: block; }
 		#hand { position: absolute; inset: 0; cursor: grab; touch-action: none; }
 		footer { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
-		button, footer a { height: 40px; color: inherit; background: none; border: 1px solid #47424c; border-radius: 20px; padding: 0 16px; font: inherit; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
-		button:hover, footer a:hover { border-color: #b9b1a2; }
+		button, select, footer a { height: 40px; color: inherit; background: none; border: 1px solid #47424c; border-radius: 20px; padding: 0 16px; font: inherit; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+		button:hover, select:hover, footer a:hover { border-color: #b9b1a2; }
 		button[aria-pressed=true] { background: #e9e4d8; color: #15121a; border-color: #e9e4d8; }
 		button:disabled { opacity: .45; cursor: default; }
 		:focus-visible { outline: 2px solid #f2c40f; outline-offset: 2px; }
 		[hidden] { display: none !important; }
+		option { background: #15121a; }
 		#play { min-width: 84px; justify-content: center; }
 		#line { flex: 1 1 260px; position: relative; height: 40px; }
 		#line input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -39,13 +40,14 @@
 <body>
 	<main><div id="screen"><div id="hand" hidden></div></div><p id="note">Making the costumes…</p><p id="error" role="alert" hidden></p></main>
 	<footer>
+		<select id="piece" aria-label="What to show"></select>
 		<button id="play" disabled>Play</button>
 		<div id="now"><b id="title">Triadic Ballet</b><span id="time">0:00</span></div>
 		<div id="line"><div id="rows"></div><input id="seek" type="range" min="0" max="1" step="any" value="0" aria-label="Position"><div id="head"></div></div>
 		<button id="sound" aria-pressed="true" title="A placeholder beat in each dance’s tempo. It is not the film’s music.">Placeholder beat</button>
 		<button id="look" aria-pressed="false">Look around</button>
 		<button id="record">Record video</button>
-		<a href="../../editor/#file=../demos/triadic-ballet/scene.json">Edit scene</a>
+		<a id="edit" href="../../editor/#file=../demos/triadic-ballet/scene.json">Edit scene</a>
 	</footer>
 	<script type="module" src="./main.js"></script>
 </body>

@@ -146,7 +146,7 @@ export class Figure extends Object3D {
 			if ( cuts.length && cuts[ 0 ] <= time + Math.min( .5, score.sample( time ).step ) ) {
 
 				time = cuts.shift();
-				for ( const one of [ 'L', 'R' ] ) plan[ one ].push( { from: time - 1e-4, to: time, ...foot( score.sample( time ), one ) } );
+				for ( const one of [ 'L', 'R' ] ) plan[ one ].push( { from: time - 1e-4, to: time, ...foot( score.sample( time + .003 ), one ) } );
 
 			}
 
@@ -154,7 +154,7 @@ export class Figure extends Object3D {
 			// Feet that stay rooted while the body turns above them.
 			if ( step > 3 ) { time += .1; continue; }
 			// No step looks beyond a cut.
-			const wanted = foot( score.sample( Math.min( score.end, ( cuts[ 0 ] ?? Infinity ) - 2e-3, time + step * ( 1.5 + now.reach ) ) ), side ), stands = plan[ side ].at( - 1 );
+			const wanted = foot( score.sample( Math.min( score.end, ( cuts[ 0 ] ?? Infinity ) - 6e-3, time + step * ( 1.5 + now.reach ) ) ), side ), stands = plan[ side ].at( - 1 );
 			const free = score.sample( time + step / 2 )[ side + 'free' ] > .02;
 			const moved = Math.hypot( wanted.x - stands.x, wanted.z - stands.z ), turned = Math.abs( wanted.yaw - stands.yaw );
 			if ( free || moved > .012 || turned > 5 ) {
@@ -178,10 +178,12 @@ export class Figure extends Object3D {
 		const { score } = this, out = [], far = ( a, b ) => { const p = score.sample( a ), q = score.sample( b ); return Math.hypot( p.x - q.x, p.z - q.z ); };
 		for ( let t = score.start; t < score.end; t += .05 ) {
 
-			if ( far( t, t + .05 ) < .4 ) continue;
+			if ( far( t, t + .05 ) < .2 ) continue;
 			let a = t, b = t + .05;
 			while ( b - a > 1e-4 ) { const m = ( a + b ) / 2; if ( far( a, m ) > far( m, b ) ) b = m; else a = m; }
-			out.push( b + 5e-4 );
+			// Where it has arrived.
+			while ( far( b, b + .003 ) > .01 ) b += 1e-4;
+			out.push( b );
 
 		}
 		return out;

@@ -4,83 +4,19 @@
 //
 // The places on the floor, the camera's height and its distance were worked out from the size of the dancers and the
 // lines of the set in the frames, taking a lens of 40 degrees across.
+//
+// Dances that are written in full have a file of their own in dances/, and the reel shows a piece of them.
 
-const FOV = 30.5;
-
-// ----- Arms that come back -----
-const LOW = { ur: 36, us: 4, fr: 52, fs: 6, hr: 84, hs: 10, palm: 0 }; // over the skirt's edge, hands flat
-const WIDE = { ur: 56, us: 6, fr: 72, fs: 8, hr: 92, hs: 6, palm: 0 };
-const RAISED = { ur: 50, us: 14, fr: 128, fs: 14, hr: 172, hs: 10, palm: 0 }; // the forearm stands up, palm out
-const AHEAD = { ur: 44, us: 62, fr: 82, fs: 84, hr: 118, hs: 84, palm: 0 };
-
-// Black 2: straight arms with a ball and a spike. Raised sideways, or ahead along the disk.
-const side = raise => ( { ur: raise, us: 0, fr: raise, fs: 0, hr: raise, hs: 0 } );
-// Always a little out from the side, so that the ball passes the thigh.
-const swung = ( raise, way ) => { const r = Math.max( 13, raise ), s = way * Math.acos( Math.min( 1, .17 / Math.sin( r * Math.PI / 180 ) ) ) * 180 / Math.PI; return { ur: r, us: s, fr: r, fs: s, hr: r, hs: s }; };
-const ahead = raise => swung( raise, 1 ), behind = raise => swung( raise, - 1 );
-
-const HOLD_CYMBALS = { L: { ur: 38, us: 58, fr: 88, fs: 104, hr: 84, hs: 92, palm: 90 }, R: { ur: 34, us: 50, fr: 70, fs: 92, hr: 66, hs: 90, palm: 90 } };
-const CLASH = { L: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 }, R: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 } };
-
-// Yellow 3: both hands low and flat; or, in profile, the near forearm level and the other one up.
-const FLAT = { ur: 14, us: 6, fr: 36, fs: 8, hr: 78, hs: 6, palm: 0 }, LEVEL = { ur: 13, us: 20, fr: 82, fs: 80, hr: 88, hs: 84, palm: 0 }, OFFERED = { ur: 16, us: 40, fr: 112, fs: 80, hr: 132, hs: 84, palm: 0 };
-// Yellow 5: elbows out, forearms up; or an arm let down to the side.
-const HELD = { ur: 44, us: 8, fr: 156, fs: 2, hr: 164, hs: 0, palm: 0 }, SPREAD = { ur: 46, us: 4, fr: 82, fs: 6, hr: 92, hs: 4, palm: 0 }, ELBOWS = { ur: 26, us: - 14, fr: 116, fs: 56, hr: 128, hs: 58, palm: 0 };
-// Rose 1: to the side; over the head; and round before the waist.
-const SECOND = { ur: 76, us: 14, fr: 82, fs: 24, hr: 74, hs: 24, palm: 0 }, CROWN = { ur: 138, us: 10, fr: 206, fs: 6, hr: 238, hs: 6, palm: 0 }, BEFORE = { ur: 34, us: 54, fr: 80, fs: 128, hr: 84, hs: 156, palm: 0 }, OPEN = { ur: 38, us: 40, fr: 44, fs: 54, hr: 52, hs: 60, palm: 0 };
+import { FOV, LOW, WIDE, AHEAD, side, ahead, behind, HOLD_CYMBALS, CLASH, FLAT, LEVEL, OFFERED, HELD, SPREAD, ELBOWS, SECOND, CROWN, BEFORE, OPEN } from './arms.js';
+import { YELLOW_1 } from './dances/yellow-1.js';
+import { excerpt } from './score.js';
 
 export const REEL = [
 
 	{ id: 'title', title: 'Title', card: [ 'Triadic Ballet', 'after Oskar Schlemmer, 1922' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 3.4 },
 	{ id: 'yellow', title: 'Yellow', card: [ 'Yellow' ], colours: [ '#f2c40f', '#191308' ], length: 1.8 },
 
-	{
-		id: 'yellow-1', title: 'Yellow 1 · Round Skirt', set: 'corridor', film: [ 50, 68.6 ],
-		camera: [
-			{ t: 50, from: [ .02, 1.55, 3.35 ], to: [ .02, 1.045, - 1.55 ], fov: FOV },
-			{ t: 53.5, from: [ .02, 1.55, 3.35 ], to: [ .02, .888, - .34 ] },
-			{ t: 73.2, from: [ .02, 1.55, 3.35 ], to: [ .02, .888, - .34 ] }
-		],
-		parts: {
-			rundrock: [
-				[ 50, { rise: 1, stance: .03, turnout: 18, step: .17, lift: .05, arms: LOW } ],
-				// Forward on her toes, in tiny steps, until she nearly fills the room.
-				{ path: [ [ 50, 0, - 1.6 ], [ 51.1, 0, - 1.15 ], [ 52.1, 0, - .7 ], [ 52.8, 0, - .42 ], [ 53.2, 0, - .34 ], [ 73.2, 0, - .34 ] ] },
-				[ 52.95, 53.35, { rise: 0, stance: .085, turnout: 40, step: .3 } ],
-				// A forearm goes up, then both, then the other; the head goes with it.
-				[ 54, 54.45, { R: RAISED, look: - 38 } ],
-				[ 55, 55.4, { L: RAISED, look: 0 } ],
-				[ 55.42, 55.75, { look: 34 } ],
-				[ 56, 56.45, { R: LOW } ],
-				[ 56.5, 56.85, { look: - 30 } ],
-				[ 57, 57.4, { L: LOW, look: 0 } ],
-				[ 57.95, 58.4, { R: RAISED } ],
-				[ 58.42, 58.85, { L: RAISED } ],
-				[ 58.95, 59.3, { R: LOW } ],
-				[ 59.38, 59.72, { L: LOW } ],
-				[ 59.93, 60.35, { arms: RAISED } ],
-				[ 60.8, 61.25, { arms: LOW } ],
-				// To the right side: a bow in profile, skirt and all.
-				[ 61.85, 62.45, { turn: - 62, arms: { ...LOW, ur: 40, us: 34, fr: 58, fs: 48, hs: 60 } } ],
-				[ 62.5, 63.15, { turn: - 80, bend: 34, plie: .16, nod: - 16, R: { ...AHEAD, fr: 74 }, L: { ...AHEAD, fr: 60, hr: 90 } } ],
-				[ 63.35, 63.8, { bend: 0, plie: 0, nod: 0 } ],
-				[ 63.8, 64.2, { turn: - 4, arms: { ...LOW, us: 40, fs: 66, hs: 70 } } ],
-				// And to the left.
-				[ 64.22, 64.7, { turn: 72, L: { ...AHEAD, fr: 74 }, R: { ...AHEAD, fr: 60, hr: 90 } } ],
-				[ 64.7, 65.2, { turn: 82, bend: 34, plie: .16, nod: - 16 } ],
-				[ 65.4, 65.82, { bend: 0, plie: 0, nod: 0 } ],
-				[ 65.82, 66.35, { turn: 0, arms: { ...LOW, us: 40, fs: 66, hs: 70 } } ],
-				[ 66.36, 66.62, { arms: LOW } ],
-				// The deep bow: the skirt turns its whole face to us.
-				[ 66.64, 67.2, { bend: 46, plie: .3, nod: 2, arms: { ur: 74, us: - 16, fr: 86, fs: - 6, hr: 96, hs: 0 } } ],
-				[ 67.42, 68, { bend: 0, plie: 0, nod: 0, arms: WIDE } ],
-				// Up on the toes with the feet apart, then together, and round to her left with small steps.
-				[ 67.95, 68.22, { rise: 1, stance: .17, turnout: 34 } ],
-				[ 68.5, 69, { stance: .03, turnout: 16, step: .17 } ],
-				[ 69.6, 73.2, { turn: 360 }, 'linear' ]
-			]
-		}
-	},
+	excerpt( YELLOW_1, [ 50, 68.6 ] ),
 
 	{
 		id: 'yellow-2', title: 'Yellow 2 · Round Skirt and Diver', set: 'disc', film: [ 145, 164.2 ],

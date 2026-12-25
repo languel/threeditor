@@ -1,0 +1,26 @@
+// The words the dances share: the lens, and positions of the arms that come back. The values are explained in figure.js.
+
+// The film's lens is not known. We take one of 40 degrees across.
+export const FOV = 30.5;
+
+// ----- Arms that come back -----
+export const LOW = { ur: 38, us: 4, fr: 51, fs: 6, hr: 84, hs: 10, palm: 0 }; // over the skirt's edge, hands flat
+export const WIDE = { ur: 40, us: 6, fr: 62, fs: 8, hr: 112, hs: 6, palm: 0 };
+export const RAISED = { ur: 43, us: 12, fr: 123, fs: 12, hr: 184, hs: 10, palm: 0 }; // the forearm stands up, palm out
+export const AHEAD = { ur: 44, us: 62, fr: 82, fs: 84, hr: 118, hs: 84, palm: 0 };
+
+// Black 2: straight arms with a ball and a spike. Raised sideways, or ahead along the disk.
+export const side = raise => ( { ur: raise, us: 0, fr: raise, fs: 0, hr: raise, hs: 0 } );
+// Always a little out from the side, so that the ball passes the thigh.
+export const swung = ( raise, way ) => { const r = Math.max( 13, raise ), s = way * Math.acos( Math.min( 1, .17 / Math.sin( r * Math.PI / 180 ) ) ) * 180 / Math.PI; return { ur: r, us: s, fr: r, fs: s, hr: r, hs: s }; };
+export const ahead = raise => swung( raise, 1 ), behind = raise => swung( raise, - 1 );
+
+export const HOLD_CYMBALS = { L: { ur: 38, us: 58, fr: 88, fs: 104, hr: 84, hs: 92, palm: 90 }, R: { ur: 34, us: 50, fr: 70, fs: 92, hr: 66, hs: 90, palm: 90 } };
+export const CLASH = { L: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 }, R: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 } };
+
+// Yellow 3: both hands low and flat; or, in profile, the near forearm level and the other one up.
+export const FLAT = { ur: 14, us: 6, fr: 36, fs: 8, hr: 78, hs: 6, palm: 0 }, LEVEL = { ur: 13, us: 20, fr: 82, fs: 80, hr: 88, hs: 84, palm: 0 }, OFFERED = { ur: 16, us: 40, fr: 112, fs: 80, hr: 132, hs: 84, palm: 0 };
+// Yellow 5: elbows out, forearms up; or an arm let down to the side.
+export const HELD = { ur: 44, us: 8, fr: 156, fs: 2, hr: 164, hs: 0, palm: 0 }, SPREAD = { ur: 46, us: 4, fr: 82, fs: 6, hr: 92, hs: 4, palm: 0 }, ELBOWS = { ur: 26, us: - 14, fr: 116, fs: 56, hr: 128, hs: 58, palm: 0 };
+// Rose 1: to the side; over the head; and round before the waist.
+export const SECOND = { ur: 76, us: 14, fr: 82, fs: 24, hr: 74, hs: 24, palm: 0 }, CROWN = { ur: 138, us: 10, fr: 206, fs: 6, hr: 238, hs: 6, palm: 0 }, BEFORE = { ur: 34, us: 54, fr: 80, fs: 128, hr: 84, hs: 156, palm: 0 }, OPEN = { ur: 38, us: 40, fr: 44, fs: 54, hr: 52, hs: 60, palm: 0 };
