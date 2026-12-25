@@ -75,7 +75,7 @@ scene.userData = {
 	timeline: { fps: FPS, tempo: 120, signature: [ 4, 4 ], frameStart: 0, frameEnd: Math.round( now * FPS ), clips, markers },
 	lesson: {
 		title: 'Triadic Ballet', instructions: 'Press Play. Every movement is a key on the timeline: choose a performer to see and change it. The Ballet object holds the script that builds the costumes.',
-		credit: 'After Oskar Schlemmer’s Triadic Ballet (1922), in the form of the 1970 film reconstruction by Margarete Hasting, Franz Schömbs and Georg Verden. See demos/triadic-ballet/DOSSIER.md.'
+		credit: 'After Oskar Schlemmer’s Triadic Ballet (1922), in the form of the television film (about 1968–70) reconstruction by Margarete Hasting, Franz Schömbs and Georg Verden. See demos/triadic-ballet/DOSSIER.md.'
 	}
 };
 scene.updateMatrixWorld( true );

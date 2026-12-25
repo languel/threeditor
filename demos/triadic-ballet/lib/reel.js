@@ -1,4 +1,4 @@
-// The highlights: eight passages from the three rows, written down from the 1970 film second by second. Times are the
+// The highlights: eight passages from the three rows, written down from the television film (about 1968–70) second by second. Times are the
 // film's own, so each entry can be laid beside it. How the notation works is in score.js; what the values mean, in
 // figure.js. "Left" and "right" in the comments are the dancer's own.
 //

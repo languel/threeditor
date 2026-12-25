@@ -1,6 +1,6 @@
 // How a dance is written down, and how it becomes clips on threeditor's timeline.
 //
-// A part is a list of moves, in seconds of the 1970 film, so that every entry can be checked against it:
+// A part is a list of moves, in seconds of the television film (about 1968–70), so that every entry can be checked against it:
 //
 //   [ 54, 54.6, { R: UP, look: - 20 } ]        between 54 and 54.6 the right arm goes up and the head turns
 //   [ 62, { turn: - 90 } ]                     it is so at 62 (a start, or a cut)

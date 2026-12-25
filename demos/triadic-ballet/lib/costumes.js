@@ -1,4 +1,4 @@
-// The costumes, after the figurines as they were rebuilt for the 1970 film (see ../DOSSIER.md for the source of each
+// The costumes, after the figurines as they were rebuilt for the television film (about 1968–70) (see ../DOSSIER.md for the source of each
 // part). A costume is a set of named measurements and a way to build it. Its colliders are the outlines the arms cannot
 // pass, and its limits what the joints inside it can do: that is where Schlemmer's movements come from.
 //

@@ -1,5 +1,5 @@
 // The stage for each dance, and its light. Schlemmer asked for coloured hangings: lemon yellow, rose, black. The rooms,
-// steps and floor drawings inside them are the 1970 film's (see ../DOSSIER.md). Lengths in metres, taken from its frames.
+// steps and floor drawings inside them are the television film (about 1968–70)'s (see ../DOSSIER.md). Lengths in metres, taken from its frames.
 
 import { BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PMREMGenerator, RepeatWrapping, RingGeometry, Scene, SpotLight, SRGBColorSpace, Vector3 } from 'three';
 import { picture } from './kit.js';

@@ -1,0 +1,148 @@
+# Triadic Ballet: what we know, and how we know it
+
+[How to run and edit the reel](README.md)
+
+This dossier goes with a digital reconstruction made for a residency proposal. It keeps four things apart:
+
+| Mark | Meaning |
+| --- | --- |
+| **Documented** | A source says or shows it. The source is linked. |
+| **Seen** | We read it off the television film (about 1968–70), which is itself a reconstruction. |
+| **Inferred** | We concluded it. It may be wrong. |
+| **Invented** | We made it up because nothing told us. |
+
+A dagger (†) means that we saw the source only as a search extract and it should be opened by hand. Most web pages were read through a summarising tool, so check the wording before quoting. We have not read the two key books: Dirk Scheper, *Oskar Schlemmer: Das Triadische Ballett und die Bauhausbühne* (1988), and Frank-Manuel Peter, *Oskar Schlemmer und der Tanz* (Wienand, 2023).
+
+## The short version
+
+- **The reel reconstructs the film, not the 1922 evening.** The film is the only complete moving record we have, and Schlemmer did not make it. Its movement is a later work by Margarete Hasting, Franz Schömbs and Georg Verden. We found no document that ties any of its steps to Schlemmer.
+- **Schlemmer's steps are mostly lost.** What is described as surviving is floor paths: lines, diagonals, spirals.
+- **The costumes are the best documented part.** Even so, some of the "originals" in Stuttgart are probably Schlemmer's own rebuilds from the 1920s.
+- **The order of the dances changed.** The Abstract One opened the black row in 1922, and closes the ballet in the plans of 1925 and 1926 and in the film.
+- **Albert Burger and Elsa Hötzel belong in the credits.** Recent scholarship is reported to treat them as the actual originators of the ballet.
+- **The film's choreography is in copyright.** Our timings and moves follow it. That needs permission before anything is shown in public.
+
+## 1. The film we worked from
+
+| Fact | Mark |
+| --- | --- |
+| 30:23 long, 632 × 480 at 25 pictures a second in our copy | Seen |
+| Credits: "ein film in drei teilen nach den tänzen von oskar schlemmer". Book and choreography Margarete Hasting, Franz Schömbs, Georg Verden; rehearsal Hannes Winkler; costumes reconstructed by Margit Bárdy; artistic advice Ludwig Grote, Xanti Schawinsky, Tut Schlemmer; danced by Edith Demharter, Ralph Smolik, Hannes Winkler; music Erich Ferstl; camera Kurt Gewissen; editing Johannes Nikel; Bavaria Atelier for Südfunk Stuttgart, with Inter Nationes and Belgian radio and television | Documented (end credits) |
+| Date: about 1968–70. Catalogues differ: 1968 in [NYPL](https://discovery.nypl.org/research/research-catalog/bib/b12175704)† and [SeeingDance](https://www.seeingdance.com/the-triadic-ballet-220928/), 1970 in [Indiana University](https://iucat.iu.edu/iupuc/16231451) and [filmportal](https://www.filmportal.de/en/print/1570025)† | Conflicting |
+
+The broadcaster's archive (today SWR) could settle the date.
+
+## 2. The dances
+
+The order and the composers of 1922 come from the [printed programme](https://commons.wikimedia.org/wiki/File:Das_Triadische_Ballett,_Programmzettel_1922.jpg) (30 September 1922). It names no costumes. We matched the names from [Theater Fuchs' list](https://theaterfuchs.de/triadic-ballet/), which is inference. Tempo is measured from the film's sound, in beats a minute; "none" means that we found no steady beat.
+
+| Film | Dance (seen) | Dancers | Tempo | In 1922 | Reel |
+| --- | --- | --- | --- | --- | --- |
+| **Yellow** | | | | | |
+| 0:36–2:25 | 1 Round Skirt, in a yellow corridor | woman | 123 | 1, Tarenghi | 0:50–1:13 |
+| 2:25–4:17 | 2 Round Skirt and Diver, in a corner with a pale disc | woman, man | 121.5 | 2, Bossi | 2:25–2:46 |
+| 4:17–6:19 | 3 Cylinder Man and a woman in a pink ball skirt | woman, man | 122 | 3, Bossi | not yet |
+| 6:19–8:24 | 4 Ball Hands | man | about 122, weak | 4, Bossi | 6:31–6:42 |
+| 8:24–10:00 | 5 Padded dancer in many colours, in a black cage | man | 125 | 5, Debussy | not yet |
+| **Rose** | | | | | |
+| 10:04–11:24 | 6 Dancer in White, tilted pleated disc | woman | 124.5 | 6, Haydn | not yet |
+| 11:24–14:42 | 7 Duet in pale green | woman, man | 111 | 7, Mozart | not yet |
+| 14:42–18:30 | 8 Clubs, ball dress and cymbals, on steps | all three | 120.5 | 8, Mozart | 15:56–16:13 |
+| **Black** | | | | | |
+| 18:50–19:56 | 9 Spiral, walking a drawn spiral | woman | none | **10**, Paradies | 19:00–19:17 |
+| 19:56–22:54 | 10 Disc Dancers | two men | about 77, weak | **11**, Galuppi | 20:16–20:25, 20:29–20:40 |
+| 22:54–about 26:45 | 11 Wire Figure and two Golden Spheres, on a tiled round floor | all three | 118 | **12**, Handel | 24:46–25:03 |
+| about 26:40–28:50 | 12 The Abstract One | man | none | **9**, Haydn | 27:36–27:54 |
+
+The film's order is that of the [1925 line plan](https://commons.wikimedia.org/wiki/File:Oskar_Schlemmer_Triadisches_Ballett_100.jpg) and [Harvard's coloured plan of 1926](https://harvardartmuseums.org/art/304377) (documented).
+
+Two open questions about the count and the colours:
+
+- **18 or 19 costumes.** Schlemmer's text says 18. [Seibt](https://anwesenheitsnotizen.wordpress.com/heft-5-winter-2013/anna-seibt-der-mensch-im-klangraum-eine-betrachtung-zu-oskar-schlemmers-kostumballett-das-triadische-ballett-und-dessen-neufassung-durch-gerhard-bohner/) counts 19 designs, one of them never made.
+- **Rose or white.** The programme says "Rosa". Harvard's plan shows the middle row on a pale ground.
+
+## 3. The costumes in the reel
+
+The film's costumes are Margit Bárdy's reconstructions, seen in moving, soft, faded pictures. Every measurement in `lib/costumes.js` is an estimate from those pictures against a dancer whose height we assumed (woman 1.68 m, men 1.72–1.78 m). None was taken from an object.
+
+| Costume | Documented | Seen in the film | Inferred or invented |
+| --- | --- | --- | --- |
+| Round Skirt | Pale banded skirt on the 1926 plan. Rebuilt by Schlemmer | Bell of white, blue and yellow rings with an orange hem; blue bodice; brimmed hat; white mask | How the skirt tips and swings |
+| Diver | [Papier-mâché, fabric, celluloid; 190 cm, Ø 90](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taucher)†. Reported as one Schlemmer kept, so probably an original | Round helmet with portholes, orange cords, banded legs, tiny steps | Number of cords (92), their swing |
+| Ball Hands | One red and one blue sphere on the 1926 plan. Only the head mask is reported to survive | Long silver mask, speckled round chest, orange belt, white conical legs | Ball size, the row of small balls |
+| Clubs (Turkish dancer) | [Padded laminated fabric; 194 × 142 × 56](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-taenzer-tuerkisch)† for one of the two. Which one we did not establish | Striped padded limbs, tall white cap, clubs | Order of the stripes |
+| Cymbals (Turkish dancer) | On both plans | Cymbals, dark ring at the hips, coiled cap | Cap details, the back |
+| Ball Dress | Red bodice and balls of many colours on the 1926 plan. The object is presumed destroyed | Rows of balls, red bodice | Colour order of the balls |
+| Spiral | [Velvet, leather, aluminium foil, celluloid; 191.5 × 118.5 × 104.5](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-spirale)†. Probably a rebuild | Transparent spiral skirt with coloured edge, black leotard | The curve of the spiral out of view |
+| Disc Dancers | One blue and orange, one orange and violet on the 1926 plan | Upright disc round the body, helmet, mask | Thickness, how the disc is carried |
+| Wire Figure | [Nickel wire, metal; 205 × 155 × 120](https://www.staatsgalerie.de/de/sammlung-digital/triadische-ballett-drahtfigur)†. Probably a rebuild | Hoops at the waist and head, white egg mask, white buttons | 36 and 23 hoops; how they yield to the arms |
+| Golden Spheres | One is in the [gallery photograph](https://commons.wikimedia.org/wiki/File:Triadisches_Ballett_by_Oskar_Schlemmer_-_Staatsgalerie_-_Stuttgart_-_Germany_2017.jpg) | Golden ball for a trunk, no arms, brim with cords, tall hat | What the legs look like under the cords |
+| The Abstract One | Black, white and red with a metallic disc on the 1926 plan. In the gallery photograph | Split head, half a silver chest, one great white leg, bell with dagger, club | The back |
+
+The bodies underneath, the joint limits each costume imposes, and all surface finishes are inferred.
+
+**Where they come from and what survives.** Schlemmer made them with his brother Carl, called Casca. He describes [padded cloth and stiff papier-mâché](https://www.bauhaus-bookshelf.org/bauhaus-book-4-oskar-schlemmer-theater-at-the-bauhaus-pdf-1926.html) with coloured or metallic coating (documented). [Theater Fuchs](https://theaterfuchs.de/ueber-die-figuren-des-triadischen-balletts/) reports that six costumes stayed with Schlemmer when they were divided in 1923 and that he rebuilt six more. The Burgers' share is reported [destroyed in 1944](https://www.seeingdance.com/the-triadic-ballet-220928/). Seven costumes and two head masks are in Stuttgart. The museum sizes do not say whether stands are included.
+
+## 4. Stage, light and movement
+
+| Element | Mark | Notes |
+| --- | --- | --- |
+| Rows of lemon yellow, rose and black | Documented | Coloured hangings were the only set in 1922, according to Seibt |
+| Corridor, corner with disc, steps, drawn spiral, tiled round floor | Seen | Built for the film. Measured from its perspective: the corridor really does narrow, from 7.3 m at the camera to about 2 m at the end |
+| Stage size and light of 1922 | Not found | Ours follow the film |
+| Floor paths, timing, turns, arms and heads | Seen | Read by eye from still frames of the film, then written as notation. No motion capture or automatic tracing |
+| Which foot steps when | Partly seen | Feet are small or hidden in many shots. Where we could not see them the engine places the steps, which is inference |
+| Depth on the stage | Inferred | One camera, so distance from it is an estimate |
+| Movement of cloth, cords and wire | Invented | Simple swinging that follows the dancer |
+
+What sources say about Schlemmer's movement: a floor geometry of circle, straight line and diagonal (Seibt); path sketches that were ["practically only lines, diagonals and spirals"](https://www.operundtanz.de/archiv/2014/03/hintergrund-triadisches-ballett.shtml) (Colleen Scott, our translation).
+
+**Documents worth requesting**
+
+1. [Deutsches Tanzarchiv Köln, Bestand 115](https://www.deutsches-tanzarchiv.de/archiv/katalog/ihr-suchergebnis/14): Schlemmer's draft of the sequence of music and dances, about 1922.
+2. [Bauhaus-Archiv, production book for Hermann Scherchen](https://www.bauhaus.de/de/sammlung/highlights/214_buehne/379)†, 1927: the nearest thing we found to a source for movement.
+3. [Fürstenberg archive, Donaueschingen](https://haus-fuerstenberg.com/wp-content/uploads/2026/01/FFA_Donaueschingen_Findbuch_Donaueschinger-Musiktage.pdf): 28 leaves on the 1926 performance and 11 photographs.
+4. Staatsgalerie Stuttgart: records of all seven costumes, and which of them are rebuilds.
+
+## 5. Where the reel differs from the film
+
+- Eight of the twelve dances, each as an excerpt of 8 to 23 seconds. Dances 3, 5, 6 and 7 are missing.
+- Thirteen of the nineteen costumes we count in the film (eleven designs, two of them worn by a pair). The six of the missing dances are not built.
+- Skin, cloth and paint are cleaner and more even than on film. There is no grain, fading or lens softness.
+- Faces are masks or simplified faces, not likenesses of the dancers.
+- The Golden Spheres' hats and trousers and the Round Skirt's crossed feet in turns are approximations.
+- Hands are simple. Fingers do not move separately.
+- The sound is a placeholder.
+
+## 6. Music
+
+The film uses a score by Erich Ferstl. It is in copyright and **is not in this project**. The reel plays percussion made by the browser at the tempo we measured. It is labelled "Placeholder beat" and is invented.
+
+| Option | What it means |
+| --- | --- |
+| **The piano programme of 1922** | Closest to the premiere. The pieces ([Theater Fuchs](https://theaterfuchs.de/musik-triadisches-ballett/)): Tarenghi *Sérénade burlesque*; Bossi *Pantomima*, *Caresses*, *Scherzino*; Debussy *Minstrels*; a Haydn finale; a Mozart minuet in E flat and *Alla turca*; a Haydn slow movement; a Paradies toccata; a Galuppi movement; Handel's Passacaille in G minor. All composers died more than 70 years ago (Tarenghi last, in 1938), so the works should be free where the term is life plus 70. Recordings and modern editions are not. Some identifications are uncertain. The dances would need new timing |
+| **Hindemith's music for mechanical organ, 1926** | Historically important. Sources disagree about how much survives. Protected in the EU through 2033 |
+| **License Ferstl's score** | Fits this timing exactly. We found no publisher; ask SWR |
+| **Commission new music** | Free choice. The measured tempos are in the table above |
+
+## 7. Rights
+
+This is not legal advice.
+
+| Material | What we found | Next step |
+| --- | --- | --- |
+| Schlemmer's designs | He died in 1943, so protection in the EU ended with 2013. A German court [relied on this in 2014](https://avantcore.de/verfuegungsantrag-des-erben-von-oskar-schlemmer-abgewiesen) when it refused to stop an exhibition of replicas (LG Dessau-Roßlau, 4 O 792/13) | US status of works first published late: **lawyer** |
+| Choreography of 1922 | Burger lived until 1970. If he counts as co-author, protection could run through 2040 (inferred) | **Lawyer** |
+| **The film and its choreography** | Protected. Our timing, paths and gestures follow it closely, though no picture or sound of it is in this project | **Permission needed before public use.** Ask SWR and Bavaria first, then the heirs of the three choreographers |
+| Bárdy's costume reconstructions | Where they differ from Schlemmer they may have rights of their own (inferred) | **Lawyer**, or rebuild from the museum objects |
+| Photographs | Karl Grill's are possibly protected through 2036 | Do not reproduce without checking |
+| Name | [Trademark listings](https://trademark.justia.com/owners/c-raman-schlemmer-3185848)† exist for "Oskar Schlemmer" and "Bauhausbühne", and [one](https://trademark.justia.com/791/53/das-triadische-79153492.html)† for "Das Triadische Ballett" (games and toys) | Check status before using the title on a product |
+| Estate | C. Raman Schlemmer is [reported](https://www.skwschwarz.de/en/news/vergleich-nachlass-witwe-oskar-schlemmer) as sole successor to Tut Schlemmer | A courtesy letter is advisable, even where no permission is needed |
+
+Nobody has been contacted.
+
+## 8. Decisions to make
+
+1. **Which ballet?** The film, the evening of 1922, or Schlemmer's plan of 1925–26. The order, the music and the freedom to publish all follow from this.
+2. **Whose movement?** Clear the film's choreography, or make new movement from the documented floor paths and the limits of the costumes. The second is freer in law and arguably closer to Schlemmer.
+3. **Which music?** See section 6.
