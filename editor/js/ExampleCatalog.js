@@ -24,7 +24,8 @@ const exampleCatalog = [
 	{ title: 'Capture', children: [
 		{ title: 'Face in one line', file: 'examples/capture/face-line.app.json' },
 		{ title: 'Body in one line', file: 'examples/capture/body-line.app.json' },
-		{ title: 'Hold the camera', file: 'examples/capture/camera-walk.app.json' }
+		{ title: 'Hold the camera', file: 'examples/capture/camera-walk.app.json' },
+		{ title: 'A film performs', file: 'examples/capture/film-figure.app.json' }
 	] },
 	{ title: 'Music', children: [
 		{ title: 'First song', file: 'examples/music/first-song.app.json', play: true },

@@ -188,7 +188,20 @@ session.record( 10 ); // seconds
 
 `BodyCapture` does the same for a humanoid armature, with `settings: { rig: rig.uuid }`. It follows `vision.pose.world`, copies the directions of the limbs onto the bones, and keeps the lower foot on the floor. When only the upper body is in view, the figure stands still and its chest, arms and head follow. The armature has to face +Z at rest, with bones that `humanoidParts` recognises. Its takes are bone keys.
 
-`FigureCapture` adds the head, hands, fingers and face to `BodyCapture`, with `settings: { rig: rig.uuid, face: mesh.uuid }`. It uses the `holistic` tracker. The palm's turn comes from the knuckles in `vision.leftHand.world` and `vision.rightHand.world`, and the forearm takes half of its roll. The mesh needs morph targets named like the tracker's face shapes, such as `jawOpen`. `calibrate()` takes the performer's resting face as neutral. Fingers need three or more joints each, with the first at the knuckle. Its takes are bone and morph keys.
+`FigureCapture` adds the head, hands, fingers and face to `BodyCapture`, with `settings: { rig: rig.uuid, face: mesh.uuid }`. It uses the `holistic` tracker. The palm's turn comes from the knuckles in `vision.leftHand.world` and `vision.rightHand.world`, and the forearm takes half of its roll. The mesh needs morph targets named like the tracker's face shapes, such as `jawOpen`. `calibrate()` takes the performer's resting face as neutral. Fingers need three or more joints each, with the first at the knuckle. Its takes are bone and morph keys. For a face that is drawn, give it `settings.head` instead of or beside `face`: an object on the armature's head with landmarks like those of `FaceCapture`.
+
+A face, body or figure can also follow recorded film. Add `films` to the scene's capture settings:
+
+```js
+scene.userData.capture = { mode: 'figure', rig: rig.uuid, head: head.uuid, films: {
+	list: [ { title: 'Sandow (1894)', url: 'https://…/01.webm', credit: '…', page: 'https://…', in: 0, out: 5.5 } ], // in and out are optional, in seconds
+	catalog: 'https://languel.github.io/mediatheque/catalog.json', // optional: more films to choose from
+	catalogTitle: 'More from the Mediathèque',
+	autoplay: true // false waits for the button
+} };
+```
+
+The host of a film has to allow other sites to read it (CORS). The controls publish the playing `<video>` as `capture.video`, so a script can show it, and a take keeps its film as `clip.film`. When you drive `BodyCapture` or `FigureCapture` yourself, set `driver.film = true` and `driver.mirror = false`, and call `driver.reset()` for each new film instead of `calibrate()`.
 
 `CameraCapture` moves a perspective camera, `settings: { camera: camera.uuid, speed }`, with the tilt of a phone, the performer's head in a webcam, or a pointer and keys: set `steer` to `'tilt'`, `'head'` or `'hand'`. For `'head'` it reads `vision.face.landmarks`. Call its `open( container )` from a tap, because iPhones ask for permission then. `MotionSensors` (`engine/streams/MotionSensors.js`) also publishes `device.alpha`, `device.beta`, `device.gamma` and `device.rotation` as stream topics.
 

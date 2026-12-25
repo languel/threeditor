@@ -18,6 +18,8 @@ const lens = /** @type {import('three').PerspectiveCamera} */ ( camera );
 const V = THREE.Vector3;
 const mark = Object.fromEntries( face.children.map( child => [ child.name, child.position ] ) );
 const INK = new THREE.Color( 0x1d1714 );
+const ALONE = true; // the face is the whole picture; false where it is the head of a figure
+const SIZE = face.getWorldScale( new V() ).x; // lines keep their weight on a head of any size
 const MAX = 5200; // points in all the strokes of one frame
 const STEPS = 9; // points between two places the line passes through
 const ECHOES = 3;
@@ -136,6 +138,7 @@ function travel( seed ) {
 	go( - .62, 1.18 + stray( 11 ), 0, 1.5, 0 );
 	go( - .98 + stray( 12 ), .55, - .05, 1.1, 0 );
 	go( - .86 + stray( 13 ), - .15, - .1, .7, 0 );
+	if ( ! ALONE ) return route;
 	go( - .5, - .95 + stray( 14 ) * .5, - .15, 1.1, .1 );
 	go( - .56, - 1.4, - .15, 1.2, .1 );
 	go( - 1.15 + stray( 15 ), - 1.62, - .15, .8, 0 );
@@ -152,7 +155,7 @@ function draw( seed, boil ) {
 	const { tension, open } = mood, nerves = params.nerves;
 	const strain = tension * nerves;
 	const bend = .5 * ( 1 - .85 * clamp( strain * 1.3 ) ); // round turns become corners
-	const base = .0075 + .017 * params.weight;
+	const base = ( .0075 + .017 * params.weight ) * SIZE;
 	let along = 0;
 	for ( let i = 0; i < count - 1; i ++ ) {
 
@@ -221,13 +224,13 @@ function brush( swipe, n, delta, seed ) {
 	swipe.wet ||= goal.map( goal => goal.clone() );
 	let speed = 0;
 	swipe.wet.forEach( ( wet, i ) => { speed += wet.distanceTo( goal[ i ] ); wet.lerp( goal[ i ], near ); } );
-	const curve = new THREE.CatmullRomCurve3( swipe.wet, false, 'centripetal' ), stroke = [], smear = clamp( speed * 1.2 );
+	const curve = new THREE.CatmullRomCurve3( swipe.wet, false, 'centripetal' ), stroke = [], smear = clamp( speed / SIZE * 1.2 );
 	for ( let i = 0; i <= 22; i ++ ) {
 
 		const t = i / 22;
 		curve.getPoint( t, point );
-		point.y += wave( t * 3, seed + n ) * .05 * params.looseness;
-		stroke.push( point.x, point.y, point.z, swipe.width * ( .6 + .4 * Math.sin( Math.PI * clamp( t * 1.15 ) ) ) * ( .5 + .5 * params.looseness + smear * .4 ) * ( .8 + .25 * wave( t * 2, seed + n + 4 ) ), 1 - t * t * .5 );
+		point.y += wave( t * 3, seed + n ) * .05 * params.looseness * SIZE;
+		stroke.push( point.x, point.y, point.z, SIZE * swipe.width * ( .6 + .4 * Math.sin( Math.PI * clamp( t * 1.15 ) ) ) * ( .5 + .5 * params.looseness + smear * .4 ) * ( .8 + .25 * wave( t * 2, seed + n + 4 ) ), 1 - t * t * .5 );
 
 	}
 	lay( stroke, swipe.color, params.paint * .82, clamp( swipe.dry + smear * .3 ), n * 9 + seed );
@@ -270,7 +273,7 @@ function update( event ) {
 	show();
 
 	// Keep the whole head in view on any screen, a little above the controls.
-	if ( lens.isPerspectiveCamera ) {
+	if ( ALONE && lens.isPerspectiveCamera ) {
 
 		const half = Math.tan( lens.fov * Math.PI / 360 );
 		camera.position.set( - .08, - .42, Math.max( 2.1 / half, 1.3 / ( half * lens.aspect ) ) );

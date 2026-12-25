@@ -96,9 +96,9 @@ export class FaceCapture {
 
 	}
 
-	update( delta ) {
+	/** Move the landmarks on the head, without the head's own movement. */
+	follow( delta ) {
 
-		if ( ! this.ready ) return; // hold the last expression while the face is out of view
 		this.read();
 		const { rest, frame, turn, place } = this;
 		const near = 1 - Math.exp( - delta / .035 ); // evens out tracking slower than the screen
@@ -110,6 +110,14 @@ export class FaceCapture {
 			object.position.lerp( place.multiplyScalar( rest.scale ).applyQuaternion( rest.rotation ).add( rest.origin ), near );
 
 		}
+		return near;
+
+	}
+
+	update( delta ) {
+
+		if ( ! this.ready ) return; // hold the last expression while the face is out of view
+		const near = this.follow( delta ), { rest, frame, turn } = this;
 		turn.copy( this.center ).multiply( frame.rotation ).multiply( axisQuaternion.copy( rest.rotation ).invert() );
 		if ( this.mirror ) turn.set( turn.x, - turn.y, - turn.z, turn.w );
 		this.head.quaternion.slerp( turn.multiply( this.restTurn ), near );
