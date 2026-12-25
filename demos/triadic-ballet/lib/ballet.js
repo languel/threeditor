@@ -49,6 +49,15 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 
 	};
 
+	// How high the floor is under a dancer's clip: that of the set which stands there when it begins.
+	const groundOf = ( clips, { start } ) => {
+
+		const on = clips.find( clip => start >= clip.start - 1e-3 && start < clip.start + clip.duration - 1e-3 && clip.tracks?.some( ( { target } ) => target.object === group.uuid && target.property === 'triadic.set' ) );
+		const keys = on?.tracks.find( ( { target } ) => target.property === 'triadic.set' ).keys, set = SETS[ keys && valueAt( keys, start - on.start + 1e-3 ) ];
+		return ( x, z ) => set?.ground?.( x, z ) ?? 0;
+
+	};
+
 	// Reads the timeline again when it has been edited.
 	function read() {
 
@@ -61,9 +70,10 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 		for ( const clip of doc.clips ?? [] ) for ( const uuid of new Set( ( clip.tracks ?? [] ).map( track => track.target.object ) ) ) {
 
 			if ( ! objects[ uuid ] || clip.mute ) continue;
-			const made = performer( objects[ uuid ] ), score = clipScore( clip, objects[ uuid ] );
+			const made = performer( objects[ uuid ] ), score = clipScore( clip, objects[ uuid ] ), ground = groundOf( doc.clips, clip );
+			made.figure.ground = ground;
 			made.figure.perform( score );
-			parts.push( { ...made, score, steps: made.figure.steps } );
+			parts.push( { ...made, score, ground, steps: made.figure.steps, heights: made.figure.heights } );
 
 		}
 		sections = ( doc.clips ?? [] ).flatMap( clip => {
@@ -110,11 +120,13 @@ export function createBallet( { scene, group, renderer = null, shadow } ) {
 		for ( const { figure } of performers.values() ) figure.visible = false;
 		for ( const part of parts ) {
 
-			const { figure, costume, score, steps, object } = part;
+			const { figure, costume, score, steps, heights, ground, object } = part;
 			if ( now < score.start || now >= score.end || ! object.visible ) continue;
 			figure.visible = true;
 			figure.score = score;
 			figure.steps = steps;
+			figure.heights = heights;
+			figure.ground = ground;
 			costume.update( time, figure.pose( time ) );
 
 		}

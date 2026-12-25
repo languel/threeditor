@@ -164,9 +164,9 @@ export class Figure extends Object3D {
 		for ( let time = score.start; time < score.end; ) {
 
 			// At a cut the dancer simply stands somewhere else.
-			if ( cuts.length && cuts[ 0 ] <= time + Math.min( .5, score.sample( time ).step ) ) {
+			if ( cuts.length && cuts[ 0 ].arrives <= time + Math.min( .5, score.sample( time ).step ) ) {
 
-				time = cuts.shift();
+				time = cuts.shift().arrives;
 				for ( const one of [ 'L', 'R' ] ) plan[ one ].push( { from: time - 1e-4, to: time, ...foot( score.sample( time + .003 ), one ) } );
 
 			}
@@ -175,7 +175,7 @@ export class Figure extends Object3D {
 			// Feet that stay rooted while the body turns above them.
 			if ( step > 3 ) { time += .1; continue; }
 			// No step looks beyond a cut.
-			const then = score.sample( Math.min( score.end, ( cuts[ 0 ] ?? Infinity ) - 6e-3, time + step * ( 1.5 + now.reach ) ) ), wanted = this.keepApart( side, foot( then, side ), plan[ side === 'L' ? 'R' : 'L' ].at( - 1 ), then.turn ), stands = plan[ side ].at( - 1 );
+			const then = score.sample( Math.min( score.end, ( cuts[ 0 ]?.leaves ?? Infinity ) - 3e-3, time + step * ( 1.5 + now.reach ) ) ), wanted = this.keepApart( side, foot( then, side ), plan[ side === 'L' ? 'R' : 'L' ].at( - 1 ), then.turn ), stands = plan[ side ].at( - 1 );
 			const free = score.sample( time + step / 2 )[ side + 'free' ] > .02;
 			const moved = Math.hypot( wanted.x - stands.x, wanted.z - stands.z ), turned = Math.abs( wanted.yaw - stands.yaw );
 			if ( free || moved > .012 || turned > 5 ) {
@@ -217,9 +217,11 @@ export class Figure extends Object3D {
 			if ( far( t, t + .05 ) < .2 ) continue;
 			let a = t, b = t + .05;
 			while ( b - a > 1e-4 ) { const m = ( a + b ) / 2; if ( far( a, m ) > far( m, b ) ) b = m; else a = m; }
-			// Where it has arrived.
+			// The last moment in the old place and the first in the new one.
 			while ( far( b, b + .003 ) > .01 ) b += 1e-4;
-			out.push( b );
+			while ( far( a - .003, a ) > .01 ) a -= 1e-4;
+			if ( out.length && out.at( - 1 ).arrives >= a ) out.pop();
+			out.push( { leaves: a, arrives: b } );
 
 		}
 		return out;
@@ -252,7 +254,7 @@ export class Figure extends Object3D {
 
 		}
 		out.push = t < 1 ? Math.sin( Math.PI * Math.min( 1, t * 1.6 ) ) * clamp( far * 2.2 ) : 0; // the heel leaves first
-		out.floor = this.ground( from.x, from.z ) + ( this.ground( to.x, to.z ) - this.ground( from.x, from.z ) ) * smooth( clamp( t * 1.4 ) );
+		out.floor = this.ground( from.x, from.z ) + ( this.ground( to.x, to.z ) - this.ground( from.x, from.z ) ) * smooth( clamp( ( this.ground( to.x, to.z ) < this.ground( from.x, from.z ) ? t - .35 : t ) * 1.5 ) );
 		return out;
 
 	}

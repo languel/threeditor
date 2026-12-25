@@ -36,13 +36,14 @@ function skewed( corners, colours ) {
 
 // Floor, a wide curve and wall in one sheet of cloth, coloured from the floor up.
 // right: other colours for its right side. gain: how much brighter than paint, for a cloth with light of its own.
-function seamless( g, colours, { y: floor = 0, back = - 4.2, front = 9, wide = 1, round = 3, right = colours, gain = 1, pure = false } = {} ) {
+function seamless( g, colours, { y: floor = 0, back = - 4.2, front = 9, wide = 1, round = 3, right = colours, gain = 1, pure = false, dip = 0 } = {} ) {
 
-	const outline = [ [ front, 0 ], [ back, 0 ] ];
+	// dip: the floor lies lower in front and rises unseen to its height at the back.
+	const outline = dip ? [ [ front, - dip ], [ 0, - dip ], [ - 3.6, - .004 ], [ back, 0 ] ] : [ [ front, 0 ], [ back, 0 ] ];
 	for ( let i = 1; i <= 16; i ++ ) { const a = i / 16 * Math.PI / 2; outline.push( [ back - Math.sin( a ) * round, round - Math.cos( a ) * round ] ); }
 	outline.push( [ back - round, 11 ] );
 	const position = [], colour = [], index = [], ink = new Color(), places = [ - 14, - 5, - 3, - 1, 1, 3, 5, 14 ].map( x => x * wide ), n = places.length;
-	const at = ( [ low, mid, high ], y ) => y === 0 ? new Color( low ) : new Color( mid ).lerp( new Color( high ), Math.min( 1, y / 5 ) );
+	const at = ( [ low, mid, high ], y ) => y <= 0 ? new Color( low ) : new Color( mid ).lerp( new Color( high ), Math.min( 1, y / 5 ) );
 	outline.forEach( ( [ z, y ], i ) => places.forEach( ( x, k ) => {
 
 		ink.copy( at( colours, y ) ).lerp( at( right, y ), Math.min( 1, Math.max( 0, x / 10 + .5 ) ) );
@@ -70,6 +71,9 @@ function seamless( g, colours, { y: floor = 0, back = - 4.2, front = 9, wide = 1
 
 }
 
+// The space of Rose 3: floor, wall behind the dancers, and high up.
+const ROSE = [ '#ee9d95', '#f79aa2', '#f9aecb' ];
+
 // The even light of the seamless yellow and pink spaces.
 const YELLOW = {
 	key: { at: [ - 2.6, 7, 6 ], to: [ 0, .5, - .4 ], power: 150, angle: .7, colour: '#fffaf0', soft: 8 },
@@ -89,6 +93,14 @@ const PINK = {
 	fill: { at: [ 4, 4.8, 9.5 ], to: [ 0, 1, - 1 ], power: 130, angle: .85, colour: '#f6f4ff', soft: 8 },
 	rim: { at: [ 2.5, 6.5, - 3.4 ], to: [ 0, .8, .8 ], power: 40, angle: .55, colour: '#ffe6f2', soft: 8 },
 	hemisphere: [ '#f8f6ff', '#e8a8c0', .6 ], environment: .36
+};
+
+// Rose 2 is danced from the back wall to close before the camera.
+const PINK_LONG = {
+	key: { at: [ - 6, 17, 17 ], to: [ 0, .5, 2 ], power: 780, angle: .62, colour: '#fffaf4', soft: 5 },
+	fill: { at: [ 8, 9, 20 ], to: [ 0, 1, 2 ], power: 520, angle: .62, colour: '#f8fbf4', soft: 6 },
+	rim: { at: [ 3, 9, - 6 ], to: [ 0, .8, 2 ], power: 90, angle: .75, colour: '#ffeaf2', soft: 6 },
+	hemisphere: [ '#fbfff6', '#e8b4c4', 1 ], environment: .5
 };
 
 // The cage: at says where the middle of its open front stands on the floor. long: a deep floor, with the light farther off, for a dancer who goes away.
@@ -198,19 +210,27 @@ export const SETS = {
 	// Rose 2: white cords from above, steps at the left, a ramp at the right, all edged in white.
 	cords: {
 		sky: [ '#ffb0d0', '#e87fa6' ],
-		measure: { cords: 11, wide: 1.24, block: .34, steps: 3, front: - .42, deep: 1.1, left: - 1.36, right: 1.46 },
-		build( g, { cords, wide, block, steps, front, deep, left, right } ) {
+		measure: { cords: 11, wide: 1.48, hung: - 2.72, block: .428, steps: 3, tread: .383, front: .03, deep: 1.24, left: - 1.434, right: 1.434, slope: .156 },
+		// How high the floor is where a foot stands.
+		ground( x, z ) {
+
+			const { block, steps, tread, front, deep, left, right, slope } = this.measure;
+			if ( z > front || z < front - deep ) return 0;
+			return x > right ? ( x - right ) * slope : x < left ? block / steps * Math.min( steps, Math.ceil( ( left - x ) / tread ) ) : 0;
+
+		},
+		build( g, { cords, wide, hung, block, steps, tread, front, deep, left, right, slope } ) {
 
 			seamless( g, [ '#cc6c96', '#ec6cac', '#f684cc' ], { back: - 3.4, right: [ '#cf7088', '#f0708a', '#f7809f' ], gain: 2.15 } );
 			const white = wall( '#fbf3ea', { emissive: '#fbf3ea', emissiveIntensity: .18 } ), red = wall( '#ea5a80' ), top = wall( '#ff86ac' );
 			const thread = ( points, r = .012 ) => { for ( let i = 1; i < points.length; i ++ ) { const from = new Vector3( ...points[ i - 1 ] ), to = new Vector3( ...points[ i ] ), one = put( g, new Mesh( new CylinderGeometry( r, r, from.distanceTo( to ) + r, 8 ), white ) ); one.position.lerpVectors( from, to, .5 ); one.quaternion.setFromUnitVectors( new Vector3( 0, 1, 0 ), to.sub( from ).normalize() ); } };
 			// They hang in a zigzag, and a line on the floor follows it.
-			const feet = Array.from( { length: cords }, ( _, i ) => [ - wide / 2 + wide * i / ( cords - 1 ), .012, front - ( i % 2 ? .42 : .1 ) ] );
-			for ( const [ x, y, z ] of feet ) thread( [ [ x, y, z ], [ x, 7, z ] ], .0125 );
+			const feet = Array.from( { length: cords }, ( _, i ) => [ - wide / 2 + wide * i / ( cords - 1 ), .012, hung - ( i % 2 ? .2 : 0 ) ] );
+			for ( const [ x, y, z ] of feet ) thread( [ [ x, y, z ], [ x, 7, z ] ], .019 );
 			thread( feet, .006 );
 			const slab = ( points, material ) => { const shape = new BufferGeometry(); shape.setAttribute( 'position', new BufferAttribute( new Float32Array( points.flat() ), 3 ) ); shape.setIndex( points.length === 4 ? [ 0, 1, 2, 0, 2, 3 ] : [ 0, 1, 2 ] ); shape.computeVertexNormals(); put( g, new Mesh( shape, material ) ).castShadow = true; };
 			// The block and its steps down to the floor.
-			const far = - 7, tread = .19, back = front - deep;
+			const far = - 7, back = front - deep;
 			for ( let i = 0; i < steps; i ++ ) {
 
 				const h = block * ( 1 - i / steps ), x1 = left - tread * ( steps - 1 - i ), x0 = i ? x1 - tread : far;
@@ -222,14 +242,14 @@ export const SETS = {
 			}
 			thread( [ [ far, .008, front ], [ left, .008, front ] ], .006 );
 			// The ramp rises out of the picture.
-			const end = 7, high = ( end - right ) * .148;
+			const end = 7, high = ( end - right ) * slope;
 			slab( [ [ right, 0, front ], [ end, 0, front ], [ end, high, front ] ], red );
 			slab( [ [ right, 0, front ], [ end, high, front ], [ end, high, back ], [ right, 0, back ] ], top );
 			thread( [ [ right, .006, front ], [ end, high, front ] ] );
 			thread( [ [ right, .008, front ], [ end, .008, front ] ], .006 );
 
 		},
-		light: PINK
+		light: PINK_LONG
 	},
 
 	// Rose 3: a seamless rose space and three low steps along its front.
@@ -239,10 +259,10 @@ export const SETS = {
 		build( g, { width, front, step, tread } ) {
 
 			// The dancers stand on the top step, so the floor round the steps lies lower.
-			seamless( g, [ '#e79a96', '#f2a0ae', '#f6b4cd' ], { y: - step * 3 } );
+			seamless( g, ROSE, { dip: step * 3 } );
 			for ( let i = 0; i < 3; i ++ ) {
 
-				const deep = 5.9 + i * tread, across = width + i * .42, tread_ = put( g, new Mesh( new BoxGeometry( across, step, deep ), [ 0, 0, '#ecaaa6', 0, '#dd6c6a', 0 ].map( c => wall( c || '#df6d6b' ) ) ), 0, - step * ( i + .5 ), front - 5.9 / 2 + i * tread / 2 );
+				const deep = 5.9 + i * tread, across = width + i * .42, tread_ = put( g, new Mesh( new BoxGeometry( across, step, deep ), [ 0, 0, i ? '#ecaaa6' : ROSE[ 0 ], 0, '#dd6c6a', 0 ].map( c => wall( c || '#df6d6b' ) ) ), 0, - step * ( i + .5 ), front - 5.9 / 2 + i * tread / 2 );
 				tread_.castShadow = true;
 
 			}
@@ -362,6 +382,9 @@ export const SETS = {
 	}
 
 };
+// His near view shows the ramp and nothing else.
+SETS.pink = { ...SETS.rose, build: g => seamless( g, ROSE ) }; // the same space without the steps
+SETS.ramp = { ...SETS.cords, measure: { ...SETS.cords.measure, cords: 0 } };
 
 // Its walls meet at a right angle. The ceiling comes down towards the corner, by rises along the walls and by ridge in
 // the middle, metres to a metre: beside the disc the film shows it lower than the disc is high.

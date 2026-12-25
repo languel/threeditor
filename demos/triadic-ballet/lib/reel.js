@@ -14,6 +14,8 @@ import { YELLOW_3 } from './dances/yellow-3.js';
 import { YELLOW_4 } from './dances/yellow-4.js';
 import { YELLOW_5 } from './dances/yellow-5.js';
 import { ROSE_1 } from './dances/rose-1.js';
+import { ROSE_2 } from './dances/rose-2.js';
+import { ROSE_3 } from './dances/rose-3.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -35,64 +37,9 @@ export const REEL = [
 
 	excerpt( ROSE_1, [ 620.6, 629.4 ] ),
 
-	{
-		id: 'rose-2', title: 'Rose 2 · Dancer in Green and Man in Green', set: 'cords', film: [ 705.4, 714.2 ],
-		camera: [ { t: 705.4, from: [ 0, 1.3, 11.3 ], to: [ 0, 1.23, 0 ], fov: FOV } ],
-		parts: {
-			gruener: [
-				[ 705.4, { x: - .79, z: 0, turn: 84, stance: .064, turnout: 12, step: .3, lift: .03, arms: { ur: 24, us: 14, fr: 66, fs: 72, hr: 76, hs: 80, palm: 0 } } ],
-				// He bows a little, she deeply, with a foot before her: the whole fan tips up.
-				[ 707.05, 708.2, { bend: 9, nod: 4 } ],
-				[ 708.2, 709.2, { bend: 15, nod: 7 } ],
-				[ 709.6, 710.7, { bend: 0, nod: 0 } ],
-				[ 713.2, 713.8, { turn: 0, turnout: 30, R: { ur: 26, us: 10, fr: 60, fs: 60, hr: 70, hs: 70 }, L: { ur: 26, us: 0, fr: 40, fs: 20, hr: 44, hs: 30 } } ]
-			],
-			faecher: [
-				[ 705.4, { turn: - 84, stance: .045, turnout: 14, step: .42, lift: .04, arms: { ur: 34, us: 34, fr: 62, fs: 76, hr: 92, hs: 82, palm: 0 } } ],
-				{ path: [ [ 705.4, 1.27, .02 ], [ 706.15, 1.02, .02 ], [ 706.65, .8, .02 ], [ 707.05, .77, .02 ], [ 714.2, .77, .02 ] ] },
-				[ 707.15, 707.5, { Rfree: 1, Rtr: 17, Rts: 84, Rkr: 17, Rpoint: 34 } ],
-				[ 707.1, 708.45, { bend: 26, nod: - 8 } ],
-				[ 709.4, 710.6, { bend: 0, nod: 0 } ],
-				[ 710.6, 711, { Rfree: 0 } ],
-				[ 713.2, 713.85, { turn: 0, turnout: 30, arms: { ur: 40, us: 22, fr: 60, fs: 36, hr: 86, hs: 38 } } ],
-				[ 713.86, 714.15, { Lfree: 1, Ltr: 16, Lts: 26, Lkr: 14, Lpoint: 50 } ]
-			]
-		}
-	},
+	excerpt( ROSE_2, [ 705.4, 714.2 ] ),
 
-	{
-		id: 'rose-3', title: 'Rose 3 · Clubs, Ball Dress and Cymbals', set: 'rose', film: [ 956, 969.4 ],
-		camera: [ { t: 956, from: [ 0, 1.25, 9.4 ], to: [ 0, 1.45, 0 ], fov: FOV } ],
-		parts: {
-			keulen: [
-				[ 956, { x: - 2.05, z: 0, turn: 84, stance: .065, turnout: 12, step: .5, lift: .07, arms: { ur: 30, us: 52, fr: 84, fs: 96, hr: 88, hs: 90, palm: 80 } } ],
-				...[ 956.4, 957.4, 958.4, 959.4, 960.4, 961.4, 962.4 ].flatMap( ( t, i ) => [
-					[ t, t + .4, { L: { fr: i % 2 ? 62 : 104, hr: i % 2 ? 70 : 118 }, R: { fr: i % 2 ? 100 : 60, hr: i % 2 ? 112 : 70 }, bend: i % 2 ? 0 : 5 } ]
-				] ),
-				...frontPhrase( 1 )
-			],
-			becken: [
-				[ 956, { x: 1.62, z: .1, turn: - 84, stance: .065, turnout: 12, step: .5, lift: .07, bend: 9, ...HOLD_CYMBALS, Lfree: 1, Ltr: 34, Lts: - 90, Lkr: 40, Lpoint: 34 } ],
-				// He rocks: over the front foot with the other leg behind him, then back, and the plates meet.
-				...rock( 956, [ 956.3, 956.9 ], [ 958.45, 958.95 ] ),
-				...rock( 960, [ 960.2, 960.75 ], [ 962.45, 962.9 ] ),
-				[ 963.35, 963.75, { Lfree: 0, bend: 0 } ],
-				...frontPhrase( - 1 )
-			],
-			kugelkleid: [
-				[ 956, { x: 0, z: - .92, turn: 0, stance: .05, turnout: 30, step: .5, lift: .03, arms: { ur: 40, us: - 14, fr: 32, fs: 20, hr: 60, hs: 30 } } ],
-				// Small swings to one side and the other, the free foot touching the floor.
-				...Array.from( { length: 17 }, ( _, i ) => 956 + i ).flatMap( ( t, i ) => {
-
-					const s = i % 2 ? 'L' : 'R', o = i % 2 ? 'R' : 'L';
-					return [ [ t + .05, t + .45, { [ s + 'free' ]: 1, [ s + 'tr' ]: 20, [ s + 'ts' ]: 28, [ s + 'kr' ]: 15, [ s + 'point' ]: 44, [ o + 'free' ]: 0, turn: i % 2 ? 13 : - 13, lean: i % 2 ? - 3 : 3, tilt: i % 2 ? 5 : - 5 } ],
-						[ t + .55, t + .95, { [ s + 'free' ]: 0, turn: 0, lean: 0, tilt: 0 } ] ];
-
-				} ),
-				[ 963.4, 964, { arms: { ur: 40, us: 4, fr: 54, fs: 6, hr: 80, hs: 8 } } ]
-			]
-		}
-	},
+	excerpt( ROSE_3, [ 956, 969.4 ] ),
 
 	{ id: 'black', title: 'Black', card: [ 'Black' ], colours: [ '#0b0a0c', '#f1ece0' ], length: 1.8 },
 
@@ -222,37 +169,3 @@ export const REEL = [
 		'Study for a reconstruction · sound: placeholder', 'Figures and stage: threeditor' ] }
 
 ];
-
-// Rose 3, from 963: both men turn to us and open their arms; then step to one side and the other, a foot thrown up behind.
-// s is 1 for the clubs (at our left) and - 1 for the cymbals.
-function frontPhrase( s ) {
-
-	const open = { ur: 58, us: 4, fr: 72, fs: 14, hr: 86, hs: 16, palm: s > 0 ? 60 : 78 }, near = { ur: 44, us: 20, fr: 78, fs: 40, hr: 88, hs: 40 }, far = { ur: 50, us: - 8, fr: 60, fs: 0, hr: 72, hs: 4 };
-	const phrase = ( t, dir ) => { // a step across, the free shin up behind, and back to the front
-
-		const free = dir > 0 ? 'R' : 'L', lead = dir > 0 ? 'L' : 'R';
-		return [
-			[ t, t + .5, { turn: dir * 30, [ lead ]: far, [ free ]: near } ],
-			[ t + .6, t + 1.05, { [ free + 'free' ]: 1, [ free + 'tr' ]: 8, [ free + 'ts' ]: - 90, [ free + 'kr' ]: 78, [ free + 'point' ]: 34, plie: .1 } ],
-			[ t + 1.15, t + 1.55, { [ free + 'free' ]: 0, plie: 0 } ],
-			[ t + 1.7, t + 2.15, { turn: 0, arms: open } ]
-		];
-
-	};
-	const x = s > 0 ? - 2.05 : 1.62;
-	return [
-		[ 963.5, 964.05, { turn: 0, arms: open, bend: 0 } ],
-		{ path: [ [ 963.5, x, s > 0 ? 0 : .1 ], [ 965.2, x, .05 ], [ 966, x - .16, .05 ], [ 967.4, x - .16, .05 ], [ 969.4, x - .1, .05 ], [ 970.2, x + .12, .05 ], [ 971.4, x + .12, .05 ], [ 973.2, x + .04, .05 ] ] },
-		...phrase( 965.4, - 1 ), ...phrase( 969.4, 1 ),
-		[ 971.9, 972.6, { arms: { ur: 48, us: 20, fr: 104, fs: 30, hr: 128, hs: 30, palm: s > 0 ? 60 : 78 } } ]
-	];
-
-}
-function rock( start, back, forth ) {
-
-	return [
-		[ ...back, { Lfree: 0, bend: - 5, plie: .06, ...CLASH } ],
-		[ ...forth, { Lfree: 1, Ltr: 34, Lts: - 90, Lkr: 40, Lpoint: 34, bend: 9, plie: 0, ...HOLD_CYMBALS } ]
-	];
-
-}

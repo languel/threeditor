@@ -18,7 +18,7 @@ const named = ( object, name ) => { object.uuid = uuid(); object.name = name; re
 
 // Who dances: the two disk dancers and the two golden spheres are one costume each, with other measurements.
 const PERFORMERS = {
-	rundrock: {}, taucher: {}, taucherNear: { costume: 'taucher', name: 'Diver, close view', measure: { far: .77, face: 1.06, near: 1 } }, zylinder: {}, kugelrock: {}, kugelhaende: {}, harlekin: {}, faltenrock: {}, faecher: {}, gruener: {}, keulen: {}, kugelkleid: {}, becken: {}, spirale: {},
+	rundrock: {}, taucher: {}, taucherNear: { costume: 'taucher', name: 'Diver, close view', measure: { far: .77, face: 1.06, near: 1 } }, zylinder: {}, kugelrock: {}, kugelhaende: {}, harlekin: {}, faltenrock: {}, faecher: {}, gruener: {}, keulen: {}, kugelkleid: {}, becken: {}, beckenFree: { costume: 'becken', name: 'Dancer without cymbals', measure: { held: false } }, keulenFree: { costume: 'keulen', name: 'Dancer without clubs', measure: { held: false } }, spirale: {},
 	scheibe1: { costume: 'scheibe', name: 'Disk Dancer 1' }, scheibe2: { costume: 'scheibe', name: 'Disk Dancer 2', measure: { front: '#e8b91f', back: '#4f7fd0' } },
 	drahtfigur: {}, goldkugel1: { costume: 'goldkugel', name: 'Golden Sphere 1' }, goldkugel2: { costume: 'goldkugel', name: 'Golden Sphere 2' }, abstrakter: {}
 };
