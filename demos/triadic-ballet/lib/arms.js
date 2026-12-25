@@ -18,8 +18,8 @@ export const ahead = raise => swung( raise, 1 ), behind = raise => swung( raise,
 export const HOLD_CYMBALS = { L: { ur: 38, us: 58, fr: 88, fs: 104, hr: 84, hs: 92, palm: 90 }, R: { ur: 34, us: 50, fr: 70, fs: 92, hr: 66, hs: 90, palm: 90 } };
 export const CLASH = { L: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 }, R: { ur: 42, us: 66, fr: 86, fs: 116, hr: 84, hs: 92, palm: 90 } };
 
-// Yellow 3: both hands low and flat; or, in profile, the near forearm level and the other one up.
-export const FLAT = { ur: 14, us: 6, fr: 36, fs: 8, hr: 78, hs: 6, palm: 0 }, LEVEL = { ur: 13, us: 20, fr: 82, fs: 80, hr: 88, hs: 84, palm: 0 }, OFFERED = { ur: 16, us: 40, fr: 112, fs: 80, hr: 132, hs: 84, palm: 0 };
+// Yellow 3: both forearms out ahead and to the sides, hands flat; or, in profile, the near forearm level and the other one up.
+export const FLAT = { ur: 5, us: 8, fr: 63, fs: 66, hr: 84, hs: 54, palm: 0 }, LEVEL = { ur: 13, us: 20, fr: 82, fs: 80, hr: 88, hs: 84, palm: 0 }, OFFERED = { ur: 16, us: 40, fr: 112, fs: 80, hr: 132, hs: 84, palm: 0 };
 // Yellow 5: elbows out, forearms up; or an arm let down to the side.
 export const HELD = { ur: 44, us: 8, fr: 156, fs: 2, hr: 164, hs: 0, palm: 0 }, SPREAD = { ur: 46, us: 4, fr: 82, fs: 6, hr: 92, hs: 4, palm: 0 }, ELBOWS = { ur: 26, us: - 14, fr: 116, fs: 56, hr: 128, hs: 58, palm: 0 };
 // Rose 1: to the side; over the head; and round before the waist.

@@ -6463,11 +6463,101 @@
 										{
 											"time": 0,
 											"value": [
-												-0.73,
+												-0.791,
 												0,
-												0
+												1.562
 											],
-											"interpolation": "sine"
+											"interpolation": "bezier"
+										},
+										{
+											"time": 0.1,
+											"value": [
+												-0.791,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 0.7,
+											"value": [
+												-0.875,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.94,
+											"value": [
+												-0.875,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 2.5,
+											"value": [
+												-0.791,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.9,
+											"value": [
+												-0.791,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.46,
+											"value": [
+												-0.875,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.9,
+											"value": [
+												-0.875,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.46,
+											"value": [
+												-0.791,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.4,
+											"value": [
+												-0.791,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -6558,6 +6648,15 @@
 												0
 											],
 											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "cubic"
 										}
 									]
 								},
@@ -6570,61 +6669,52 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.07,
-											"interpolation": "sine"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.turnout"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 26,
+											"value": 0.11,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.14,
-											"value": 26,
+											"value": 0.11,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 0.7,
-											"value": 14,
+											"value": 0.05,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 14,
+											"value": 0.05,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 2.5,
-											"value": 26,
+											"value": 0.11,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.9,
-											"value": 26,
+											"value": 0.11,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 4.46,
-											"value": 14,
+											"value": 0.05,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.9,
-											"value": 14,
+											"value": 0.05,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.46,
-											"value": 26,
+											"value": 0.11,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 0.11,
 											"interpolation": "cubic"
 										}
 									]
@@ -6638,7 +6728,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.26,
+											"value": 0.3,
+											"interpolation": "sine"
+										},
+										{
+											"time": 7.4,
+											"value": 0.3,
 											"interpolation": "sine"
 										}
 									]
@@ -6654,6 +6749,483 @@
 											"time": 0,
 											"value": 0.03,
 											"interpolation": "sine"
+										},
+										{
+											"time": 7.4,
+											"value": 0.03,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.turnout"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 44,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 44,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 44,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 44,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 44,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 44,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.Rur"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 5,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 5,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 13,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 13,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 5,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 5,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 13,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 13,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 5,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 5,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.Rus"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 8,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 8,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 20,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 20,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 8,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 8,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 20,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 20,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 8,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 8,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.Rfr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 63,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 63,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 82,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 82,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 63,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 63,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 82,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 82,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 63,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 63,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.Rfs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 66,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 66,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 80,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 80,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 66,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 66,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 80,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 80,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 66,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 66,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.Rhr"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 84,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 88,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 88,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 88,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 88,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 84,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.Rhs"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 54,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 54,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 54,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 54,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 54,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 54,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000007",
+										"property": "dance.Rpalm"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 0.14,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.7,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.9,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.46,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.9,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.46,
+											"value": 0,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 0,
+											"interpolation": "cubic"
 										}
 									]
 								},
@@ -6666,12 +7238,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 14,
+											"value": 5,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.14,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
@@ -6686,12 +7258,12 @@
 										},
 										{
 											"time": 2.5,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.9,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
@@ -6706,7 +7278,12 @@
 										},
 										{
 											"time": 6.46,
-											"value": 14,
+											"value": 5,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 5,
 											"interpolation": "cubic"
 										}
 									]
@@ -6720,12 +7297,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 6,
+											"value": 8,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.14,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
@@ -6740,12 +7317,12 @@
 										},
 										{
 											"time": 2.5,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.9,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
@@ -6760,7 +7337,12 @@
 										},
 										{
 											"time": 6.46,
-											"value": 6,
+											"value": 8,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 8,
 											"interpolation": "cubic"
 										}
 									]
@@ -6774,12 +7356,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 36,
+											"value": 63,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.14,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
@@ -6794,12 +7376,12 @@
 										},
 										{
 											"time": 2.5,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.9,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
@@ -6814,7 +7396,12 @@
 										},
 										{
 											"time": 6.46,
-											"value": 36,
+											"value": 63,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 63,
 											"interpolation": "cubic"
 										}
 									]
@@ -6828,12 +7415,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 8,
+											"value": 66,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.14,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
@@ -6848,12 +7435,12 @@
 										},
 										{
 											"time": 2.5,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.9,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
@@ -6868,7 +7455,12 @@
 										},
 										{
 											"time": 6.46,
-											"value": 8,
+											"value": 66,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 66,
 											"interpolation": "cubic"
 										}
 									]
@@ -6882,12 +7474,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 78,
+											"value": 84,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.14,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
@@ -6902,12 +7494,12 @@
 										},
 										{
 											"time": 2.5,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.9,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
@@ -6922,7 +7514,12 @@
 										},
 										{
 											"time": 6.46,
-											"value": 78,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 84,
 											"interpolation": "cubic"
 										}
 									]
@@ -6936,12 +7533,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 6,
+											"value": 54,
 											"interpolation": "sine"
 										},
 										{
 											"time": 0.14,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
@@ -6956,12 +7553,12 @@
 										},
 										{
 											"time": 2.5,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.9,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
@@ -6976,7 +7573,12 @@
 										},
 										{
 											"time": 6.46,
-											"value": 6,
+											"value": 54,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 54,
 											"interpolation": "cubic"
 										}
 									]
@@ -7032,382 +7634,9 @@
 											"time": 6.46,
 											"value": 0,
 											"interpolation": "cubic"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.Rur"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 14,
-											"interpolation": "sine"
 										},
 										{
-											"time": 0.14,
-											"value": 14,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 0.7,
-											"value": 13,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 1.94,
-											"value": 13,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 2.5,
-											"value": 14,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 3.9,
-											"value": 14,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 4.46,
-											"value": 13,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 5.9,
-											"value": 13,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 6.46,
-											"value": 14,
-											"interpolation": "cubic"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.Rus"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 6,
-											"interpolation": "sine"
-										},
-										{
-											"time": 0.14,
-											"value": 6,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 0.7,
-											"value": 20,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 1.94,
-											"value": 20,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 2.5,
-											"value": 6,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 3.9,
-											"value": 6,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 4.46,
-											"value": 20,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 5.9,
-											"value": 20,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 6.46,
-											"value": 6,
-											"interpolation": "cubic"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.Rfr"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 36,
-											"interpolation": "sine"
-										},
-										{
-											"time": 0.14,
-											"value": 36,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 0.7,
-											"value": 82,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 1.94,
-											"value": 82,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 2.5,
-											"value": 36,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 3.9,
-											"value": 36,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 4.46,
-											"value": 82,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 5.9,
-											"value": 82,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 6.46,
-											"value": 36,
-											"interpolation": "cubic"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.Rfs"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 8,
-											"interpolation": "sine"
-										},
-										{
-											"time": 0.14,
-											"value": 8,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 0.7,
-											"value": 80,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 1.94,
-											"value": 80,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 2.5,
-											"value": 8,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 3.9,
-											"value": 8,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 4.46,
-											"value": 80,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 5.9,
-											"value": 80,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 6.46,
-											"value": 8,
-											"interpolation": "cubic"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.Rhr"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 78,
-											"interpolation": "sine"
-										},
-										{
-											"time": 0.14,
-											"value": 78,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 0.7,
-											"value": 88,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 1.94,
-											"value": 88,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 2.5,
-											"value": 78,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 3.9,
-											"value": 78,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 4.46,
-											"value": 88,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 5.9,
-											"value": 88,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 6.46,
-											"value": 78,
-											"interpolation": "cubic"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.Rhs"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 6,
-											"interpolation": "sine"
-										},
-										{
-											"time": 0.14,
-											"value": 6,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 0.7,
-											"value": 84,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 1.94,
-											"value": 84,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 2.5,
-											"value": 6,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 3.9,
-											"value": 6,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 4.46,
-											"value": 84,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 5.9,
-											"value": 84,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 6.46,
-											"value": 6,
-											"interpolation": "cubic"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000007",
-										"property": "dance.Rpalm"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 0,
-											"interpolation": "sine"
-										},
-										{
-											"time": 0.14,
-											"value": 0,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 0.7,
-											"value": 0,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 1.94,
-											"value": 0,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 2.5,
-											"value": 0,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 3.9,
-											"value": 0,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 4.46,
-											"value": 0,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 5.9,
-											"value": 0,
-											"interpolation": "cubic"
-										},
-										{
-											"time": 6.46,
+											"time": 7.4,
 											"value": 0,
 											"interpolation": "cubic"
 										}
@@ -7431,11 +7660,92 @@
 										{
 											"time": 0,
 											"value": [
-												0.74,
+												0.781,
 												0,
-												0
+												1.562
 											],
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 0.6,
+											"value": [
+												0.631,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.94,
+											"value": [
+												0.631,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 2.5,
+											"value": [
+												0.781,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.9,
+											"value": [
+												0.781,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.46,
+											"value": [
+												0.631,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.86,
+											"value": [
+												0.631,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.42,
+											"value": [
+												0.781,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.4,
+											"value": [
+												0.781,
+												0,
+												1.562
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -7517,6 +7827,15 @@
 												0
 											],
 											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": [
+												0,
+												-1.43117,
+												0
+											],
+											"interpolation": "cubic"
 										}
 									]
 								},
@@ -7530,55 +7849,46 @@
 										{
 											"time": 0,
 											"value": 0.05,
-											"interpolation": "sine"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000008",
-										"property": "dance.turnout"
-									},
-									"keys": [
-										{
-											"time": 0,
-											"value": 16,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 0.62,
-											"value": 48,
+											"value": 0.105,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 48,
+											"value": 0.105,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 2.5,
-											"value": 16,
+											"value": 0.05,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 3.88,
-											"value": 16,
+											"value": 0.05,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 4.44,
-											"value": 48,
+											"value": 0.105,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 48,
+											"value": 0.105,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
-											"value": 16,
+											"value": 0.05,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 0.05,
 											"interpolation": "cubic"
 										}
 									]
@@ -7592,7 +7902,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.26,
+											"value": 0.28,
+											"interpolation": "sine"
+										},
+										{
+											"time": 7.4,
+											"value": 0.28,
 											"interpolation": "sine"
 										}
 									]
@@ -7608,6 +7923,65 @@
 											"time": 0,
 											"value": 0.03,
 											"interpolation": "sine"
+										},
+										{
+											"time": 7.4,
+											"value": 0.03,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000008",
+										"property": "dance.turnout"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 0.62,
+											"value": 50,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 1.94,
+											"value": 50,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 2.5,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 3.88,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 4.44,
+											"value": 50,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 5.86,
+											"value": 50,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 6.42,
+											"value": 15,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 15,
+											"interpolation": "cubic"
 										}
 									]
 								},
@@ -7625,12 +7999,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
@@ -7645,16 +8019,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 13,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 13,
 											"interpolation": "cubic"
 										}
@@ -7674,12 +8053,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
@@ -7694,16 +8073,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 20,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 20,
 											"interpolation": "cubic"
 										}
@@ -7723,12 +8107,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
@@ -7743,16 +8127,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 82,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 82,
 											"interpolation": "cubic"
 										}
@@ -7772,12 +8161,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
@@ -7792,16 +8181,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 80,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 80,
 											"interpolation": "cubic"
 										}
@@ -7821,12 +8215,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
@@ -7841,16 +8235,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 88,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 88,
 											"interpolation": "cubic"
 										}
@@ -7870,12 +8269,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
@@ -7890,16 +8289,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 84,
 											"interpolation": "cubic"
 										}
@@ -7951,6 +8355,11 @@
 											"time": 6.42,
 											"value": 0,
 											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 0,
+											"interpolation": "cubic"
 										}
 									]
 								},
@@ -7968,12 +8377,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
@@ -7988,16 +8397,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 14,
+											"value": 5,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 16,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 16,
 											"interpolation": "cubic"
 										}
@@ -8017,12 +8431,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
@@ -8037,16 +8451,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 6,
+											"value": 8,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 40,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 40,
 											"interpolation": "cubic"
 										}
@@ -8066,12 +8485,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
@@ -8086,16 +8505,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 36,
+											"value": 63,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 112,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 112,
 											"interpolation": "cubic"
 										}
@@ -8115,12 +8539,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
@@ -8135,16 +8559,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 8,
+											"value": 66,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 80,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 80,
 											"interpolation": "cubic"
 										}
@@ -8164,12 +8593,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
@@ -8184,16 +8613,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 78,
+											"value": 84,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 132,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 132,
 											"interpolation": "cubic"
 										}
@@ -8213,12 +8647,12 @@
 										},
 										{
 											"time": 0.62,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 1.94,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
@@ -8233,16 +8667,21 @@
 										},
 										{
 											"time": 4.44,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 5.86,
-											"value": 6,
+											"value": 54,
 											"interpolation": "cubic"
 										},
 										{
 											"time": 6.42,
+											"value": 84,
+											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
 											"value": 84,
 											"interpolation": "cubic"
 										}
@@ -8294,6 +8733,134 @@
 											"time": 6.42,
 											"value": 0,
 											"interpolation": "cubic"
+										},
+										{
+											"time": 7.4,
+											"value": 0,
+											"interpolation": "cubic"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000008",
+										"property": "dance.rise"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 7.4,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000008",
+										"property": "dance.plie"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 7.4,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000008",
+										"property": "dance.trail"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "sine"
+										},
+										{
+											"time": 7.4,
+											"value": 0,
+											"interpolation": "sine"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "camera-yellow-3-0",
+							"name": "Camera · Yellow 3 · Cylinder Man and Ball Skirt",
+							"start": 43,
+							"duration": 7.4,
+							"tracks": [
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000029",
+										"property": "position"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												-0.122,
+												1.164,
+												3.921
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.4,
+											"value": [
+												-0.122,
+												1.164,
+												3.921
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000029",
+										"property": "rotation"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												-0.1128,
+												-0.0274,
+												-0.0031
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.4,
+											"value": [
+												-0.1128,
+												-0.0274,
+												-0.0031
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								}
@@ -29314,21 +29881,21 @@
 							"matrixAutoUpdate": true,
 							"layers": 1,
 							"matrix": [
-								1,
+								0.999619840291871,
+								0.0000034751319905458426,
+								0.02757126915428148,
 								0,
+								0.0030988314315011783,
+								0.9936496080660715,
+								-0.11247601359357293,
 								0,
+								-0.027396571658028966,
+								0.11251869346053534,
+								0.9932718517522383,
 								0,
-								0,
-								0.9898924282117701,
-								-0.14182024033615756,
-								0,
-								0,
-								0.14182024033615756,
-								0.9898924282117701,
-								0,
-								0,
-								1.43,
-								3.56,
+								-0.122,
+								1.164,
+								3.921,
 								1
 							],
 							"up": [
@@ -29336,7 +29903,7 @@
 								1,
 								0
 							],
-							"fov": 30.5,
+							"fov": 48.321830246648595,
 							"zoom": 1,
 							"near": 0.1,
 							"far": 60,

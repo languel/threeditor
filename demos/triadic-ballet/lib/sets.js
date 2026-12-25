@@ -118,7 +118,7 @@ export const SETS = {
 	// Yellow 3: a seamless yellow space with a net of black lines on its floor.
 	grid: {
 		sky: [ '#fff0a0', '#ecd25a' ],
-		measure: { cell: .85, across: 6, rows: 5, left: - 2.47, front: 1.7, line: .017 },
+		measure: { cell: .8, across: 6, rows: 5, left: - 2.4, front: 1.6, line: .017 },
 		build( g, { cell, across, rows, left, front, line } ) {
 
 			seamless( g, [ '#dcc400', '#e6cc00', '#f0dc08' ], { gain: 1.75 } );

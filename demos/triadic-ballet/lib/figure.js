@@ -430,19 +430,20 @@ export class Figure extends Object3D {
 	inside( where, radius, normal, side ) {
 
 		let deepest = 0;
-		for ( const { joint, outline, at = 0, only, tilt } of this.colliders ) {
+		for ( const { joint, outline, at = 0, only, tilt, deep: oval = 1 } of this.colliders ) {
 
 			if ( only && only !== side ) continue;
 			const node = this.joints[ joint ], turned = _r.copy( node.quaternion );
 			if ( tilt ) turned.multiply( _s.setFromAxisAngle( FORWARD, tilt[ 1 ] * RAD ) ).multiply( _s.setFromAxisAngle( RIGHT, tilt[ 0 ] * RAD ) );
 			_l.copy( where ).sub( node.position ).applyQuaternion( _q.copy( turned ).invert() );
 			_l.y -= at;
+			_l.z /= oval; // an oval costume, seen as a round one
 			const r = Math.hypot( _l.x, _l.z ), found = outlineDistance( outline, r, _l.y );
 			const deep = radius - found.distance;
 			if ( deep <= deepest ) continue;
 			deepest = deep;
 			const k = r > 1e-6 ? found.nr / r : 0;
-			normal.set( _l.x * k, found.ny, _l.z * k ).applyQuaternion( turned ).normalize();
+			normal.set( _l.x * k, found.ny, _l.z * k / oval ).applyQuaternion( turned ).normalize();
 
 		}
 		return deepest;

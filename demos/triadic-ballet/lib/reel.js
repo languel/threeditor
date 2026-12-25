@@ -10,6 +10,7 @@
 import { FOV, LOW, WIDE, AHEAD, side, ahead, behind, HOLD_CYMBALS, CLASH, FLAT, LEVEL, OFFERED, HELD, SPREAD, ELBOWS, SECOND, CROWN, BEFORE, OPEN } from './arms.js';
 import { YELLOW_1 } from './dances/yellow-1.js';
 import { YELLOW_2 } from './dances/yellow-2.js';
+import { YELLOW_3 } from './dances/yellow-3.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -21,27 +22,7 @@ export const REEL = [
 
 	excerpt( YELLOW_2, [ 145, 164.2 ] ),
 
-	{
-		id: 'yellow-3', title: 'Yellow 3 · Cylinder Man and Ball Skirt', set: 'grid', film: [ 277.8, 285.2 ],
-		camera: [ { t: 277.8, from: [ 0, 1.43, 3.56 ], to: [ 0, .92, 0 ], fov: FOV } ],
-		// One in profile, the other to the front, and every four beats they change over.
-		parts: {
-			zylinder: [
-				[ 277.8, { x: - .73, z: 0, turn: 0, stance: .07, turnout: 26, step: .26, lift: .03, arms: FLAT } ],
-				[ 277.94, 278.5, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
-				[ 279.74, 280.3, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ],
-				[ 281.7, 282.26, { turn: 82, turnout: 14, R: LEVEL, L: OFFERED }, 'cubic' ],
-				[ 283.7, 284.26, { turn: 0, turnout: 26, arms: FLAT }, 'cubic' ]
-			],
-			kugelrock: [
-				[ 277.8, { x: .74, z: 0, turn: - 82, stance: .05, turnout: 16, step: .26, lift: .03, L: LEVEL, R: OFFERED } ],
-				[ 277.8, 278.42, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
-				[ 279.74, 280.3, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ],
-				[ 281.68, 282.24, { turn: 0, turnout: 48, arms: FLAT }, 'cubic' ],
-				[ 283.66, 284.22, { turn: - 82, turnout: 16, L: LEVEL, R: OFFERED }, 'cubic' ]
-			]
-		}
-	},
+	excerpt( YELLOW_3, [ 277.8, 285.2 ] ),
 
 	{
 		id: 'yellow-4', title: 'Yellow 4 · Ball Hands', set: 'corner', film: [ 391, 401.4 ],
