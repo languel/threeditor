@@ -8918,11 +8918,20 @@
 										{
 											"time": 0,
 											"value": [
-												-0.34,
 												0,
-												0.3
+												0,
+												-0.66
 											],
-											"interpolation": "sine"
+											"interpolation": "bezier"
+										},
+										{
+											"time": 10.4,
+											"value": [
+												0,
+												0,
+												-0.66
+											],
+											"interpolation": "bezier"
 										}
 									]
 								},
@@ -8934,21 +8943,102 @@
 									},
 									"keys": [
 										{
-											"time": 8.75,
+											"time": 0,
 											"value": [
 												0,
 												0,
 												0
 											],
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.55,
+											"value": [
+												0,
+												0,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.85,
+											"value": [
+												0,
+												0.20944,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.15,
+											"value": [
+												0,
+												0.73304,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
 											"time": 9.45,
 											"value": [
 												0,
-												-1.29154,
+												1.25664,
 												0
 											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.7,
+											"value": [
+												0,
+												1.43117,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": [
+												0,
+												1.43117,
+												0
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000009",
+										"property": "dance.turnout"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 8.6,
+											"value": 24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 9,
+											"value": 14,
+											"interpolation": "sine"
+										},
+										{
+											"time": 10.4,
+											"value": 14,
 											"interpolation": "sine"
 										}
 									]
@@ -8962,21 +9052,22 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.04,
+											"value": 0.045,
 											"interpolation": "sine"
-										}
-									]
-								},
-								{
-									"target": {
-										"kind": "userData",
-										"object": "7a1ad1c0-0000-4000-8000-000000000009",
-										"property": "dance.turnout"
-									},
-									"keys": [
+										},
 										{
-											"time": 0,
-											"value": 16,
+											"time": 8.6,
+											"value": 0.045,
+											"interpolation": "sine"
+										},
+										{
+											"time": 9,
+											"value": 0.05,
+											"interpolation": "sine"
+										},
+										{
+											"time": 10.4,
+											"value": 0.05,
 											"interpolation": "sine"
 										}
 									]
@@ -8990,7 +9081,12 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.22,
+											"value": 0.24,
+											"interpolation": "sine"
+										},
+										{
+											"time": 10.4,
+											"value": 0.24,
 											"interpolation": "sine"
 										}
 									]
@@ -9004,7 +9100,95 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0.015,
+											"value": 0.02,
+											"interpolation": "sine"
+										},
+										{
+											"time": 10.4,
+											"value": 0.02,
+											"interpolation": "sine"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000009",
+										"property": "dance.twist"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "hold"
+										},
+										{
+											"time": 10.4,
+											"value": 0,
+											"interpolation": "hold"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000009",
+										"property": "dance.look"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.55,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9,
+											"value": -14,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.45,
+											"value": -42,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.7,
+											"value": -68,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": -68,
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000009",
+										"property": "dance.bend"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": -9,
+											"interpolation": "sine"
+										},
+										{
+											"time": 10.4,
+											"value": -9,
 											"interpolation": "sine"
 										}
 									]
@@ -9018,38 +9202,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 36,
-											"interpolation": "sine"
+											"value": 71.7612,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 36,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 71.9764,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 80,
-											"interpolation": "sine"
+											"time": 1,
+											"value": 73.1382,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 80,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": 74.052,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": 36,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": 75.704,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": 36,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": 76.5197,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 40,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 76.5197,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 74.9618,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 73.04,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 72.0283,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 71.859,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 72.2839,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 73.2138,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 71.039,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 71.039,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9062,38 +9301,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": -6,
-											"interpolation": "sine"
+											"value": -45.8822,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": -6,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": -44.9838,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1,
+											"value": -40.5205,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": -35.9687,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": -6,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": -28.7301,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": -6,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": -25.4609,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": -25.4609,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": -28.0329,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": -32.6455,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": -37.799,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": -43.3586,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": -47.7252,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": -48.6877,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": -49.084,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": -49.084,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9106,38 +9400,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 132,
-											"interpolation": "sine"
+											"value": 95.6296,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 132,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 95.6471,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 94,
-											"interpolation": "sine"
+											"time": 1,
+											"value": 95.6491,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 94,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": 94.7689,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": 132,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": 93.1703,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": 132,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": 92.3774,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 134,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 92.3774,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 91.6661,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 91.2925,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 92.2581,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 94.6443,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 97.5882,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 100.0607,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 95.4247,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 95.4247,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9150,38 +9499,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0,
-											"interpolation": "sine"
+											"value": 49.7309,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 48.8852,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1,
+											"value": 44.6456,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": 40.1273,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": 32.9667,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": 29.7356,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 6,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 29.7356,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 32.1154,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 36.4164,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 41.3779,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 47.0846,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 52.1172,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 54.0059,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 52.7263,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 52.7263,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9194,38 +9598,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 112,
-											"interpolation": "sine"
+											"value": 120.9213,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 112,
-											"interpolation": "sine"
-										},
-										{
-											"time": 3.3,
-											"value": 108,
-											"interpolation": "sine"
-										},
-										{
-											"time": 4.1,
-											"value": 108,
-											"interpolation": "sine"
-										},
-										{
-											"time": 7.6,
-											"value": 112,
-											"interpolation": "sine"
-										},
-										{
-											"time": 8.75,
-											"value": 112,
-											"interpolation": "sine"
-										},
-										{
-											"time": 9.45,
+											"time": 0.2,
 											"value": 120,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1,
+											"value": 115,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.8,
+											"value": 108,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 2.6,
+											"value": 100,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.2,
+											"value": 97,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.9,
+											"value": 97,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 99,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 106,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 113,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 119,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 123,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 126,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 124,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 124,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9239,37 +9698,191 @@
 										{
 											"time": 0,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
+											"time": 0.2,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
+											"time": 1,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
+											"time": 1.8,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
+											"time": 2.6,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
+											"time": 3.2,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
+											"time": 3.9,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "userData",
+										"object": "7a1ad1c0-0000-4000-8000-000000000009",
+										"property": "dance.Lpalm"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 0.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.8,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 2.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.9,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9282,38 +9895,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 36,
-											"interpolation": "sine"
+											"value": 71.7612,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 36,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 71.9764,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 80,
-											"interpolation": "sine"
+											"time": 1,
+											"value": 73.1382,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 80,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": 74.052,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": 36,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": 75.704,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": 36,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": 76.5197,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 34,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 76.5197,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 74.9618,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 73.04,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 72.0283,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 71.859,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 72.2839,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 73.2138,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 71.039,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 71.039,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9326,38 +9994,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": -6,
-											"interpolation": "sine"
+											"value": -45.8822,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": -6,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": -44.9838,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1,
+											"value": -40.5205,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": -35.9687,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": -6,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": -28.7301,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": -6,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": -25.4609,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 12,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": -25.4609,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": -28.0329,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": -32.6455,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": -37.799,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": -43.3586,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": -47.7252,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": -48.6877,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": -49.084,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": -49.084,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9370,38 +10093,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 132,
-											"interpolation": "sine"
+											"value": 95.6296,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 132,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 95.6471,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 94,
-											"interpolation": "sine"
+											"time": 1,
+											"value": 95.6491,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 94,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": 94.7689,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": 132,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": 93.1703,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": 132,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": 92.3774,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 104,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 92.3774,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 91.6661,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 91.2925,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 92.2581,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 94.6443,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 97.5882,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 100.0607,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 95.4247,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 95.4247,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9414,38 +10192,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 0,
-											"interpolation": "sine"
+											"value": 49.7309,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 48.8852,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1,
+											"value": 44.6456,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 1.8,
+											"value": 40.1273,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": 32.9667,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": 0,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": 29.7356,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 16,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 29.7356,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 32.1154,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 36.4164,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 41.3779,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 47.0846,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 52.1172,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 54.0059,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 52.7263,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 52.7263,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9458,38 +10291,93 @@
 									"keys": [
 										{
 											"time": 0,
-											"value": 112,
-											"interpolation": "sine"
+											"value": 120.9213,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
-											"value": 112,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 120,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
+											"time": 1,
+											"value": 115,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.8,
 											"value": 108,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
-											"value": 108,
-											"interpolation": "sine"
+											"time": 2.6,
+											"value": 100,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
-											"value": 112,
-											"interpolation": "sine"
+											"time": 3.2,
+											"value": 97,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
-											"value": 112,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 97,
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 104,
-											"interpolation": "sine"
+											"time": 4.6,
+											"value": 99,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 106,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 113,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 119,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 123,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 126,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 124,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 124,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9503,37 +10391,92 @@
 										{
 											"time": 0,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 0.5,
+											"time": 0.2,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 3.3,
+											"time": 1,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 4.1,
+											"time": 1.8,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 7.6,
+											"time": 2.6,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 8.75,
+											"time": 3.2,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 10,
-											"interpolation": "sine"
+											"time": 3.9,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								},
@@ -9541,18 +10484,164 @@
 									"target": {
 										"kind": "userData",
 										"object": "7a1ad1c0-0000-4000-8000-000000000009",
-										"property": "dance.look"
+										"property": "dance.Rpalm"
 									},
 									"keys": [
 										{
-											"time": 8.75,
+											"time": 0,
 											"value": 0,
-											"interpolation": "sine"
+											"interpolation": "bezier",
+											"handles": "auto"
 										},
 										{
-											"time": 9.45,
-											"value": 45,
-											"interpolation": "sine"
+											"time": 0.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 1.8,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 2.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 3.9,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 4.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 5.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 6.2,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 7.8,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 8.5,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 9.6,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": 0,
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								}
+							]
+						},
+						{
+							"id": "camera-yellow-4-0",
+							"name": "Camera · Yellow 4 · Ball Hands",
+							"start": 50.4,
+							"duration": 10.4,
+							"tracks": [
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000030",
+										"property": "position"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												-0.05,
+												2.09,
+												4.44
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": [
+												-0.05,
+												2.09,
+												4.44
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										}
+									]
+								},
+								{
+									"target": {
+										"kind": "object",
+										"object": "7a1ad1c0-0000-4000-8000-000000000030",
+										"property": "rotation"
+									},
+									"keys": [
+										{
+											"time": 0,
+											"value": [
+												-0.2112,
+												-0.0068,
+												-0.0015
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
+										},
+										{
+											"time": 10.4,
+											"value": [
+												-0.2112,
+												-0.0068,
+												-0.0015
+											],
+											"interpolation": "bezier",
+											"handles": "auto"
 										}
 									]
 								}
@@ -29925,21 +31014,21 @@
 							"matrixAutoUpdate": true,
 							"layers": 1,
 							"matrix": [
-								1,
+								0.9999757551153098,
+								-0.00004117509896421764,
+								0.006963295640518805,
 								0,
+								0.0014999647576467018,
+								0.9777810969630978,
+								-0.20962317745747225,
 								0,
+								-0.006799947594787828,
+								0.20962853986576427,
+								0.977757452534347,
 								0,
-								0,
-								0.9956507113802582,
-								-0.09316469786343871,
-								0,
-								0,
-								0.09316469786343871,
-								0.9956507113802582,
-								0,
-								-0.34,
-								1.35,
-								4.36,
+								-0.05,
+								2.09,
+								4.44,
 								1
 							],
 							"up": [
@@ -29947,7 +31036,7 @@
 								1,
 								0
 							],
-							"fov": 30.5,
+							"fov": 23.797596873526953,
 							"zoom": 1,
 							"near": 0.1,
 							"far": 60,

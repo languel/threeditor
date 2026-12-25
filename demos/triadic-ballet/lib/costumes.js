@@ -6,6 +6,7 @@
 
 import { BufferAttribute, Color, CylinderGeometry, Group, InstancedMesh, LatheGeometry, MathUtils, Matrix4, Mesh, Object3D, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
 import { bands, domed, picture, profile, sheet, tubeAlong } from './kit.js';
+import { BALL_ARM } from './arms.js';
 import { materials as M } from './materials.js';
 import { bar, carve, ellipsoid, join, mesh, mirror, smoothMin, sphere } from './sdf.js';
 import { fanBonnet, fanSkirt, patchwork, pleatedDisc } from './sewn.js';
@@ -221,42 +222,42 @@ export const COSTUMES = {
 
 	kugelhaende: {
 		title: 'Ball Hands', dance: 'Yellow 4', performer: 'man',
-		measure: { ball: .215, head: .5, chest: .212, belt: .2, leg: .118 },
+		measure: { ball: .22, head: .51, chest: .237, belt: .205, leg: .13 },
 		figure: () => ( {
-			proportions: { ...MAN, height: 1.72, hips: .056, shoulder: .8, shoulders: .085, upperArm: .1, foreArm: .1 }, hipShare: .5,
+			proportions: { ...MAN, height: BALL_ARM.height, hips: .056, neck: .87, head: .9128, shoulder: BALL_ARM.shoulder, shoulders: BALL_ARM.shoulders, upperArm: BALL_ARM.upper, foreArm: BALL_ARM.fore }, hipShare: .5,
 			// The hands are inside the great balls, and it is these that meet the chest.
-			probes: [ [ 'wrist', 'wrist', 0, .222 ] ],
-			colliders: [ { joint: 'chest', outline: [ [ 0, .2 ], [ .1, .2 ], [ .175, .15 ], [ .212, .045 ], [ .197, - .055 ], [ .152, - .14 ], [ .15, - .235 ], [ 0, - .235 ] ] }, { joint: 'hips', outline: [ [ 0, .1 ], [ .2, .1 ], [ .252, .055 ], [ .2, .01 ], [ 0, .01 ] ] } ],
-			limits: { bend: [ - 6, 12 ], lean: [ - 8, 8 ], twist: [ - 30, 30 ], nod: [ - 8, 8 ], tilt: [ - 8, 8 ], look: [ - 45, 45 ], stance: [ .036, .06 ], plie: [ 0, .1 ] }
+			probes: [ [ 'wrist', 'wrist', 0, .229 ] ],
+			colliders: [ { joint: 'chest', outline: [ [ 0, .31 ], [ .075, .31 ], [ .19, .235 ], [ .237, .14 ], [ .222, .05 ], [ .19, - .04 ], [ .145, - .11 ], [ .2, - .165 ], [ 0, - .165 ] ] }, { joint: 'hips', outline: [ [ 0, .1 ], [ .205, .1 ], [ .256, .055 ], [ .205, .01 ], [ 0, .01 ] ] } ],
+			limits: { bend: [ - 18, 14 ], lean: [ - 8, 8 ], twist: [ - 30, 30 ], nod: [ - 8, 8 ], tilt: [ - 8, 8 ], look: [ - 75, 75 ], stance: [ .036, .07 ], plie: [ 0, .1 ] }
 		} ),
 		build( c, m ) {
 
-			const red = '#d4382a', blue = '#4a67b8';
+			const red = '#bf2314', blue = '#2f4aa4';
 			longMask( c, m.head );
 			// The chest: a white ball sprinkled with red and blue, drawn in at the waist.
 			const spots = speckles();
-			c.turned( 'chest', [ [ .075, .215 ], [ .1, .2 ], [ m.chest * .82, .15 ], [ m.chest, .045 ], [ m.chest * .93, - .055 ], [ .152, - .14 ], [ .135, - .19 ], [ .15, - .235 ] ], M.painted(), {
+			c.turned( 'chest', [ [ .07, .305 ], [ .13, .284 ], [ m.chest * .81, .232 ], [ m.chest, .14 ], [ m.chest * .935, .05 ], [ m.chest * .8, - .04 ], [ .145, - .108 ], [ .152, - .138 ], [ .2, - .165 ] ], M.painted(), {
 				detail: 60, sides: 420, paint: ( t, y, r, a ) => spots( a, y, r )
 			} );
-			c.ring( 'hips', m.belt, .052, M.lacquer( '#e8922f' ), [ 0, .055, 0 ], { flat: .84 } );
+			c.turned( 'chest', [ [ .04, .352 ], [ .052, .347 ], [ .056, .29 ] ], M.cloth( '#eceae0' ) );
+			c.ring( 'hips', m.belt, .051, M.lacquer( '#e08c18' ), [ 0, .055, 0 ], { flat: .84 } );
 			c.turned( 'hips', [ [ .14, .1 ], [ .19, .05 ], [ .17, - .01 ], [ .1, - .075 ], [ .0, - .1 ] ], M.cloth( '#e9dfae' ) );
-			// The legs: two halves of one cone.
-			const thick = profile( [ [ 0, 1.03 ], [ .1, 1.08 ], [ .3, .97 ], [ .6, .76 ], [ .85, .57 ], [ 1, .5 ] ] );
-			for ( const side of [ 'L', 'R' ] ) c.tube( [ side + 'hip', side + 'knee', side + 'ankle' ], {
-				material: M.sleeve( '#ddd8d2' ), rings: 40, sides: 40, fillet: .16, start: - .02, end: .985,
-				shape: ( s, a ) => { const r = thick( s ) * m.leg, out = Math.cos( a ) * ( side === 'L' ? 1 : - 1 ); return [ out < 0 ? .092 - .05 * Math.min( 1, Math.max( 0, s ) ) : r * 1.02, r * 1.12 ]; }
+			// The legs: two halves of one stiff cone, nearly as deep as they are wide together.
+			for ( const side of [ 'L', 'R' ] ) c.tube( [ side + 'hip', side + 'ankle' ], {
+				material: M.sleeve( '#b7b6b8' ), rings: 40, sides: 44, start: - .02, end: .97,
+				shape: ( s, a ) => { const t = Math.min( 1, Math.max( 0, s ) ), inner = Math.cos( a ) * ( side === 'L' ? 1 : - 1 ) < 0; return [ inner ? .093 - .049 * t : m.leg * 1.12 - .088 * t, m.leg * 1.44 - .122 * t ]; }
 			} );
-			c.shoes( 'shoe', M.leather( '#e3dfd3' ) );
-			c.arms( M.sleeve( '#e9e6dc' ), { upper: .062, elbow: .056, fore: .05, wrist: .05, end: .8 } );
-			// A great ball for each hand, with three smaller ones growing out of it.
+			c.shoes( 'shoe', M.leather( '#c4c2bb' ) );
+			c.arms( M.sleeve( '#dfe4e0' ), { upper: .062, elbow: .056, fore: .05, wrist: .05, end: .8 } );
+			// A great ball for each hand, with three smaller ones growing out of it, each half sunk in the one before.
 			for ( const [ side, own, other ] of [ [ 'R', red, blue ], [ 'L', blue, red ] ] ) {
 
 				const g = new Group(), s = side === 'L' ? 1 : - 1;
 				const add = ( r, colour, d ) => { const b = new Mesh( new SphereGeometry( r, 64, 48 ), M.lacquer( colour, { roughness: .42, clearcoat: .7, clearcoatRoughness: .16 } ) ); b.position.set( 0, - d, 0 ); g.add( b ); };
 				add( m.ball, own, 0 );
-				add( .068, other, m.ball + .035 );
-				add( .04, own, m.ball + .115 );
-				add( .026, other, m.ball + .165 );
+				add( .064, other, .19 );
+				add( .032, own, .262 );
+				add( .017, other, .299 );
 				g.userData.side = s;
 				c.on( side + 'wrist', g, 0, 0, 0 );
 
@@ -956,35 +957,57 @@ function fringe( c, m ) {
 
 function longMask( c, height ) {
 
-	const silver = M.metal( '#d6d8de', { roughness: .27 } ), H = height;
-	const form = join( .004, ( x, y, z ) => ( z > 0 ? skullOf( x, y, z ) : skullOf( x, y, z * 1.02 ) ), bar( [ 0, .27, .121 ], [ 0, .085, .111 ], .004, .0145 ) );
+	const silver = M.metal( '#a4b6d8', { roughness: .22 } ), H = height;
+	const form = join( .004, ( x, y, z ) => ( z > 0 ? skullOf( x, y, z ) : skullOf( x, y, z * 1.02 ) ), bar( [ 0, .2, .117 ], [ 0, .036, .1 ], .004, .015 ) );
 	function skullOf( x, y, z ) { return ellipsoidish( x, y, z ); }
-	const wide = profile( [ [ 0, .052 ], [ .06, .066 ], [ .25, .092 ], [ .5, .115 ], [ .72, .126 ], [ .88, .1 ], [ .96, .062 ], [ 1, 0 ] ] );
+	const wide = profile( [ [ 0, .034 ], [ .05, .06 ], [ .1, .072 ], [ .25, .094 ], [ .4, .11 ], [ .55, .121 ], [ .7, .125 ], [ .82, .114 ], [ .9, .092 ], [ .965, .056 ], [ 1, 0 ] ] );
+	// The chin comes forward, before the neck.
+	const chin = t => .045 * Math.max( 0, 1 - Math.max( 0, t ) / .36 ) ** 2;
 	function ellipsoidish( x, y, z ) {
 
-		const t = ( y + .07 ) / H, r = wide( Math.min( 1, Math.max( 0, t ) ) ), d = Math.hypot( x, z * .95 ) - r;
+		const t = ( y + .07 ) / H, r = wide( Math.min( 1, Math.max( 0, t ) ) ), d = Math.hypot( x, ( z - chin( t ) ) * .95 ) - r;
 		if ( t > 1 ) return Math.hypot( Math.max( 0, d ), y + .07 - H );
 		return Math.max( d * .8, - .07 - y );
 
 	}
-	const holes = mirror( ( x, y, z ) => { const u = ( x - .047 ) / .0215, v = ( y - H * .37 ) / .018; return Math.max( ( Math.hypot( u, v * ( 1 + .35 * u * u ) ) - 1 ) * .016, .05 - z ); } );
+	const holes = mirror( ( x, y, z ) => { const u = ( x - .049 ) / .0215, v = ( y - .13 ) / .018; return Math.max( ( Math.hypot( u, v * ( 1 + .35 * u * u ) ) - 1 ) * .016, .05 - z ); } );
 	const shell = carve( .003, form, holes );
 	c.on( 'head', new Mesh( mesh( shell, [ - .15, - .09, - .16, .15, H - .05, .16 ], .0042 ), silver ) );
 	const dark = new Mesh( new SphereGeometry( 1, 32, 24 ), M.cloth( '#0b0908' ) );
-	dark.scale.set( .088, .07, .092 );
-	c.on( 'head', dark, 0, H * .37, .0 );
+	dark.scale.set( .098, .07, .096 );
+	c.on( 'head', dark, 0, .13, .0 );
 	// The seam where front and back are laced together.
-	for ( const s of [ - 1, 1 ] ) c.on( 'head', new Mesh( tubeAlong( Array.from( { length: 24 }, ( _, i ) => { const t = .06 + i / 23 * .88; return [ s * ( wide( t ) + .0005 ), t * H - .07, - .004 ]; } ), .0011 ), M.painted( '#4c4a4a' ) ) );
+	for ( const s of [ - 1, 1 ] ) c.on( 'head', new Mesh( tubeAlong( Array.from( { length: 24 }, ( _, i ) => { const t = .06 + i / 23 * .88; return [ s * ( wide( t ) + .0005 ), t * H - .07, chin( t ) - .004 ]; } ), .0011 ), M.painted( '#4c4a4a' ) ) );
+
+	// The knots of the lace, and a spiral of dots on each cheek.
+	const wire = M.painted( '#5a585a' ), dot = M.painted( '#6d6f76' );
+	for ( const s of [ - 1, 1 ] ) {
+
+		for ( const t of [ .16, .3, .52, .68, .85 ] ) {
+
+			const x = wide( t ) + .002, y = t * H - .07;
+			for ( const [ out, up, ahead ] of [ [ .004, .008, .012 ], [ .005, - .003, .013 ], [ .003, .003, - .012 ] ] ) c.on( 'head', new Mesh( tubeAlong( [ [ s * x, y, - .004 ], [ s * ( x + out * .6 ), y + up * .4, - .004 + ahead * .5 ], [ s * ( x + out ), y + up, - .004 + ahead ] ], .0009 ), wire ) );
+
+		}
+		for ( let i = 0; i < 52; i ++ ) {
+
+			const a = 1.6 + 2.6 * Math.sqrt( i * 3 ), r = .0165 * Math.sqrt( ( i + 1 ) / 52 ), x = .04 + r * Math.cos( a ), y = .082 + r * Math.sin( a );
+			const one = new Mesh( new SphereGeometry( .00085, 8, 6 ), dot );
+			c.on( 'head', one, s * x, y, chin( ( y + .07 ) / H ) + Math.sqrt( Math.max( 0, wide( ( y + .07 ) / H ) ** 2 - x * x ) ) / .95 );
+
+		}
+
+	}
 
 }
 
 function speckles() {
 
-	const red = new Color( '#cc4433' ), blue = new Color( '#50609c' ), white = new Color( '#efece4' ), out = new Color();
+	const red = new Color( '#cc4433' ), blue = new Color( '#50609c' ), white = new Color( '#dde2de' ), out = new Color();
 	const hash = ( a, b ) => { const s = Math.sin( a * 127.1 + b * 311.7 ) * 43758.5453; return s - Math.floor( s ); };
 	return ( angle, y, r ) => {
 
-		const cell = .034, row = Math.floor( y / cell );
+		const cell = .037, row = Math.floor( y / cell );
 		out.copy( white );
 		for ( let j = row - 1; j <= row + 1; j ++ ) {
 
@@ -992,8 +1015,8 @@ function speckles() {
 			for ( let i = Math.floor( place ) - 1; i <= Math.floor( place ) + 1; i ++ ) {
 
 				const k = ( i % n + n ) % n, x = ( i + .5 + ( hash( k, j ) - .5 ) * .75 - place ) / n * TAU * r, dy = ( j + .5 + ( hash( k + 40, j ) - .5 ) * .75 ) * cell - y;
-				const size = .0052 + hash( k, j + 9 ) * .003, d = Math.hypot( x, dy ) - size;
-				if ( d < .0012 ) out.lerp( hash( k + 7, j + 3 ) > .5 ? red : blue, Math.min( 1, ( .0012 - d ) / .0016 ) );
+				const size = .0068 + hash( k, j + 9 ) * .0024, d = Math.hypot( x, dy ) - size;
+				if ( d < .0012 ) out.lerp( hash( k + 7, j + 3 ) > .5 ? red : blue, Math.min( 1, ( .0012 - d ) / .0016 ) * ( .7 + .3 * hash( k + 3, j + 21 ) ) );
 
 			}
 

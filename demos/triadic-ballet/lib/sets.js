@@ -112,8 +112,8 @@ export const SETS = {
 
 	// Yellow 2: the corner of a room with a pale disc standing in it.
 	disc: { ...room( { disc: 1.2, back: - 2.55, low: 1.65, rises: .4, ridge: .7, bright: .88 } ) },
-	// Yellow 4: the bare corner.
-	corner: { ...room( { disc: 0, back: - 2.7, low: 3.3, rises: 0, ridge: 0, bright: 1 } ) },
+	// Yellow 4: the same corner without the disc, solved anew from its lines in five shots.
+	corner: { ...room( { disc: 0, back: - 2.7, low: 1.49, rises: .46, ridge: .75, bright: 1 } ) },
 
 	// Yellow 3: a seamless yellow space with a net of black lines on its floor.
 	grid: {

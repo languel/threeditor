@@ -7,10 +7,11 @@
 //
 // Dances that are written in full have a file of their own in dances/, and the reel shows a piece of them.
 
-import { FOV, LOW, WIDE, AHEAD, side, ahead, behind, HOLD_CYMBALS, CLASH, FLAT, LEVEL, OFFERED, HELD, SPREAD, ELBOWS, SECOND, CROWN, BEFORE, OPEN } from './arms.js';
+import { FOV, LOW, WIDE, AHEAD, side, ahead, behind, HOLD_CYMBALS, CLASH, HELD, SPREAD, ELBOWS, SECOND, CROWN, BEFORE, OPEN } from './arms.js';
 import { YELLOW_1 } from './dances/yellow-1.js';
 import { YELLOW_2 } from './dances/yellow-2.js';
 import { YELLOW_3 } from './dances/yellow-3.js';
+import { YELLOW_4 } from './dances/yellow-4.js';
 import { excerpt } from './score.js';
 
 export const REEL = [
@@ -24,20 +25,7 @@ export const REEL = [
 
 	excerpt( YELLOW_3, [ 277.8, 285.2 ] ),
 
-	{
-		id: 'yellow-4', title: 'Yellow 4 · Ball Hands', set: 'corner', film: [ 391, 401.4 ],
-		camera: [ { t: 391, from: [ - .34, 1.35, 4.36 ], to: [ - .34, .97, .3 ], fov: FOV } ],
-		parts: {
-			kugelhaende: [
-				[ 391, { x: - .34, z: .3, stance: .04, turnout: 16, step: .22, lift: .015, arms: { ur: 36, us: - 6, fr: 132, fs: 0, hr: 112, hs: 0 } } ],
-				// Nothing moves but the arms: the balls glide out from the chest and home again.
-				[ 391.5, 394.3, { arms: { ur: 80, us: 0, fr: 94, fs: 0, hr: 108, hs: 0 } } ],
-				[ 395.1, 398.6, { arms: { ur: 36, us: - 6, fr: 132, fs: 0, hr: 112, hs: 0 } } ],
-				// He is in profile at once; the mask still looks at us.
-				[ 399.75, 400.45, { turn: - 74, look: 45, R: { ur: 34, us: 12, fr: 104, fs: 16, hr: 104, hs: 10 }, L: { ur: 40, us: 0, fr: 134, fs: 6, hr: 120, hs: 0 } } ]
-			]
-		}
-	},
+	excerpt( YELLOW_4, [ 391, 401.4 ] ),
 
 	{
 		id: 'yellow-5', title: 'Yellow 5 · Turk', set: 'cage', film: [ 514.8, 524.6 ],
