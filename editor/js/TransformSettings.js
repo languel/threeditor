@@ -1,13 +1,13 @@
 import { placementModes } from './modeling/PlacementModes.js?v=placement-glyphs';
 import { shadingModes } from './ViewportShading.js?v=overlays';
-import { icon } from './Glyphs.js?v=launch';
+import { icon } from './Glyphs.js?v=physics';
 import { interactionModes } from './modeling/InteractionModes.js';
-import { drawBrushSample } from './modeling/PencilBrush.js?v=launch';
+import { drawBrushSample } from './modeling/PencilBrush.js?v=physics';
 
 import { modelSnapMode, modelSnapTargets, snapBases, snapIndividualTargets } from './modeling/ModelSnap.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from './TransformOptions.js?v=pivots-1';
 import { proportionalFalloffs } from './modeling/Proportional.js?v=pivots-1';
-import { cursorSnapActions } from './modeling/CursorSnap.js?v=user-data-section-2';
+import { cursorSnapActions } from './modeling/CursorSnap.js?v=midiparams';
 
 export function transformSnapStep( config, held = false ) {
 

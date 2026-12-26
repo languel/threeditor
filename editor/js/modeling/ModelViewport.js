@@ -3,16 +3,16 @@ import { isPencilStroke, regionHitsPencilStroke } from './PencilSelection.js?v=s
 import { cutAcrossMesh, loopCut, dissolveEdge, autoQuad } from './PolyOperations.js?v=smooth-simplify';
 import { elementKey, selectionCandidates, applySelection, connectedSelection, edgeLoop, selectionRegionContains, selectionRegionIntersectsPolygon,
 	selectionRegionIntersectsSegment, meshEdges, combineSelection } from './MeshSelection.js?v=shape-selection';
-import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=user-data-section-2';
-import { isCurve, pickSculptTarget } from './SculptTarget.js?v=sculpt-nearest';
-import { drawRedraw } from './PencilRedraw.js?v=motion-curves';
+import { evaluateModifiers, modifierSource, modifierStackCommands, setModifierStack } from './Modifiers.js?v=midiparams';
+import { isCurve, pickSculptTarget } from './SculptTarget.js?v=midiparams';
+import { drawRedraw } from './PencilRedraw.js?v=midiparams';
 import { curveOrigin, looksSmooth } from './CurveSimplify.js?v=round-simplify';
 import { separateMesh } from './MeshSeparation.js';
 import { brushOffset, meshBrushes, strokeBrushes, sculptNeighbors, sculptPoints, curveBrushes, sculptModifiers, simplifyStations, resampleStations, atStations } from './SculptBrush.js?v=round-simplify';
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
-import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=user-data-section-2';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { AddMeshPrimitiveCommand } from '../commands/AddMeshPrimitiveCommand.js?v=midiparams';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { SetPositionCommand } from '../commands/SetPositionCommand.js';
 import { SetRotationCommand } from '../commands/SetRotationCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
@@ -24,7 +24,7 @@ import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelSnapMode, snapIncrement, snapMeshFeature } from './ModelSnap.js?v=pivots-1';
 import { automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
-	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=launch';
+	snapBaseHint, startConstraintDrag, trackballDelta, transformHints, transformModes, transformNumber, snapOptions, absoluteSnap, snapBasePoint, individualSnap, transformFeature } from './TransformGesture.js?v=physics';
 import { createProportionalCircle, pointAdjacency, proportionalSettings, proportionalWeights, resizeProportional, selectedIslands, showProportionalCircle, weightedMatrix } from './Proportional.js?v=pivots-1';
 import { addFace, appendModelPoint, insertModelPoint, pencilSamples, boundaryEdge, extrudeEdge, extrudeFace, faceNormal, isClosedOutline, meshFromOutline, modelData, modelGeometry, modelObject, moveAuthoredMeshPoints, outlinePoints, readModelGeometry, pokeFace, removePoints, splitEdge, weldPoints } from './ModelGeometry.js?v=smooth-simplify';
 
@@ -962,7 +962,7 @@ export class ModelViewport {
 			const hits = new Map(), point = new THREE.Vector3();
 			scene.traverseVisible( object => {
 
-				const isSelectable = object.geometry || object.isLight || object.isCamera || object.userData.emptyDisplay ||
+				const isSelectable = object.geometry || object.isLight || object.isCamera || object.userData.emptyDisplay || object.userData.physicsJoint ||
 					object.userData.armatureBone || object.userData.assetObject?.type === 'projector' || object.userData.hasSplat;
 				if ( ! isSelectable || object.userData.runtimeOnly || hasRestriction( object, 'unselectable' ) || ! isVisible( object ) ) return;
 				if ( isPencilStroke( object ) ) {

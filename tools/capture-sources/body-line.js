@@ -20,6 +20,7 @@ const V = THREE.Vector3;
 const CHALK = new THREE.Color( 0xf1e7d6 ), WARM = new THREE.Color( 0xff6a3d ), COOL = new THREE.Color( 0x6fb7c4 ), DUST = new THREE.Color( 0xa79f92 );
 const MAX = 9000; // points in all the strokes of one frame
 const STEPS = 6; // points between two places the line passes through
+const HEAD = true; // false where something else draws the head
 
 // @include marks.js
 
@@ -124,14 +125,14 @@ const axis = [];
 function body( seed, boil, loose = 1 ) {
 
 	const nodes = [], swap = facing < 0 ? Math.PI : 0;
-	oval( nodes, seed, 2.2 + swap, - 1.65 );
-	outline.forEach( ( entry, n ) => {
+	if ( HEAD ) oval( nodes, seed, 2.2 + swap, - 1.65 );
+	( HEAD ? outline : [ [ 'jaw', .045, 1 ], ...outline, [ 'jaw', - .045, 1 ] ] ).forEach( ( entry, n ) => {
 
 		const quick = edge( entry, seed, n, point, loose );
 		nodes.push( point.x, point.y, point.z, quick );
 
 	} );
-	oval( nodes, seed + 5, 3.9 - swap, - .55 );
+	if ( HEAD ) oval( nodes, seed + 5, 3.9 - swap, - .55 );
 	const count = nodes.length / 4, line = [], base = ( .005 + .014 * params.weight ) * ( loose > 1 ? .55 : 1 );
 	let along = 0;
 	for ( let i = 0; i < count - 1; i ++ ) {

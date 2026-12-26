@@ -1,30 +1,30 @@
 import * as THREE from 'three';
 import { unwrapUVs } from 'three/addons/utils/unwrapUVs.js?v=uv-pack';
-import { modifierSource, setModifierStack } from './Modifiers.js?v=user-data-section-2';
+import { modifierSource, setModifierStack } from './Modifiers.js?v=midiparams';
 import { bakeTexture } from './TextureBake.js?v=texture-projection';
-import { addProjectorCoverageControl } from './ProjectorCoverage.js?v=launch';
+import { addProjectorCoverageControl } from './ProjectorCoverage.js?v=physics';
 import { lightViewCamera } from '../../../engine/modeling/LightView.js';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { isProjector, upgradeProjectorScript } from '../../../engine/assets/Projector.js';
 import { SetScriptValueCommand } from '../commands/SetScriptValueCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { storeSourceFiles } from '../ProjectAssets.js';
-import { modelButton, modelField } from './ModelControls.js?v=launch';
-import { canvasView, createCanvasShelf, selectionTools2D, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=launch';
+import { modelButton, modelField } from './ModelControls.js?v=physics';
+import { canvasView, createCanvasShelf, selectionTools2D, transformCanvasPoint, transformTools2D } from './Canvas2DTools.js?v=physics';
 import { elementKey, selectionRegionContains } from './MeshSelection.js?v=shape-selection';
-import { brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=launch';
-import { createBrushColorSampler } from './BrushColorSampler.js?v=launch';
-import { TexturePaintStroke } from './TexturePaint.js?v=launch';
+import { brushPalette, brushPressure, brushStroke, pencilBrush, useBrushShortcut } from './PencilBrush.js?v=physics';
+import { createBrushColorSampler } from './BrushColorSampler.js?v=physics';
+import { TexturePaintStroke } from './TexturePaint.js?v=physics';
 import { closestPointOnSegment } from './Contour.js';
 import { linkedUVVertices, uvComponents, uvCornerTopology, uvFaceAt } from './UVIslands.js?v=uv-pack';
 import { sculptNeighbors, sculptPoints } from './SculptBrush.js?v=round-simplify';
 import { uvSelectionCorrespondence } from './UVSelectionSync.js';
 import { packExistingUVs } from './UVPack.js';
 import { layoutUV } from './UVLayout.js?v=uv-sculpt';
-import { applyTextureProjection, projectionImage } from './TextureProjection.js?v=smooth-simplify';
+import { applyTextureProjection, projectionImage } from './TextureProjection.js?v=midiparams';
 
 export function setProjectorMapping( editor, projector, key, value ) {
 

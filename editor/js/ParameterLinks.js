@@ -1,4 +1,4 @@
-import { parameterAt, parameterInputs } from './animation/TimelineKeyControl.js?v=launch';
+import { parameterAt, parameterInputs } from './animation/TimelineKeyControl.js?v=physics';
 import { objectReference, referenceExpression } from './animation/ParameterPaths.js';
 
 // Parameter references in the TouchDesigner style:
@@ -145,7 +145,7 @@ export function ParameterLinks( editor ) {
 
 	}
 
-	function parameterMenu( hit, position ) {
+	function parameterMenu( hit, position, element ) {
 
 		const whole = hit.entry.target();
 		const state = timeline().keyState( whole );
@@ -153,7 +153,11 @@ export function ParameterLinks( editor ) {
 		const driver = scalar && timeline().driverFor( hit.target );
 		const driven = isVector( hit.target ) ? axes( hit.target ).filter( axis => timeline().driverFor( axis ) ) : driver ? [ hit.target ] : [];
 		const from = copied && nameOf( copied );
-		editor.contextMenu.show( nameOf( hit.target ), [
+		const title = nameOf( hit.target );
+		const help = { label: 'Help', id: 'help', section: 'Help', run: () => editor.help.about( element ) };
+		const controls = editor.midi?.parameters.actions( hit, position, title ) ?? [];
+		if ( hit.entry.unkeyed ) return editor.contextMenu.show( title, [ ...controls, help ], position );
+		editor.contextMenu.show( title, [
 			{ label: state?.keyed ? 'Delete Keyframe' : 'Insert Keyframe', section: 'Keyframes', disabled: ! state?.available, run: () => timeline().toggleKey( whole ) },
 			{ label: driver ? 'Edit Driver' : 'Add Driver', section: 'Driver', disabled: ! hit.input || ! scalar, run: () => editDriver( hit ) },
 			{ label: driven.length > 1 ? 'Remove Drivers' : 'Remove Driver', section: 'Driver', disabled: ! driven.length, run: () => driven.forEach( target => timeline().setDriver( target ) ) },
@@ -162,7 +166,8 @@ export function ParameterLinks( editor ) {
 			{ label: from ? 'Paste Value · ' + from : 'Paste Value', section: 'Reference', disabled: ! copied || ! pairs( hit.target, copied ).length, run: () => pasteValue( hit, copied ) },
 			{ label: from ? 'Paste Reference · ' + from : 'Paste Reference', section: 'Reference', disabled: ! copied || ! pairs( hit.target, copied ).length, run: () => pasteReference( hit, copied ) },
 			{ label: 'Reference from Scene… (E)', section: 'Reference', run: () => referenceFromScene( hit ) },
-			{ label: 'Copy Expression', section: 'Reference', run: () => copyText( expressionOf( hit.target ) ) }
+			{ label: 'Copy Expression', section: 'Reference', run: () => copyText( expressionOf( hit.target ) ) },
+			...controls, help
 		], position );
 
 	}
@@ -289,7 +294,7 @@ export function ParameterLinks( editor ) {
 		event.preventDefault();
 		event.stopPropagation();
 		const position = { x: event.clientX, y: event.clientY };
-		if ( hit ) parameterMenu( hit, position );
+		if ( hit ) parameterMenu( hit, position, event.target );
 		else objectFieldMenu( select, position );
 
 	}, true );

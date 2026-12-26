@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import * as Commands from './commands/Commands.js?v=user-data-section-2';
+import * as Commands from './commands/Commands.js?v=midiparams';
 import { appConfirm } from './AppDialog.js?v=app-dialogs-2';
+import { scriptText } from '../../engine/scripting/ScriptParams.js';
 import { currentAddonURL, defaultOptions, importAddon, addonEntry, ADDON_API_VERSION } from '../../engine/core/Addons.js';
 import { registerUserDataTargets } from '../../engine/animation/TimelineBindings.js';
-import { fieldDefault, keyableField, addonFieldRow } from './AddonFields.js?v=launch';
+import { fieldDefault, keyableField, addonFieldRow } from './AddonFields.js?v=physics';
 
 // Editor add-ons. An add-on is one ES module (see docs/addons.md):
 //
@@ -319,6 +320,7 @@ export class AddonHost {
 			execute: ( command, label ) => editor.execute( command, label ),
 			notify: message => host.notify( message ),
 			onCleanup: cleanup,
+			scriptText, // a script's text with the values of its controls in it
 			on: ( signal, handler ) => {
 
 				editor.signals[ signal ].add( handler );

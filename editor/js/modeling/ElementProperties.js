@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { modelGeometry, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
 import { pencilGrainTexture } from './PencilGrain.js?v=texture-projection';
-import { modelButton, modelField } from './ModelControls.js?v=launch';
-import { pencilBrush } from './PencilBrush.js?v=launch';
+import { modelButton, modelField } from './ModelControls.js?v=physics';
+import { pencilBrush } from './PencilBrush.js?v=physics';
 
 // The settings an element was created with stay editable afterwards, as in
 // Blender's data properties: in Object mode for every selected element of the

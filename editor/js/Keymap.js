@@ -1,7 +1,8 @@
+import { bakePhysics } from './physics/PhysicsTools.js?v=physics';
 import { shadingModes } from './ViewportShading.js?v=overlays';
 import { handleGraphShortcut } from './nodes/GraphKeyboard.js';
-import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=launch';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { hoveredTimelineProperty } from './animation/TimelineKeyControl.js?v=physics';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
@@ -20,14 +21,14 @@ function selectAllTargets( editor ) {
 	return strokes;
 
 }
-import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=nla-strips';
-import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=user-data-section-2';
-import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=nla-strips';
+import { canJoinMeshes, joinObjects } from './modeling/JoinObjects.js?v=midiparams';
+import { canGroupSelection, canParentSelection, groupSelection } from './ObjectParenting.js?v=midiparams';
+import { canDuplicateObjects, duplicateObjects } from './DuplicateObjects.js?v=physics';
 import { armatureOf } from '../../engine/rigging/Armature.js';
-import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=user-data-section-2';
-import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
-import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
-import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=adjust-panel';
+import { createBoneIKTarget, setBoneIK } from './rigging/ArmatureTools.js?v=midiparams';
+import { applyArmaturePose, copyArmaturePose } from './rigging/ArmaturePoseTools.js?v=midiparams';
+import { canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=midiparams';
+import { canRunMeshOperation, runMeshOperation } from './modeling/MeshOperations.js?v=midiparams';
 
 const meshOperationActions = { meshSubdivide: 'subdivide', meshUnsubdivide: 'unsubdivide', meshRemesh: 'remesh', meshDecimate: 'decimate' };
 
@@ -60,6 +61,7 @@ const definitions = [
  ['pencilRedraw','Redraw Curves with the Pencil','Modeling','',''],
  ['pencilReference','Lock or release Pencil reference or Sculpt target','Modeling','b','b'],
  ['sculptBrush','Toggle Sculpt Brush','Modeling','',''],
+ ['jointPen','Toggle Joint Pen','Modeling','',''], ['bakePhysics','Bake Physics to Keyframes','Animation','',''],
  ['selectionCycle','Cycle selection tools','Modeling','','w'], ['selectionBox','Box select tool','Modeling','b','b'],
  ['selectionCircle','Circle select tool','Modeling','c','c'], ['selectionLasso','Lasso select tool','Modeling','shift+b','shift+b'],
  ['selectAll','Select all','Selection','a','a'], ['selectNone','Deselect all','Selection','','alt+a'],
@@ -140,6 +142,9 @@ const definitions = [
  ['timelineBoxSelect','Box Select in Timeline','Timeline','b','b'],
  ['keysCopy','Copy Keyframes or Clips','Timeline','',control+'+c'], ['keysPaste','Paste Keyframes or Clips','Timeline','',control+'+v'],
  ['timelineSelectAll','Select All in Timeline','Timeline','a','a'], ['timelineSelectNone','Deselect All in Timeline','Timeline','','alt+a'], ['timelineInvertSelection','Invert Timeline Selection','Timeline','',control+'+i'],
+ ['loopToggle','Turn Loop On or Off','Timeline','shift+l','shift+l'], ['loopSetStart','Set Loop Start','Timeline','shift+i','shift+i'], ['loopSetEnd','Set Loop End','Timeline','shift+o','shift+o'],
+ ['loopSelection','Loop Selection','Timeline','alt+l','alt+l'], ['loopClear','Clear Loop','Timeline','alt+shift+l','alt+shift+l'], ['loopFrame','Frame Loop','Timeline','l','l'],
+ ['playbackSlower','Slower Playback','Animation','',''], ['playbackFaster','Faster Playback','Animation','',''], ['playbackNormal','Normal Playback Speed','Animation','',''],
  ['timelineShowSeconds','Show Seconds','Timeline','',control+'+t'], ['timelineShowBars','Show Bars and Beats','Timeline','',''], ['frameSetStart','Set Start Frame','Timeline','',control+'+home'], ['frameSetEnd','Set End Frame','Timeline','',control+'+end'],
  ['animationPlay','Play animation','Animation','','space'], ['animationPause','Pause animation','Animation','',''], ['animationStop','Stop animation','Animation','',''],
  // The same keys as Artist Model Studio. They also work while typing code (see worksInCode).
@@ -322,8 +327,9 @@ class Keymap {
   if ( id === 'pencilReference' ) return !!e.viewTools?.canLockPencilReference;
   if ( id === 'selectionBox' && e.viewTools?.canLockPencilReference ) return false;
   if ( id === 'sculptBrush' && e.viewTools?.sculptButton?.disabled ) return false;
-  if ( [ 'transferMode', 'sculptBrush' ].includes( id ) && e.streams?.playing ) return false;
-  if ( [ 'transferMode', 'sculptBrush', 'pencilTool', 'selectionCycle', 'selectionBox', 'selectionCircle', 'selectionLasso' ].includes( id ) )
+  if ( [ 'transferMode', 'sculptBrush', 'jointPen' ].includes( id ) && e.streams?.playing ) return false;
+  if ( id === 'bakePhysics' ) return Boolean( e.timeline?.physics?.simulated );
+  if ( [ 'transferMode', 'sculptBrush', 'jointPen', 'pencilTool', 'selectionCycle', 'selectionBox', 'selectionCircle', 'selectionLasso' ].includes( id ) )
    return !m?.gesture && !m?.drag && !e.viewTools?.pointer && !e.modalTransform?.active && !e.flyControls?.active;
   if ( id === 'toggleXRay' ) return e.viewportShading === 'solid';
   const elementSelect = ['selectVertex','selectEdge','selectFace'].includes(id);
@@ -419,6 +425,8 @@ class Keymap {
    case 'invertMeshSelection':if(this.actionAvailable(id))e.modeling.invertElementSelection();break;
    case 'selectVertex':case 'selectEdge':case 'selectFace':e.modeling.setSelectionMode(id.slice(6).toLowerCase());break;
    case 'pencilTool':if(e.timeline?.overCurves)e.timeline.togglePencil();else e.viewTools.togglePencil();break;
+   case 'jointPen':if(this.actionAvailable(id))e.viewTools.setMode(e.viewTools.mode==='joints'?'':'joints');break;
+   case 'bakePhysics':bakePhysics(e).catch(error=>e.viewTools.run(()=>{throw error;}));break;
    case 'sculptBrush':if(this.actionAvailable(id))e.viewTools.run(()=>e.viewTools.toggleSculptTool());break;
    case 'transferMode':if(this.actionAvailable(id))e.viewTools.switchToPointer(this.pointer);break;
    case 'pencilRedraw':e.viewTools.togglePencilRedraw();break;
@@ -545,7 +553,7 @@ class Keymap {
    case 'codeStop':if(e.timeline?.playing||!e.codePanel?.stop())e.animationCommands?.pauseOrReset();break;
    case 'animationPlay':case 'animationPause':case 'animationStop':e.animationCommands?.[id]?.();break;
    case 'animationPlayReverse':case 'frameStepBack':case 'frameStepForward':case 'keyframePrevious':case 'keyframeNext':case 'frameJumpStart':case 'frameJumpEnd':
-   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineBoxSelect':case 'timelineShowSeconds':case 'timelineShowBars':case 'frameSetStart':case 'frameSetEnd':e.timeline?.commands?.[id]?.();break;
+   case 'markerAdd':case 'markerRename':case 'markerDelete':case 'timelineDelete':case 'timelineDeleteBack':case 'markerDuplicate':case 'markerBindCamera':case 'stripDuplicateLinked':case 'stripSplit':case 'stripMute':case 'keysCopy':case 'keysPaste':case 'timelineSelectAll':case 'timelineSelectNone':case 'timelineInvertSelection':case 'timelineBoxSelect':case 'timelineShowSeconds':case 'timelineShowBars':case 'frameSetStart':case 'frameSetEnd':case 'loopToggle':case 'loopSetStart':case 'loopSetEnd':case 'loopSelection':case 'loopClear':case 'loopFrame':case 'playbackSlower':case 'playbackFaster':case 'playbackNormal':e.timeline?.commands?.[id]?.();break;
   }
  }
 }

@@ -17,6 +17,7 @@ const exampleCatalog = [
 		{ title: 'Pose reach plane', file: 'examples/streams/pose-reach.app.json' },
 		{ title: 'Laser harp', file: 'examples/streams/laser-harp.app.json' },
 		{ title: 'Body drum', file: 'examples/streams/body-drum.app.json' },
+		{ title: 'Strings in the air', file: 'examples/streams/strings-in-the-air.app.json' },
 		{ title: 'Humanoid pose driver', file: 'examples/streams/humanoid-pose.app.json' },
 		{ title: 'One-line portrait', file: 'examples/streams/one-line.app.json' },
 		{ title: 'Serpentine particles', file: 'examples/streams/serpentine-particles.app.json' }
@@ -24,7 +25,8 @@ const exampleCatalog = [
 	{ title: 'Capture', children: [
 		{ title: 'Face in one line', file: 'examples/capture/face-line.app.json' },
 		{ title: 'Body in one line', file: 'examples/capture/body-line.app.json' },
-		{ title: 'Hold the camera', file: 'examples/capture/camera-walk.app.json' }
+		{ title: 'Hold the camera', file: 'examples/capture/camera-walk.app.json' },
+		{ title: 'A film performs', file: 'examples/capture/film-figure.app.json' }
 	] },
 	{ title: 'Music', children: [
 		{ title: 'First song', file: 'examples/music/first-song.app.json', play: true },
@@ -61,6 +63,7 @@ const exampleCatalog = [
 		{ title: 'Reusable ripple groups', file: 'examples/lessons/15-reusable-ripples.app.json' },
 		{ title: 'A generative Empty', file: 'examples/lessons/16-generative-empty.app.json' },
 		{ title: 'A bending signal flag', file: 'examples/lessons/17-armature-flag.app.json' },
+		{ title: 'A machine of joints', file: 'examples/lessons/24-joint-machine.app.json' },
 		{ title: 'A Rapier pendulum', file: 'examples/lessons/18-rapier-pendulum.app.json' },
 		{ title: 'A reach-controlled arm', file: 'examples/lessons/19-inverse-kinematics.app.json' },
 		{ title: 'A tracking boom', file: 'examples/lessons/20-bone-constraints.app.json' },

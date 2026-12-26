@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from 'three';
-import { FACE_SHAPES, buildCharacter, faceRoutes, normals, openNpz, parseNpy } from '../addons/gnm-character.js';
+import { FACE_SHAPES, buildCharacter, faceRoutes, fileURL, normals, openNpz, parseNpy } from '../addons/gnm-character.js';
 import { StreamRouter, armatureFromSkeleton, humanoidParts } from '../engine/index.js';
 
 // The fixtures are made-up shapes in GNM's file format, not GNM data. Google's own gnm.shape code
@@ -52,6 +52,13 @@ test( 'every shape MediaPipe reports has a GNM source, and no source is used twi
 	const used = Object.values( FACE_SHAPES ).flat();
 	assert.equal( new Set( used ).size, used.length );
 	assert.deepEqual( FACE_SHAPES.eyeLookInLeft, [ 'eyes_look_right_l' ] );
+
+} );
+
+test( 'model files come from the folder of their release', () => {
+
+	// As GNM's own downloader builds it: repository, then version, then file.
+	assert.equal( fileURL( 'gnm_body.npz' ), 'https://huggingface.co/google/gnm-v4/resolve/main/v4_0/gnm_body.npz' );
 
 } );
 

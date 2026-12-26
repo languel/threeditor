@@ -8,6 +8,27 @@ const trackers = {
 	face: [ 'FaceLandmarker', 'face_landmarker/face_landmarker/float16/1/face_landmarker.task' ]
 };
 
+// Hand mode follows two hands. Sides are the person's own, as in Holistic, when
+// the picture is not mirrored. "main" is the hand nearest the last one, which
+// keeps vision.hand.* on one hand when two are up.
+function sortHands( result, wrist ) {
+
+	const hands = { leftHand: [], rightHand: [], main: [] };
+	const labels = result.handedness || result.handednesses;
+	let nearest = Infinity;
+	for ( const [ index, points ] of ( result.landmarks || [] ).entries() ) {
+
+		let side = labels?.[ index ]?.[ 0 ]?.categoryName === 'Left' ? 'leftHand' : 'rightHand';
+		if ( hands[ side ].length ) side = side === 'leftHand' ? 'rightHand' : 'leftHand';
+		hands[ side ] = [ points, result.worldLandmarks?.[ index ] ];
+		const distance = wrist ? Math.hypot( points[ 0 ].x - wrist.x, points[ 0 ].y - wrist.y ) : index;
+		if ( distance < nearest ) { nearest = distance; hands.main = hands[ side ]; }
+
+	}
+	return hands;
+
+}
+
 class MediaStreams {
 
 	constructor( bus, id, primary = () => true, globalVision = true ) {
@@ -78,8 +99,9 @@ class MediaStreams {
 	#trackerEpoch = 0;
 	#lastFrame = - 1;
 	#lastSample = 0;
+	#wrist = null;
 
-	async start( element, { file, image, still, camera, microphone, deviceId, facingMode } ) {
+	async start( element, { file, url, image, still, camera, microphone, deviceId, facingMode } ) {
 
 		this.stop();
 		this.paused = false;
@@ -104,6 +126,12 @@ class MediaStreams {
 			this.url = URL.createObjectURL( file );
 			element.src = this.url;
 
+		} else if ( url ) {
+
+			// A film from another site: silent, and readable by the tracker if that site allows it.
+			element.crossOrigin = 'anonymous';
+			element.src = url;
+
 		} else {
 
 			const stream = await navigator.mediaDevices.getUserMedia( { video: camera && deviceId ? { deviceId: { exact: deviceId } } : camera && facingMode ? { facingMode } : !! camera, audio: microphone && deviceId ? { deviceId: { exact: deviceId } } : !! microphone } );
@@ -112,7 +140,7 @@ class MediaStreams {
 			element.srcObject = stream;
 
 		}
-		element.muted = !! this.stream;
+		element.muted = Boolean( this.stream || url );
 		try {
 
 			await element.play();
@@ -153,6 +181,7 @@ class MediaStreams {
 		const [ type, model ] = trackers[ mode ];
 		const tracker = await vision[ type ].createFromOptions( resolver, {
 			baseOptions: { modelAssetPath: models + model }, runningMode: 'VIDEO',
+			...( mode === 'hand' ? { numHands: 2 } : {} ),
 			...( [ 'holistic', 'face' ].includes( mode ) ? { outputFaceBlendshapes: true } : {} )
 		} );
 		if ( epoch !== this.#trackerEpoch ) { tracker.close(); return; }
@@ -242,6 +271,14 @@ class MediaStreams {
 			this.landmarks( 'rightHand', first( result.rightHandLandmarks ), first( result.rightHandWorldLandmarks ) );
 			this.landmarks( 'hand', first( result.rightHandLandmarks )?.length ? first( result.rightHandLandmarks ) : first( result.leftHandLandmarks ) );
 
+		} else if ( this.mode === 'hand' ) {
+
+			const hands = sortHands( result, this.#wrist );
+			this.#wrist = hands.main[ 0 ]?.[ 0 ] || null;
+			this.landmarks( 'hand', ...hands.main );
+			this.landmarks( 'leftHand', ...hands.leftHand );
+			this.landmarks( 'rightHand', ...hands.rightHand );
+
 		} else if ( this.mode !== 'face' ) {
 
 			this.landmarks( this.mode, result.landmarks?.[ 0 ], result.worldLandmarks?.[ 0 ] );
@@ -277,4 +314,4 @@ class MediaStreams {
 
 }
 
-export { MediaStreams };
+export { MediaStreams, sortHands };

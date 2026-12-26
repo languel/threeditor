@@ -1,4 +1,4 @@
-import { glyphButton } from './modeling/ModelControls.js?v=launch';
+import { glyphButton } from './modeling/ModelControls.js?v=physics';
 
 const entries = [];
 const subscribers = new Set();

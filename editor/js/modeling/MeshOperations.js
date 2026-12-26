@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { copyModifierGeometry } from '../../../engine/modeling/ModifierEvaluation.js';
 import { decimateGeometry, polygonStats, remeshGeometry, subdivideGeometry, unsubdivideGeometry } from '../../../engine/modeling/MeshOperations.js';
-import { canModify, modifierSource, modifierStackCommands } from './Modifiers.js?v=user-data-section-2';
+import { canModify, modifierSource, modifierStackCommands } from './Modifiers.js?v=midiparams';
 
 // Undoable whole-mesh operations. Each one rewrites the mesh's base geometry;
 // a mesh with modifiers keeps its stack and re-evaluates it on the new base.

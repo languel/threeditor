@@ -1,11 +1,11 @@
 import { absoluteSnap, automaticAxis, constraintHint, createSnapBaseMarker, createTransformPointer, endsConstraintDrag, individualSnap, isConstraintDrag, modalSnapMode, pickTransformSnapBase, showSnapBase, showTransformPointer,
- snapBaseHint, snapBasePoint, snapOptions, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber, transformSurfaceNormal } from './modeling/TransformGesture.js?v=launch';
+ snapBaseHint, snapBasePoint, snapOptions, startConstraintDrag, trackballDelta, transformFeature, transformHints, transformModes, transformNumber, transformSurfaceNormal } from './modeling/TransformGesture.js?v=physics';
 import { ProportionalObjects, createProportionalCircle, resizeProportional, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
 import * as THREE from 'three';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetScaleCommand } from './commands/SetScaleCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { hasRestriction, isVisible } from '../../engine/scene/ObjectRestrictions.js';
 import { groundOffset } from './modeling/GroundPlacement.js?v=armature-curves';
 

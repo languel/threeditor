@@ -196,9 +196,17 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
   - **Auto Keying** and the **Keyframing** popover. The popover holds the Keying Set (our armed parameters), the **New Keyframes** type, and the Auto Keying mode: **Replace** keys only properties that are already animated.
   - The transport: jump to start, step back, previous keyframe, play reverse, play, next keyframe, step forward, jump to end. Its menu sets the step unit (frames or seconds), the step size and **Wrap Timeline Navigation**.
   - **Snap** and its menu: snap distance and targets (frames, seconds, markers, keyframes, clips) for dragged keys, clips and markers.
-  - The current frame, the **Use Preview Range** stopwatch, and **Start** and **End**. Without an End frame, the range ends with the last clip. While the preview range is on, Start and End edit it in orange, and playback stays inside it.
+  - The current frame, the **Loop Region** switch, and **Start** and **End**. Without an End frame, the range ends with the last clip. While the loop region is on, Start and End turn blue and edit the loop, and playback stays inside it.
 - Navigate the timeline, Dope Sheet and Nonlinear Animation like the node editors: the mouse wheel, a trackpad pinch or Ctrl/⌘+wheel zooms at the pointer; a two-finger swipe or Shift+wheel pans; the middle button drags (Ctrl+middle drag zooms). **View → Frame All** (**Home** over the timeline) fits everything again. A pinch anywhere in the editor zooms the panel under it, never the page.
 - **Playback** sets the sync (**Play Every Frame**, or **Frame Dropping** to keep real time), **Limit to Frame Range** for scrubbing, and the loop: **Infinite**, **Ping-Pong** or **Once**. **Set Start Frame** and **Set End Frame** use the playhead.
+- **Speed** in the same menu slows playback down or speeds it up, from 0.1 to 4 times. What you perform or record at 0.25× plays back four times as fast at 1×, so a hard move can be done slowly. The menu's button shows the speed when it isn't 1×. Songs slow down with it and keep their pitch. A MIDI clock, the music a script brings, and published pages keep their own time. **Slower Playback**, **Faster Playback** and **Normal Playback Speed** are commands that you can give a shortcut or a MIDI control.
+- The **Loop Region** is the strip along the ruler, filled while it is on and an outline while it is off. It is what Blender calls the preview range. With the pointer over the timeline:
+  - **Shift**+drag the ruler to mark a loop. Drag the strip to move it, or an end to change it. It falls on the beats when the ruler shows bars, and **Alt** frees it.
+  - **Shift+I** is **Set Loop Start** and **Shift+O** is **Set Loop End**, at the playhead, also while it plays.
+  - **Shift+L** turns the loop on and off, and **Alt+Shift+L** is **Clear Loop**.
+  - **Alt+L** is **Loop Selection**: the selected markers, keyframes or clips.
+  - **L** is **Frame Loop**, which fits the loop in the view. Double-click the ruler to fit everything.
+  - Right-click the ruler for all of these, and for **Loop Between Markers**, **Loop Start to End** and **Start and End to the Loop**.
 - As in Blender:
   - **Space** plays and **Ctrl+Shift+Space** plays in reverse.
   - **Left/Right** step a frame, **Up/Down** jump between keyframes of the selected objects, and **Shift+Left/Right** jump to the start or end.
@@ -211,7 +219,7 @@ Use **Align Reconstruction** to put a landmark at the origin, place another on p
 ### Record and key
 
 - Turn on **Auto Key** in the timeline to insert or update keys at the playhead when you change supported properties. This works with object transforms, numeric and color material settings, shader uniforms, Script parameters, and scene effects. One undo reverses the edit and its keys. Its toggle is remembered across sessions.
-- Record a gesture, as in Blender: turn on **Auto Key**, press play so the timeline loops, then grab an object (**G**, **R** or **S**, or the gizmo) and move it. Every frame gets a key while you hold the object, and each pass of the loop writes over the last. Click or press **Enter** to keep the take as one undo step, or **Esc** to discard it. Only the transform you perform is recorded, so you can record the position on one take and the rotation on the next. Without Auto Key, an object can still be moved during playback, but its keys take over again when you let go.
+- Record a gesture, as in Blender: turn on **Auto Key**, press play so the timeline loops (choose a slower **Speed** in the **Playback** menu for a hard move), then grab an object (**G**, **R** or **S**, or the gizmo) and move it. Every frame gets a key while you hold the object, and each pass of the loop writes over the last. Click or press **Enter** to keep the take as one undo step, or **Esc** to discard it. Only the transform you perform is recorded, so you can record the position on one take and the rotation on the next. Without Auto Key, an object can still be moved during playback, but its keys take over again when you let go.
 - Shift-click an inspector diamond or use **Arm parameter** beside the search field to build a set. The timeline lists the armed properties by object. **Record** captures changes to the armed set, or to the chosen parameter when the set is empty. Click an armed property in the timeline to disarm it. Edit values in the inspector, with a gizmo, or through a routed stream, then stop recording to commit the take as one undoable edit.
 
 ### Music and tempo
@@ -228,7 +236,7 @@ Play and playable exports run the saved timeline. While Play runs, drag the play
 
 Open **Streams** to connect MIDI or Web Serial. Add live devices or upload images, movies, and audio in **Assets**, then use **Streams → Assign asset…** to choose an input. Pause releases live capture and keeps the asset assigned. Webcam planes update in the editor and hold the last frame when paused. Choose a named input in MediaPipe and turn on **Enable MediaPipe**. Holistic tracks pose, hands, and face together. The MediaPipe preview overlays landmarks on the selected input, including irises when available. Routes map scalar topics to scene properties, derived topics, MIDI, or serial. Connect and arm hardware output explicitly before using output routes.
 
-**File → Examples → streams** includes Arduino A0, MIDI and audio, video pinboard, pose reach, laser harp, body drum, humanoid pose capture, and a one-line portrait. All eight have previews that run without devices. See the [Streams example guide](../editor/examples/streams/README.md) for setup and topic names.
+**File → Examples → streams** includes Arduino A0, MIDI and audio, video pinboard, pose reach, laser harp, body drum, strings in the air, humanoid pose capture, and a one-line portrait. All nine have previews that run without devices. See the [Streams example guide](../editor/examples/streams/README.md) for setup and topic names.
 
 ## Publish
 
@@ -247,6 +255,34 @@ Import asset files and their companion files together. Use literal asset paths s
 
 ### Rigid bodies and sensors
 
-Select a mesh and choose **Object → Rigid Body**. **Dynamic** bodies respond to gravity, impulses and contacts, **Kinematic** bodies follow their authored or animated transforms, and **Fixed** bodies stay in place. Choose a box, sphere, or Y-axis capsule fitted to the mesh bounds. Enable **Sensor** to detect overlaps without pushing bodies away. Meshes and armature bones share the Rapier world during Play Scene.
+Physics runs on the timeline while you edit, in Play Scene and in published pages, with the same Rapier engine. To make things fall, select meshes or Pencil strokes and choose **Physics → Make Dynamic** from the right-click menu, then press play. The first dynamic object also turns on **Physics Ground** in the Scene tab, an endless floor at height 0, next to **Physics Gravity**.
+
+The **Rigid Body** setting in the Object tab says how a mesh takes part. **Dynamic** bodies respond to gravity, joints, impulses and contacts. **Kinematic** bodies follow their keyframes and push what is dynamic. **Fixed** bodies stay in place. **Collider Shape** starts as the one that fits the mesh: a box, sphere, capsule or cylinder, **Convex Hull** for other solids, **Solid Parts** for hollow and drawn shapes, or **Exact Mesh** for scenery. **Release Frame** lets a dynamic object follow its keyframes up to that frame and fly on from there with the speed it has. **Sensor** detects overlaps without pushing bodies away.
+
+#### Physics on the timeline
+
+A simulation is recorded as it runs. The green line on the ruler shows how far. Scrubbing over it is instant and always shows the same motion. Changing an object, a joint or a keyframe that the simulation depends on records it again from the first frame. Your scene keeps the pose that everything starts from: rewind to edit it.
+
+While the timeline plays, drag a dynamic object with the Select tool to pull it, and let go to throw it. The pull is recorded too, so the throw is still there when you scrub back. Pull again on the next loop to replace it. While the timeline is paused, moving a simulated object with **G** or the gizmo puts it there from that frame on. A throw lasts as long as the setup stays the same and is not saved in the project. **Bake to Keyframes** in the same menu keeps it: the motion becomes an ordinary strip that you can edit as curves, and the object turns Kinematic. Undo brings the simulation back.
+
+#### Draw joints
+
+Choose the **Joint Pen** in the viewport toolbar and draw on the objects:
+
+| Draw | You get |
+| --- | --- |
+| A tap or a circle | A hinge that pins the object to what is right behind it, or to the world |
+| Two circles or more | A hinge with a motor that turns the way you drew |
+| A scribble in place | A weld |
+| A zigzag or a coil from one object to another | A spring |
+| A loose line | A rope, as long as you drew it |
+| A straight line to another object | A weld that keeps their distance |
+| A straight line into free space | A slider along that line |
+
+Springs and ropes that end in free space hang from that point. Objects that had no Rigid Body become dynamic, except what a hinge pins them to. **What I draw** reads the shape. The glyphs next to it, **Hinge**, **Weld**, **Ball Joint**, **Slider**, **Spring** and **Rope**, make every stroke that kind instead. **Physics → Join with Hinge** and its siblings in the right-click menu join the selected objects without drawing.
+
+A joint is an object in the Outliner, so you can move, turn, duplicate and delete it. The Object tab shows its **Joint Type** and what it connects, **Joined Object** and **Joined To**. Hinges and sliders have a **Motor** with **Motor Speed** or **Motor Position** and **Motor Strength**, which can be keyframed, and **Joint Limits** with **Lowest** and **Highest**. Springs have **Stiffness** and **Spring Damping**, ropes a **Rope Length**. **Collide Together** lets the two objects hit each other. Hinges are measured in degrees, sliders in meters.
+
+Agents use `threeditor_physics_joint_add` and `threeditor_physics_bake`. For a machine to take apart, open **File → Examples → lessons → A machine of joints**.
 
 In Logic Nodes, use **On Physics Contact** to route Enter or Exit into an interaction. The target defaults to the graph’s host and the other collider is optional. **Apply Impulse**, **Set Linear Velocity**, and **Linear Velocity** work with the physics world. Connect keyboard, gamepad, MIDI, serial, or other stream values using the existing input nodes. WebMCP exposes `threeditor_rigid_body_get` and `threeditor_rigid_body_set`.

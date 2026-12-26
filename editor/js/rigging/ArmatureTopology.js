@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { ArmatureTopologyCommand, boneEditState } from '../commands/ArmatureTopologyCommand.js?v=armature-symmetrize';
-import { keepWorldTransform } from '../ObjectParenting.js?v=user-data-section-2';
+import { keepWorldTransform } from '../ObjectParenting.js?v=midiparams';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, boneRestFrame, boneRestFrames, createBone, isArmature, mirroredBoneName } from '../../../engine/rigging/Armature.js';
 import { ikSettings, resolveIK } from '../../../engine/rigging/ArmatureIK.js';

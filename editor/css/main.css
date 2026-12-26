@@ -722,6 +722,8 @@ body.presenting :is(#workspace-viewport, #workspace-timeline, .viewport-edit-wor
 	min-height: 0;
 	background: var(--theme-background);
 }
+#sidebar[data-single] { grid-template-rows: minmax(0, 1fr); }
+#sidebar[data-single] > .sidebar-area-divider, .workspace-editor-slot[data-closed] { display: none; }
 .sidebar-inspector > .Panels { position: relative; inset: auto; min-width: 0; overflow: auto; }
 .sidebar-outliner { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
 .sidebar-area-header, .property-title {
@@ -1517,7 +1519,9 @@ body.translucent-panels #workspace-viewport #viewport .navigation-notice { left:
 /* Opens over the command panel. */
 .command-popup { z-index: 101; }
 .command-popup[hidden] { display: none; }
-.command-popup-note { padding: 2px 6px 8px; line-height: 1.4; }
+.command-popup-note { max-width: 260px; padding: 2px 6px 8px; line-height: 1.4; }
+.command-popup-number { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 6px; }
+.command-popup-number input { width: 90px; }
 .context-menu form .context-menu-title { display: block; }
 .context-menu form > button { display: block; margin-left: auto; }
 /* Settings of the last operation, folded to a title in the viewport corner. */
@@ -3122,11 +3126,21 @@ body:not([data-ui-style="compact"]) .scene-timeline-group label > .scene-timelin
 .scene-timeline-ruler > div > .scene-timeline-beat { opacity: .5; }
 #animation .scene-timeline-clip.song-clip { pointer-events: auto; cursor: pointer; text-align: left; }
 #animation .scene-timeline-clip.song-clip.repeat { opacity: .4; }
-.scene-timeline-range.preview input { color: #e6a25a; }
-.scene-timeline-range.preview button[aria-pressed="true"] { color: #e6a25a; }
+.scene-timeline-range.preview :is(input, button[aria-pressed="true"]) { color: var(--theme-accent); }
+.scene-timeline-speed { color: var(--theme-accent); font-variant-numeric: tabular-nums; }
+.scene-timeline-speed:empty { display: none; }
 .scene-timeline-status { opacity: .75; font-size: 11px; white-space: nowrap; }
 .scene-timeline-outside { position: absolute; top: 0; bottom: 0; background: rgb(0 0 0 / .28); pointer-events: none; }
-.scene-timeline-ruler.preview .scene-timeline-outside { background: color-mix(in srgb, #c8782a 28%, transparent); }
+.scene-timeline-recorded { position: absolute; left: 0; bottom: 0; height: 2px; background: color-mix(in srgb, #6fd0c0, transparent 30%); pointer-events: none; }
+.scene-timeline-recorded[hidden] { display: none; }
+.scene-timeline-loop {
+	position: absolute; bottom: 0; height: 6px; z-index: 1; box-sizing: border-box; min-width: 3px; border: 1px solid color-mix(in srgb, var(--theme-text), transparent 50%);
+	border-radius: 3px; background: transparent; cursor: grab; touch-action: none;
+}
+.scene-timeline-loop[hidden] { display: none; }
+.scene-timeline-loop.on { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent), transparent 35%); }
+.scene-timeline-loop > span { position: absolute; inset: -3px auto -1px -4px; width: 8px; cursor: ew-resize; }
+.scene-timeline-loop > span + span { inset-inline: auto -4px; }
 #animation .scene-timeline-marker {
 	position: absolute; bottom: 1px; display: inline-flex; align-items: center; gap: 2px; padding: 0 3px 0 0; min-width: 0;
 	border: 0; background: none; font-size: 11px; white-space: nowrap; touch-action: none; transform: translateX(-6px);
@@ -4154,6 +4168,11 @@ body .viewport-split-button .viewport-select-symbol { display: inline-flex; alig
 	text-align: start;
 	white-space: nowrap;
 	cursor: pointer;
+}
+.workspace-editor-menu .workspace-editor-close {
+	grid-column: 1 / -1;
+	justify-self: start;
+	width: auto;
 }
 .workspace-editor-menu button:disabled { opacity: .4; cursor: default; }
 @media (max-width: 640px) {
@@ -5366,7 +5385,7 @@ body .editor-2d-header .Button.model-control-button[aria-pressed="true"] {
 @keyframes launch-waiting { to { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { #animation .is-waiting { animation: none; } }
 
-/* The built-in help: over the right side of the window, or an editor in an area. */
+/* The built-in help: an editor in an area, or over the window where a split has no room. */
 .help-drawer {
 	position: fixed; z-index: 90; top: var(--menubar-height); right: 0; bottom: var(--statusbar-h); width: min(440px, 100vw); box-sizing: border-box;
 	border-inline: 1px solid var(--theme-surface); background: var(--theme-background); box-shadow: 0 0 24px rgb(0 0 0 / .35);
@@ -5376,7 +5395,7 @@ body .editor-2d-header .Button.model-control-button[aria-pressed="true"] {
 .help-mark { display: none; place-items: center; width: 24px; }
 .help-mark svg { width: 16px; height: 16px; }
 .in-drawer .help-mark { display: grid; }
-.help-view:not(.in-drawer) :is([title="Open in an Area"], [title="Close Help"]) { display: none !important; }
+.help-view:not(.in-drawer) [title="Open in an Area"] { display: none !important; }
 .help-view .help-header input[type="search"] { flex: 1 1 160px; max-width: 420px; margin-inline: 4px auto; }
 .help-main { flex: 1; display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 0; }
 .help-contents, .help-article { overflow: auto; min-height: 0; overscroll-behavior: contain; }

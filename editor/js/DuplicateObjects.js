@@ -1,10 +1,10 @@
 import { MathUtils, Object3D } from 'three';
 import { withoutRuntimeChildren, hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
-import { selectionRoots } from './ObjectParenting.js?v=user-data-section-2';
+import { selectionRoots } from './ObjectParenting.js?v=midiparams';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js?v=user-data-section-2';
+import { DuplicateObjectsCommand } from './commands/DuplicateObjectsCommand.js?v=midiparams';
 import { clipTracks, timelineData } from '../../engine/animation/TimelineData.js';
 import { remapLogicObjects } from '../../engine/nodes/LogicNodes.js';
 import { GEOMETRY_MODIFIER, remapGeometryObjects } from '../../engine/nodes/GeometryNodes.js';
@@ -197,6 +197,7 @@ export function duplicateObjects( editor, move ) {
 			if ( constraint?.target ) constraint.target = uuid( constraint.target );
 
 		}
+		if ( copy.userData.physicsJoint ) for ( const end of [ 'a', 'b' ] ) copy.userData.physicsJoint[ end ] = uuid( copy.userData.physicsJoint[ end ] );
 		if ( copy.userData.threeditor?.cameraFollow ) copy.userData.threeditor.cameraFollow = uuid( copy.userData.threeditor.cameraFollow );
 		for ( const point of copy.userData.measurement?.points || [] ) if ( point.target ) point.target = uuid( point.target );
 		remapLogicObjects( copy.userData.logicGraph, uuid );

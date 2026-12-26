@@ -1,20 +1,22 @@
-import { icon } from '../Glyphs.js?v=launch';
-import { formatCombo } from '../Keymap.js?v=launch';
-import { glyphButton } from '../modeling/ModelControls.js?v=launch';
+import { icon } from '../Glyphs.js?v=physics';
+import { formatCombo } from '../Keymap.js?v=physics';
+import { glyphButton } from '../modeling/ModelControls.js?v=physics';
 import { GUIDES, TOUR, VIEW_TOPICS } from './HelpGuides.js?v=help';
 import { excerpt, findByKeys, findPassages, renderMarkdown, searchTopics } from './HelpText.js?v=help';
-import { addonTopics, createTopics, element, examples, linkButton } from './HelpTopics.js?v=help';
+import { addonTopics, createTopics, element, examples, linkButton } from './HelpTopics.js?v=physics';
 
 // The built-in help. It shows the guides from docs/ and pages made from the
 // commands, nodes and examples there are, and connects them to the editor:
 // F1 explains what is under the pointer, and names in the text are live.
-// It opens over the right side of the window, or as an editor in any area.
+// It opens as an editor in a split beside the others. Only where there is no
+// room for a split does it cover part of the window.
 
 const LAST = 'settings/helpTopic';
 const DOCS = new URL( '../../../docs/', import.meta.url ).href;
 const SOURCE = 'https://github.com/languel/threeditor/blob/main/';
 // Where a copy of the editor has no docs folder beside it.
 const ELSEWHERE = 'https://raw.githubusercontent.com/languel/threeditor/main/docs/';
+const NARROW = 700; // too small for two editors side by side
 const NOT_NAMES = /^(on|off|x|y|z|w|none|auto|play|add|·)$/i;
 
 export function Help( editor ) {
@@ -58,19 +60,33 @@ export function Help( editor ) {
 
 	}
 
-	// As an editor in an area, opened from the editor picker.
+	const workspace = editor.editWorkspace;
+	let placing = false;
+
+	// As an editor in an area: from the editor picker, or placed by reveal.
 	function mount() {
 
 		drawer.remove();
 		dom.classList.remove( 'in-drawer' );
-		editor.editWorkspace.mount( 'help', null, dom, () => dom.remove() );
-		start();
+		workspace.mount( 'help', null, dom, () => dom.remove() );
+		if ( ! placing ) start();
+
+	}
+
+	function openSplit() {
+
+		if ( innerWidth < NARROW ) return false;
+		editor.workspaceArea.restore();
+		const area = editor.splitWorkspace.beside();
+		if ( ! area ) return false;
+		placing = true;
+		try { return workspace.openIn( 'help', area ); } finally { placing = false; }
 
 	}
 
 	function reveal( near ) {
 
-		if ( ! dom.isConnected ) {
+		if ( ! dom.isConnected && ! openSplit() ) {
 
 			drawer.append( dom );
 			dom.classList.add( 'in-drawer' );
@@ -94,25 +110,29 @@ export function Help( editor ) {
 			drawer.remove();
 			dom.remove();
 
-		}
+		} else workspace.closeMode( 'help' );
 
 	}
 
 	function toggle() {
 
-		if ( drawer.isConnected ) close();
+		if ( dom.isConnected ) close();
 		else start();
 
 	}
 
 	dom.addEventListener( 'keydown', event => {
 
-		if ( event.key === 'Escape' && drawer.isConnected ) {
+		if ( event.key !== 'Escape' ) return;
+		if ( field.value ) {
 
-			event.stopPropagation();
-			if ( field.value ) { field.value = ''; showContents(); } else close();
+			field.value = '';
+			dom.classList.remove( 'shows-contents' );
+			showContents();
 
-		}
+		} else if ( drawer.isConnected ) close();
+		else return;
+		event.stopPropagation();
 
 	} );
 
@@ -384,7 +404,14 @@ export function Help( editor ) {
 
 	}
 
-	function openExample( entry ) { return editor.exampleLibrary.open( entry ); }
+	// Loading a project closes its editors. The help stays, to read along.
+	async function openExample( entry ) {
+
+		const reading = dom.isConnected;
+		await editor.exampleLibrary.open( entry );
+		if ( reading && ! document.body.classList.contains( 'presenting' ) ) reveal();
+
+	}
 
 	// --- What is under the pointer -----------------------------------------------------
 
@@ -509,7 +536,7 @@ export function Help( editor ) {
 	function ask() {
 
 		const under = keymap.pointerTarget, focus = document.activeElement;
-		if ( under?.closest( '.help-view' ) && drawer.isConnected ) return close();
+		if ( under?.closest( '.help-view' ) ) return close();
 		const typing = focus?.closest?.( '.CodeMirror' );
 		// In the code the word at the cursor is meant, wherever the pointer rests.
 		if ( typing && ( ! under || typing.contains( under ) || ! under.closest( 'button, input, select' ) ) ) return about( typing, { typing: true } );

@@ -1,4 +1,4 @@
-import { MidiDevice } from '../../engine/streams/DeviceStreams.js';
+import { MidiDevice, midiTopics } from '../../engine/streams/DeviceStreams.js';
 import { MidiClockReader, MidiClockWriter } from '../../engine/streams/MidiClock.js';
 import { barSeconds } from '../../engine/animation/MusicTime.js';
 
@@ -31,6 +31,7 @@ export function controlOf( data, held = new Map() ) {
 export function formatControl( id ) {
 
 	const [ kind, channel, number ] = id.split( '.' );
+	if ( kind === 'bend' ) return 'MIDI pitch bend, channel ' + channel;
 	return 'MIDI ' + ( channel ? { note: 'note', cc: 'CC', program: 'program' }[ kind ] + ' ' + number + ', channel ' + channel : kind );
 
 }
@@ -46,7 +47,8 @@ export class MidiSync {
 		this.portListeners = new Set();
 		this.listeners = new Set(); // called with every message
 		this.held = new Map();
-		this.learn = null;
+		this.learn = null; // for a command: gets the control that is pressed
+		this.learnTopic = null; // for a parameter: gets the topic of the control that moves
 		this.settings = { input: '', output: '', follow: false, send: false, offset: 0, ...editor.config.getKey( SETTINGS ) };
 		this.device = new MidiDevice( editor.streams, access => this.#ports( access ), ( data, time ) => this.#receive( data, time ) );
 		this.writer = new MidiClockWriter( ( message, time ) => { try { this.device.output?.send( message, time ); } catch { /* The port may have been unplugged. */ } } );
@@ -119,6 +121,13 @@ export class MidiSync {
 		this.reader.message( data, time );
 		for ( const listener of this.listeners ) listener( data );
 		const control = controlOf( data, this.held );
+		if ( this.learnTopic ) {
+
+			// Letting go of a key says nothing new.
+			for ( const [ topic, value ] of Object.entries( midiTopics( data ) ) ) if ( value || ! topic.startsWith( 'midi.note.' ) ) this.learnTopic( topic );
+			return;
+
+		}
 		if ( ! control || this.settings.follow && ! control.includes( '.' ) ) return;
 		if ( this.learn ) return this.learn( control );
 		const { keymap } = this.editor, id = this.commands[ control ], action = id && keymap.actions.find( action => action.id === id );
@@ -145,7 +154,7 @@ export class MidiSync {
 		const { timeline } = this.editor;
 		if ( ! this.settings.send || ! this.device.output || ! timeline ) return;
 		const { meter } = timeline, quarter = 60 / meter.tempo;
-		this.writer.update( performance.now(), { tempo: meter.tempo, quarters: timeline.timeNow / quarter, playing: timeline.playing && timeline.forward, bar: barSeconds( meter ) / quarter } );
+		this.writer.update( performance.now(), { tempo: meter.tempo * timeline.speed, quarters: timeline.timeNow / quarter, playing: timeline.playing && timeline.forward, bar: barSeconds( meter ) / quarter } );
 
 	}
 

@@ -1,4 +1,5 @@
-import { icon } from '../Glyphs.js?v=launch';
+import { icon } from '../Glyphs.js?v=physics';
+import { targetId } from '../../../engine/animation/TimelineData.js';
 
 const controls = new WeakMap();
 const fields = new WeakMap();
@@ -32,6 +33,30 @@ export function addTimelineKey( editor, anchor, label, target, { field = anchor,
 
 	};
 	refreshKeyControl( editor.timeline, entry );
+
+}
+
+// A parameter that can't be keyed, for its right-click menu.
+export function addParameter( anchor, target, { field = anchor } = {} ) {
+
+	const entry = { target, node: field.dom || field, label: anchor.dom || anchor, unkeyed: true };
+	fields.set( entry.node, entry );
+	fields.set( entry.label, entry );
+
+}
+
+// Show what a parameter is now, in every field that has it.
+export function showParameter( { component, ...target }, read ) {
+
+	const id = targetId( target );
+	for ( const button of document.querySelectorAll( '.timeline-key-dot' ) ) {
+
+		const { target: property, node, display } = controls.get( button ), shown = property();
+		if ( ! display || ! shown || Array.isArray( shown ) || node.matches( ':focus-within' ) || targetId( shown ) !== id ) continue;
+		const value = read( shown );
+		if ( value !== undefined ) display( value );
+
+	}
 
 }
 
@@ -200,6 +225,15 @@ function failDriver( input, text, message ) {
 
 }
 
+// The parameter of a row, for a name or value that isn't tied to it itself.
+function besideKey( element ) {
+
+	if ( element?.closest?.( 'button, select' ) ) return undefined;
+	const keys = element?.closest?.( '.Row' )?.querySelectorAll( '.timeline-key-dot' );
+	return keys?.length === 1 ? controls.get( keys[ 0 ] ) : undefined;
+
+}
+
 // The parameter under an element: the field's entry, its Timeline target,
 // and for one input of a vector field, that axis. A label or key button
 // stands for the whole parameter.
@@ -207,7 +241,7 @@ export function parameterAt( element ) {
 
 	let node = element;
 	while ( node && ! fields.has( node ) ) node = node.parentElement;
-	const entry = node && fields.get( node );
+	const entry = node ? fields.get( node ) : besideKey( element );
 	if ( ! entry?.node.isConnected ) return undefined;
 	const property = entry.target();
 	if ( ! property || Array.isArray( property ) ) return undefined;

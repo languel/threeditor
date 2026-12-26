@@ -1,6 +1,6 @@
 import { bakeProjectorCalibration } from './modeling/ProjectorCalibration.js?v=ray-calibration';
 import { resolveUVWarp } from '../../engine/modeling/UVWarp.js';
-import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=addons-r1';
+import { assignUVWarp, putUVWarp } from './modeling/UVWarpControls.js?v=midiparams';
 import * as THREE from 'three';
 import { AddObjectCommand } from './commands/AddObjectCommand.js';
 import { RemoveObjectCommand } from './commands/RemoveObjectCommand.js';
@@ -10,25 +10,25 @@ import { SetScaleCommand } from './commands/SetScaleCommand.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { SetMaterialColorCommand } from './commands/SetMaterialColorCommand.js';
 import { SetMaterialValueCommand } from './commands/SetMaterialValueCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { AddScriptCommand } from './commands/AddScriptCommand.js';
 import { SetScriptValueCommand } from './commands/SetScriptValueCommand.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { exportThreeArchive, exportPlayableScene, exportPlayableHtml } from './Publish.js?v=walzer';
-import { exportEditorHtml } from './EditorHtml.js?v=help';
+import { exportEditorHtml } from './EditorHtml.js?v=physics';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestScale, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
-import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=user-data-section-2';
+import { addRigBone, attachToBone, bindArmature, captureStretchLength, commitArmatureWeights, createBoneIKTarget, createRig, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBendyBone, setBendyBoneHandle, setBoneConstraints, setBoneDeform, setChildInverse, setConstraintStack, switchConstraintParent, setBoneIK, setBonePhysics, setBonePose, setRigCollider } from './rigging/ArmatureTools.js?v=midiparams';
 import { canOwnConstraints, constraintSettings, constraintSpaces, constraintTypes, distanceModes, eulerOrders, resolveConstraint, stretchRotationModes, stretchVolumeModes, trackAxes } from '../../engine/rigging/ArmatureConstraints.js';
 import { withArmaturePose } from '../../engine/rigging/ArmaturePose.js';
 import { armatureVertexWeights, weightsForVertexEdits } from '../../engine/rigging/ArmatureDeformation.js';
-import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=user-data-section-2';
-import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=smooth-simplify';
+import { deleteRigBones, subdivideRigBones, symmetrizeRigBones } from './rigging/ArmatureTopology.js?v=midiparams';
+import { applyObjectTransforms, applyTransformOptions, canApplyObjectTransforms } from './modeling/ApplyTransforms.js?v=midiparams';
 import { boneCollectionTree, boneCollectionVisible } from '../../engine/rigging/BoneCollections.js';
 import { assignBonesToCollection, removeBoneCollection, setBoneCollection } from './rigging/BoneCollectionTools.js';
 import { armaturePoses } from '../../engine/rigging/ArmaturePoseLibrary.js';
-import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=user-data-section-2';
+import { applyArmaturePose, removeArmaturePoseAsset, setArmaturePoseAsset } from './rigging/ArmaturePoseTools.js?v=midiparams';
 import { applyMotion, applyMotionFile, armatureMotions, convertSkeleton, importMotion } from './rigging/MotionTools.js';
-import { dragBodyJoint, saveCorrectedMotion, setPosePins } from './rigging/BodyPoseTools.js?v=motion-layers';
+import { dragBodyJoint, saveCorrectedMotion, setPosePins } from './rigging/BodyPoseTools.js?v=midiparams';
 import { MotionSampler } from '../../engine/rigging/MotionSampler.js';
 import { boneDeformSettings } from '../../engine/rigging/BoneEnvelopes.js';
 import { bendFields, bendHandleKeys, bendHandleModes, bendHandles, bendSettings, sampleBendyBone } from '../../engine/rigging/BendyBones.js';
@@ -36,11 +36,12 @@ import { boneAttachment } from '../../engine/rigging/BoneAttachments.js';
 import { sampleArmatureCurves } from '../../engine/nodes/ArmatureCurves.js';
 import { ARMATURE_DEFORM_NODE, GEOMETRY_DOMAIN, GEOMETRY_MODIFIER } from '../../engine/nodes/GeometryNodes.js';
 import { addNode, connectNodes } from '../../engine/nodes/NodeGraph.js';
-import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=user-data-section-2';
+import { canModify, createModifier, setModifierStack } from './modeling/Modifiers.js?v=midiparams';
 import { consoleEntries } from './EditorConsole.js';
 import { createCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
-import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=launch';
-import { rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
+import { setCompositorGraph, setCompositorPreview } from './nodes/CompositorEditor.js?v=physics';
+import { addJoint, bakePhysics } from './physics/PhysicsTools.js?v=physics';
+import { jointMotors, physicsJointTypes, rigidBodyModes, rigidBodySettings, rigidBodyShapes } from '../../engine/rigging/ArmaturePhysicsConfig.js';
 import { setRigidBody } from './rigging/RigidBodyTools.js';
 import { addTimelineTools } from './animation/TimelineTools.js';
 import { movieSequence, setMovieSequence } from './animation/MovieSequence.js?v=structure-solve';
@@ -48,12 +49,12 @@ import { defaultStabilization, sampleMovieTrack, STABILIZATION_MODES } from '../
 import { trackMovieFeature } from './animation/MovieTrackingJob.js?v=structure-solve';
 import { movieTrackReference } from '../../engine/nodes/MovieTrackNodes.js';
 import { createMoviePlane, moviePlaneReference, resolveMoviePlane, sampleSequencePlane } from '../../engine/animation/MoviePlanes.js';
-import { alignMovieReconstruction, reconstructionLandmarks } from './animation/MovieReconstruction.js?v=user-data-section-2';
-import { createMovieCamera, createStructureMovieCamera } from './animation/MovieCameraTools.js?v=user-data-section-2';
+import { alignMovieReconstruction, reconstructionLandmarks } from './animation/MovieReconstruction.js?v=midiparams';
+import { createMovieCamera, createStructureMovieCamera } from './animation/MovieCameraTools.js?v=midiparams';
 import { cameraLensFields, cameraLensSettings } from '../../engine/modeling/CameraLens.js';
 import { setCameraLens } from './modeling/CameraLensControls.js?v=blender-fisheye';
 import { LENS_PROJECTIONS } from '../../engine/nodes/LensProjection.js';
-import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=launch';
+import { geometrySpreadsheetPage } from './GeometrySpreadsheet.js?v=physics';
 import { createLogicGraph, planLogicGraph } from '../../engine/nodes/LogicNodes.js';
 import { nodeComponentData, supportsNodeComponents } from '../../engine/nodes/NodeComponents.js';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
@@ -111,7 +112,7 @@ function AgentAPI( editor ) {
   const { rigidBody, armatureCollider } = object( uuid ).userData;
   return rigidBodySettings( rigidBody ?? armatureCollider );
  }, true );
- add( 'rigid_body_set', 'Configure a mesh collider, dynamic rigid body, or sensor for Play Scene with undo.', {
+ add( 'rigid_body_set', 'Configure a mesh collider, dynamic rigid body, or sensor for the timeline and Play Scene, with undo.', {
   uuid: str, mode: { type: 'string', enum: [ 'off', ...rigidBodyModes ] },
   shape: { type: 'string', enum: rigidBodyShapes }, mass: float( 'Mass' ), damping: float( 'Velocity damping' ),
   gravity: float( 'Gravity multiplier' ), friction: float( 'Surface friction' ), restitution: float( 'Bounciness from 0 to 1' ),
@@ -121,6 +122,19 @@ function AgentAPI( editor ) {
   const current = rigidBodySettings( mesh.userData.rigidBody ?? mesh.userData.armatureCollider );
   return setRigidBody( editor, mesh, { mode: 'dynamic', ...current, ...settings } );
  } );
+ add( 'physics_joint_add', 'Join a mesh to another one, or to the world, with a physics joint. pivot, end and axis are in world space, where the scene starts. Supports undo.', {
+  type: { type: 'string', enum: physicsJointTypes }, a: str, b: str, ...Object.fromEntries( [ 'pivot', 'end', 'axis' ].map( key => [ key, { type: 'array', items: { type: 'number' }, minItems: 3, maxItems: 3 } ] ) ),
+  motor: { type: 'string', enum: jointMotors }, speed: float( 'Degrees or meters per second' ), position: float( 'Degrees or meters' ), strength: float( 'Motor strength' ),
+  limits: { type: 'boolean' }, min: float( 'Lowest angle or distance' ), max: float( 'Highest angle or distance' ),
+  stiffness: float( 'Spring stiffness' ), damping: float( 'Spring damping' ), length: float( 'Rope length' ), collide: { type: 'boolean' }
+ }, [ 'type', 'a', 'pivot' ], ( { a, b, pivot, end, axis, ...settings } ) => {
+  const point = value => value && new THREE.Vector3().fromArray( value );
+  const joint = addJoint( editor, { ...settings, a: object( a ), b: b ? object( b ) : undefined, pivot: point( pivot ), end: point( end ), axis: point( axis ) } );
+  return { uuid: joint.uuid, ...joint.userData.physicsJoint };
+ } );
+ add( 'physics_bake', 'Turn simulated motion into keyframes, for some objects or for everything that physics moves. Supports undo.', {
+  uuids: { type: 'array', items: str }
+ }, [], ( { uuids = [] } ) => bakePhysics( editor, uuids.map( uuid => object( uuid ) ) ) );
  add( 'spreadsheet_get', 'Read up to 100 rows of mesh vertices, triangles, or instances for a scene object or Geometry Nodes host.', {
   uuid: str, domain: { type: 'string', enum: [ 'vertices', 'triangles', 'instances' ] },
   page: { type: 'integer', minimum: 0 }, evaluated: { type: 'boolean' }

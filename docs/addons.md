@@ -117,6 +117,8 @@ export default {
 | `words( source, from )` | The words to offer at that place in the text. |
 | `templates` | `[ { label, section, script } ]` for **Add Component**. `script()` returns the new script. |
 
+In both halves, `ctx.scriptText( script, values )` gives the text of a script with the values that its fields have now: `{ source, values, place }`. `place( position )` finds a position of that text in the script as written.
+
 The result has `refresh()`, for when the status or marks changed, and `remove()`.
 
 `editor.timeline.addMusic( song )` puts music on the timeline, which then plays, loops and scrubs it. `song` has `name`, `duration`, `loop`, `tempo`, `follow( time, playing )`, called on every frame, and `error()`, the seconds its sound is ahead, or `undefined`. The timeline steers by it so that picture and sound stay together. `editor.timeline.meter` is the tempo and time signature in use.
@@ -277,11 +279,11 @@ Agents use `threeditor_addon_threeditor_motion_director_brief`, `_add_pose`, `_g
 
 [`addons/gnm-character.js`](../addons/gnm-character.js) makes a character from [GNM](https://github.com/google/GNM), Google's parametric human (Apache-2.0). It reads the published model files in the browser. No server or Python is involved. In Play, your webcam can drive the character's body, hands, fingers and face together.
 
-> **Not yet tried on Google's real model files.** It has been tested on made-up models in the same format. Check the look, the colors, and that each left and right expression moves the correct side.
+> **Tried on Google's real model files** for the average person: head, whole body and expressions, each on the correct side. Not yet tried on them: other people (**Variation** above zero) and a live webcam performance.
 
 1. Enable **GNM Character** in **File → Add-on Manager…** and open **N → GNM**.
 2. Pick a **Person** number and a **Variation**, and click **Make character**. The same number makes the same person. Zero variation is the average person.
-3. The first time, the button tells you the size of the model and downloads it from [google/gnm-v4](https://huggingface.co/google/gnm-v4) when you click again. The browser keeps it. You can also choose files you already have: `gnm_openxr_head.npz` alone makes a head, and with `gnm_head.npz` and `gnm_body.npz` it makes a whole body.
+3. The first time, the button tells you the size of the model and downloads it from [google/gnm-v4](https://huggingface.co/google/gnm-v4) when you click again. The browser keeps it. If the download fails, the panel links to the files. You can also choose files you already have: `gnm_openxr_head.npz` alone makes a head, and with `gnm_head.npz` and `gnm_body.npz` it makes a whole body.
 4. Select the character, click **Perform with body and face**, and press **Play**. The controls are those of the [capture examples](phone.md#capture): start the camera, hold still for a moment with a resting face, and record takes.
 
 **Perform with body and face** moves the armature and the face shapes from one tracker, which looks closer at the face and hands once it has found the body. The face therefore still works when you stand far enough back to show your legs. A take is keys on the bones and face shapes. **Follow face tracker** only connects the face shapes to the camera streams, for a head without a body or for your own capture setup.
@@ -305,6 +307,7 @@ Agents use `threeditor_addon_threeditor_gnm_character_make` with file addresses,
 3. Press play in the Script panel, or **Cmd/Ctrl+Enter**. **Cmd/Ctrl+.** pauses, and again goes back to the beginning.
 
 - **Editing:** the code has Walzer's colors, with a hue for each track, and notes light up as they sound. An edit takes over at the next bar. While the code has an error, the last good version keeps playing.
+- **Controls:** a constant with a range in a comment, such as `const gain = .6; /* 0..1 */`, gets a field in Properties. Changing it takes over at the next bar. Right-click it for **Assign MIDI Control…**.
 - **Timeline:** a song lies on the timeline as a bar. It plays, pauses, loops and scrubs with everything else, and the timeline shows bars and beats. The timeline takes its tempo from the song until you type one, and then the song follows.
 - **Properties → Add-ons → Walzer:** **Intensity** brings in the layers that a song sets for it, and **Volume** sets the level. Both can be keyed.
 - **Play and published pages:** songs play there too, with a play button in the control stack. Browsers allow sound only after a click or a key press.

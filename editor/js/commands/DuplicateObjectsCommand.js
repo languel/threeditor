@@ -1,5 +1,5 @@
 import { Command } from '../Command.js';
-import { MultiCmdsCommand } from './MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './MultiCmdsCommand.js?v=midiparams';
 
 export class DuplicateObjectsCommand extends Command {
 

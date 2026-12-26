@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { segmentCount } from './Contour.js';
 import { pointAt, redrawStretch, spliceStretch, strokeFractions } from './CurveRedraw.js?v=motion-curves';
 import { outlinePoints, pencilSamples } from './ModelGeometry.js?v=smooth-simplify';
-import { modifierStackCommands } from './Modifiers.js?v=user-data-section-2';
+import { modifierStackCommands } from './Modifiers.js?v=midiparams';
 import { simplifyPencilStroke, smoothPencilStroke } from './PencilStroke.js?v=pencil-placement';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 

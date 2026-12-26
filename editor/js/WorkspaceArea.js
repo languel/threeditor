@@ -74,7 +74,7 @@ function WorkspaceArea( editor, menubar, ...areas ) {
 	editor.signals.startPlayer.add( restore );
 	editor.signals.projectLoaded.add( restore );
 	editor.signals.editorCleared.add( restore );
-	return { toggle, reveal: area => { if ( current && current !== area ) restore(); } };
+	return { toggle, restore, reveal: area => { if ( current && current !== area ) restore(); } };
 
 }
 

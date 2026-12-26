@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { openAssetBrowser } from '../AssetBrowser.js';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
 import { SetMaterialCommand } from '../commands/SetMaterialCommand.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';

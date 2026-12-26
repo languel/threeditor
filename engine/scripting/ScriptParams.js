@@ -202,6 +202,35 @@ function scriptSourceForExecution( script, source = script.source ) {
 
 }
 
+// A script's text with the values of its commented constants written in, for
+// languages that read the text themselves. place( position ) says where a
+// position in it was in the script's own text. values overrides the script's.
+function scriptText( script, values = script.paramValues ) {
+
+	const { source } = script, parts = [], controls = {};
+	if ( ! source.includes( '/*' ) ) return { source, values: controls, place: position => position };
+	let text = '', at = 0;
+	for ( const field of scriptParams( source ).filter( field => field.initializer ) ) {
+
+		const { start, end } = field.initializer, value = controls[ field.name ] = scriptParamValue( { paramValues: values }, field );
+		if ( Object.is( value, field.value ) ) continue;
+		text += source.slice( at, start );
+		const from = text.length;
+		text += Object.is( value, - 0 ) ? '-0' : JSON.stringify( value );
+		parts.push( { from, to: text.length, start, end } );
+		at = end;
+
+	}
+	return { source: text + source.slice( at ), values: controls, place( position ) {
+
+		const part = parts.findLast( part => part.from <= position );
+		if ( ! part ) return position;
+		return position < part.to ? Math.min( part.end, part.start + position - part.from ) : part.end + position - part.to;
+
+	} };
+
+}
+
 // Source whose commented constants can change while it runs, and the code for an
 // object of their setters, one of the functions its buttons call and one that
 // reads the variables it shows.
@@ -253,4 +282,4 @@ function serializeScript( script ) {
 
 }
 
-export { liveScript, scriptControls, scriptParams, scriptParamValue, scriptSourceForExecution, scriptValues, serializeScript };
+export { liveScript, scriptControls, scriptParams, scriptParamValue, scriptSourceForExecution, scriptText, scriptValues, serializeScript };

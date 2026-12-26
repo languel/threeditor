@@ -12,6 +12,7 @@ What is selected is orange, in the scene and in the timeline.
 
 - Point at any button, setting, node or editor and press **F1**. The help opens at what the guides say about it.
 - Right-click a button or menu item and choose **Help**. The same menu gives it a shortcut, a MIDI control, or a place in Quick Favorites.
+- Right-click the name or the value of a parameter to key it, link it to another one, or give it a MIDI control.
 - Press **F3** and type what you want to do. Commands come first, and pages of the help are under **Help**.
 - In the help, a dotted name is a real command. Click it to run it or to see where it is on screen.
 - While you write code, put the cursor in a word and press **F1**.
@@ -32,6 +33,12 @@ What is selected is orange, in the scene and in the timeline.
 4. The path of the motion is drawn in the scene. Drag its points, or shape it with the **Sculpt brush** and the **Pencil**.
 
 To record a gesture instead, turn on **Auto Key**, press **Space** so that the timeline loops, then grab the object with **G** and move it while it plays. See [Record and key](interactive-scenes.md#record-and-key).
+
+## First physics
+
+1. Add a box and a sphere above the ground, select both, right-click and choose **Physics → Make Dynamic**.
+2. Press play on the timeline. They fall. Drag one while it plays to throw it.
+3. Rewind, choose the **Joint Pen** in the toolbar and draw a loose line from one to the other. That is a rope. A tap pins an object, a zigzag is a spring. [More about physics](interactive-scenes.md#rigid-bodies-and-sensors)
 
 ## First code
 

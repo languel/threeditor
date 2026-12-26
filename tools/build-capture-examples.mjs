@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { readFile, writeFile } from 'node:fs/promises';
 import { reduceKeys } from '../engine/core/Recorder.js';
-import { BodyCapture, CaptureSession, Engine } from '../engine/index.js';
+import { BodyCapture, CaptureSession, Engine, FigureCapture } from '../engine/index.js';
 import { boneRestFromPoints, createBone } from '../engine/rigging/Armature.js';
 import { body, landmarks, phrase } from './capture-sources/body-points.mjs';
 import { facePoints, pose } from './capture-sources/face-points.mjs';
@@ -15,6 +15,8 @@ const tidy = ( key, value ) => typeof value === 'number' ? Number( value.toFixed
 async function save( file, { title, scene, camera, scripts } ) {
 
 	scene.name = title;
+	// The script frames the picture. The editor would let you orbit the view it starts from.
+	if ( ! camera.parent ) camera.userData.threeditor = { cameraController: 'none' };
 	scene.updateMatrixWorld( true );
 	camera.updateMatrixWorld( true );
 	const json = {
@@ -79,26 +81,13 @@ async function save( file, { title, scene, camera, scripts } ) {
 
 }
 
-// --- Body ----------------------------------------------------------------------
+// A long-limbed figure, 1.8 m tall, arms a little out from the body. Heads and tails are in the rig.
+function figure( id, first ) {
 
-let dancer; // also performs in the camera example
-
-{
-
-	const scene = new THREE.Scene();
-	scene.uuid = uuid( 1001 );
-	scene.background = new THREE.Color( 0x15171c );
-	const camera = new THREE.PerspectiveCamera( 35, 1, .1, 60 );
-	camera.uuid = uuid( 1002 );
-	camera.name = 'Director';
-	camera.position.set( 0, 1.2, 5 );
 	const rig = new THREE.Group();
-	rig.uuid = uuid( 1003 );
+	rig.uuid = uuid( id );
 	rig.name = 'Figure';
 	rig.userData.armature = { version: 1 };
-	scene.add( rig );
-
-	// A long-limbed figure, 1.8 m tall, arms a little out from the body. Heads and tails are in the rig.
 	const bones = new Map(), inverse = new THREE.Quaternion(), local = new THREE.Vector3();
 	const bone = ( name, parent, head, tail ) => {
 
@@ -106,7 +95,7 @@ let dancer; // also performs in the camera example
 		const inside = point => local.fromArray( point ).sub( frame.head ).applyQuaternion( inverse.copy( frame.quaternion ).invert() ).toArray();
 		const rest = frame ? boneRestFromPoints( THREE, inside( head ), inside( tail ) ) : boneRestFromPoints( THREE, head, tail );
 		const made = createBone( THREE, name, rest ), quaternion = new THREE.Quaternion().fromArray( rest.quaternion );
-		made.uuid = uuid( 1100 + bones.size );
+		made.uuid = uuid( first + bones.size );
 		( frame?.bone ?? rig ).add( made );
 		bones.set( name, { bone: made, head: new THREE.Vector3( ...head ), quaternion: frame ? quaternion.premultiply( frame.quaternion ) : quaternion } );
 
@@ -127,6 +116,37 @@ let dancer; // also performs in the camera example
 		bone( 'Foot' + suffix, 'Shin' + suffix, [ x * .11, .08, 0 ], [ x * .13, .01, .19 ] );
 
 	}
+	return { rig, bones };
+
+}
+// Back to rest, once a take has been made.
+function relax( bones ) {
+
+	for ( const { bone } of bones.values() ) {
+
+		const rest = bone.userData.armatureBone;
+		bone.position.fromArray( rest.position );
+		bone.quaternion.fromArray( rest.quaternion );
+
+	}
+
+}
+
+// --- Body ----------------------------------------------------------------------
+
+let dancer; // also performs in the camera example
+
+{
+
+	const scene = new THREE.Scene();
+	scene.uuid = uuid( 1001 );
+	scene.background = new THREE.Color( 0x15171c );
+	const camera = new THREE.PerspectiveCamera( 35, 1, .1, 60 );
+	camera.uuid = uuid( 1002 );
+	camera.name = 'Director';
+	camera.position.set( 0, 1.2, 5 );
+	const { rig, bones } = figure( 1003, 1100 );
+	scene.add( rig );
 	scene.userData.capture = { mode: 'body', rig: rig.uuid, intro: 'Draw with your body. The camera image stays on your device.' };
 
 	// A short phrase, danced through the same capture as a live body.
@@ -171,13 +191,7 @@ let dancer; // also performs in the camera example
 	}
 	const clip = { ...session.stop(), id: uuid( 1004 ), name: 'Sample' };
 	engine.stop();
-	for ( const { bone } of bones.values() ) {
-
-		const rest = bone.userData.armatureBone;
-		bone.position.fromArray( rest.position );
-		bone.quaternion.fromArray( rest.quaternion );
-
-	}
+	relax( bones );
 	scene.userData = {
 		lesson: { title: 'Body in one line', instructions: 'Press Play, on a computer with a webcam or on a phone. Your body poses the armature called Figure, and its script draws one line around it. A take is keys on the bones: refine it on the timeline, or play it on another armature with the same bone names.', source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
 		capture: scene.userData.capture, timeline: { fps: 30, clips: [ clip ] }
@@ -254,6 +268,125 @@ let dancer; // also performs in the camera example
 	await save( 'camera-walk', { title: 'Hold the camera', scene, camera, scripts: {
 		[ landscape.uuid ]: [ { name: 'Landscape', source: await source( 'scenery.js' ), enabled: true } ],
 		[ rig.uuid ]: [ { name: 'One line', source: ( await source( 'body-line.js' ) ).replace( 'circles = true', 'circles = false' ), enabled: true } ]
+	} } );
+
+}
+
+// --- Film ----------------------------------------------------------------------
+
+{
+
+	const scene = new THREE.Scene();
+	scene.uuid = uuid( 3001 );
+	scene.background = new THREE.Color( 0x15171c );
+	const camera = new THREE.PerspectiveCamera( 30, 1, .1, 60 );
+	camera.uuid = uuid( 3002 );
+	camera.name = 'Director';
+	camera.position.set( - .6, 1.3, 3.2 );
+	const screen = new THREE.Mesh( new THREE.PlaneGeometry(), new THREE.MeshBasicMaterial( { color: 0x23262d } ) );
+	screen.uuid = uuid( 3003 );
+	screen.geometry.uuid = uuid( 3004 );
+	screen.material.uuid = uuid( 3005 );
+	screen.name = 'Screen';
+	screen.position.set( - 1.1, 1.3, - .3 );
+	screen.scale.set( 1.2, .9, 1 );
+	const { rig, bones } = figure( 3006, 3100 );
+	scene.add( screen, rig );
+
+	// The landmarks of the face, on the head.
+	const head = new THREE.Group(), skull = bones.get( 'Head' );
+	head.uuid = uuid( 3007 );
+	head.name = 'Face';
+	head.quaternion.copy( skull.quaternion ).invert();
+	head.position.set( 0, 1.71, .03 ).sub( skull.head ).applyQuaternion( head.quaternion );
+	head.scale.setScalar( .115 );
+	skull.bone.add( head );
+	facePoints.forEach( ( { name, landmark, place }, i ) => {
+
+		const point = new THREE.Object3D();
+		point.uuid = uuid( 3200 + i );
+		point.name = name;
+		point.position.fromArray( place );
+		point.userData.landmark = landmark;
+		point.userData.emptyDisplay = { style: 'sphere', size: .025 };
+		head.add( point );
+
+	} );
+
+	const archive = 'https://languel.github.io/mediatheque/';
+	const film = ( title, id, file, credit, more ) => ( { title, url: `${ archive }items/${ id }/${ file }`, credit, page: `${ archive }site/index.html#/${ id }`, ...more } );
+	const list = [
+		film( 'The Big Swallow (1901)', 'big-swallow-1901', 'proxy.webm', 'James Williamson, 1901. Wikimedia Commons' ),
+		film( 'Sandow (1894)', 'sandow-1894', 'clips/01.webm', 'William K. L. Dickson, Edison, 1894. Library of Congress' ),
+		film( 'Turkish Dance, Ella Lola (1898)', 'ella-lola-1898', 'proxy.webm', 'Thomas A. Edison, Inc., 1898. Library of Congress' ),
+		film( 'Athlete with Wand (1894)', 'edison-athlete-with-wand-1894', 'proxy.webm', 'Edison Manufacturing Co., 1894. Wikimedia Commons', { in: 14.2, out: 38 } ),
+		film( 'Dickson Greeting (1891)', 'dickson-greeting-1891', 'proxy.webm', 'Thomas A. Edison, Inc., 1891. Library of Congress' ),
+		film( 'A Dull Razor (1900)', 'dull-razor-1900', 'proxy.webm', 'Thomas A. Edison, Inc., 1900. Library of Congress' )
+	];
+	const settings = { mode: 'figure', rig: rig.uuid, head: head.uuid, films: { list, catalog: archive + 'catalog.json', catalogTitle: 'More from the Mediathèque' } };
+
+	// The first film as the tracker saw it, performed through the same capture as a live one.
+	const { fps, width, height, frames } = JSON.parse( await read( 'big-swallow-tracked.json' ) );
+	const engine = new Engine( { input: false } );
+	engine.setScene( scene );
+	const driver = new FigureCapture( { streams: engine.streams, scene, settings } );
+	driver.mirror = false;
+	driver.film = true;
+	driver.reset();
+	const session = new CaptureSession( engine, driver, { name: 'Figure' } );
+	engine.use( session );
+	engine.start();
+	const points = ( list, visible ) => list && Array.from( { length: list.length / ( visible ? 4 : 3 ) }, ( _, i ) => {
+
+		const [ x, y, z, visibility ] = list.slice( i * ( visible ? 4 : 3 ) );
+		return visible ? { x, y, z, visibility } : { x, y, z };
+
+	} );
+	const see = frame => {
+
+		const { pose, world, face } = frames[ Math.min( frames.length - 1, frame ) ], { streams } = engine;
+		streams.publish( 'vision.video', { width, height } );
+		const show = ( topic, value ) => value ? streams.publish( topic, value ) : streams.clear( topic );
+		show( 'vision.pose.landmarks', points( pose, true ) );
+		show( 'vision.pose.world', points( world, true ) );
+		// Only the landmarks the drawing uses are kept.
+		let all;
+		if ( face ) {
+
+			all = Array.from( { length: 478 }, () => ( { x: .5, y: .5, z: 0 } ) );
+			points( face ).forEach( ( point, i ) => { all[ facePoints[ i ].landmark ] = point; } );
+
+		}
+		show( 'vision.face.landmarks', all );
+
+	};
+	see( 0 );
+	session.goLive();
+	for ( let i = 0; i < 20; i ++ ) engine.update( 1 / 30 );
+	session.about = { film: list[ 0 ] };
+	session.record();
+	const length = frames.length / fps;
+	for ( let i = 1; i <= length * 30; i ++ ) {
+
+		see( Math.floor( i / 30 * fps ) );
+		engine.update( 1 / 30 );
+
+	}
+	const clip = { ...session.stop(), id: uuid( 3008 ), name: 'Sample' };
+	// The features are drawn at a ninth of their size, so small wobbles are not worth their keys.
+	for ( const track of clip.tracks ) track.keys = reduceKeys( track.keys, track.target.kind === 'object' ? .025 : .008 );
+	engine.stop();
+	relax( bones );
+	facePoints.forEach( ( { place }, i ) => head.children[ i ].position.fromArray( place ) );
+	const instructions = 'Press Play. A film from the Mediathèque plays, a tracker reads the face and body in it, and one drawn figure performs them. Choose another film, a video of yours or your camera from the list. Record keeps the performance as keys on the armature and the landmarks of the face, which you can edit on the timeline.';
+	scene.userData = {
+		lesson: { title: 'A film performs', instructions, source: 'https://github.com/languel/threeditor/blob/main/docs/phone.md' },
+		capture: settings, timeline: { fps: 30, clips: [ clip ] }
+	};
+	await save( 'film-figure', { title: 'A film performs', scene, camera, scripts: {
+		[ screen.uuid ]: [ { name: 'Screening', source: await source( 'screening.js' ), enabled: true } ],
+		[ rig.uuid ]: [ { name: 'One line', source: ( await source( 'body-line.js' ) ).replace( 'circles = true', 'circles = false' ).replace( 'const HEAD = true', 'const HEAD = false' ).replace( 'weight = 0.5', 'weight = 0.2' ), enabled: true } ],
+		[ head.uuid ]: [ { name: 'One line', source: ( await source( 'face-line.js' ) ).replace( 'const ALONE = true', 'const ALONE = false' ).replace( 'INK = new THREE.Color( 0x1d1714 )', 'INK = new THREE.Color( 0xf1e7d6 )' ), enabled: true } ]
 	} } );
 
 }

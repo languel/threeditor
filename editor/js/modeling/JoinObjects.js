@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js';
-import { JoinMeshesCommand } from '../commands/JoinMeshesCommand.js?v=user-data-section-2';
+import { JoinMeshesCommand } from '../commands/JoinMeshesCommand.js?v=midiparams';
 import { MoveObjectCommand } from '../commands/MoveObjectCommand.js';
 import { RemoveObjectCommand } from '../commands/RemoveObjectCommand.js';
 import { SetGeometryCommand } from '../commands/SetGeometryCommand.js';
@@ -8,7 +8,7 @@ import { SetMeshMaterialsCommand } from '../commands/SetMeshMaterialsCommand.js'
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
 import { timelineData } from '../../../engine/animation/TimelineData.js';
-import { evaluateModifiers, modifierSource } from './Modifiers.js?v=user-data-section-2';
+import { evaluateModifiers, modifierSource } from './Modifiers.js?v=midiparams';
 import { joinMeshGeometry } from './MeshJoin.js?v=smooth-simplify';
 
 export function canJoinMeshes( editor ) {

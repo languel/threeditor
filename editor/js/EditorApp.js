@@ -1,38 +1,39 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=key-menu';
-import { Help } from './help/Help.js?v=help';
-import { MidiSync } from './MidiSync.js?v=launch';
-import { Keymap } from './Keymap.js?v=launch';
-import { ModalTransform } from './ModalTransform.js?v=launch';
+import { Editor } from './Editor.js?v=physics';
+import { Help } from './help/Help.js?v=physics';
+import { MidiSync } from './MidiSync.js?v=loops';
+import { MidiParameters } from './MidiParameters.js?v=physics';
+import { Keymap } from './Keymap.js?v=physics';
+import { ModalTransform } from './ModalTransform.js?v=physics';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
-import { applyGlyphMode } from './Glyphs.js?v=launch';
+import { applyGlyphMode } from './Glyphs.js?v=physics';
 import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=help';
-import { Toolbar } from './Toolbar.js?v=launch';
-import { QuickFavorites } from './QuickFavorites.js?v=help';
+import { Viewport } from './Viewport.js?v=physics';
+import { Toolbar } from './Toolbar.js?v=physics';
+import { QuickFavorites } from './QuickFavorites.js?v=physics';
 import { Player } from './Player.js?v=stars';
-import { Sidebar } from './Sidebar.js?v=launch';
-import { Menubar } from './Menubar.js?v=help';
-import { StatusBar } from './StatusBar.js?v=help';
+import { Sidebar } from './Sidebar.js?v=physics';
+import { Menubar } from './Menubar.js?v=physics';
+import { StatusBar } from './StatusBar.js?v=physics';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
-import { addToolPopover } from './ToolPopover.js?v=launch';
-import { ContextMenu } from './ContextMenu.js?v=help';
-import { ParameterLinks } from './ParameterLinks.js?v=launch';
-import { AgentAPI } from './AgentAPI.js?v=help';
-import { AddonHost } from './Addons.js?v=help';
+import { addToolPopover } from './ToolPopover.js?v=physics';
+import { ContextMenu } from './ContextMenu.js?v=physics';
+import { ParameterLinks } from './ParameterLinks.js?v=physics';
+import { AgentAPI } from './AgentAPI.js?v=physics';
+import { AddonHost } from './Addons.js?v=physics';
 import { ProjectFolder } from './ProjectFolder.js?v=addons-r1';
 import { Resizer } from './Resizer.js?v=statusbar';
-import { PanelDock } from './PanelDock.js?v=statusbar';
-import { WorkspaceArea } from './WorkspaceArea.js?v=split-areas';
-import { WorkspaceEditors } from './WorkspaceEditors.js?v=help';
+import { PanelDock } from './PanelDock.js?v=closearea';
+import { WorkspaceArea } from './WorkspaceArea.js?v=helpsplit';
+import { WorkspaceEditors } from './WorkspaceEditors.js?v=physics';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=adjust-panel';
-import { CodePanel } from './CodePanel.js?v=launch';
+import { CodePanel } from './CodePanel.js?v=physics';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=launch';
+import { Animation } from './Animation.js?v=physics';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -215,12 +216,16 @@ async function startEditor( portable = null ) {
 	document.body.appendChild( editor.statusBar.dom );
 	const areas = new WorkspaceEditors( editor, sidebar, viewport.dom, animation.dom, resizer.dom, animationResizer.dom );
 
-	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right', true, { collapseBelow: 160 } );
+	const sidebarDock = new PanelDock( editor, sidebar.dom, resizer.dom, 'right', true, {
+		collapseBelow: 160,
+		reopen: everything => editor.splitWorkspace.reopen( everything ? undefined : 'properties' )
+	} );
 	editor.modeling.showSidebar = () => sidebarDock.toggle( true );
 	editor.modeling.show = () => { sidebar.select( 'scene' ); sidebarDock.toggle( true ); editor.modeling.reveal(); };
 	editor.assetBrowser.reveal = () => { sidebar.select( 'assets' ); sidebarDock.toggle( true ); };
 	editor.assetBrowser.bindViewport( viewport.dom );
 	const timelineDock = new PanelDock( editor, areas.timeline.dom, animationResizer.dom, 'bottom' );
+	editor.splitWorkspace.bindDocks( { sidebar: sidebarDock, timeline: timelineDock } );
 	editor.timeline.reveal = () => timelineDock.toggle( true );
 	editor.signals.animationPanelChanged.add( () => editor.signals.windowResize.dispatch() );
 
@@ -239,6 +244,7 @@ async function startEditor( portable = null ) {
 	editor.keymap.registerMenu( menubar.dom );
 	editor.contextMenu = new ContextMenu( editor, viewport.dom );
 	editor.quickFavorites = new QuickFavorites( editor );
+	editor.midi.parameters = MidiParameters( editor );
 	editor.help = Help( editor );
 	editor.parameterLinks = ParameterLinks( editor );
 	addToolPopover( editor );

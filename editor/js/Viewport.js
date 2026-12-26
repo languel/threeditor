@@ -1,9 +1,10 @@
-import { isCurve } from './modeling/SculptTarget.js?v=sculpt-nearest';
+import { addPhysicsGrab } from './physics/PhysicsGrab.js?v=physics';
+import { isCurve } from './modeling/SculptTarget.js?v=midiparams';
 import { ACTIVE_OUTLINE, SELECTED_OUTLINE, SelectionOutline, hasSelectionSurface, supportsSelectionOutline } from './Viewport.SelectionOutline.js?v=unified-sync';
-import { createEditWorkspace } from './modeling/EditWorkspace.js?v=help';
-import { transformSnapStep } from './TransformSettings.js?v=launch';
+import { createEditWorkspace } from './modeling/EditWorkspace.js?v=physics';
+import { transformSnapStep } from './TransformSettings.js?v=physics';
 import { ProportionalObjects, createProportionalCircle, showProportionalCircle } from './modeling/Proportional.js?v=pivots-1';
-import { snapOptions } from './modeling/TransformGesture.js?v=launch';
+import { snapOptions } from './modeling/TransformGesture.js?v=physics';
 import { writeSceneDepth } from './SceneHelpers.js';
 import { StudioLight } from './StudioLight.js';
 import { cleanView, usesSceneEffects, withViewportShading } from './ViewportShading.js?v=overlays';
@@ -23,12 +24,12 @@ import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=motion-paths';
 import { MotionPaths } from './animation/MotionPaths.js?v=key-menu';
-import { MotionCurves } from './animation/MotionCurves.js?v=launch';
-import { ViewportControls } from './Viewport.Controls.js?v=launch';
-import { FlyControls } from './FlyControls.js?v=user-data-section-2';
+import { MotionCurves } from './animation/MotionCurves.js?v=physics';
+import { ViewportControls } from './Viewport.Controls.js?v=physics';
+import { FlyControls } from './FlyControls.js?v=midiparams';
 import { hasRestriction, isVisible, withEnabledObjects, withViewportObjects } from '../../engine/scene/ObjectRestrictions.js';
 import { ViewportInfo } from './Viewport.Info.js?v=studio-light';
-import { ViewportSidebar } from './Viewport.Sidebar.js?v=launch';
+import { ViewportSidebar } from './Viewport.Sidebar.js?v=physics';
 
 import { ViewHelper } from './Viewport.ViewHelper.js?v=viewport-tools';
 import { XR } from './Viewport.XR.js';
@@ -36,22 +37,22 @@ import { XR } from './Viewport.XR.js';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetScaleCommand } from './commands/SetScaleCommand.js';
-import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 
 import { ColorEnvironment } from 'three/addons/environments/ColorEnvironment.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ViewportPathtracer } from './Viewport.Pathtracer.js?v=unified-sync';
 import { ViewportAccumulation } from './Viewport.Accumulation.js';
 import { SplatHost } from '../../engine/assets/SplatHost.js';
-import { ViewportTools } from './modeling/ViewportTools.js?v=launch';
+import { ViewportTools } from './modeling/ViewportTools.js?v=physics';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
-import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=launch';
+import { ProjectorCoverageOverlay } from './modeling/ProjectorCoverageOverlay.js?v=physics';
 import { ViewLayout } from './modeling/ViewLayout.js?v=movie-camera';
 import { solvedCameraAspect } from '../../engine/modeling/LightView.js';
 import { CameraLensRenderer } from '../../engine/modeling/CameraLensRenderer.js';
 import { resolveUVWarp } from '../../engine/modeling/UVWarp.js';
 import { activeCameraLens } from '../../engine/modeling/CameraLens.js';
-import { ModelViewport } from './modeling/ModelViewport.js?v=launch';
+import { ModelViewport } from './modeling/ModelViewport.js?v=physics';
 import { PostProcessingHost } from '../../engine/render/PostProcessing.js';
 import { activeCompositorGraph } from '../../engine/nodes/CompositorNodes.js';
 import { CompositorRuntime } from '../../engine/nodes/CompositorRuntime.js';
@@ -128,6 +129,8 @@ function Viewport( editor ) {
 	signals.viewportOverlaysChanged.add( render );
 	signals.selectionAppearanceChanged.add( render );
 	signals.cursorChanged.add( render );
+	// Before the modeling tools, which take a press to select with.
+	addPhysicsGrab( editor, container.dom, { overGizmo: () => transformControls.enabled && gizmoAllowed() && transformControls.axis !== null, render } );
 	editor.modeling = new ModelViewport( editor, container.dom, render );
 	signals.viewportVisibilityChanged.add( () => { initPT(); updateHelperVisibility(); syncTransformTarget(); render(); } );
 	signals.timelineFrameChanged.add( () => { initPT(); render(); } );
@@ -1379,7 +1382,7 @@ function Viewport( editor ) {
 		const mixer = editor.mixer;
 		const delta = timer.getDelta();
 
-		const streamsChanged = ! editor.streams.playing && editor.streams.tick( scene );
+		const streamsChanged = ! editor.streams.playing && editor.streams.tick( scene, editor.midi?.parameters?.binding );
 		let needsUpdate = ( editor.assetBrowser?.runtime?.update( delta ) || false ) || streamsChanged || shaderGraphsAnimate( renderer );
 
 		// Animations

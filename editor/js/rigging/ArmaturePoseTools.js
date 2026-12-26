@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, isArmature } from '../../../engine/rigging/Armature.js';
 import { armaturePoses, armaturePoseTransforms, capturePoseChannels, findArmaturePose } from '../../../engine/rigging/ArmaturePoseLibrary.js';
-import { poseCommands } from './ArmatureTools.js?v=user-data-section-2';
+import { poseCommands } from './ArmatureTools.js?v=midiparams';
 
 function checkRig( editor, rig ) {
 

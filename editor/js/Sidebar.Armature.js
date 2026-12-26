@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { UIButton, UINumber, UIPanel, UIRow, UIText } from './libs/ui.js';
-import { SidebarBonePhysics, SidebarRigCollider } from './Sidebar.RigPhysics.js?v=user-data-section-2';
-import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js?v=user-data-section-2';
+import { SidebarBonePhysics, SidebarRigCollider } from './Sidebar.RigPhysics.js?v=midiparams';
+import { SidebarArmatureIK } from './Sidebar.ArmatureIK.js?v=midiparams';
 import { SidebarBoneCollections } from './Sidebar.BoneCollections.js';
-import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js?v=user-data-section-2';
-import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=launch';
+import { SidebarArmaturePoses } from './Sidebar.ArmaturePoses.js?v=midiparams';
+import { SidebarBendyBone } from './Sidebar.BendyBone.js?v=physics';
 import { SidebarMotion } from './Sidebar.Motion.js';
 import { plainSkeletons } from './rigging/MotionTools.js';
-import { SidebarConstraints } from './Sidebar.Constraints.js?v=launch';
+import { SidebarConstraints } from './Sidebar.Constraints.js?v=physics';
 import { hasRestriction } from '../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, armatureOf, bonePoseOffsets, boneRestFrames, boneRestTail, isArmature } from '../../engine/rigging/Armature.js';
 import { canDeformWithArmature } from '../../engine/rigging/ArmatureDeformation.js';
 import { boneVisibleInCollections } from '../../engine/rigging/BoneCollections.js';
 import { boneDeformSettings } from '../../engine/rigging/BoneEnvelopes.js';
-import { addRigBone, bindArmature, quickRig, cleanArmatureWeights, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=user-data-section-2';
+import { addRigBone, bindArmature, quickRig, cleanArmatureWeights, commitArmatureWeights, editBoneRest, editRigSpaceBoneRest, reparentBone, resetArmaturePose, setArmatureEnvelopeOverlay, setBoneDeform, setBonePose } from './rigging/ArmatureTools.js?v=midiparams';
 
 function sceneArmatures( scene ) {
 

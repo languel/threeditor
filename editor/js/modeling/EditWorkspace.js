@@ -1,19 +1,19 @@
-import { icon } from '../Glyphs.js?v=launch';
+import { icon } from '../Glyphs.js?v=physics';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
-import { canEditLightMask } from './LightMask.js?v=user-data-section-2';
-import { editableMesh } from './ModelViewport.js?v=launch';
+import { canEditLightMask } from './LightMask.js?v=midiparams';
+import { editableMesh } from './ModelViewport.js?v=physics';
 import { isProjector } from '../../../engine/assets/Projector.js';
-import { modelButton } from './ModelControls.js?v=launch';
-import { openMaskEditor } from './MaskEditor.js?v=launch';
-import { openUVEditor } from './UVEditor.js?v=launch';
-import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=launch';
-import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=launch';
-import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=launch';
-import { openCompositor } from '../nodes/CompositorEditor.js?v=launch';
+import { modelButton } from './ModelControls.js?v=physics';
+import { openMaskEditor } from './MaskEditor.js?v=physics';
+import { openUVEditor } from './UVEditor.js?v=physics';
+import { openGeometryNodes } from '../nodes/GeometryNodesEditor.js?v=physics';
+import { openShaderGraph } from '../nodes/ShaderGraphEditor.js?v=physics';
+import { openLogicNodes } from '../nodes/LogicNodesEditor.js?v=physics';
+import { openCompositor } from '../nodes/CompositorEditor.js?v=physics';
 import { openEditorConsole } from '../EditorConsole.js';
-import { openMovieEditor } from '../animation/MovieEditor.js?v=launch';
-import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=launch';
-import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=launch';
+import { openMovieEditor } from '../animation/MovieEditor.js?v=physics';
+import { openGeometrySpreadsheet } from '../GeometrySpreadsheet.js?v=physics';
+import { openProjectFileBrowser } from '../ProjectFileBrowser.js?v=physics';
 
 export function createEditWorkspace( editor ) {
 

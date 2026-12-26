@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 import { UINumber, UIRow, UISpan, UIText } from './libs/ui.js';
-import { addTimelineKey } from './animation/TimelineKeyControl.js?v=launch';
+import { addTimelineKey } from './animation/TimelineKeyControl.js?v=physics';
 import { SetPositionCommand } from './commands/SetPositionCommand.js';
 import { SetRotationCommand } from './commands/SetRotationCommand.js';
 import { SetScaleCommand } from './commands/SetScaleCommand.js';

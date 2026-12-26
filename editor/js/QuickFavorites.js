@@ -1,5 +1,5 @@
-import { formatControl } from './MidiSync.js?v=launch';
-import { comboFromEvent, formatCombo } from './Keymap.js?v=launch';
+import { formatControl } from './MidiSync.js?v=loops';
+import { comboFromEvent, formatCombo } from './Keymap.js?v=physics';
 
 // Right-click a button, menu item or command panel entry to keep it in Quick
 // Favorites (Q) or to give it a shortcut, as in Blender.
@@ -268,6 +268,67 @@ export function QuickFavorites( editor ) {
 
 	}
 
+	// Connect to a MIDI controller for the popup, asking which one when there are
+	// several. True when it can be listened to and the popup is still open.
+	async function controller( note, before, position, again ) {
+
+		const { midi } = editor;
+		try {
+
+			await midi.connect();
+			if ( ! midi.device.input && midi.ports( 'input' ).length === 1 ) midi.choose( 'input', midi.ports( 'input' )[ 0 ].id );
+
+		} catch ( error ) { note.textContent = error.message; return false; }
+		if ( ! note.isConnected || popup.hidden ) return false;
+		if ( midi.device.input ) return true;
+		const ports = midi.ports( 'input' );
+		note.textContent = ports.length ? 'Which controller?' : 'No MIDI controller is connected.';
+		before.before( ...ports.map( port => entry( port.name || port.id, () => { midi.choose( 'input', port.id ); again(); } ) ) );
+		place( position );
+		return false;
+
+	}
+
+	// The popup, for others that ask something on the spot; see MidiParameters.js.
+	const dialog = {
+		entry, close, controller,
+		note( text ) {
+
+			const note = document.createElement( 'div' );
+			note.className = 'command-popup-note';
+			note.setAttribute( 'role', 'status' );
+			note.textContent = text;
+			return note;
+
+		},
+		number( label, value, change ) {
+
+			const row = document.createElement( 'label' ), input = document.createElement( 'input' );
+			row.className = 'command-popup-number';
+			Object.assign( input, { type: 'number', step: 'any', value, className: 'Input' } );
+			input.onchange = () => { if ( Number.isFinite( input.valueAsNumber ) ) change( input.valueAsNumber ); };
+			row.append( label, input );
+			return row;
+
+		},
+		open( title, position, ...children ) {
+
+			close();
+			previousFocus = document.activeElement;
+			fill( title, ...children );
+			place( position );
+
+		},
+		// heard gets the topic of each control that moves, until the popup closes.
+		listen( heard ) {
+
+			stopRecording?.();
+			stopRecording = () => { stopRecording = editor.midi.learnTopic = null; };
+			editor.midi.learnTopic = heard;
+
+		}
+	};
+
 	// The next pad, key, knob or button that is pressed runs the command from then on.
 	async function learn( found, position ) {
 
@@ -281,22 +342,7 @@ export function QuickFavorites( editor ) {
 		stopRecording?.();
 		stopRecording = () => { stopRecording = midi.learn = null; };
 		cancel.focus( { preventScroll: true } );
-		try {
-
-			await midi.connect();
-			if ( ! midi.device.input && midi.ports( 'input' ).length === 1 ) midi.choose( 'input', midi.ports( 'input' )[ 0 ].id );
-
-		} catch ( error ) { note.textContent = error.message; return; }
-		if ( ! note.isConnected || popup.hidden ) return;
-		if ( ! midi.device.input ) {
-
-			const ports = midi.ports( 'input' );
-			note.textContent = ports.length ? 'Which controller?' : 'No MIDI controller is connected.';
-			cancel.before( ...ports.map( port => entry( port.name || port.id, () => { midi.choose( 'input', port.id ); learn( found, position ); } ) ) );
-			place( position );
-			return;
-
-		}
+		if ( ! await controller( note, cancel, position, () => learn( found, position ) ) ) return;
 		note.textContent = 'Press a pad, key or button on ' + ( midi.device.input.name || 'the controller' ) + '.';
 		let taken = '';
 		midi.learn = control => {
@@ -348,6 +394,6 @@ export function QuickFavorites( editor ) {
 	} );
 
 	keymap.changed();
-	return { open, close, menu, target };
+	return { open, close, menu, target, dialog };
 
 }

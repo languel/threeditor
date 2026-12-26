@@ -3,11 +3,11 @@
 import { AssetPreview, drawTransformedFrame } from './assets/AssetPreview.js';
 import { SetValueCommand } from './commands/SetValueCommand.js';
 import { UISpan } from './libs/ui.js';
-import { icon } from './Glyphs.js?v=launch';
+import { icon } from './Glyphs.js?v=physics';
 import { isImageAsset } from './ProjectAssets.js';
 import { AssetLibrary, ASSET_MIME, fileKind, folderPath } from './assets/AssetLibrary.js';
 import { isProjector } from '../../engine/assets/Projector.js';
-import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=picker-stay';
+import { AssetController, isInputAsset, isMapAsset, isMovingAsset, isProjectorMedia, isReferenceImage } from './assets/AssetController.js?v=midiparams';
 import { loadCatalog, mediathequeBase, search, facet, creditLine, state } from './assets/Mediatheque.js';
 import { textureEntries } from './AssetBrowser.js';
 import { appConfirm, appPrompt } from './AppDialog.js?v=app-dialogs-2';

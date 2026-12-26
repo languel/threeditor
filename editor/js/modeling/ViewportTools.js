@@ -1,28 +1,29 @@
-import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=launch';
+import { applyBrushTip, brushOpacityFactor, brushPalette, brushPressure, brushSizeFactor, expressiveDabs, paintBrush, paintTips, pencilBrush, pencilDropdown, pencilTips } from './PencilBrush.js?v=physics';
 import { guidePencilPoint, simplifyPencilStroke, smoothPencilStroke, stabilizePointer } from './PencilStroke.js?v=pencil-placement';
-import { curveUnder } from './SculptTarget.js?v=sculpt-nearest';
-import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=motion-curves';
+import { curveUnder } from './SculptTarget.js?v=midiparams';
+import { drawRedraw, redrawCommands, redrawPath } from './PencilRedraw.js?v=midiparams';
 import { isClosedOutline, modelObject, outlinePoints } from './ModelGeometry.js?v=smooth-simplify';
-import { icon } from '../Glyphs.js?v=launch';
+import { icon } from '../Glyphs.js?v=physics';
 import { splatStrokeCommands } from './SplatPaint.js?v=pencil-splats';
 import { addPencilSplatDab, taperPencilSplats } from './PencilSplats.js?v=expressive-pencil';
 import { grainOpacity } from './PencilGrain.js?v=texture-projection';
-import { TexturePaintStroke } from './TexturePaint.js?v=launch';
+import { TexturePaintStroke } from './TexturePaint.js?v=physics';
 import { TexturePaintProjection } from './TexturePaintProjection.js';
 import { cleanView } from '../ViewportShading.js?v=overlays';
-import { formatCombo } from '../Keymap.js?v=launch';
-import { modelButton, modelField } from './ModelControls.js?v=launch';
-import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=adjust-panel';
+import { formatCombo } from '../Keymap.js?v=physics';
+import { modelButton, modelField } from './ModelControls.js?v=physics';
+import { JointPen } from '../physics/JointPen.js?v=physics';
+import { canRunMeshOperation, meshOperationActions } from './MeshOperations.js?v=midiparams';
 import * as THREE from 'three';
 import { hasRestriction, isVisible } from '../../../engine/scene/ObjectRestrictions.js';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { AddObjectCommand } from '../commands/AddObjectCommand.js?v=surface-tools';
 import { RemoveObjectCommand } from '../commands/RemoveObjectCommand.js';
 import { closestPointOnSegment, segmentCount } from './Contour.js';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
-import { canEditLightMask, setLightMask } from './LightMask.js?v=user-data-section-2';
+import { canEditLightMask, setLightMask } from './LightMask.js?v=midiparams';
 import { maskShapes } from '../../../engine/modeling/ProjectionMask.js';
-import { openMaskEditor } from './MaskEditor.js?v=launch';
+import { openMaskEditor } from './MaskEditor.js?v=physics';
 import { rayToView, meshHit, paintSurfaces } from './SurfacePicking.js?v=pivots-1';
 import { extraTransformPivots, transformOrientations, transformPivots } from '../TransformOptions.js?v=pivots-1';
 import { formatMeasurement, lengthUnits, makeMeasurePoint, measurementArea, measurementLength, worldMeasurePoints } from './Measurements.js';
@@ -30,9 +31,9 @@ import { localSurfacePoint, surfacePaint, surfacePath } from './SurfaceMarks.js?
 import { StrokeSampler } from './StrokeSampler.js';
 import { interactionModes } from './InteractionModes.js';
 import { armatureOf } from '../../../engine/rigging/Armature.js';
-import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=user-data-section-2';
-import { PoseGrab } from '../rigging/PoseGrab.js?v=launch';
-import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=launch';
+import { ArmatureWorkspace } from '../rigging/ArmatureWorkspace.js?v=midiparams';
+import { PoseGrab } from '../rigging/PoseGrab.js?v=physics';
+import { ArmatureWeightPaint } from '../rigging/ArmatureWeightPaint.js?v=physics';
 
 const pencilGroundPlane = new THREE.Plane( new THREE.Vector3( 0, 1, 0 ), 0 );
 
@@ -71,6 +72,7 @@ export class ViewportTools {
 
 		Object.assign( this, { editor, viewport, layout, render } );
 		this.weightPaint = new ArmatureWeightPaint( this );
+		this.jointPen = new JointPen( this );
 		this.armature = new ArmatureWorkspace( editor, action => this.run( action ) );
 		this.poseGrab = new PoseGrab( this );
 		viewport.addEventListener( 'pointerleave', () => { if ( this.brushCursor ) { this.brushCursor = null; this.draw(); } } );
@@ -146,7 +148,7 @@ export class ViewportTools {
 		editor.keymap.listeners.add( updateElementShortcuts );
 		updateElementShortcuts();
 		const tools = [
-			[ '', 'Select & navigate', 'toolSelect' ], [ 'pencil', 'Pencil', 'freehandDraw' ], [ 'measure', 'Measure', 'toolMeasure' ],
+			[ '', 'Select & navigate', 'toolSelect' ], [ 'pencil', 'Pencil', 'freehandDraw' ], [ 'joints', 'Joint Pen', 'jointPen' ], [ 'measure', 'Measure', 'toolMeasure' ],
 			[ 'cursor', '3D Cursor', 'pivotOrigin' ], [ 'mask', 'Edit light mask', 'toolMask' ],
 			[ 'path', 'Surface path', 'toolPath' ], [ 'paint', 'Surface paint', 'surfaceBrush' ]
 		];
@@ -357,11 +359,12 @@ export class ViewportTools {
 
 			}
 			if ( ! this.stroke && ! ( event.key === 'Escape' && this.pencilReference ) && this.editor.keymap?.overEditableViewport === false ) return;
-			if ( [ 'cursor', 'pencil' ].includes( this.mode ) && event.key !== 'Escape' ) return;
+			if ( [ 'cursor', 'pencil', 'joints' ].includes( this.mode ) && event.key !== 'Escape' ) return;
 			event.preventDefault();
 			event.stopImmediatePropagation();
 			if ( event.key === 'Escape' ) {
 
+				if ( this.mode === 'joints' && this.jointPen.stroke ) { this.jointPen.cancel(); this.draw(); return; }
 				if ( this.mode === 'cursor' ) { this.setMode( '' ); return; }
 				if ( this.stroke ) {
 
@@ -848,6 +851,12 @@ export class ViewportTools {
 			return;
 
 		}
+		if ( this.mode === 'joints' ) {
+
+			this.jointPen.buildControls( parent );
+			return;
+
+		}
 		if ( this.mode === 'cursor' ) {
 
 			this.cursorFields = [ 'X', 'Y', 'Z' ].map( ( axis, index ) => {
@@ -1127,8 +1136,8 @@ export class ViewportTools {
 		const pen = model.pen && ! model.adding;
 		const [ , selectionLabel, selectionGlyph ] = selectionModes.find( option => option[ 0 ] === model.selectionTool ) ?? selectionModes[ 0 ];
 		if ( this.armature.mode ) return { label: this.modeSelect.title, glyph: 'toolSelect' };
-		if ( this.mode ) return { label: { cursor: '3D Cursor', mask: 'Light mask', measure: 'Measure', pencil: 'Pencil', path: 'Surface path', paint: 'Surface paint', weights: 'Weight paint' }[ this.mode ] ?? this.mode,
-			glyph: { cursor: 'pivotOrigin', mask: 'toolMask', measure: 'toolMeasure', pencil: 'freehandDraw', path: 'toolPath', paint: 'surfaceBrush', weights: 'surfaceBrush' }[ this.mode ] ?? 'toolSelect' };
+		if ( this.mode ) return { label: { cursor: '3D Cursor', mask: 'Light mask', measure: 'Measure', pencil: 'Pencil', path: 'Surface path', paint: 'Surface paint', weights: 'Weight paint', joints: 'Joint Pen' }[ this.mode ] ?? this.mode,
+			glyph: { cursor: 'pivotOrigin', mask: 'toolMask', measure: 'toolMeasure', pencil: 'freehandDraw', path: 'toolPath', paint: 'surfaceBrush', weights: 'surfaceBrush', joints: 'jointPen' }[ this.mode ] ?? 'toolSelect' };
 		if ( sculpt ) return { label: 'Sculpt · ' + ( model.sculptBrushes.find( ( [ id ] ) => id === model.brush )?.[ 1 ] || model.brush ), glyph: 'sculptTool' };
 		if ( model.knife ) return { label: 'Knife', glyph: 'knifeTool' };
 		if ( pen ) return { label: 'Topology pen', glyph: 'topologyPen' };
@@ -1596,6 +1605,7 @@ export class ViewportTools {
 		if ( this.placeCursor( event ) ) return;
 		if ( this.editor.controls?.navigationGesture( event ) ) return;
 		if ( this.mode === 'weights' ) return this.weightPaint.pointerDown( event );
+		if ( this.mode === 'joints' ) return this.jointPen.pointerDown( event );
 		if ( this.mode === 'cursor' ) return;
 		if ( this.pointer || ! this.mode || event.button !== 0 || event.altKey || event.target !== this.editor.renderer?.domElement ) return;
 		const frame = this.layout.at( event.clientX, event.clientY );
@@ -1732,6 +1742,7 @@ export class ViewportTools {
 
 		if ( this.poseGrab.drag ) return this.poseGrab.pointerMove( event );
 		if ( this.mode === 'weights' ) return this.weightPaint.pointerMove( event );
+		if ( this.mode === 'joints' ) return this.jointPen.pointerMove( event );
 		const pointer = this.pointer;
 		if ( ! pointer && [ 'paint', 'pencil' ].includes( this.mode ) ) {
 
@@ -2427,6 +2438,7 @@ export class ViewportTools {
 
 		if ( this.poseGrab.drag ) return this.poseGrab.pointerEnd( event );
 		if ( this.mode === 'weights' ) return this.weightPaint.pointerEnd( event );
+		if ( this.mode === 'joints' ) return this.jointPen.pointerEnd( event, event.type === 'pointerup' );
 		if ( this.pointer?.id !== event.pointerId ) return;
 		event.stopImmediatePropagation();
 		const stroke = this.stroke;
@@ -2497,6 +2509,7 @@ export class ViewportTools {
 
 	release() {
 
+		this.jointPen.cancel();
 		const pointer = this.pointer;
 		this.pointer = null;
 		if ( this.stroke ) for ( const { preview } of this.stroke.marks.values() ) {
@@ -2671,6 +2684,7 @@ export class ViewportTools {
 				this.drawRuler( ctx, frame, ruler, data.points, data, this.editor.selector.selection.includes( ruler ) );
 
 			}
+			if ( this.mode === 'joints' ) this.jointPen.draw( ctx, frame );
 			if ( this.mode === 'measure' ) this.drawRuler( ctx, frame, this.ruler, this.points, this.measure, true );
 			if ( this.mode === 'path' ) this.strokePixels( ctx, this.points.map( point => this.visiblePoint( frame, point ) ), this.pathClosed, true );
 			if ( this.mode === 'mask' && frame.source === this.maskSource ) {

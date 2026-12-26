@@ -24,6 +24,7 @@ The Scene's user data records each lesson's source and purpose.
 | — | Reusable ripple groups | Two geometry instances share a ripple formula, a shader group colors the heights, and a logic group turns the surface. |
 | — | A generative Empty | Geometry, shading, and keyboard logic are attached to one Empty. |
 | — | A bending signal flag | A mesh, pencil stripe, and curve share a skeleton, and a marker follows the tip bone. |
+| — | A machine of joints | A motor, a spring, a rope, a slider and a stack of blocks, all simulated on the timeline. |
 | — | A Rapier pendulum | A dynamic bone swings from a kinematic parent, hits a scene collider, and receives a keyboard impulse. |
 | — | A reach-controlled arm | A two-bone IK chain follows a target and pole, with a weighted sleeve and a rigid hand marker. |
 | — | A tracking boom | A bone follows a rail, stops at its ends, and aims an attached lamp at a movable target. |
@@ -133,6 +134,13 @@ opened from the library.
 2. Select **Flag mesh**, **Pencil stripe**, or **Curve piping** to inspect the automatic weight binding. **Tip marker** is parented to the **Tip** bone and moves as a rigid piece.
 3. Select **Flag armature** and open **Logic Nodes**. Trace **Armature Bone** into the two Rotate actions and **Reset Bone Pose**. Press Left or Right Arrow in Play Scene to bend the flag. Press Space to reset it.
 4. Stop Play, select **Flag mesh**, and choose **Armature → Paint Weights**. Paint some of the tip with the **Base** bone to make that area resist the bend. Finish painting and compare the result in Play. Try the same brush on **Pencil stripe** or **Curve piping**.
+
+### Take a machine of joints apart
+
+1. Open **A machine of joints** and press play on the timeline. The windmill turns, the lift rides on its rail, the bob bounces and the ball on its rope swings into the blocks.
+2. Drag anything while it plays. Let go to throw it, then scrub back to see the throw again.
+3. Rewind and choose the **Joint Pen** in the toolbar. Draw a zigzag from a block to the beam for a spring, or tap a block to pin it. Select **Windmill hinge** and change **Motor Speed** in the Object tab.
+4. Select the ball, right-click and choose **Physics → Bake to Keyframes**. Its swing is now an ordinary strip.
 
 ### Simulate a Rapier pendulum
 

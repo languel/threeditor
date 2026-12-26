@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=user-data-section-2';
+import { MultiCmdsCommand } from '../commands/MultiCmdsCommand.js?v=midiparams';
 import { SetValueCommand } from '../commands/SetValueCommand.js';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones, armatureOf, isArmature } from '../../../engine/rigging/Armature.js';
@@ -8,7 +8,7 @@ import { BodyPoser, pinnableBones } from '../../../engine/rigging/BodyPoser.js';
 import { timelineData } from '../../../engine/animation/TimelineData.js';
 import { TimelineRuntime } from '../../../engine/animation/TimelineRuntime.js';
 import { correctMotion, motionStripAt, movesRig, recordMotion } from '../../../engine/rigging/MotionLayers.js';
-import { poseCommands } from './ArmatureTools.js?v=user-data-section-2';
+import { poseCommands } from './ArmatureTools.js?v=midiparams';
 
 function checkRig( editor, rig ) {
 

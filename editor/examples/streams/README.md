@@ -10,6 +10,7 @@ Open **File → Examples → streams**. Every scene has a preview input and runs
 | Pose reach plane | Start the webcam and select MediaPipe Pose. Move your right wrist across the plane. |
 | Laser harp | Enable instrument sound and start MediaPipe Hand. Move your index finger across the beams. |
 | Body drum | Enable instrument sound and start MediaPipe Pose. Move either wrist into a pad. |
+| Strings in the air | Enable instrument sound and start MediaPipe Hand. Swipe an index finger across a string or into a pad, with either hand. See [below](#strings-in-the-air). |
 | Humanoid pose driver | Use MediaPipe Pose to move the avatar. Select its root, choose **Record motion**, then **Save motion clip**. Disable the live pose script to preview the baked clip in the timeline. |
 | One-line portrait | Use MediaPipe Face with a webcam or video to draw a continuous line from the face landmarks. |
 | Serpentine particles | Plays Lumiere *Danse serpentine* (1897) or live webcam inside a spinning 24-jewel bezel disk with pattern-fading lights (`wave`/`alternate`/`chase`/`breathe`/`oppose`), framing 3D curl-noise particles that lift off the floor around the screen, 4 orrery rings, floor sweep lights, bloom, focus, and burst events. |
@@ -22,11 +23,35 @@ The pinboard and reach lessons adapt the interaction from threejslessons using l
 2. Open **Streams → Routes**. The first route maps `serial.A0` to `map.a0`. The next two routes map that value to the shape’s horizontal position and scale.
 3. Press **Alt/Option+P** to check the same preview in Play. Connect a board only when you’re ready to replace the preview with live input.
 
+## Strings in the air
+
+An adaptation of [Strings in the Air](https://github.com/languel/threejslessons/blob/main/airstrings.html) from threejslessons, with its Karplus–Strong strings and modal drums running on the editor’s instrument sound.
+
+1. Open **Streams → Audio and video** and choose **Enable instrument sound**.
+2. Open **MediaPipe**, choose your webcam and the **Hand** tracker, then turn on **Enable MediaPipe**. To see yourself behind the strings, also choose the webcam as the **Assigned input**.
+3. Swipe a fingertip across a string. Faster swipes are louder, and where you cross the string changes its tone.
+
+You can play without a camera, too. Enter Play, click the scene once to turn on sound, and sweep the mouse across the strings.
+
+**Changing the instrument.** Every object in the group whose name starts with “String” or “Pad” is playable. Move a string up to raise its note, or tilt it upright for a softer tone. Scale a pad up to lower it. Duplicate either to add more. Select **Strings in the air** for the key, scale, string and pad sounds, sustain, reverb, and the fingers that play.
+
+**In Play, with your hands:**
+
+- Pinch and hold a string end, a string, or a pad to move it.
+- Pinch the air with both hands to stretch a new string between them.
+- Touch each thumb to the other hand’s little finger to fade every voice.
+
+Stopping Play returns to the saved layout.
+
+**Routes and events.** One route maps the height of your hand to `map.brightness`, which opens the tone filter. Change its source to `vision.face.blendshape.jawOpen` with the Holistic tracker to use your mouth, as in the original. Each note emits a `string.pluck` or `pad.strike` event with its velocity, for use in **Events**. The preview stays silent unless **Play preview aloud** is on.
+
+Balls, the vocal synth, body attachments, MIDI maps, the mixer, and themes from the original are not included.
+
 ## Media inputs and tracking
 
 Create a reusable webcam or microphone with **Assets → Add webcam…** or **Add microphone…**, or upload a still image, movie, or audio file. Use **Streams → Assign asset…** to choose an existing asset. You can also choose **Use as input stream** from the asset. Inputs run concurrently. In **Streams → MediaPipe**, choose an input, select **Holistic**, **Pose**, **Hand**, or **Face**, then turn on **Enable MediaPipe**. The MediaPipe preview overlays pose, hand, face, and iris landmarks on the selected source. Turning MediaPipe off stops tracking while the source keeps running. Pause or resume individual inputs in **Audio and video**. Pausing a live source releases the device and keeps the asset assigned. Webcam planes hold the last frame.
 
-Each source publishes under `input.<id>.*`. The selected preview also supplies the shared `video.*` and `audio.*` topics. The tracked input supplies `vision.*` and its own namespaced vision topics. Iris centers are at index 0 in `vision.iris.left.landmarks` and `vision.iris.right.landmarks` when present.
+Each source publishes under `input.<id>.*`. The selected preview also supplies the shared `video.*` and `audio.*` topics. The tracked input supplies `vision.*` and its own namespaced vision topics. Hand and Holistic publish both hands as `vision.leftHand.*` and `vision.rightHand.*`, and `vision.hand.*` follows one of them. Iris centers are at index 0 in `vision.iris.left.landmarks` and `vision.iris.right.landmarks` when present.
 
 ## Drivers, routes, and events
 

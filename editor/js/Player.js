@@ -166,7 +166,7 @@ function Player( editor ) {
 	const offerPlay = () => {
 
 		const camera = Boolean( editor.scene.userData.capture );
-		perform.textContent = camera ? 'Play to use your camera' : 'Play the scene';
+		perform.textContent = camera && ! editor.scene.userData.capture.films ? 'Play to use your camera' : 'Play the scene';
 		perform.hidden = ! camera && ! bringsTransport( editor.scripts ) || container.dom.style.display !== 'none';
 
 	};

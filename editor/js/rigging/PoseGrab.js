@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { modelButton, modelField } from '../modeling/ModelControls.js?v=launch';
+import { modelButton, modelField } from '../modeling/ModelControls.js?v=physics';
 import { hasRestriction } from '../../../engine/scene/ObjectRestrictions.js';
 import { armatureBones } from '../../../engine/rigging/Armature.js';
 import { withArmaturePose } from '../../../engine/rigging/ArmaturePose.js';
-import { beginBodyPose, correctionReach, posePins, saveCorrectedMotion, setPosePins, togglePosePins } from './BodyPoseTools.js?v=motion-layers';
+import { beginBodyPose, correctionReach, posePins, saveCorrectedMotion, setPosePins, togglePosePins } from './BodyPoseTools.js?v=midiparams';
 
 const dragDistance = 3;
 
