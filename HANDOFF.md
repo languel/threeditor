@@ -38,6 +38,15 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 - Add-on panels live in the **viewport sidebar** (`Viewport.Sidebar.js`, **N**): vertical tabs Item, Tool, View, then one per add-on, each a stack of collapsible panels. `ctx.addPanel` adds a panel; the floating `AddonPanel` is only the fallback when there is no sidebar. Active tool settings moved there from under the viewport (`Sidebar.Properties.js` adds the Tool › Active Tool panel; `ViewportTools.buildToolProperties` draws it, with `buildSelectToolProperties` for Select and the transform tools).
 - `demos/air-draw/` is a student tutorial and engine-embed demo. It uses `MediaStreams`, now exported from `engine/index.js`, for webcam, file, or Mediathèque clip input with MediaPipe hand and pose tracking. It has pinch drawing and Ghostcatching-style joint trails. `hand.js` and `pose.js` are pure and tested in `test/air-draw.test.mjs`. `pinch-pen.editor.js` is the editor-script version, and the test runs it in the engine.
 
+## Triadic Ballet
+
+- `demos/triadic-ballet/` is a reconstruction study of Oskar Schlemmer's Triadic Ballet: all twelve dances whole, highlights of about three minutes, and nineteen costumes on GNM bodies. It uses the engine unchanged. Its [README](demos/triadic-ballet/README.md) says which file to edit, and its [dossier](demos/triadic-ballet/DOSSIER.md) says what is documented, read off the film, inferred or invented.
+- Movement is notation in `lib/dances/*.js`, in seconds of the film. After changing it, run `node --import ./tools/node/import-map.mjs tools/build-triadic.mjs`, then `tools/check-triadic.mjs` the same way. Don't edit the built `.json` files by hand.
+- Costumes follow Schlemmer's coloured plan of 1926. Two follow the film instead: the Round Skirt (Yellow 1) and the Diver (Yellow 2).
+- The music is a placeholder beat. The film's choreography is in copyright; read section 7 of the dossier before promoting the demo. The front page README does not link to it for that reason.
+- Open: a second round of notes on performers and movement; the Diver's shins pass his hem by up to about 4 cm in a few steps; the Abstract One's dotted trouser leg is slightly ragged at the ankle.
+- Smoke test: open `demos/triadic-ballet/?dance=yellow-1` and `?dance=black-3`, press Play, and drag the line. `workshop.html` shows each costume alone.
+
 ## Current workspace
 
 - **Split View** uses the shared menu from the viewport button, the viewport divider, and the bottom and right dock dividers. The two split panes have independent editor-type pickers. Script Window and the 2D editors open in a split and share one live editing pane. Types and swaps are session state. The project stores the camera split, orientation, and ratio.
