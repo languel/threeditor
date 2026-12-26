@@ -47,6 +47,8 @@ threeditor started as the `editor-experiment/` folder in `languel/threejslessons
 - Open: a second round of notes on performers and movement; the Diver's shins pass his hem by up to about 4 cm in a few steps; the Abstract One's dotted trouser leg is slightly ragged at the ankle.
 - Smoke test: open `demos/triadic-ballet/?dance=yellow-1` and `?dance=black-3`, press Play, and drag the line. `workshop.html` shows each costume alone.
 
+- `demos/iz/` is the performer iz as a scene (File → Examples → Performer). It holds the stage and settings only; the add-on, models and moves load from https://languel.github.io/iz/, built by `tools/site.mjs` in the iz repository. Change iz there, not here.
+
 ## Current workspace
 
 - **Split View** uses the shared menu from the viewport button, the viewport divider, and the bottom and right dock dividers. The two split panes have independent editor-type pickers. Script Window and the 2D editors open in a split and share one live editing pane. Types and swaps are session state. The project stores the camera split, orientation, and ratio.

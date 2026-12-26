@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>iz, a dancer</title>
+	<link rel="icon" href="data:,">
+	<style>
+		html, body { margin: 0; height: 100%; overflow: hidden; background: #d3cfc4; font: 13px system-ui, sans-serif; }
+		canvas { display: block; }
+		#edit { position: fixed; top: 12px; left: 12px; z-index: 9; color: #eceef0; background: #17191dcc; border-radius: 6px; padding: 6px 12px; text-decoration: none; }
+		#error { position: fixed; top: 40%; left: 24px; right: 24px; text-align: center; color: #7a2716; }
+	</style>
+	<script type="importmap">{"imports":{"three":"../../build/three.module.js","three/webgpu":"../../build/three.webgpu.js","three/tsl":"../../build/three.tsl.js","three/addons/":"../../examples/jsm/","gaussian-splat-lite":"../../engine/vendor/gaussian-splat-lite/gaussian-splat-lite.module.js"}}</script>
+</head>
+<body>
+	<a id="edit" href="../../editor/#edit=../demos/iz/scene.json">Edit scene</a>
+	<p id="error" role="alert" hidden></p>
+	<script type="module">
+		import { playApp } from '../../engine/index.js';
+
+		try {
+
+			const response = await fetch( 'scene.json' );
+			if ( ! response.ok ) throw new Error( `scene.json, HTTP ${ response.status }` );
+			window.player = await playApp( await response.json() );
+
+		} catch ( problem ) {
+
+			const line = document.getElementById( 'error' );
+			line.textContent = 'Could not open the scene: ' + problem.message;
+			line.hidden = false;
+
+		}
+	</script>
+</body>
+</html>

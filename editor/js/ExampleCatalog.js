@@ -37,6 +37,9 @@ const exampleCatalog = [
 		{ title: 'Balkan one line', file: '../demos/balkan-oneline/scene.json', play: true },
 		{ title: 'Balkan forms', file: '../demos/balkan-forms/scene.json', play: true }
 	] },
+	{ title: 'Performer', children: [
+		{ title: 'iz, a dancer', file: '../demos/iz/scene.json', play: true }
+	] },
 	{ title: 'Lighting', children: [
 		{ title: 'Pool of light', file: 'examples/lighting/pool-of-light.app.json' },
 		{ title: 'Soft horizon', file: 'examples/lighting/soft-horizon.app.json' },
