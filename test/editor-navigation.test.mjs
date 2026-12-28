@@ -36,7 +36,7 @@ function setup( mode = 'basic', emulate = false ) {
 		dispatch( document, 'pointerup', pointer );
 
 	}
-	return { camera, controls, drag, wheel: () => dispatch( canvas, 'wheel', { deltaY: - 100 } ) };
+	return { camera, controls, canvas, dispatch, drag, wheel: () => dispatch( canvas, 'wheel', { deltaY: - 100 } ) };
 
 }
 
@@ -141,5 +141,124 @@ test( 'An accepted optical fly pose moves the light and target in world space an
 	assert.equal( next.zoom, 2.5 );
 	restoreLightView( light, before );
 	assert.deepEqual( captureLightView( light ), before );
+
+} );
+
+// A window whose frames run only when asked, 16 ms apart.
+function gliding( mode ) {
+
+	const view = setup( mode );
+	const frames = new Map();
+	let id = 0, time = 1000;
+	view.canvas.ownerDocument.defaultView = {
+		requestAnimationFrame: callback => { frames.set( ++ id, callback ); return id; },
+		cancelAnimationFrame: id => frames.delete( id )
+	};
+	view.frame = () => {
+
+		time += 16;
+		const due = [ ...frames.values() ];
+		frames.clear();
+		for ( const callback of due ) callback( time );
+		return due.length > 0;
+
+	};
+	view.settle = () => { let count = 0; while ( view.frame() ) assert.ok( ++ count < 200, 'the glide ends' ); return count; };
+	view.distance = () => view.camera.position.distanceTo( view.controls.center );
+	view.scroll = properties => view.dispatch( view.canvas, 'wheel', { deltaX: 0, deltaMode: 0, wheelDeltaX: - 3 * ( properties.deltaX ?? 0 ), wheelDeltaY: - 3 * properties.deltaY, ...properties } );
+	return view;
+
+}
+
+test( 'Pinch and swipe zoom by how far the fingers move, however the events are split', () => {
+
+	for ( const [ mode, ctrlKey ] of [ [ 'blender', true ], [ 'basic', true ], [ 'basic', false ] ] ) {
+
+		const ratios = [ 1, 4, 20 ].map( count => {
+
+			const view = gliding( mode );
+			const start = view.distance();
+			for ( let i = 0; i < count; i ++ ) view.scroll( { deltaY: - 20 / count, ctrlKey } );
+			view.settle();
+			return view.distance() / start;
+
+		} );
+		assert.ok( ratios[ 0 ] < 0.99 && ratios[ 0 ] > 0.9, String( ratios[ 0 ] ) );
+		for ( const ratio of ratios ) assert.ok( Math.abs( ratio - ratios[ 0 ] ) < 1e-6 );
+
+	}
+
+} );
+
+test( 'A sideways swipe does not zoom', () => {
+
+	const view = gliding( 'basic' );
+	const start = view.camera.position.clone();
+	view.scroll( { deltaX: 30, deltaY: 0 } );
+	view.settle();
+	assert.ok( view.camera.position.equals( start ) );
+
+} );
+
+test( 'Zoom glides on after the last event, always slowing, and scales with the zoom speed', () => {
+
+	const zoomed = rate => {
+
+		const view = gliding( 'blender' );
+		view.controls.zoomRate = () => rate;
+		const start = view.distance();
+		view.scroll( { deltaY: - 20, ctrlKey: true } );
+		const steps = [];
+		for ( let last = start; view.frame(); last = view.distance() ) steps.push( last / view.distance() );
+		assert.ok( steps.length > 8 && steps.length < 60, String( steps.length ) );
+		steps.slice( 0, - 1 ).reduce( ( a, b ) => { assert.ok( b < a && b > 1 ); return b; } );
+		return Math.log( start / view.distance() );
+
+	};
+	assert.ok( Math.abs( zoomed( 2 ) - 2 * zoomed( 1 ) ) < 1e-6 );
+
+} );
+
+test( 'Orbit, pan, a press, or a pinch the other way ends the glide at once', () => {
+
+	const interrupt = {
+		swipe: view => view.scroll( { deltaX: 5, deltaY: 0 } ),
+		pan: view => view.scroll( { deltaX: 5, deltaY: 0, shiftKey: true } ),
+		press: view => view.dispatch( view.canvas, 'pointerdown', { pointerId: 1, pointerType: 'mouse', button: 1, clientX: 0, clientY: 0 } ),
+		camera: view => view.camera.position.set( 1, 2, 3 ),
+		disabled: view => { view.controls.enabled = false; }
+	};
+	for ( const [ name, act ] of Object.entries( interrupt ) ) {
+
+		const view = gliding( 'blender' );
+		view.scroll( { deltaY: - 20, ctrlKey: true } );
+		view.frame();
+		act( view );
+		const distance = view.distance();
+		view.settle();
+		assert.ok( Math.abs( view.distance() - distance ) < 1e-9, name );
+
+	}
+	const view = gliding( 'blender' );
+	view.scroll( { deltaY: - 25, ctrlKey: true } );
+	view.frame();
+	const distance = view.distance();
+	view.scroll( { deltaY: 1, ctrlKey: true } );
+	view.frame();
+	assert.ok( view.distance() > distance );
+
+} );
+
+test( 'A mouse wheel notch zooms by a tenth whatever size it reports', () => {
+
+	for ( const event of [ { deltaY: 100, wheelDeltaY: - 120 }, { deltaY: 4.000244140625, wheelDeltaY: - 12 }, { deltaY: 3, deltaMode: 1, wheelDeltaY: undefined } ] ) {
+
+		const view = gliding( 'blender' );
+		const start = view.distance();
+		view.scroll( event );
+		view.settle();
+		assert.ok( Math.abs( view.distance() / start - 1.1 ) < 1e-6 );
+
+	}
 
 } );

@@ -111,6 +111,13 @@ function SidebarSettings( editor ) {
 	emptySpaceDrag.onChange( () => config.setKey( 'settings/emptySpaceDrag', emptySpaceDrag.getValue() ) );
 	general.add( new UIRow().add( new UIText( 'Empty-space drag' ).setClass( 'Label' ), emptySpaceDrag ) );
 
+	const zoomSpeed = new UINumber( config.getKey( 'settings/zoomSpeed' ) * 100 )
+		.setRange( 10, 400 ).setStep( 10 ).setPrecision( 0 ).setUnit( '%' ).setWidth( '65px' );
+	zoomSpeed.dom.setAttribute( 'aria-label', 'Zoom speed' );
+	zoomSpeed.dom.title = 'How fast a pinch, a two-finger swipe, the mouse wheel or a zoom drag zooms the 3D view.';
+	zoomSpeed.onChange( () => config.setKey( 'settings/zoomSpeed', zoomSpeed.getValue() / 100 ) );
+	general.add( new UIRow().add( new UIText( 'Zoom speed' ).setClass( 'Label' ), zoomSpeed ) );
+
 	const partialSelection = new UIBoolean( config.getKey( 'settings/partialElementSelection' ), 'Select partially covered edges and faces' );
 	const partialSelectionLabel = document.createElement( 'label' );
 	partialSelectionLabel.className = 'settings-checkbox';

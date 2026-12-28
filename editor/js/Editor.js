@@ -11,7 +11,7 @@ import { upgradeModelScript } from './assets/ModelBehavior.js';
 import * as THREE from 'three';
 import { cameraControllerSettings } from './CameraControllerScript.js';
 
-import { Config } from './Config.js?v=motion-curves';
+import { Config } from './Config.js?v=smooth-zoom';
 import { Loader } from './Loader.js?v=midiparams';
 import { createBoneHelper } from './rigging/ArmatureHelper.js?v=key-menu';
 import { releaseArmatureGeometry } from '../../engine/rigging/ArmatureDeformation.js';

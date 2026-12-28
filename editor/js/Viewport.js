@@ -19,7 +19,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js?v=
 
 import { UIPanel } from './libs/ui.js';
 
-import { EditorControls } from './EditorControls.js?v=trackpad-orbit';
+import { EditorControls } from './EditorControls.js?v=smooth-zoom';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=motion-paths';
@@ -722,6 +722,7 @@ function Viewport( editor ) {
 	const controls = new EditorControls( camera );
 	controls.navigationMode = () => editor.config.getKey( 'settings/mouseNavigation' ) || 'blender';
 	controls.emptySpaceDrag = () => editor.config.getKey( 'settings/emptySpaceDrag' ) || 'select';
+	controls.zoomRate = () => editor.config.getKey( 'settings/zoomSpeed' ) || 1;
 	controls.canNavigate = () => !! layout.navigation && ! hasRestriction( layout.navigation.camera, 'locked' );
 	controls.canStartNavigation = event => ! editor.editWorkspace.exclusive && ! model.drag && ! editor.viewTools.pointer &&
 		( event.pointerType === 'touch' || controls.navigationGesture( event ) || ! ( model.editMode || model.isSculpting || editor.viewTools.mode ) );

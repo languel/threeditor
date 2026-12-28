@@ -1,7 +1,7 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=physics';
+import { Editor } from './Editor.js?v=smooth-zoom';
 import { Help } from './help/Help.js?v=physics';
 import { MidiSync } from './MidiSync.js?v=loops';
 import { MidiParameters } from './MidiParameters.js?v=physics';
@@ -12,11 +12,11 @@ import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=physics';
 import { applyUIConsistency } from './UIConsistency.js';
 import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=physics';
+import { Viewport } from './Viewport.js?v=smooth-zoom';
 import { Toolbar } from './Toolbar.js?v=physics';
 import { QuickFavorites } from './QuickFavorites.js?v=physics';
 import { Player } from './Player.js?v=stars';
-import { Sidebar } from './Sidebar.js?v=physics';
+import { Sidebar } from './Sidebar.js?v=smooth-zoom';
 import { Menubar } from './Menubar.js?v=physics';
 import { StatusBar } from './StatusBar.js?v=physics';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';

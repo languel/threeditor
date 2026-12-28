@@ -1,5 +1,13 @@
 import * as THREE from 'three';
 
+// Wheel, swipe and pinch zoom, as the natural logarithm of the change in distance.
+const NOTCH = Math.log( 1.1 ); // one step of a mouse wheel
+const NOTCH_INTERVAL = 50; // ms; a wheel that reports faster than this zooms no faster
+const SWIPE = 0.002; // per pixel of a two-finger swipe
+const PINCH = 0.0035; // per unit of a pinch; 0.01 would follow the fingers exactly
+const GLIDE = 90; // ms; how long the view takes to cover most (63%) of the zoom still to come
+const MAX_PENDING = 0.7; // the most zoom that can still be to come: about double or half the distance
+
 class EditorControls extends THREE.EventDispatcher {
 
 	constructor( object ) {
@@ -12,6 +20,7 @@ class EditorControls extends THREE.EventDispatcher {
 		this.center = new THREE.Vector3();
 		this.panSpeed = 0.002;
 		this.zoomSpeed = 0.1;
+		this.zoomRate = () => 1; // the user's zoom speed, for every gesture that zooms
 		this.rotationSpeed = 0.005;
 		this.navigationMode = () => 'basic';
 		this.emptySpaceDrag = () => this.navigationMode() === 'basic' ? 'orbit' : 'select';
@@ -65,7 +74,12 @@ class EditorControls extends THREE.EventDispatcher {
 
 		this.setCamera = function ( camera ) {
 
-			if ( object !== camera ) state = STATE.NONE;
+			if ( object !== camera ) {
+
+				state = STATE.NONE;
+				stopGlide();
+
+			}
 			object = camera;
 			center = this.center = this.getCenter( camera );
 
@@ -95,6 +109,7 @@ class EditorControls extends THREE.EventDispatcher {
 		this.focus = function ( target ) {
 
 			if ( ! scope.enabled || ! scope.canNavigate() || target === object ) return;
+			stopGlide();
 			var distance;
 
 			if ( target instanceof THREE.Box3 ) box.copy( target );
@@ -135,6 +150,7 @@ class EditorControls extends THREE.EventDispatcher {
 		this.pan = function ( delta ) {
 
 			if ( ! scope.enabled || ! scope.canNavigate() ) return;
+			stopGlide();
 			object.getWorldPosition( position );
 			var distance = object.isOrthographicCamera
 				? ( object.top - object.bottom ) / object.zoom
@@ -177,9 +193,86 @@ class EditorControls extends THREE.EventDispatcher {
 
 		};
 
+		// Gliding zoom. A wheel event only adds to the zoom still to come; each frame
+		// covers part of it. The view moves evenly however unevenly events arrive, and
+		// eases out after the last one. The total is what the events asked for.
+
+		let pending = 0;
+		let glideFrame = null;
+		let glideTime = 0;
+		const glidePosition = new THREE.Vector3();
+
+		function stopGlide() {
+
+			if ( glideFrame !== null ) domElement?.ownerDocument.defaultView?.cancelAnimationFrame( glideFrame );
+			glideFrame = null;
+			pending = 0;
+
+		}
+
+		function glideZoom( amount ) {
+
+			if ( ! amount || ! scope.enabled || ! scope.canNavigate() ) return;
+			amount *= scope.zoomRate();
+			if ( pending * amount < 0 ) pending = 0; // a change of direction takes over at once
+			pending = Math.max( - MAX_PENDING, Math.min( MAX_PENDING, pending + amount ) );
+
+			const view = domElement.ownerDocument.defaultView;
+			if ( ! view ) {
+
+				zoomBy( pending );
+				pending = 0;
+
+			} else if ( glideFrame === null ) {
+
+				glideTime = 0;
+				object.getWorldPosition( glidePosition );
+				glideFrame = view.requestAnimationFrame( glide );
+
+			}
+
+		}
+
+		function glide( time ) {
+
+			glideFrame = null;
+			// Stop when a tool takes over, or something else has moved the camera.
+			if ( ! scope.enabled || ! scope.canNavigate() ||
+				object.getWorldPosition( position ).distanceTo( glidePosition ) > 1e-6 * ( 1 + position.length() ) ) return stopGlide();
+
+			const elapsed = glideTime ? time - glideTime : 16;
+			glideTime = time;
+			const step = Math.abs( pending ) < 0.0005 ? pending : pending * ( 1 - Math.exp( - elapsed / GLIDE ) );
+			pending -= step;
+			zoomBy( step );
+			object.getWorldPosition( glidePosition );
+			if ( pending ) glideFrame = domElement.ownerDocument.defaultView.requestAnimationFrame( glide );
+
+		}
+
+		function zoomBy( amount ) {
+
+			if ( object.isOrthographicCamera ) {
+
+				// Half as fast as a perspective view, as in zoom().
+				object.zoom = Math.max( 0.0001, object.zoom * Math.exp( - amount / 2 ) );
+				object.updateProjectionMatrix();
+
+			} else {
+
+				object.getWorldPosition( position );
+				setWorldPosition( position.sub( center ).multiplyScalar( Math.exp( amount ) ).add( center ) );
+
+			}
+
+			scope.dispatchEvent( changeEvent );
+
+		}
+
 		this.rotate = function ( delta ) {
 
 			if ( ! scope.enabled || ! scope.canNavigate() ) return;
+			stopGlide();
 			object.getWorldPosition( vector ).sub( center );
 
 			spherical.setFromVector3( vector );
@@ -207,6 +300,7 @@ class EditorControls extends THREE.EventDispatcher {
 			const action = scope.navigationGesture( event ) ?? ( event.button === 0 && scope.emptySpaceDrag() === 'orbit' ?
 				( event.shiftKey ? 'pan' : 'rotate' ) : null );
 			if ( event.pointerType !== 'touch' && ( ! action || pointers.length ) ) return;
+			stopGlide();
 			if ( event.pointerType !== 'touch' && event.button === 1 ) event.preventDefault();
 
 			if ( pointers.length === 0 ) {
@@ -317,7 +411,7 @@ class EditorControls extends THREE.EventDispatcher {
 
 			} else if ( state === STATE.ZOOM ) {
 
-				scope.zoom( delta.set( 0, 0, movementY * .08 ) );
+				scope.zoom( delta.set( 0, 0, movementY * .08 * scope.zoomRate() ) );
 
 			} else if ( state === STATE.PAN ) {
 
@@ -340,6 +434,7 @@ class EditorControls extends THREE.EventDispatcher {
 		// only for them. Once a gesture is seen as a trackpad's, keep it so
 		// until its events stop, so one gesture never switches meaning.
 		let trackpadUntil = 0;
+		let lastWheel = - Infinity;
 		function isTrackpad( event ) {
 
 			const now = performance.now();
@@ -357,19 +452,29 @@ class EditorControls extends THREE.EventDispatcher {
 
 			event.preventDefault();
 
-			// Blender navigation on a trackpad: two-finger drag orbits,
-			// Shift pans, and a pinch (sent as Ctrl + wheel) zooms.
-			if ( scope.navigationMode() === 'blender' && event.deltaMode === 0 && ( event.ctrlKey || isTrackpad( event ) ) ) {
+			const now = performance.now();
+			const sinceLast = now - lastWheel;
+			lastWheel = now;
 
-				if ( event.ctrlKey || event.metaKey ) scope.zoom( delta.set( 0, 0, Math.max( - 1, Math.min( 1, event.deltaY * 0.05 ) ) ) );
+			// A pinch arrives as Ctrl + wheel. A mouse wheel with Ctrl held sends far
+			// larger steps, which the limit brings down to one notch.
+			if ( ( event.ctrlKey || event.metaKey ) && event.deltaMode === 0 ) {
+
+				glideZoom( Math.max( - NOTCH, Math.min( NOTCH, event.deltaY * PINCH ) ) );
+
+			} else if ( event.deltaMode === 0 && isTrackpad( event ) ) {
+
+				// Blender navigation on a trackpad: two-finger drag orbits, Shift pans.
+				if ( scope.navigationMode() !== 'blender' ) glideZoom( Math.max( - NOTCH, Math.min( NOTCH, event.deltaY * SWIPE ) ) );
 				else if ( event.shiftKey ) scope.pan( delta.set( event.deltaX, - event.deltaY, 0 ) );
 				else scope.rotate( delta.set( event.deltaX, event.deltaY, 0 ) );
-				return;
+
+			} else {
+
+				// Mice report a notch in very different sizes, so only its direction counts.
+				glideZoom( Math.sign( event.deltaY ) * NOTCH * Math.min( 1, sinceLast / NOTCH_INTERVAL ) );
 
 			}
-
-			// Normalize deltaY due to https://bugzilla.mozilla.org/show_bug.cgi?id=1392460
-			scope.zoom( delta.set( 0, 0, event.deltaY > 0 ? 1 : - 1 ) );
 
 		}
 
@@ -404,6 +509,7 @@ class EditorControls extends THREE.EventDispatcher {
 
 		this.disconnect = function () {
 
+			stopGlide();
 			domElement.removeEventListener( 'contextmenu', contextmenu );
 			domElement.removeEventListener( 'dblclick', onMouseUp );
 			domElement.removeEventListener( 'wheel', onMouseWheel );
@@ -446,7 +552,7 @@ class EditorControls extends THREE.EventDispatcher {
 
 					touches[ 0 ].set( event.pageX, event.pageY, 0 ).divideScalar( window.devicePixelRatio );
 					touches[ 1 ].set( position.x, position.y, 0 ).divideScalar( window.devicePixelRatio );
-					prevDistance = touches[ 0 ].distanceTo( touches[ 1 ] );
+					prevDistance = touches[ 0 ].distanceTo( touches[ 1 ] ) / 10; // the same scale as in onTouchMove
 					break;
 
 			}
@@ -491,7 +597,7 @@ class EditorControls extends THREE.EventDispatcher {
 					touches[ 1 ].set( position.x, position.y, 0 ).divideScalar( window.devicePixelRatio );
 					// Divide by 10 to offset inherent over-sensitivity (https://github.com/mrdoob/three.js/issues/32442)
 					var distance = touches[ 0 ].distanceTo( touches[ 1 ] ) / 10;
-					scope.zoom( delta.set( 0, 0, prevDistance - distance ) );
+					scope.zoom( delta.set( 0, 0, ( prevDistance - distance ) * scope.zoomRate() ) );
 					prevDistance = distance;
 
 
