@@ -5,7 +5,7 @@ import { icon, KEY_ICONS } from './Glyphs.js?v=physics';
 import { SidebarScene } from './Sidebar.Scene.js?v=physics';
 import { SidebarProperties } from './Sidebar.Properties.js?v=physics';
 import { SidebarProject } from './Sidebar.Project.js?v=param-links';
-import { SidebarSettings } from './Sidebar.Settings.js?v=smooth-zoom';
+import { SidebarSettings } from './Sidebar.Settings.js?v=trackpad-blender';
 import { SidebarStreams } from './Sidebar.Streams.js?v=midiparams';
 import { SidebarAssets } from './Sidebar.Assets.js?v=physics';
 

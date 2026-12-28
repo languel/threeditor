@@ -1,7 +1,7 @@
 import { installNumericScrubbing } from './NumericScrubbing.js?v=mesh-operations';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=smooth-zoom';
+import { Editor } from './Editor.js?v=trackpad-blender';
 import { Help } from './help/Help.js?v=physics';
 import { MidiSync } from './MidiSync.js?v=loops';
 import { MidiParameters } from './MidiParameters.js?v=physics';
@@ -11,12 +11,12 @@ import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
 import { applyGlyphMode } from './Glyphs.js?v=physics';
 import { applyUIConsistency } from './UIConsistency.js';
-import { preventPageZoom } from './WheelGestures.js?v=timeline-gestures-2';
-import { Viewport } from './Viewport.js?v=smooth-zoom';
+import { preventPageZoom, setScrollInput } from './WheelGestures.js?v=trackpad-blender';
+import { Viewport } from './Viewport.js?v=trackpad-blender';
 import { Toolbar } from './Toolbar.js?v=physics';
 import { QuickFavorites } from './QuickFavorites.js?v=physics';
 import { Player } from './Player.js?v=stars';
-import { Sidebar } from './Sidebar.js?v=smooth-zoom';
+import { Sidebar } from './Sidebar.js?v=trackpad-blender';
 import { Menubar } from './Menubar.js?v=physics';
 import { StatusBar } from './StatusBar.js?v=physics';
 import { MenuAutoHide } from './MenuAutoHide.js?v=toolbar-edge';
@@ -33,7 +33,7 @@ import { WorkspaceEditors } from './WorkspaceEditors.js?v=physics';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js?v=adjust-panel';
 import { CodePanel } from './CodePanel.js?v=physics';
 import { AnimationResizer } from './AnimationResizer.js?v=no-tab-stop';
-import { Animation } from './Animation.js?v=physics';
+import { Animation } from './Animation.js?v=trackpad-blender';
 import { installEditorConsole } from './EditorConsole.js';
 
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
@@ -167,6 +167,7 @@ async function startEditor( portable = null ) {
 	const updateTheme = () => applyTheme( editor.config, systemTheme.matches );
 	editor.signals.themeChanged.add( updateTheme );
 	applyUIConsistency();
+	setScrollInput( () => editor.config.getKey( 'settings/scrollInput' ) );
 	preventPageZoom(); // a pinch zooms the panel under it, never the whole page
 	const updateUIStyle = () => { applyUIStyle( editor.config ); applyGlyphMode( editor.config ); };
 	editor.signals.uiStyleChanged.add( updateUIStyle );

@@ -7,7 +7,9 @@ import { applyFlyLightPose, captureLightView, lightViewCamera, restoreLightView 
 // Resolve the browser's import-map alias without installing dependencies.
 const source = await readFile( new URL( '../editor/js/EditorControls.js', import.meta.url ), 'utf8' );
 const moduleSource = source.replace( "from 'three'", `from '${ new URL( '../build/three.module.js', import.meta.url ).href }'` );
-const { EditorControls } = await import( 'data:text/javascript;base64,' + Buffer.from( moduleSource ).toString( 'base64' ) );
+const gestures = new URL( '../editor/js/WheelGestures.js', import.meta.url ).href;
+const { isTrackpadWheel, setScrollInput } = await import( gestures );
+const { EditorControls } = await import( 'data:text/javascript;base64,' + Buffer.from( moduleSource.replace( /'\.\/WheelGestures\.js[^']*'/, `'${ gestures }'` ) ).toString( 'base64' ) );
 
 function setup( mode = 'basic', emulate = false ) {
 
@@ -36,7 +38,7 @@ function setup( mode = 'basic', emulate = false ) {
 		dispatch( document, 'pointerup', pointer );
 
 	}
-	return { camera, controls, canvas, dispatch, drag, wheel: () => dispatch( canvas, 'wheel', { deltaY: - 100 } ) };
+	return { camera, controls, canvas, dispatch, drag, wheel: () => dispatch( canvas, 'wheel', { deltaX: 0, deltaY: - 100, deltaMode: 0, wheelDeltaX: 0, wheelDeltaY: 120 } ) };
 
 }
 
@@ -170,15 +172,15 @@ function gliding( mode ) {
 
 }
 
-test( 'Pinch and swipe zoom by how far the fingers move, however the events are split', () => {
+test( 'A pinch zooms by how far the fingers move, however the events are split', () => {
 
-	for ( const [ mode, ctrlKey ] of [ [ 'blender', true ], [ 'basic', true ], [ 'basic', false ] ] ) {
+	for ( const mode of [ 'blender', 'basic' ] ) {
 
 		const ratios = [ 1, 4, 20 ].map( count => {
 
 			const view = gliding( mode );
 			const start = view.distance();
-			for ( let i = 0; i < count; i ++ ) view.scroll( { deltaY: - 20 / count, ctrlKey } );
+			for ( let i = 0; i < count; i ++ ) view.scroll( { deltaY: - 18 / count, ctrlKey: true } );
 			view.settle();
 			return view.distance() / start;
 
@@ -190,13 +192,80 @@ test( 'Pinch and swipe zoom by how far the fingers move, however the events are 
 
 } );
 
-test( 'A sideways swipe does not zoom', () => {
+test( 'As in Blender, two fingers orbit, with Shift they pan, and with Ctrl they zoom', () => {
 
-	const view = gliding( 'basic' );
-	const start = view.camera.position.clone();
-	view.scroll( { deltaX: 30, deltaY: 0 } );
+	for ( const mode of [ 'blender', 'basic' ] ) for ( const delta of [ { deltaX: 30, deltaY: 0 }, { deltaX: 0, deltaY: 30 }, { deltaX: 7, deltaY: - 9 } ] ) {
+
+		const view = gliding( mode );
+		const start = view.camera.position.clone(), distance = view.distance(), center = view.controls.center.clone();
+		view.scroll( delta );
+		view.settle();
+		assert.ok( view.camera.position.distanceTo( start ) > .1 );
+		assert.ok( Math.abs( view.distance() - distance ) < 1e-9 );
+		assert.ok( view.controls.center.equals( center ) );
+		view.scroll( { ...delta, shiftKey: true } );
+		assert.ok( view.controls.center.distanceTo( center ) > .1 );
+		assert.ok( Math.abs( view.distance() - distance ) < 1e-9 );
+		view.scroll( { deltaX: 0, deltaY: 10, ctrlKey: true } );
+		view.settle();
+		assert.ok( view.distance() > distance );
+
+	}
+
+} );
+
+test( 'A Safari pinch zooms once, as much as the same pinch elsewhere', () => {
+
+	const view = gliding( 'blender' ), other = gliding( 'blender' );
+	const start = view.distance();
+	view.dispatch( view.canvas, 'gesturestart', { scale: 1 } );
+	for ( const scale of [ 1.05, 1.1, 1.2 ] ) {
+
+		view.dispatch( view.canvas, 'gesturechange', { scale } );
+		view.scroll( { deltaY: - 5, ctrlKey: true } );
+
+	}
+	view.dispatch( view.canvas, 'gestureend', { scale: 1.2 } );
 	view.settle();
-	assert.ok( view.camera.position.equals( start ) );
+	for ( let i = 0; i < 4; i ++ ) other.scroll( { deltaY: - 100 * Math.log( 1.2 ) / 4, ctrlKey: true } );
+	other.settle();
+	assert.ok( view.distance() < start );
+	assert.ok( Math.abs( view.distance() - other.distance() ) < 1e-9 );
+
+} );
+
+test( 'Trackpads and mouse wheels are told apart, also with page zoom, unless the setting names one', () => {
+
+	let now = performance.now() - 1e6; // in the past, so nothing is left for the tests after it
+	const is = ( deltaY, wheelDeltaY, more ) => isTrackpadWheel( { deltaX: 0, wheelDeltaX: 0, deltaMode: 0, deltaY, wheelDeltaY, ...more }, now += 16 );
+	const saved = globalThis.devicePixelRatio;
+	try {
+
+		for ( const screen of [ 1, 2 ] ) for ( const zoom of [ 1, Math.fround( 1.1 ), .9, 1.25, 1.5, 2 ] ) {
+
+			globalThis.devicePixelRatio = screen * zoom;
+			now += 5000;
+			for ( const pixels of [ 1, 3, 17, 40, 121 ] ) assert.equal( is( pixels / zoom, - 3 * pixels ), true, `swipe ${ pixels } at ${ zoom }` );
+			now += 5000;
+			// A Mac mouse, then whole notches, which keep the device seen last.
+			for ( const [ delta, wheel ] of [ [ 4.000244140625, 12 ], [ 12.0001220703125, 36 ], [ 20, 60 ], [ 40, 120 ] ] ) assert.equal( is( delta / zoom, - wheel ), false, `Mac wheel ${ delta } at ${ zoom }` );
+			assert.equal( is( 100 / zoom, - 120 ), false );
+			assert.equal( is( 12.5 / zoom, - 15 ), false );
+
+		}
+		globalThis.devicePixelRatio = 1;
+		assert.equal( is( 3, - 120, { deltaMode: 1 } ), false );
+		setScrollInput( () => 'trackpad' );
+		assert.equal( is( 100, - 120 ), true );
+		setScrollInput( () => 'mouse' );
+		assert.equal( is( 5, - 15 ), false );
+
+	} finally {
+
+		setScrollInput( () => 'auto' );
+		if ( saved === undefined ) delete globalThis.devicePixelRatio; else globalThis.devicePixelRatio = saved;
+
+	}
 
 } );
 

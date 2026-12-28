@@ -111,10 +111,17 @@ function SidebarSettings( editor ) {
 	emptySpaceDrag.onChange( () => config.setKey( 'settings/emptySpaceDrag', emptySpaceDrag.getValue() ) );
 	general.add( new UIRow().add( new UIText( 'Empty-space drag' ).setClass( 'Label' ), emptySpaceDrag ) );
 
+	const scrollInput = new UISelect().setOptions( { auto: 'Automatic', trackpad: 'Trackpad', mouse: 'Mouse wheel' } );
+	scrollInput.dom.setAttribute( 'aria-label', 'Scroll input' );
+	scrollInput.dom.title = 'Two fingers on a trackpad orbit; a mouse wheel zooms. Choose the device if Automatic mistakes one for the other.';
+	scrollInput.setValue( config.getKey( 'settings/scrollInput' ) || 'auto' );
+	scrollInput.onChange( () => config.setKey( 'settings/scrollInput', scrollInput.getValue() ) );
+	general.add( new UIRow().add( new UIText( 'Scroll input' ).setClass( 'Label' ), scrollInput ) );
+
 	const zoomSpeed = new UINumber( config.getKey( 'settings/zoomSpeed' ) * 100 )
 		.setRange( 10, 400 ).setStep( 10 ).setPrecision( 0 ).setUnit( '%' ).setWidth( '65px' );
 	zoomSpeed.dom.setAttribute( 'aria-label', 'Zoom speed' );
-	zoomSpeed.dom.title = 'How fast a pinch, a two-finger swipe, the mouse wheel or a zoom drag zooms the 3D view.';
+	zoomSpeed.dom.title = 'How fast a pinch, the mouse wheel or a zoom drag zooms the 3D view.';
 	zoomSpeed.onChange( () => config.setKey( 'settings/zoomSpeed', zoomSpeed.getValue() / 100 ) );
 	general.add( new UIRow().add( new UIText( 'Zoom speed' ).setClass( 'Label' ), zoomSpeed ) );
 

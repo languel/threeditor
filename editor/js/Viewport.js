@@ -19,7 +19,7 @@ import { TransformControls } from 'three/addons/controls/TransformControls.js?v=
 
 import { UIPanel } from './libs/ui.js';
 
-import { EditorControls } from './EditorControls.js?v=smooth-zoom';
+import { EditorControls } from './EditorControls.js?v=trackpad-blender';
 
 import { ViewportLabels } from './Viewport.Labels.js?v=unified-sync';
 import { ViewportOrigins } from './Viewport.Origins.js?v=motion-paths';

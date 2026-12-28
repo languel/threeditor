@@ -1,5 +1,5 @@
 import { glyphButton } from '../modeling/ModelControls.js?v=physics';
-import { readWheel } from '../WheelGestures.js?v=timeline-gestures-2';
+import { readWheel } from '../WheelGestures.js?v=trackpad-blender';
 import { addNode, bypassNodes, connectNodes, disconnectInput, indexGraph, removeNode } from '../../../engine/nodes/NodeGraph.js';
 import { copyNodes, cutsWire, makeLinks, pasteNodes, swapNode, wireBend } from './NodeGraphEdits.js';
 import { createNodeCatalog } from './NodeCatalog.js';

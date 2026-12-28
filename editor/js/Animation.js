@@ -5,7 +5,7 @@ import { icon } from './Glyphs.js?v=physics';
 import { MultiCmdsCommand } from './commands/MultiCmdsCommand.js?v=midiparams';
 import { autoKeySamples } from './animation/TimelineAutoKey.js?v=midiparams';
 import { SetValueCommand } from './commands/SetValueCommand.js';
-import { readWheel } from './WheelGestures.js?v=timeline-gestures-2';
+import { readWheel } from './WheelGestures.js?v=trackpad-blender';
 import { createHeaderPopover } from './HeaderPopover.js?v=physics';
 import { appPrompt } from './AppDialog.js';
 import { availableTargets, authoredParam, discreteTarget, timelineBinding } from '../../engine/animation/TimelineBindings.js';

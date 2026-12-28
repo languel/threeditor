@@ -1,10 +1,10 @@
 import * as THREE from 'three';
+import { isTrackpadWheel } from './WheelGestures.js?v=trackpad-blender';
 
-// Wheel, swipe and pinch zoom, as the natural logarithm of the change in distance.
+// Wheel and pinch zoom, as the natural logarithm of the change in distance.
 const NOTCH = Math.log( 1.1 ); // one step of a mouse wheel
 const NOTCH_INTERVAL = 50; // ms; a wheel that reports faster than this zooms no faster
-const SWIPE = 0.002; // per pixel of a two-finger swipe
-const PINCH = 0.0035; // per unit of a pinch; 0.01 would follow the fingers exactly
+const PINCH = 0.005; // per unit of a pinch; 0.01 would follow the fingers exactly
 const GLIDE = 90; // ms; how long the view takes to cover most (63%) of the zoom still to come
 const MAX_PENDING = 0.7; // the most zoom that can still be to come: about double or half the distance
 
@@ -429,22 +429,8 @@ class EditorControls extends THREE.EventDispatcher {
 
 		}
 
-		// Trackpads send smooth pixel deltas: Chromium and WebKit report
-		// wheelDeltaY as -3 × deltaY for them, and Firefox uses pixel mode
-		// only for them. Once a gesture is seen as a trackpad's, keep it so
-		// until its events stop, so one gesture never switches meaning.
-		let trackpadUntil = 0;
 		let lastWheel = - Infinity;
-		function isTrackpad( event ) {
-
-			const now = performance.now();
-			const smooth = event.wheelDeltaY !== undefined ?
-				event.wheelDeltaY === - 3 * event.deltaY && event.wheelDeltaX === - 3 * event.deltaX :
-				event.deltaMode === 0;
-			if ( smooth || event.deltaX !== 0 || now < trackpadUntil && event.deltaMode === 0 ) trackpadUntil = now + 160;
-			return now < trackpadUntil;
-
-		}
+		let pinchScale = null; // Safari's pinch in progress
 
 		function onMouseWheel( event ) {
 
@@ -460,13 +446,13 @@ class EditorControls extends THREE.EventDispatcher {
 			// larger steps, which the limit brings down to one notch.
 			if ( ( event.ctrlKey || event.metaKey ) && event.deltaMode === 0 ) {
 
+				if ( pinchScale !== null ) return; // already counted by onGesture
 				glideZoom( Math.max( - NOTCH, Math.min( NOTCH, event.deltaY * PINCH ) ) );
 
-			} else if ( event.deltaMode === 0 && isTrackpad( event ) ) {
+			} else if ( isTrackpadWheel( event ) ) {
 
-				// Blender navigation on a trackpad: two-finger drag orbits, Shift pans.
-				if ( scope.navigationMode() !== 'blender' ) glideZoom( Math.max( - NOTCH, Math.min( NOTCH, event.deltaY * SWIPE ) ) );
-				else if ( event.shiftKey ) scope.pan( delta.set( event.deltaX, - event.deltaY, 0 ) );
+				// As in Blender: a two-finger drag orbits, Shift pans.
+				if ( event.shiftKey ) scope.pan( delta.set( event.deltaX, - event.deltaY, 0 ) );
 				else scope.rotate( delta.set( event.deltaX, event.deltaY, 0 ) );
 
 			} else {
@@ -478,10 +464,20 @@ class EditorControls extends THREE.EventDispatcher {
 
 		}
 
-		// Keep Safari's own pinch-to-zoom from scaling the page over the viewport.
+		// Safari reports a trackpad pinch as gesture events, with the scale since it began.
+		// Keep it from scaling the page. On a touch screen the pointer events zoom.
 		function onGesture( event ) {
 
 			event.preventDefault();
+			if ( event.type === 'gesturestart' ) pinchScale = event.scale || 1;
+			else if ( event.type === 'gestureend' ) pinchScale = null;
+			else if ( pinchScale !== null && event.scale > 0 ) {
+
+				// A wheel event counts 100 for each e-fold of the scale.
+				if ( ! pointers.length ) glideZoom( - 100 * PINCH * Math.log( event.scale / pinchScale ) );
+				pinchScale = event.scale;
+
+			}
 
 		}
 
@@ -502,6 +498,7 @@ class EditorControls extends THREE.EventDispatcher {
 			domElement.addEventListener( 'wheel', onMouseWheel, { passive: false } );
 			domElement.addEventListener( 'gesturestart', onGesture );
 			domElement.addEventListener( 'gesturechange', onGesture );
+			domElement.addEventListener( 'gestureend', onGesture );
 
 			domElement.addEventListener( 'pointerdown', onPointerDown );
 
@@ -510,11 +507,13 @@ class EditorControls extends THREE.EventDispatcher {
 		this.disconnect = function () {
 
 			stopGlide();
+			pinchScale = null;
 			domElement.removeEventListener( 'contextmenu', contextmenu );
 			domElement.removeEventListener( 'dblclick', onMouseUp );
 			domElement.removeEventListener( 'wheel', onMouseWheel );
 			domElement.removeEventListener( 'gesturestart', onGesture );
 			domElement.removeEventListener( 'gesturechange', onGesture );
+			domElement.removeEventListener( 'gestureend', onGesture );
 
 			domElement.removeEventListener( 'pointerdown', onPointerDown );
 			removeNavigationListeners();

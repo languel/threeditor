@@ -21,7 +21,7 @@ What is selected is orange, in the scene and in the timeline.
 
 1. Press **Shift+A** over the 3D view and add a cube, a light, or anything else in the menu.
 2. Press **G** to move it, **R** to turn it and **S** to scale it. Move the pointer, then click to keep the change or press **Esc** to cancel. **X**, **Y** or **Z** holds one axis.
-3. Middle-drag looks around the scene, Shift+middle-drag slides the view, and the wheel zooms.
+3. Middle-drag looks around the scene, Shift+middle-drag slides the view, and the wheel zooms. On a trackpad, two fingers look around, Shift with two fingers slides, and a pinch zooms.
 4. The **Outliner** at the top right lists every object. **Properties** below it shows the settings of the selected one.
 5. **Ctrl/Cmd+Z** undoes any step.
 

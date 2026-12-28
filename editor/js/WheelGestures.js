@@ -2,14 +2,52 @@
 // A trackpad pinch arrives as a wheel event with ctrlKey set; a two-finger swipe as small pixel deltas.
 // A mouse wheel arrives in lines, or as 120-unit wheelDelta steps.
 
-// Whether a wheel event comes from a trackpad swipe rather than a mouse wheel.
-export function isTrackpadWheel( event ) {
+// Browsers don't say which device a wheel event comes from, so this goes by the numbers. The setting
+// Scroll input names the device where the guess is wrong.
+let scrollInput = () => 'auto';
+export function setScrollInput( read ) { scrollInput = read; }
 
-	if ( event.deltaX ) return true;
-	if ( event.deltaMode !== 0 ) return false;
-	// Chrome and Safari report wheelDeltaY as -3 × deltaY for trackpads, and in 120 steps for wheels.
-	if ( event.wheelDeltaY ) return event.wheelDeltaY === - 3 * event.deltaY;
-	return true;
+let device = 'mouse';
+let mouseUntil = 0;
+
+// Whether a wheel event comes from a trackpad swipe rather than a mouse wheel.
+export function isTrackpadWheel( event, now = performance.now() ) {
+
+	const chosen = scrollInput();
+	if ( chosen === 'trackpad' || chosen === 'mouse' ) return chosen === 'trackpad';
+	device = wheelDevice( event, now ) || device;
+	return device === 'trackpad';
+
+}
+
+// 'mouse', 'trackpad', or undefined when the event could come from either.
+function wheelDevice( event, now ) {
+
+	if ( event.deltaMode ) return 'mouse'; // lines or pages
+	if ( event.deltaX && event.deltaY ) return 'trackpad';
+	// Shift turns a mouse wheel sideways on a Mac.
+	const sideways = ! event.deltaY;
+	const delta = Math.abs( sideways ? event.deltaX : event.deltaY );
+	const wheel = Math.abs( ( sideways ? event.wheelDeltaX : event.wheelDeltaY ) || 0 );
+	if ( ! delta ) return;
+	if ( ! wheel ) return 'trackpad'; // a browser without wheelDelta: only trackpads send pixels
+
+	// Trackpads report wheelDelta as 3 × the pixels swiped. Page zoom divides the pixels but not
+	// wheelDelta; it is part of devicePixelRatio, next to the 1 or 2 of the screen.
+	const ratio = globalThis.devicePixelRatio || 1;
+	const off = pixels => Math.abs( wheel - 3 * pixels );
+	const pixels = [ 1, ratio, ratio / 2 ].map( zoom => delta * zoom ).reduce( ( a, b ) => off( b ) < off( a ) ? b : a );
+	if ( off( pixels ) > 1.5 ) return 'mouse';
+	if ( wheel % 120 === 0 ) return; // whole notches of a Mac mouse, or by chance a swipe of 40 pixels
+	// A Mac mouse does the same, but counts in tenths of a line, which are not quite whole pixels (4.00024).
+	const error = Math.abs( pixels - Math.round( pixels ) );
+	if ( error > 1e-6 * Math.max( 10, pixels ) && error < 5e-4 ) {
+
+		mouseUntil = now + 1000;
+		return 'mouse';
+
+	}
+	return now < mouseUntil ? undefined : 'trackpad';
 
 }
 

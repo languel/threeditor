@@ -39,6 +39,7 @@ function Config( persist = true ) {
 		'settings/mouseNavigation': 'blender',
 		'settings/emptySpaceDrag': 'select',
 		'settings/zoomSpeed': 1,
+		'settings/scrollInput': 'auto',
 		'settings/armatureMirrorX': false,
 		'settings/armatureWeightMirrorX': false,
 		'settings/partialElementSelection': false,
