@@ -9,8 +9,8 @@ import { serializeScript } from '../engine/scripting/ScriptParams.js';
 import { evaluateAssetScript } from '../editor/js/assets/AssetRuntime.js';
 import { withoutRuntimeChildren } from '../engine/scene/ObjectRestrictions.js';
 
-const json = JSON.parse( await readFile( new URL( '../editor/examples/streams/strings-in-the-air.app.json', import.meta.url ), 'utf8' ) );
-const source = await readFile( new URL( '../tools/lesson-sources/strings-in-the-air.js', import.meta.url ), 'utf8' );
+const json = JSON.parse( await readFile( new URL( '../demos/airensemble/scene.json', import.meta.url ), 'utf8' ) );
+const source = await readFile( new URL( '../tools/lesson-sources/airensemble.js', import.meta.url ), 'utf8' );
 
 // An index finger pointing up, placed by its tip in stage units and mirrored like a webcam.
 function hand( x, y, pinch = false ) {
@@ -57,7 +57,7 @@ async function play() {
 
 }
 
-test( 'The strings example is built from its source and offers hand tracking when published', () => {
+test( 'airensemble is built from its source and offers hand tracking when published', () => {
 
 	const [ [ script ] ] = Object.values( json.scripts );
 	assert.equal( script.source, source );

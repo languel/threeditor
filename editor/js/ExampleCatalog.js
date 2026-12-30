@@ -3,6 +3,7 @@ import { galleryExamples } from '../examples/gallery/catalog.js?v=dda-cinema';
 
 // Ordered folders and lessons. Paths resolve relative to editor/ on every host.
 const exampleCatalog = [
+	{ title: 'airensemble', file: '../demos/airensemble/scene.json', play: true },
 	{ title: 'threejs', children: [
 		{ title: 'Arkanoid', file: 'examples/threejs/arkanoid.app.json' },
 		{ title: 'Camera', file: 'examples/threejs/camera.app.json' },
@@ -17,7 +18,6 @@ const exampleCatalog = [
 		{ title: 'Pose reach plane', file: 'examples/streams/pose-reach.app.json' },
 		{ title: 'Laser harp', file: 'examples/streams/laser-harp.app.json' },
 		{ title: 'Body drum', file: 'examples/streams/body-drum.app.json' },
-		{ title: 'Strings in the air', file: 'examples/streams/strings-in-the-air.app.json' },
 		{ title: 'Humanoid pose driver', file: 'examples/streams/humanoid-pose.app.json' },
 		{ title: 'One-line portrait', file: 'examples/streams/one-line.app.json' },
 		{ title: 'Serpentine particles', file: 'examples/streams/serpentine-particles.app.json' }
@@ -83,4 +83,7 @@ function exampleResources( entries = exampleCatalog ) {
 	return entries.flatMap( entry => entry.children ? exampleResources( entry.children ) : [ entry.file, ...( entry.assets || [] ).map( asset => asset.file ) ] );
 }
 
-export { exampleCatalog, exampleResources };
+// What the editor opens on a first visit, before the browser has a project of its own.
+const firstExample = exampleCatalog[ 0 ];
+
+export { exampleCatalog, exampleResources, firstExample };

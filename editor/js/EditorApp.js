@@ -16,6 +16,7 @@ import { Viewport } from './Viewport.js?v=trackpad-blender';
 import { Toolbar } from './Toolbar.js?v=physics';
 import { QuickFavorites } from './QuickFavorites.js?v=physics';
 import { Player } from './Player.js?v=stars';
+import { firstExample } from './ExampleCatalog.js?v=airensemble';
 import { Sidebar } from './Sidebar.js?v=trackpad-blender';
 import { Menubar } from './Menubar.js?v=physics';
 import { StatusBar } from './StatusBar.js?v=physics';
@@ -124,6 +125,25 @@ async function openLink( editor, player, { file, present }, finishStartup ) {
 		editor.addons.askPendingTrust();
 
 	} );
+
+}
+
+// A first visit opens an example that plays. Later ones, and File → New, start empty.
+async function openFirstExample( editor ) {
+
+	if ( editor.config.getKey( 'settings/visited' ) ) return false;
+	editor.config.setKey( 'settings/visited', true );
+	try {
+
+		await editor.exampleLibrary.load( firstExample );
+		return true;
+
+	} catch ( error ) {
+
+		console.error( error );
+		return false;
+
+	}
 
 }
 
@@ -267,7 +287,7 @@ async function startEditor( portable = null ) {
 					editor.sourceFiles = new Map( state.sourceFiles );
 					await editor.fromJSON( state );
 
-				} else {
+				} else if ( ! await openFirstExample( editor ) ) {
 
 					editor.signals.sceneEnvironmentChanged.dispatch( 'Default' );
 
