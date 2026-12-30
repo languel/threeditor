@@ -1,5 +1,5 @@
 import { formatCombo } from '../Keymap.js?v=physics';
-import { exampleCatalog } from '../ExampleCatalog.js?v=physics';
+import { exampleCatalog } from '../ExampleCatalog.js?v=airensemble';
 import { EDITOR_GROUPS } from '../WorkspaceEditors.js?v=physics';
 import { GEOMETRY_DOMAIN } from '../../../engine/nodes/GeometryNodes.js';
 import { SHADER_DOMAIN } from '../../../engine/nodes/ShaderNodes.js';

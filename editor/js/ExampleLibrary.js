@@ -1,4 +1,4 @@
-import { exampleCatalog } from './ExampleCatalog.js?v=physics';
+import { exampleCatalog } from './ExampleCatalog.js?v=airensemble';
 import { ProjectLibrary, projectPath, projectRecord, projectTree } from './ProjectLibrary.js';
 
 function createExampleLibrary( editor ) {
@@ -275,7 +275,7 @@ function createExampleLibrary( editor ) {
 
 	}
 
-	return { dom: container, refresh, save, open };
+	return { dom: container, refresh, save, open, load };
 
 }
 

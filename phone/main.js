@@ -52,7 +52,8 @@ async function home() {
 		row( entry.title, () => readProjectURL( new URL( entry.file, editorBase ), {
 			title: entry.title, assets: ( entry.assets || [] ).map( asset => [ 'assets/' + asset.path, new URL( asset.file, editorBase ).href ] )
 		} ) ) );
-	const examples = [ h( 'h2', {}, 'Examples' ), ...folder( [ ...exampleCatalog ].sort( ( a, b ) => ( b.title === 'Capture' ) - ( a.title === 'Capture' ) ) ) ];
+	const rank = entry => entry.children ? + ( entry.title === 'Capture' ) : 2; // single pieces, then Capture, then the other folders
+	const examples = [ h( 'h2', {}, 'Examples' ), ...folder( [ ...exampleCatalog ].sort( ( a, b ) => rank( b ) - rank( a ) ) ) ];
 	$( 'projects' ).replaceChildren( ...examples );
 	try {
 

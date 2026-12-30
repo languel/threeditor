@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import * as THREE from '../build/three.module.js';
 import { projectPath, projectRecord, projectTree } from '../editor/js/ProjectLibrary.js';
-import { exampleCatalog, exampleResources } from '../editor/js/ExampleCatalog.js';
+import { exampleCatalog, exampleResources, firstExample } from '../editor/js/ExampleCatalog.js';
 
 test( 'Project names support nested folders without empty or traversal segments', () => {
 
@@ -40,10 +40,17 @@ test( 'User projects become a nested tree with folders and same-named leaf proje
 
 } );
 
+test( 'airensemble is first in the examples and opens on a first visit', () => {
+
+	assert.equal( exampleCatalog[ 0 ].title, 'airensemble' );
+	assert.equal( firstExample, exampleCatalog[ 0 ] );
+
+} );
+
 test( 'Catalog retains threejs demos, ordered lessons and the Fox demos last; scenes round-trip', async () => {
 
-	assert.equal( exampleCatalog[ 0 ].title, 'threejs' );
-	assert.equal( exampleCatalog[ 0 ].children.length, 5 );
+	assert.equal( exampleCatalog[ 1 ].title, 'threejs' );
+	assert.equal( exampleCatalog[ 1 ].children.length, 5 );
 	const lessons = exampleCatalog.find( entry => entry.title === 'lessons' ).children;
 	assert.ok( lessons.some( entry => entry.title.includes( 'Stairs with Repeat' ) ) );
 	assert.ok( lessons.some( entry => entry.title.includes( 'simulated pinwheel' ) ) );
@@ -61,7 +68,7 @@ test( 'Catalog retains threejs demos, ordered lessons and the Fox demos last; sc
 	assert.ok( lessons.some( entry => entry.title.includes( 'reach-controlled arm' ) ) );
 	assert.match( lessons.at( -2 ).title, /Fox woodland/ );
 	assert.match( lessons.at( -1 ).title, /Ghost fox/ );
-	for ( const entry of exampleCatalog.flatMap( folder => folder.children ) ) {
+	for ( const entry of exampleCatalog.flatMap( item => item.children || item ) ) {
 
 		const url = new URL( '../editor/' + entry.file, import.meta.url );
 		const json = JSON.parse( await readFile( url ) );

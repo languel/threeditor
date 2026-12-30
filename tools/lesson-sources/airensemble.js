@@ -1,4 +1,4 @@
-// Strings in the Air. Swipe a fingertip across a string to pluck it, or into a pad to strike it.
+// airensemble. Swipe a fingertip across a string to pluck it, or into a pad to strike it.
 // Every child named "String…" or "Pad…" is playable: move, turn, scale or duplicate them to retune.
 // @param key = "D"
 // @options key = ["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"]
