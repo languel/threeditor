@@ -38,7 +38,9 @@ The topology pen turns on when a mesh profile closes. Subsequent empty-space cli
 
 ### Workspace tabs
 
-`WorkspaceTabs.js` opens the existing modes, docks, and editors from the application header or command palette. Layout starts with a short timeline, Animation expands it, and Projection can put the selected projector or spotlight alongside the Director. The header wraps onto separate rows and uses compact glyphs on phones. It shares one height with viewport positioning and top-menu auto-hide.
+`WorkspaceTabs.js` opens the existing modes, docks, and editors from the application header or command palette. Layout starts with a short timeline, Animation expands it, and Projection can put the selected projector or spotlight alongside the Director. The header wraps onto separate rows as space gets tight. Compact mode uses glyphs and all appearances share the flat active-tab fill. It shares one height with viewport positioning and top-menu auto-hide.
+
+Material Preview uses authored materials and scene effects with normal editing guides. Live Preview keeps the same real-time scene rendering and hides the editing guides. The shading pie keeps Rendered, Solid, Material Preview, and Wireframe on 1–4, with Live Preview on 5. Saved shading IDs stay stable.
 
 ### Outliner and Properties
 
@@ -52,7 +54,7 @@ Object and Edit modes share region geometry and selection operations through `mo
 
 Local View and temporary hides live in `modeling/ViewportVisibility.js`. The Director draw scopes visibility and restores it in a `finally` block, including ancestor layers used to keep selected child meshes visible. Selection, measurement, snapping, paint, and asset drops use the same filter. Optical views and Play continue to render the authored scene. Realistic Director mode uses raster preview while a filter is active.
 
-The 3D Cursor is saved in the editor snapshot as `cursor3D`. `modeling/ViewportCursor.js` projects placement into the active Director pane and reuses viewport visibility for surface hits. Add-menu commands use the cursor as their placement offset. The Shift+S menu shares commands with F3, and the cursor pivot anchors the existing object group and mesh transform proxies. Selection-to-cursor uses the normal history for both modes.
+The unified workspace stores the 3D Cursor in the editor snapshot as `cursor`. Projects saved by the earlier build with `cursor3D` are restored through the same loader. `ViewportTools.js` places the cursor, and `modeling/CursorSnap.js` supplies Shift+S snapping. The cursor pivot anchors the object group and mesh transform proxies.
 
 ### Profile building and extrusion
 
@@ -66,8 +68,15 @@ The 3D Cursor is saved in the editor snapshot as `cursor3D`. `modeling/ViewportC
 ### Docked 2D editing
 
 - `modeling/EditWorkspace.js` mounts Mask, Image & Vector, UV, and Warp. UV and Image & Vector default to a resizable split with the live 3D view when the available workspace is at least 640 pixels wide. All four can use the split through its header button. The 3D camera and any existing 3D split are retained on exit. UV follows another selected mesh after the current draft is applied. The modeling inspector can open the same modes. Apply saves the current draft and keeps the mode open.
+- The 3D Edit Mode overlay redraws from the current camera while the 2D workspace is split. Clicking the 3D canvas releases focus from the 2D controls so shortcuts work in the viewport. The workspace browser check samples an orange vertex before and after divider movement and camera orbit, and checks selection and Escape in the 3D pane.
 - Image & Vector reuses the drawing workspace in `MaskEditor.js`. It saves the vector contours in `scene.userData.vectorDrawing`. The local reference image is held in memory during editing. SVG exports the vectors, and PNG renders the shape and reference composite.
 - Smoke-test by opening Mask from the viewport toolbar and applying a multi-shape mask, switching to UV on a selected mesh, then loading a reference in Image & Vector. Apply a colored contour, export SVG and PNG, and reopen the mode to confirm the contour persists. Use **3D View** to return, then test the projector in Play.
+
+### UV unwrap and texture baking
+
+The UV workspace stages edits before Apply. Smart unwrap and Lightmap pack reuse the bundled `unwrapUVs` utility. Cube projection packs six directions, cylindrical projection separates flat caps, and sphere, planar, current-view and projector projections are available. Applying UVs to a mesh with a modifier stack updates its source and reevaluates the stack.
+
+`modeling/TextureBake.js` adapts ThreeGrease’s camera-to-UV bake to a WebGL source render and a depth-tested UV-space pass. The neutral lighting guide uses authored lamp and shadow flags with neutral surfaces and ambient light. The projector pass samples the current masked and warped output and tests visibility against scene geometry. The PNG and optional unlit guide mesh use the current UV draft. A bake captures one view and one instant. Use an atlas without overlaps and apply mesh modifiers before baking. The browser check measures a lit pixel, a shadowed pixel, and the alpha under a projector occluder.
 
 ### Multi-shape masks
 

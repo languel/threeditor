@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Snowgrass · microworld</title>
+	<style>
+		* { box-sizing: border-box; }
+		body { margin: 0; overflow: hidden; background: #c9d3dc; color: #1d2733; font: 14px system-ui, sans-serif; }
+		canvas { display: block; }
+		header { position: fixed; top: 24px; left: 26px; pointer-events: none; }
+		header p { font-size: 11px; letter-spacing: .19em; text-transform: uppercase; margin: 0 0 6px; opacity: .7; }
+		h1 { font-size: clamp(22px,4vw,36px); font-weight: 500; letter-spacing: -.03em; margin: 0; }
+		footer { position: fixed; bottom: 20px; left: 22px; }
+		a { color: inherit; background: #ffffffb0; border: 1px solid #0002; border-radius: 6px; padding: 8px 12px; text-decoration: none; }
+		#error { position: fixed; inset: 30%; }
+	</style>
+	<script type="importmap">{"imports":{"three":"../../build/three.module.js","three/webgpu":"../../build/three.webgpu.js","three/tsl":"../../build/three.tsl.js","three/addons/":"../../examples/jsm/","gaussian-splat-lite":"../../editor/js/libs/gaussian-splat-lite.module.js"}}</script>
+</head>
+<body>
+	<header><p>microworld</p><h1>Snowgrass</h1></header>
+	<footer><a href="../../editor/#file=../worlds/snowgrass/scene.json">Edit scene</a></footer>
+	<p id="error" role="alert" hidden></p>
+	<script type="module" src="./main.js"></script>
+</body>
+</html>

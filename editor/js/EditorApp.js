@@ -1,26 +1,26 @@
 import { installNumericScrubbing } from './NumericScrubbing.js';
 import * as THREE from 'three';
 
-import { Editor } from './Editor.js?v=cursor-3d';
-import { Keymap } from './Keymap.js?v=cursor-3d';
-import { ModalTransform } from './ModalTransform.js?v=local-view';
+import { Editor } from './Editor.js?v=local-lighting';
+import { Keymap } from './Keymap.js?v=pencil-layout';
+import { ModalTransform } from './ModalTransform.js?v=unified-sync';
 import { P5Preview } from './P5Preview.js';
 import { applyTheme, applyUIStyle } from './Theme.js';
-import { applyGlyphMode } from './Glyphs.js?v=look-controls';
+import { applyGlyphMode } from './Glyphs.js?v=unified-sync';
 import { applyUIConsistency } from './UIConsistency.js';
-import { Viewport } from './Viewport.js?v=cursor-3d';
-import { Toolbar } from './Toolbar.js?v=cursor-3d';
+import { Viewport } from './Viewport.js?v=texture-bake';
+import { Toolbar } from './Toolbar.js?v=pencil-layout';
 import { Player } from './Player.js?v=timeline-keying';
-import { Sidebar } from './Sidebar.js?v=local-view';
-import { Menubar } from './Menubar.js?v=cursor-3d';
+import { Sidebar } from './Sidebar.js?v=texture-bake';
+import { Menubar } from './Menubar.js?v=unified-sync';
 import { MenuAutoHide } from './MenuAutoHide.js';
-import { ContextMenu } from './ContextMenu.js?v=cursor-3d';
+import { ContextMenu } from './ContextMenu.js?v=pencil-layout';
 import { AgentAPI } from './AgentAPI.js?v=viewport-tools';
 import { Resizer } from './Resizer.js';
 import { PanelDock } from './PanelDock.js';
 import { WorkspaceArea } from './WorkspaceArea.js';
 import { PrimitiveAdjustment } from './modeling/PrimitiveAdjustment.js';
-import { CodePanel } from './CodePanel.js?v=code-toggle';
+import { CodePanel } from './CodePanel.js?v=unified-sync';
 import { AnimationResizer } from './AnimationResizer.js';
 import { Animation } from './Animation.js?v=workspace-tabs';
 
@@ -78,7 +78,7 @@ async function startEditor( portable = null ) {
 	editor.modalTransform = new ModalTransform( editor );
 	editor.p5Preview = new P5Preview( editor );
 	const viewport = new Viewport( editor );
-	document.body.appendChild( viewport.dom );
+	document.body.append( viewport.dom, editor.editWorkspace.dock );
 	editor.primitiveAdjustment = new PrimitiveAdjustment( editor, viewport.dom );
 
 	const toolbar = new Toolbar( editor );
@@ -322,7 +322,13 @@ async function startEditor( portable = null ) {
 			loader.load( file, async function ( text ) {
 
 				editor.clear();
-				try { await editor.fromJSON( JSON.parse( text ) ); } finally { finishStartup(); }
+				try {
+
+					const json = JSON.parse( text );
+					await loadSiblingAssets( editor, json, new URL( file, location.href ) );
+					await editor.fromJSON( json );
+
+				} finally { finishStartup(); }
 
 			}, undefined, () => finishStartup() );
 
@@ -351,3 +357,36 @@ async function startEditor( portable = null ) {
 }
 
 export { startEditor };
+
+// microworld: when a project opens via #file=<url>, fetch the "assets/<path>"
+// files its asset scripts reference from next to that JSON, so a world folder
+// (scene.json + assets/) opens in the editor with its media intact.
+export async function loadSiblingAssets( editor, json, fileUrl ) {
+
+	const paths = new Set();
+	for ( const scripts of Object.values( json.scripts || {} ) ) for ( const script of scripts ) {
+
+		if ( ! script.assetBehavior ) continue;
+		for ( const match of script.source.matchAll( /"assets\/([^"]+)"/g ) ) paths.add( match[ 1 ] );
+
+	}
+
+	await Promise.all( [ ...paths ].map( async path => {
+
+		if ( editor.sourceFiles.has( path ) ) return;
+		try {
+
+			const response = await fetch( new URL( 'assets/' + path, fileUrl ) );
+			if ( ! response.ok ) throw new Error( response.status );
+			const file = new File( [ await response.blob() ], path.split( '/' ).pop() );
+			editor.sourceFiles.set( path, { file, batch: [ path ] } );
+
+		} catch ( error ) {
+
+			console.warn( 'Could not load project asset', path, error );
+
+		}
+
+	} ) );
+
+}

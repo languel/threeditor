@@ -1,4 +1,5 @@
-import { addTransformSettings } from './TransformSettings.js?v=cursor-3d';
+import { icon } from './Glyphs.js?v=mode-shelves';
+import { addTransformSettings } from './TransformSettings.js?v=live-preview';
 import { UIPanel, UIButton } from './libs/ui.js';
 
 function Toolbar( editor ) {
@@ -9,68 +10,25 @@ function Toolbar( editor ) {
 	const container = new UIPanel();
 	container.setId( 'toolbar' );
 
-	// translate / rotate / scale
+	const tools = editor.viewTools.transformTools;
+	const modes = new Map( [ [ 'translate', 'move' ], [ 'rotate', 'rotate' ], [ 'scale', 'scale' ] ].map( ( [ mode, glyph ] ) => {
 
-	const translateIcon = document.createElement( 'img' );
-	translateIcon.title = strings.getKey( 'toolbar/translate' );
-	translateIcon.src = editor.portable?.url( 'images/translate.svg' ) || 'images/translate.svg';
+		const button = new UIButton();
+		button.dom.title = strings.getKey( 'toolbar/' + mode );
+		button.dom.setAttribute( 'aria-label', button.dom.title );
+		button.dom.innerHTML = icon( glyph );
+		button.onClick( () => signals.transformModeChanged.dispatch( mode ) );
+		tools.append( button.dom );
+		return [ mode, button.dom ];
 
-	const translate = new UIButton();
-	translate.dom.className = 'Button selected';
-	translate.dom.setAttribute( 'aria-label', translateIcon.title );
-	translate.dom.appendChild( translateIcon );
-	translate.onClick( function () {
+	} ) );
+	const updateMode = mode => {
 
-		signals.transformModeChanged.dispatch( 'translate' );
+		for ( const [ id, button ] of modes ) button.setAttribute( 'aria-pressed', String( id === mode ) );
 
-	} );
-	container.add( translate );
-
-	const rotateIcon = document.createElement( 'img' );
-	rotateIcon.title = strings.getKey( 'toolbar/rotate' );
-	rotateIcon.src = editor.portable?.url( 'images/rotate.svg' ) || 'images/rotate.svg';
-
-	const rotate = new UIButton();
-	rotate.dom.setAttribute( 'aria-label', rotateIcon.title );
-	rotate.dom.appendChild( rotateIcon );
-	rotate.onClick( function () {
-
-		signals.transformModeChanged.dispatch( 'rotate' );
-
-	} );
-	container.add( rotate );
-
-	const scaleIcon = document.createElement( 'img' );
-	scaleIcon.title = strings.getKey( 'toolbar/scale' );
-	scaleIcon.src = editor.portable?.url( 'images/scale.svg' ) || 'images/scale.svg';
-
-	const scale = new UIButton();
-	scale.dom.setAttribute( 'aria-label', scaleIcon.title );
-	scale.dom.appendChild( scaleIcon );
-	scale.onClick( function () {
-
-		signals.transformModeChanged.dispatch( 'scale' );
-
-	} );
-	container.add( scale );
-
-	//
-
-	signals.transformModeChanged.add( function ( mode ) {
-
-		translate.dom.classList.remove( 'selected' );
-		rotate.dom.classList.remove( 'selected' );
-		scale.dom.classList.remove( 'selected' );
-
-		switch ( mode ) {
-
-			case 'translate': translate.dom.classList.add( 'selected' ); break;
-			case 'rotate': rotate.dom.classList.add( 'selected' ); break;
-			case 'scale': scale.dom.classList.add( 'selected' ); break;
-
-		}
-
-	} );
+	};
+	updateMode( 'translate' );
+	signals.transformModeChanged.add( updateMode );
 
 	addTransformSettings( editor, container.dom );
 	return container;
